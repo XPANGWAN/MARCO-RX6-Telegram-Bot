@@ -331,7 +331,10 @@ async function processReviewCallback(env, query) {
   if (action === "view") {
     const post = access.state.pending?.[key];
     if (!post) return ownerMessage(env, chatId, "هذا المنشور غير موجود.");
-    await telegram(env, "sendMessage", { chat_id: chatId, text: `📄 ${post.title || "بلا عنوان"}\\nالحالة: ${post.status}\\nالمنصة: ${post.platform || "غير محددة"}\\nالقناة المختارة: ${post.selected_channel || post.platform || "غير محددة"}\\nالجدولة: ${post.scheduled_at || "غير مجدول"}\\nالرابط: ${post.article_url || "—"}`, reply_markup: post.status === "pending" ? reviewKeyboard(key, post) : { inline_keyboard: [[{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]] } });
+    const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]]
+      : post.status === "failed" ? [[{ text: "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف", callback_data: `delete:${key}` }], [{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]]
+      : [[{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]];
+    await telegram(env, "sendMessage", { chat_id: chatId, text: `📄 ${post.title || "بلا عنوان"}\\nالحالة: ${post.status}\\nالمنصة: ${post.platform || "غير محددة"}\\nالقناة المختارة: ${post.selected_channel || post.platform || "غير محددة"}\\nالجدولة: ${post.scheduled_at || "غير مجدول"}\\nالرابط: ${post.article_url || "—"}`, reply_markup: { inline_keyboard: rows } });
     return;
   }
   if (action === "delete") {
