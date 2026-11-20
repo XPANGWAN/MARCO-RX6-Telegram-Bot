@@ -143,3 +143,17 @@ test("returning to the queue from a photo preview opens a text queue message", a
   ));
   assert.equal(result.state.queue_messages["100"], 900);
 });
+
+test("history deletion removes only the local history record and never deletes the Telegram post", async () => {
+  const state = makeState();
+  state.pending.abc123.status = "published";
+  state.pending.abc123.telegram_message_id = 777;
+  const result = await invokeCallback(state, "deletehistory:abc123");
+  assert.equal(Object.hasOwn(result.state.pending, "abc123"), false);
+  assert.equal(result.state.audit_log.at(-1).action, "post_removed_from_history");
+  assert.equal(result.calls.some((call) => call.method === "deleteMessage"), false);
+  assert.ok(result.calls.some((call) =>
+    call.method === "sendMessage" &&
+    String(call.payload.text).includes("لم يتم حذفه من قناة Telegram أو من Blogger")
+  ));
+});
