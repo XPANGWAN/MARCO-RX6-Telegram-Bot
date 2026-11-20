@@ -24,7 +24,7 @@ FEED_URL = (
     os.getenv("BLOGGER_FEED_URL")
     or "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=25"
 ).strip()
-CHANNELS = {"PS3": "@MARCO_RX1", "PS4": "@MARCO_RX3", "PS5": "@MARCO_RX9"}
+CHANNELS = {"PS3": "@MARCO_RX1", "PS4": "@MARCO_RX3", "PS5": "@MARCO_RX9", "TEST": "@MARCO_RX6_TEST"}
 def target_channel(platform: str, selected_channel: str = "") -> str:
     """Route an approved post to its matching production platform channel."""
     selected = (selected_channel or platform or "").strip().upper()
