@@ -342,7 +342,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
             send_owner("القيمة فارغة. أرسل القيمة الجديدة.")
             return
         if field == "platform":
-            normalized = re.sub(r"\\s+", " ", value.strip().upper())
+            normalized = re.sub(r"\s+", " ", value.strip().upper())
             platform_aliases = {
                 "PLAYSTATION 2": "PS2", "PLAYSTATION 3": "PS3",
                 "PLAYSTATION 4": "PS4", "PLAYSTATION 5": "PS5",
