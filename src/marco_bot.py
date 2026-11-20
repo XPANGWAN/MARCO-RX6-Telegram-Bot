@@ -104,7 +104,10 @@ def parse_entry(entry: Any) -> dict[str, Any]:
 
 
 def missing_fields(post: dict[str, Any]) -> list[str]:
-    return [name for name in REQUIRED if not str(post.get(name, "")).strip()]
+    missing = [name for name in REQUIRED if name != "image_url" and not str(post.get(name, "")).strip()]
+    if not post.get("image_url") and not post.get("image_file_id"):
+        missing.append("image_url")
+    return missing
 
 
 def format_post(post: dict[str, Any]) -> str:
@@ -167,8 +170,9 @@ def send_preview(post: dict[str, Any]) -> None:
         f"الحقوق: {post.get('rights', 'غير مذكورة')}\n"
         f"رابط المقال: {post.get('article_url', '')}"
     )
-    if post.get("image_url"):
-        api("sendPhoto", {"chat_id": OWNER_ID, "photo": post["image_url"], "caption": caption[:1024]})
+    photo = post.get("image_file_id") or post.get("image_url")
+    if photo:
+        api("sendPhoto", {"chat_id": OWNER_ID, "photo": photo, "caption": caption[:1024]})
     else:
         send_owner(caption)
     send_owner(format_post(post), keyboard(key, not missing))
@@ -207,7 +211,8 @@ def handle_callback(update: dict[str, Any], state: dict[str, Any]) -> None:
             send_owner("لا يمكن النشر بعد. أكمل البيانات التالية أولاً: " + ", ".join(missing or ["المنصة PS3/PS4/PS5"]))
             return
         try:
-            api("sendPhoto", {"chat_id": channel, "photo": post["image_url"], "caption": format_post(post)})
+            photo = post.get("image_file_id") or post.get("image_url")
+            api("sendPhoto", {"chat_id": channel, "photo": photo, "caption": format_post(post)})
         except RuntimeError:
             send_owner("تعذر النشر إلى القناة. تحقق من أن البوت مشرف ويملك صلاحية نشر الرسائل.")
             return
@@ -247,9 +252,8 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
         if not photos:
             send_owner("لم أجد صورة. أرسل الغلاف كصورة، وليس كملف.")
             return
-        file_id = photos[-1]["file_id"]
-        file_data = api("getFile", {"file_id": file_id})
-        post["image_url"] = f"https://api.telegram.org/file/bot{BOT_TOKEN}/{file_data['file_path']}"
+        post["image_file_id"] = photos[-1]["file_id"]
+        post["image_url"] = ""
     else:
         text = (message.get("text") or "").strip()
         if "=" not in text:
@@ -272,6 +276,8 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
         post[field] = value
     state["edit_mode"].pop(OWNER_ID, None)
     send_owner("تم حفظ التعديل. هذه معاينة البيانات المحدّثة:")
+    if mode["mode"] == "image":
+        api("sendPhoto", {"chat_id": OWNER_ID, "photo": post["image_file_id"], "caption": "🖼 تمت معاينة صورة الغلاف الجديدة."})
     send_owner(format_post(post), keyboard(post["key"], not missing_fields(post)))
 
 
