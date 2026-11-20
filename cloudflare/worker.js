@@ -227,10 +227,25 @@ function editFieldsKeyboard(key) {
     ["الاسم", "title"], ["النسخة", "version"],
     ["الصيغة", "format"], ["المنصة", "platform"],
     ["الحجم", "size"], ["كلمة السر", "password"],
+    ["اللغة", "language"], ["الحقوق", "rights"],
   ];
   return { inline_keyboard: fields.map(([label, field]) => [{
     text: label, callback_data: `setfield:${key}:${field}`,
   }]) };
+}
+
+function reviewKeyboard(key, post) {
+  const ready = missingPostFields(post).length === 0 &&
+    ["PS3", "PS4", "PS5"].includes(String(post.platform || "").toUpperCase());
+  const rows = [];
+  if (ready) rows.push([{ text: "✅ موافقة ونشر", callback_data: `approve:${key}` }]);
+  rows.push([
+    { text: "✏️ تعديل البيانات", callback_data: `edit:${key}` },
+    { text: "🖼 تغيير الصورة", callback_data: `image:${key}` },
+  ]);
+  rows.push([{ text: "🔀 تغيير القناة", callback_data: `channel:${key}` }]);
+  rows.push([{ text: "❌ رفض المنشور", callback_data: `reject:${key}` }]);
+  return { inline_keyboard: rows };
 }
 
 async function processReviewCallback(env, query) {
@@ -285,15 +300,17 @@ async function processReviewCallback(env, query) {
       }
       post.selected_channel = selectedField;
       appendAudit(state, senderId, "post_channel_changed", `${key}:${selectedField}`);
-      return { changed: true, result: { kind: "saved", title: post.title } };
+      return { changed: true, result: { kind: "saved", title: post.title, post: { ...post } } };
     });
-    await telegram(env, "editMessageReplyMarkup", {
-      chat_id: chatId,
-      message_id: query.message.message_id,
-      reply_markup: { inline_keyboard: [] },
-    });
+    if (result.kind === "saved") {
+      await telegram(env, "editMessageReplyMarkup", {
+        chat_id: chatId,
+        message_id: query.message.message_id,
+        reply_markup: reviewKeyboard(key, result.post),
+      });
+    }
     await ownerMessage(env, chatId, result.kind === "saved"
-      ? `✅ تم تغيير وجهة هذا المنشور وحده إلى ${selectedField}. لم يتم النشر. وضع التطوير ما زال ينشر إلى ${TEST_CHANNEL_ID} فقط.`
+      ? `✅ تم حفظ الوجهة ${selectedField} لهذا المنشور وحده. أزرار المراجعة بقيت متاحة. وضع التطوير ما زال ينشر إلى ${TEST_CHANNEL_ID} فقط؛ لم يتم النشر إلى قناة الإنتاج.`
       : "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
     return;
   }
