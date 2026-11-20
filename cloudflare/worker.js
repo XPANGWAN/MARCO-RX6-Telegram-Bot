@@ -604,7 +604,7 @@ async function processReviewCallback(env, query) {
       return;
     }
   }
-  if (!["approve", "reject", "edit", "image", "setfield", "channel", "setchannel", "view", "delete", "retry", "schedule"].includes(action) || (["approve","reject","edit","image","setfield","channel","setchannel","view","delete","retry","schedule"].includes(action) && !key)) {
+  if (!["approve", "reject", "edit", "image", "setfield", "channel", "setchannel", "view", "delete", "deletehistory", "retry", "schedule"].includes(action) || (["approve","reject","edit","image","setfield","channel","setchannel","view","delete","deletehistory","retry","schedule"].includes(action) && !key)) {
     await ownerMessage(env, chatId, "زر غير معروف.");
     return;
   }
@@ -614,8 +614,8 @@ async function processReviewCallback(env, query) {
     const statusLabel = {pending:"بانتظار المراجعة",publishing:"قيد النشر",published:"تم النشر",rejected:"مرفوض",failed:"فشل النشر",ignored:"تم التجاهل"}[post.status] || post.status;
     const channel = targetChannel(post) || "غير محددة";
     const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "⬅️ قائمة الانتظار", callback_data: "panel:queue" }]]
-      : post.status === "failed" ? [[{ text: "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف", callback_data: `delete:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]]
-      : [[{ text: "⬅️ السجل", callback_data: "panel:history" }]];
+      : post.status === "failed" ? [[{ text: "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]]
+      : [[{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]];
     const detailsMessage = await telegram(env, "sendMessage", {
       chat_id: chatId,
       text: `📄 ${post.title || "بلا عنوان"}\nالحالة: ${statusLabel}\nالمنصة: ${post.platform || "غير محددة"}\n📢 وجهة النشر: ${post.selected_channel || post.platform || "غير محددة"} — ${channel}\nموعد النشر: ${post.scheduled_at || "غير مجدول"}\nرابط المقال: ${post.article_url || "—"}`,
@@ -675,6 +675,35 @@ async function processReviewCallback(env, query) {
       await ownerMessage(env, chatId, result.status
         ? "هذا المنشور لم يعد في قائمة الانتظار؛ حالته الحالية: " + result.status
         : "هذا المنشور محذوف بالفعل من قائمة الإدارة.");
+    }
+    return;
+  }
+  if (action === "deletehistory") {
+    const result = await mutateReviewState(env, (state) => {
+      const post = state.pending?.[key];
+      if (!post || !["published", "rejected", "failed", "ignored"].includes(post.status)) {
+        return { changed: false, result: { kind: "missing", status: post?.status || "" } };
+      }
+      const status = post.status;
+      delete state.pending[key];
+      appendAudit(state, senderId, "post_removed_from_history", key);
+      return { changed: true, result: { kind: "deleted", status } };
+    });
+    if (result.kind === "deleted") {
+      try {
+        await telegram(env, "editMessageReplyMarkup", {
+          chat_id: chatId,
+          message_id: query.message.message_id,
+          reply_markup: { inline_keyboard: [] },
+        });
+      } catch {
+        // History cleanup is independent of the already completed post.
+      }
+      await ownerMessage(env, chatId, "🗑 تم حذف المنشور من السجل فقط. لم يتم حذفه من قناة Telegram أو من Blogger.");
+    } else {
+      await ownerMessage(env, chatId, result.status
+        ? "لا يمكن حذف هذا المنشور من السجل؛ حالته الحالية: " + result.status
+        : "هذا المنشور غير موجود في السجل أو حُذف سابقاً.");
     }
     return;
   }
