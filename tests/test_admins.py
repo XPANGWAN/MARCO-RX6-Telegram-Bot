@@ -188,13 +188,11 @@ class AdminManagementTests(unittest.TestCase):
             send_owner(self.state, "hello")
         send.assert_called_once_with("123456789", "hello")
 
-    def test_test_channel_routing_fails_closed_when_unconfigured(self):
-        with patch("src.marco_bot.TEST_CHANNEL_ID", ""):
-            self.assertEqual(target_channel("PS4"), "")
-        with patch("src.marco_bot.TEST_CHANNEL_ID", "@MARCO_RX6_TEST"):
-            self.assertEqual(target_channel("PS4"), "@MARCO_RX6_TEST")
-        with patch("src.marco_bot.TEST_CHANNEL_ID", "@MARCO_RX6_TEST"):
-            self.assertEqual(target_channel("UNKNOWN"), "")
+    def test_platform_channel_routing_uses_production_channels(self):
+        self.assertEqual(target_channel("PS3"), "@MARCO_RX1")
+        self.assertEqual(target_channel("PS4"), "@MARCO_RX3")
+        self.assertEqual(target_channel("PS5"), "@MARCO_RX9")
+        self.assertEqual(target_channel("UNKNOWN"), "")
 
     def test_first_blogger_poll_records_baseline_and_notifies_saved_owner(self):
         entry = SimpleNamespace(id="blogger-post-1", link="https://example.com/post", title="Old post")
