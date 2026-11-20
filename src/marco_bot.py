@@ -19,7 +19,7 @@ from bs4 import BeautifulSoup
 ROOT = Path(__file__).resolve().parents[1]
 STATE_PATH = ROOT / "data" / "state.json"
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-المالك_ID = os.getenv("المالك_TELEGRAM_ID", "").strip()
+OWNER_ID = os.getenv("OWNER_TELEGRAM_ID", "").strip()
 FEED_URL = (
     os.getenv("BLOGGER_FEED_URL")
     or "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=25"
@@ -184,14 +184,14 @@ def send_user(user_id: str, text: str, reply_markup: dict[str, Any] | None = Non
 
 
 def send_owner(state: dict[str, Any], text: str) -> None:
-    owner_id = str(state.get("owner_id") or المالك_ID).strip()
+    owner_id = str(state.get("owner_id") or OWNER_ID).strip()
     if not owner_id:
-        raise RuntimeError("Missing owner Telegram ID in state and المالك_TELEGRAM_ID secret.")
+        raise RuntimeError("Missing owner Telegram ID in state and OWNER_TELEGRAM_ID secret.")
     send_user(owner_id, text)
 
 
 def admin_ids(state: dict[str, Any]) -> list[str]:
-    owner = str(state.get("owner_id") or المالك_ID)
+    owner = str(state.get("owner_id") or OWNER_ID)
     configured = [str(value) for value in state.get("admins", []) if str(value).isdigit()]
     return list(dict.fromkeys(([owner] if owner else []) + configured))
 
@@ -298,9 +298,9 @@ def load_state() -> dict[str, Any]:
     state.setdefault("edit_mode", {})
     state.setdefault("known_users", {})
     # Keep the owner ID already stored in the repository. A stale or mistyped
-    # المالك_TELEGRAM_ID secret must not silently lock the real owner out.
-    if not str(state.get("owner_id") or "").strip() and المالك_ID:
-        state["owner_id"] = المالك_ID
+    # OWNER_TELEGRAM_ID secret must not silently lock the real owner out.
+    if not str(state.get("owner_id") or "").strip() and OWNER_ID:
+        state["owner_id"] = OWNER_ID
     return state
 
 
@@ -402,7 +402,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
             send_user(user_id, "⛔ هذا الأمر يتطلب صلاحية المالك أو مشرف معتمد.")
         return
     if command == "/admins":
-        if user_id != str(state.get("owner_id") or المالك_ID):
+        if user_id != str(state.get("owner_id") or OWNER_ID):
             send_user(user_id, "⛔ هذا الأمر متاح للمالك فقط.")
             return
         members = admin_ids(state)
@@ -425,7 +425,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
         send_user(user_id, "إدارة المشرفين\n" + "\n".join(lines))
         return
     if command in ("/addadmin", "/removeadmin"):
-        if user_id != str(state.get("owner_id") or المالك_ID):
+        if user_id != str(state.get("owner_id") or OWNER_ID):
             send_user(user_id, "⛔ إدارة المشرفين متاحة للمالك فقط.")
             return
         parts = incoming_text.split(maxsplit=1)
@@ -440,7 +440,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
         target = resolved_target
         admins = state.setdefault("admins", [])
         admins[:] = [str(value) for value in admins]
-        if target == str(state.get("owner_id") or المالك_ID):
+        if target == str(state.get("owner_id") or OWNER_ID):
             send_user(user_id, "المالك يمتلك جميع الصلاحيات بالفعل.")
             return
         if command == "/addadmin":
@@ -546,8 +546,8 @@ def process_update(update: dict[str, Any], state: dict[str, Any], callback_answe
 
 
 def poll_updates(state: dict[str, Any]) -> None:
-    if not str(state.get("owner_id") or المالك_ID).strip():
-        raise RuntimeError("Missing owner Telegram ID in state and المالك_TELEGRAM_ID secret.")
+    if not str(state.get("owner_id") or OWNER_ID).strip():
+        raise RuntimeError("Missing owner Telegram ID in state and OWNER_TELEGRAM_ID secret.")
     result = api("getUpdates", {"offset": int(state.get("offset", 0)), "timeout": 0, "allowed_updates": ["message", "callback_query"]})
     for update in result:
         state["offset"] = max(int(state.get("offset", 0)), int(update["update_id"]) + 1)
@@ -625,8 +625,8 @@ def main() -> int:
         print("Configure TELEGRAM_BOT_TOKEN in GitHub Secrets.")
         return 2
     state = load_state()
-    if not str(state.get("owner_id") or المالك_ID).strip():
-        print("Set owner_id in data/state.json or configure المالك_TELEGRAM_ID in GitHub Secrets.")
+    if not str(state.get("owner_id") or OWNER_ID).strip():
+        print("Set owner_id in data/state.json or configure OWNER_TELEGRAM_ID in GitHub Secrets.")
         return 2
     raw_update = os.getenv("TELEGRAM_UPDATE_JSON", "").strip()
     if raw_update:
