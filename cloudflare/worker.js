@@ -221,7 +221,7 @@ function editFieldsKeyboard(key) {
     ["الاسم", "title"], ["النسخة", "version"],
     ["الصيغة", "format"], ["المنصة", "platform"],
     ["الحجم", "size"], ["كلمة السر", "password"],
-    ["اللغة", "language"], ["الحقوق", "rights"],
+    ["الحقوق", "rights"],
   ];
   return { inline_keyboard: fields.map(([label, field]) => [{
     text: label, callback_data: `setfield:${key}:${field}`,
