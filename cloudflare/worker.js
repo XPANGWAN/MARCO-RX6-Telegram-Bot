@@ -531,9 +531,9 @@ async function processReviewCallback(env, query) {
       chat_id: chatId,
       message_id: query.message.message_id,
       reply_markup: { inline_keyboard: [
-        [{ text: "🎮 بلايستيشن 3", callback_data: `setchannel:${key}:PS3` }],
-        [{ text: "🎮 بلايستيشن 4", callback_data: `setchannel:${key}:PS4` }],
-        [{ text: "🎮 بلايستيشن 5", callback_data: `setchannel:${key}:PS5` }],
+        [{ text: "🎮 PS3 — @MARCO_RX1", callback_data: `setchannel:${key}:PS3` }],
+        [{ text: "🎮 PS4 — @MARCO_RX3", callback_data: `setchannel:${key}:PS4` }],
+        [{ text: "🎮 PS5 — @MARCO_RX9", callback_data: `setchannel:${key}:PS5` }],
       ] },
     });
     return;
