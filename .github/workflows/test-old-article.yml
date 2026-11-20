@@ -1,0 +1,47 @@
+name: MARCO RX6 Test old Blogger article
+
+on:
+  workflow_dispatch:
+    inputs:
+      article_url:
+        description: Blogger article URL to preview privately
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: marco-rx6-telegram-bot
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Fetch article and send private preview only
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          OWNER_TELEGRAM_ID: ${{ secrets.OWNER_TELEGRAM_ID }}
+          TEST_CHANNEL_ID: ${{ secrets.TEST_CHANNEL_ID }}
+          TEST_ARTICLE_URL: ${{ inputs.article_url }}
+        run: python -m src.test_old_article
+      - name: Save pending review state
+        run: |
+          if ! git diff --quiet -- data/state.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/state.json
+            git commit -m "chore: save manual article review"
+            git push
+          fi
