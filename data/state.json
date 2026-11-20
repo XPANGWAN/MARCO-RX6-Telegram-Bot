@@ -29,55 +29,6 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-5878426640931839296"
   ],
   "pending": {
-    "dbbd862b3448f57f": {
-      "key": "dbbd862b3448f57f",
-      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-5128402688655791902",
-      "title": "XPD",
-      "platform": "PS3",
-      "article_url": "https://marcorx6.blogspot.com/2026/11/patch-pes-2013-to-pes-2027.html",
-      "image_url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhT4bctk7jAY6gAub04SRP9xwDKaw-0s1Ycfji1sWHPoUhQZ_c5bZDM86nCN75IfEHEfRTkhGJNKZ6pAHUNsjlhYHeyTjiqPqB9Y52bO3F5FQWzKIWL_hUy-XGgCpfzeXm_3svCvDFqggjfPhkjUUse1cX9OWypDgvAPKVAUI34sxLSljKwVi0Xi0oljUQ/s1600/1000250382.png",
-      "size": "8.62GB",
-      "version": "CUSA9191",
-      "format": "PKG",
-      "language": "En",
-      "password": "Xpd",
-      "rights": "Xpd",
-      "status": "published",
-      "review_messages": [
-        {
-          "chat_id": 1399796450,
-          "message_id": 476
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 477
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 490
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 491
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 496
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 497
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 511
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 512
-        }
-      ]
-    },
     "aee892c2afb657bd": {
       "key": "aee892c2afb657bd",
       "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-2069741961628812702",
@@ -519,6 +470,11 @@
       "actor": "1399796450",
       "action": "post_deleted_from_queue",
       "target": "13835ae52f4fc689"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_removed_from_history",
+      "target": "dbbd862b3448f57f"
     }
   ],
   "known_users": {
