@@ -400,12 +400,31 @@ async function editAdminPanelMessage(env, chatId, messageId, message, replyMarku
   }
 }
 
-async function removeProcessedReviewMessage(env, chatId, messageId) {
-  if (!messageId) return;
-  try {
-    await telegram(env, "deleteMessage", { chat_id: chatId, message_id: messageId });
-  } catch {
-    // Message cleanup must never undo a completed publish/rejection.
+async function removeProcessedReviewMessages(env, post, fallbackChatId, fallbackMessageId) {
+  const targets = Array.isArray(post?.review_messages) ? post.review_messages : [];
+  const unique = new Map();
+  for (const item of targets) {
+    const chatId = item?.chat_id;
+    const messageId = Number(item?.message_id);
+    if (chatId && Number.isInteger(messageId) && messageId > 0) {
+      unique.set(`${String(chatId)}:${messageId}`, { chat_id: chatId, message_id: messageId });
+    }
+  }
+  // Older pending posts did not store all recipients; always clean the
+  // message whose button was pressed as a backward-compatible fallback.
+  if (fallbackChatId && Number(fallbackMessageId) > 0) {
+    const messageId = Number(fallbackMessageId);
+    unique.set(`${String(fallbackChatId)}:${messageId}`, {
+      chat_id: fallbackChatId,
+      message_id: messageId,
+    });
+  }
+  for (const target of unique.values()) {
+    try {
+      await telegram(env, "deleteMessage", target);
+    } catch {
+      // Message cleanup must never undo a completed publish/rejection.
+    }
   }
 }
 
@@ -692,7 +711,7 @@ async function processReviewCallback(env, query) {
         if (post.post_id && !state.seen.includes(post.post_id)) state.seen.push(post.post_id);
         return { changed: true, result: null };
       });
-      await removeProcessedReviewMessage(env, chatId, query.message?.message_id);
+      await removeProcessedReviewMessages(env, claim.post, chatId, query.message?.message_id);
       await ownerMessage(env, chatId, `✅ تم النشر بنجاح في ${destination}: ${claim.post.title}`);
     } catch {
       await ownerMessage(env, chatId, "تم إرسال المنشور إلى القناة، لكن تعذر تحديث سجل الحالة. لا تضغط موافقة مرة أخرى؛ يلزم فحص السجل أولاً.");
@@ -712,7 +731,7 @@ async function processReviewCallback(env, query) {
       return { changed: true, result: { kind: "rejected", title: post.title } };
     });
     if (result.kind === "rejected") {
-      await removeProcessedReviewMessage(env, chatId, query.message?.message_id);
+      await removeProcessedReviewMessages(env, access.state.pending?.[key], chatId, query.message?.message_id);
     }
     await ownerMessage(env, chatId, result.kind === "rejected"
       ? `تم رفض المنشور: ${result.title}`
