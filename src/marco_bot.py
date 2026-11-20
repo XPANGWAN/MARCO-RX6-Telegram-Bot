@@ -237,6 +237,7 @@ def keyboard(key: str, ready: bool) -> dict[str, Any]:
     rows.extend([
         [{"text": "✏️ تعديل البيانات", "callback_data": f"edit:{key}"},
          {"text": "🖼 تغيير الصورة", "callback_data": f"image:{key}"}],
+        [{"text": "🔀 تغيير القناة", "callback_data": f"channel:{key}"}],
         [{"text": "❌ رفض المنشور", "callback_data": f"reject:{key}"}],
     ])
     return {"inline_keyboard": rows}
