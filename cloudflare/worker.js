@@ -1168,7 +1168,10 @@ async function receiveUpdate(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (request.method === "GET" && url.pathname === "/privacy") {\n      return privacyPage();\n    }\n    if (request.method === "GET" && url.pathname === "/setup-page") {
+    if (request.method === "GET" && url.pathname === "/privacy") {
+      return privacyPage();
+    }
+    if (request.method === "GET" && url.pathname === "/setup-page") {
       return setupPage();
     }
     if (request.method === "GET" && url.pathname === "/") {
