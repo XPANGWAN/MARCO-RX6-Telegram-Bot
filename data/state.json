@@ -26,7 +26,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-7399622378750309747",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5914097881729415489",
     "tag:blogger.com,1999:blog-3161574057841580756.post-7937955937739657566",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-5878426640931839296"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5878426640931839296",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-3244587520200751936"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -402,7 +403,7 @@
       "language": "العربية",
       "password": "PSPKG",
       "rights": "4GAMER",
-      "status": "publishing",
+      "status": "published",
       "review_messages": [
         {
           "chat_id": 1399796450,
@@ -413,8 +414,7 @@
           "message_id": 518
         }
       ],
-      "image_file_id": "AgACAgQAAxkBAAICCGsAAbtD9dI7vS2NfaIzR3es8lkf0gAChBFrG_xRCVAxnVBqF72CHAEAAwIAA3kAAz0E",
-      "publishing_at": 1795210243234
+      "image_file_id": "AgACAgQAAxkBAAICCGsAAbtD9dI7vS2NfaIzR3es8lkf0gAChBFrG_xRCVAxnVBqF72CHAEAAwIAA3kAAz0E"
     }
   },
   "edit_mode": {},
