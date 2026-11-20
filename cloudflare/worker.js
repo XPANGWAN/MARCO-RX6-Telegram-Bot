@@ -163,11 +163,11 @@ async function registerWebhook(request, env) {
 
 const GITHUB_REPO = "XPANGWAN/MARCO-RX6-Telegram-Bot";
 const STATE_PATH = "data/state.json";
-// Production destinations plus an explicit TEST-only destination.
-const CHANNELS = { PS3: "@MARCO_RX1", PS4: "@MARCO_RX3", PS5: "@MARCO_RX9", TEST: "@MARCO_RX6_TEST" };
+const CHANNELS = { PS3: "@MARCO_RX1", PS4: "@MARCO_RX3", PS5: "@MARCO_RX9" };
 function targetChannel(post) {
-  const platform = String(post?.selected_channel || post?.platform || "").trim().toUpperCase();
-  return CHANNELS[platform] || "";
+  const selected = String(post?.selected_channel || "").trim().toUpperCase();
+  const platform = String(post?.platform || "").trim().toUpperCase();
+  return CHANNELS[selected] || CHANNELS[platform] || "";
 }
 
 async function githubStateRequest(env, method, body) {
@@ -534,14 +534,13 @@ async function processReviewCallback(env, query) {
         [{ text: "🎮 بلايستيشن 3", callback_data: `setchannel:${key}:PS3` }],
         [{ text: "🎮 بلايستيشن 4", callback_data: `setchannel:${key}:PS4` }],
         [{ text: "🎮 بلايستيشن 5", callback_data: `setchannel:${key}:PS5` }],
-        [{ text: "🧪 قناة الاختبار", callback_data: `setchannel:${key}:TEST` }],
       ] },
     });
     return;
   }
 
   if (action === "setchannel") {
-    if (!["PS3", "PS4", "PS5", "TEST"].includes(selectedField)) {
+    if (!["PS3", "PS4", "PS5"].includes(selectedField)) {
       await ownerMessage(env, chatId, "القناة المختارة غير صالحة.");
       return;
     }
