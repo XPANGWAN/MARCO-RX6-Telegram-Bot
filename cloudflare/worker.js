@@ -585,7 +585,7 @@ async function processReviewCallback(env, query) {
       });
     }
     await ownerMessage(env, chatId, result.kind === "saved"
-      ? `✅ تم حفظ وجهة النشر ${selectedField} لهذا المنشور وحده. سيتم النشر إلى القناة المطابقة للمنصة بعد الموافقة.`
+      ? `📢 وجهة النشر الجديدة: ${selectedField} — ${CHANNELS[selectedField]}\n✅ تم حفظها لهذا المنشور وحده. سيتم النشر إليها عند الموافقة.`
       : "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
     return;
   }
