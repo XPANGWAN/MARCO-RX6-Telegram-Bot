@@ -1,6 +1,6 @@
 import unittest
 
-from src.marco_bot import extract_fields, extract_image, missing_fields, parse_entry, target_channel
+from src.marco_bot import extract_fields, extract_image, missing_fields, parse_entry, process_update, target_channel
 
 
 class BloggerParserTests(unittest.TestCase):
@@ -10,6 +10,11 @@ class BloggerParserTests(unittest.TestCase):
         self.assertEqual(target_channel("PS5"), "@MARCO_RX9")
         self.assertEqual(target_channel("PS4", "PS5"), "@MARCO_RX9")
         self.assertEqual(target_channel("PS2"), "")
+
+    def test_process_update_ignores_null_restart_payload(self):
+        process_update(None, {})
+        process_update("null", {})
+        process_update([], {})
 
     def test_extracts_fields_when_value_is_inside_strong(self):
         markup = """
