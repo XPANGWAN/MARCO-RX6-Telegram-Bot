@@ -266,7 +266,13 @@ function formatApprovedPost(post) {
 }
 
 async function ownerMessage(env, chatId, message) {
-  await telegram(env, "sendMessage", { chat_id: chatId, text: message });
+  // Remove the persistent reply keyboard whenever the bot answers with plain text.
+  // Inline keyboards are attached by their own sendMessage calls and remain unaffected.
+  await telegram(env, "sendMessage", {
+    chat_id: chatId,
+    text: message,
+    reply_markup: { remove_keyboard: true },
+  });
 }
 
 function appendAudit(state, actor, action, target) {
