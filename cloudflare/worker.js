@@ -1259,15 +1259,20 @@ async function receiveUpdate(request, env) {
       if (await processCommandMenuCallback(env, update.callback_query)) return json({ ok: true, processed: "command_menu_callback" });
       await processReviewCallback(env, update.callback_query);
     } catch (error) {
-      const chatId = update.callback_query.message?.chat?.id;
-      if (chatId && update.callback_query.message?.chat?.type === "private") {
-        try {
-          await ownerMessage(env, chatId, "تعذر إكمال العملية حالياً بسبب مشكلة في سجل المراجعة. لم يتم تأكيد النشر.");
-        } catch {
-          // Preserve the original processing failure.
-        }
+      // Do not return 5xx for Telegram callback updates: Telegram retries failed
+      // webhook deliveries, which can create repeated admin error messages.
+      // Report the failure in the callback alert only; never imply publishing succeeded.
+      try {
+        await telegram(env, "answerCallbackQuery", {
+          callback_query_id: update.callback_query.id,
+          text: "تعذر إكمال العملية. لم يتم تأكيد النشر.",
+          show_alert: true,
+        });
+      } catch {
+        // The callback may already be acknowledged or expired.
       }
-      return json({ ok: false, error: "Review action processing failed" }, 500);
+      console.error("Review callback failed:", error?.message || String(error));
+      return json({ ok: true, processed: "callback_error_acknowledged" });
     }
     return json({ ok: true, processed: "callback" });
   }
