@@ -697,14 +697,14 @@ function parseSiteSearch(text) {
 }
 function normalizeSearchText(value) {
   return String(value || "").normalize("NFKD").toLowerCase()
-    .replace(/[\\u0300-\\u036f]/g, "").replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
+    .replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 function searchRelevance(title, query) {
   const t=normalizeSearchText(title), q=normalizeSearchText(query);
   if(!t||!q) return 0;
   if(t===q) return 100;
   if(t.includes(q)) return 90;
-  const tokens=q.split(/\\s+/).filter(Boolean);
+  const tokens=q.split(/\s+/).filter(Boolean);
   const matched=tokens.filter(token=>t.includes(token)).length;
   return Math.round((matched/Math.max(tokens.length,1))*70) + (matched===tokens.length?10:0);
 }
@@ -727,7 +727,7 @@ function searchCardCaption(item, session, index) {
   bits.push("📄 صفحة اللعبة: "+item.url);
   if(item.download) bits.push("⬇️ رابط تحميل مستخرج من الصفحة");
   bits.push("النتيجة "+(index+1)+" من "+session.results.length);
-  return bits.join("\\n\\n").slice(0,1020);
+  return bits.join("\n\n").slice(0,1020);
 }
 async function showSearchCard(env, chatId, session, index, messageId=null) {
   const item=session.results[index], caption=searchCardCaption(item,session,index), reply_markup=searchCardKeyboard(session,index);
@@ -750,7 +750,7 @@ async function showSearchCard(env, chatId, session, index, messageId=null) {
 }
 async function processSearchCallback(env, query) {
   const [prefix,id,indexText]=String(query.data||"").split(":");
-  if(prefix!=="srch"||!id||!/^\\d+$/.test(indexText||"")) return false;
+  if(prefix!=="srch"||!id||!/^\d+$/.test(indexText||"")) return false;
   const sender=String(query.from?.id||""), chat=query.message?.chat;
   if(!sender||chat?.type!=="private"||String(chat.id)!==sender) return true;
   const current=await readReviewState(env), session=current.state.search_sessions?.[id];
@@ -797,16 +797,16 @@ async function runSiteSearch(env, chatId, request) {
     const page=await fetchSearchPage(item.url,host);
     let download=null,platform=null,size=null,image=item.image;
     if(page) {
-      const titleMatch=page.html.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i);
+      const titleMatch=page.html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
       if(titleMatch) item.title=stripHtml(titleMatch[1]).slice(0,180)||item.title;
-      const imageMeta=page.html.match(/<meta\\b[^>]*(?:property|name)\\s*=\\s*["']og:image["'][^>]*content\\s*=\\s*["']([^"']+)/i)
-        ||page.html.match(/<meta\\b[^>]*content\\s*=\\s*["']([^"']+)["'][^>]*(?:property|name)\\s*=\\s*["']og:image["']/i);
+      const imageMeta=page.html.match(/<meta\b[^>]*(?:property|name)\s*=\s*["']og:image["'][^>]*content\s*=\s*["']([^"']+)/i)
+        ||page.html.match(/<meta\b[^>]*content\s*=\s*["']([^"']+)["'][^>]*(?:property|name)\s*=\s*["']og:image["']/i);
       if(imageMeta) image=safePublicUrl(imageMeta[1],page.url)?.toString()||image;
       const text=stripHtml(page.html);
-      platform=text.match(/(?:الجهاز|المنصة|Platform)\\s*:?\\s*(PS[2345]|Nintendo Switch)/i)?.[1]||null;
-      size=text.match(/(?:الحجم|Size)\\s*:?\\s*([\\d.]+\\s*(?:GB|MB|TB))/i)?.[1]||null;
-      for(const link of page.html.matchAll(/<a\\b([^>]*)>([\\s\\S]*?)<\\/a>/gi)) {
-        const href=link[1].match(/\\bhref\\s*=\\s*["']([^"']+)["']/i)?.[1];
+      platform=text.match(/(?:الجهاز|المنصة|Platform)\s*:?\s*(PS[2345]|Nintendo Switch)/i)?.[1]||null;
+      size=text.match(/(?:الحجم|Size)\s*:?\s*([\d.]+\s*(?:GB|MB|TB))/i)?.[1]||null;
+      for(const link of page.html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+        const href=link[1].match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1];
         if(!href) continue;
         const label=stripHtml(link[2]);
         if(!/(تحميل|تنزيل|download|download now|تحميل الآن)/i.test(label)) continue;
@@ -843,7 +843,7 @@ async function processFastCommand(env, message) {
     return true;
   }
   if (incoming === "🔎 بحث في المواقع" || incoming === "🌐 بحث في المواقع" || incoming === "بحث في المواقع") {
-    await ownerMessage(env, message.from?.id, "أرسل طلبك بهذا الشكل:\nابحث في https://example.com عن اسم اللعبة\n\nسيبحث البوت داخل الموقع المحدد فقط، دون Google.");
+    await ownerMessage(env, message.from?.id, "يمكنك البحث بطريقتين:\n1) ابحث عن God of War — بحث بالاسم في PSPKG.\n2) ابحث في https://example.com عن God of War — بحث داخل موقع تحدده أنت.");
     return true;
   }
   const arabicCommands = [
@@ -1035,7 +1035,7 @@ async function receiveUpdate(request, env) {
     try {
       const state = await readReviewState(env);
       const callbackData = String(update.callback_query?.data || "");
-      const controlCallback = callbackData.startsWith("system:") || callbackData.startsWith("panel:");
+      const controlCallback = callbackData.startsWith("system:") || callbackData.startsWith("panel:") || callbackData.startsWith("srch:");
       if (state.state.bot_enabled === false && !controlCallback) {
         if (update.message?.chat?.type === "private") {
           const sender = String(update.message.from?.id || "");
