@@ -173,12 +173,12 @@ def api(method: str, payload: dict[str, Any]) -> dict[str, Any]:
         raise RuntimeError(f"Telegram network request failed: {method}: {type(exc).__name__}") from exc
 
 
-def send_user(user_id: str, text: str, reply_markup: dict[str, Any] | None = None) -> None:
+def send_user(user_id: str, text: str, reply_markup: dict[str, Any] | None = None) -> dict[str, Any]:
     payload: dict[str, Any] = {"chat_id": user_id, "text": text}
     # Keep the existing reply keyboard visible; only replace it when a new one is supplied.
     if reply_markup is not None:
         payload["reply_markup"] = reply_markup
-    api("sendMessage", payload)
+    return api("sendMessage", payload)
 
 
 def send_owner(state: dict[str, Any], text: str) -> None:
@@ -271,17 +271,26 @@ def send_preview(post: dict[str, Any], state: dict[str, Any]) -> None:
         raise RuntimeError("No owner/admin recipients configured.")
     if photo and len(publication) > 1024:
         raise RuntimeError("Publication preview caption exceeds Telegram's 1024-character photo caption limit.")
+    # Store every actionable preview message so a decision by any admin
+    # can remove the same review from all admins' private chats.
+    post["review_messages"] = []
     for recipient in recipients:
         send_user(recipient, review)
         if photo:
-            api("sendPhoto", {
+            sent = api("sendPhoto", {
                 "chat_id": recipient,
                 "photo": photo,
                 "caption": publication,
                 "reply_markup": markup,
             })
         else:
-            send_user(recipient, publication, markup)
+            sent = send_user(recipient, publication, markup)
+        message_id = sent.get("message_id") if isinstance(sent, dict) else None
+        if message_id is not None:
+            post["review_messages"].append({
+                "chat_id": str(recipient),
+                "message_id": int(message_id),
+            })
 
 
 
