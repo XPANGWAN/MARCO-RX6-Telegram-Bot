@@ -156,7 +156,7 @@ def api(method: str, payload: dict[str, Any]) -> dict[str, Any]:
             data = response.json()
         except ValueError as exc:
             # Never include the request URL: it contains the bot token.
-            detail = (response.text or "").strip().replace("\\n", " ")[:300]
+            detail = (response.text or "").strip().replace("\n", " ")[:300]
             raise RuntimeError(
                 f"Telegram API returned non-JSON response for {method} "
                 f"(HTTP {response.status_code}): {detail or 'empty response'}"
@@ -282,7 +282,9 @@ def load_state() -> dict[str, Any]:
     state.setdefault("audit_log", [])
     state.setdefault("edit_mode", {})
     state.setdefault("known_users", {})
-    if OWNER_ID:
+    # Keep the owner ID already stored in the repository. A stale or mistyped
+    # OWNER_TELEGRAM_ID secret must not silently lock the real owner out.
+    if not str(state.get("owner_id") or "").strip() and OWNER_ID:
         state["owner_id"] = OWNER_ID
     return state
 
@@ -347,16 +349,28 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
     # /start is intentionally available to everyone; it registers their username.
     if command == "/start":
         send_user(user_id,
-            "مرحباً بك في MARCO RX6 Publisher!\\n\\n"
+            "مرحباً بك في MARCO RX6 Publisher!\n\n"
             "تم تسجيل حسابك بنجاح. إذا أراد مالك البوت تعيينك مشرفاً، "
-            "يمكنه إضافتك باستخدام @username الخاص بك.\\n"
+            "يمكنه إضافتك باستخدام @username الخاص بك.\n"
             "لن تحصل على صلاحيات الإدارة إلا بعد إضافتك من المالك."
         )
         return
-    if user_id not in admin_ids(state):
+    if command in ("/admin", "/adminhelp", "/help"):
+        send_user(
+            user_id,
+            "MARCO RX6 Publisher\n"
+            "الأوامر المتاحة:\n"
+            "/adminhelp — عرض المساعدة\n"
+            "/admins — قائمة المشرفين (للمالك)\n"
+            "/addadmin @username أو ID — إضافة مشرف (للمالك)\n"
+            "/removeadmin @username أو ID — حذف مشرف (للمالك)\n"
+            "/cancel — إلغاء التعديل\n"
+            "ملاحظة: أوامر الإدارة متاحة للمالك والمشرفين المصرح لهم فقط."
+        )
         return
-    if command in ("/adminhelp", "/help"):
-        send_user(user_id, "MARCO RX6 Publisher\\n/adminhelp — المساعدة\\n/admins — قائمة المشرفين (المالك)\\n/addadmin @username أو ID — إضافة مشرف (المالك)\\n/removeadmin @username أو ID — حذف مشرف (المالك)\\n/cancel — إلغاء التعديل")
+    if user_id not in admin_ids(state):
+        if command.startswith("/"):
+            send_user(user_id, "⛔ هذا الأمر يتطلب صلاحية المالك أو مشرف معتمد.")
         return
     if command == "/admins":
         if user_id != str(state.get("owner_id") or OWNER_ID):
@@ -364,7 +378,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
             return
         members = admin_ids(state)
         lines = [f"👑 OWNER · {members[0]}"] + [f"🛡 ADMIN · {member}" for member in members[1:]]
-        send_user(user_id, "إدارة المشرفين\\n" + "\\n".join(lines))
+        send_user(user_id, "إدارة المشرفين\n" + "\n".join(lines))
         return
     if command in ("/addadmin", "/removeadmin"):
         if user_id != str(state.get("owner_id") or OWNER_ID):
