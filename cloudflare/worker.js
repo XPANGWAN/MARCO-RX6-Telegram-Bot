@@ -739,6 +739,10 @@ async function showSearchCard(env, chatId, session, index, messageId=null) {
       } catch {}
     }
     try {
+      await telegram(env,"editMessageCaption",{chat_id:chatId,message_id:messageId,caption,reply_markup});
+      return;
+    } catch {}
+    try {
       await telegram(env,"editMessageText",{chat_id:chatId,message_id:messageId,text:caption,reply_markup,disable_web_page_preview:false});
       return;
     } catch {}
