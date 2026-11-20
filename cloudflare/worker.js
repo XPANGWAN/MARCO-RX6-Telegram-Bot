@@ -790,7 +790,9 @@ async function receiveUpdate(request, env) {
   if (update.message || update.callback_query) {
     try {
       const state = await readReviewState(env);
-      if (state.state.bot_enabled === false) {
+      const callbackData = String(update.callback_query?.data || "");
+      const controlCallback = callbackData.startsWith("system:") || callbackData.startsWith("panel:");
+      if (state.state.bot_enabled === false && !controlCallback) {
         if (update.message?.chat?.type === "private") {
           const sender = String(update.message.from?.id || "");
           if (sender && sender !== String(state.state.owner_id || "")) {
