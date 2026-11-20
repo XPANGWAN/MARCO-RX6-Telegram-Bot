@@ -100,6 +100,40 @@ class AdminManagementTests(unittest.TestCase):
             handle_message(update, self.state)
         self.assertTrue(any("/addadmin" in call.args[1] for call in send.call_args_list))
 
+    def test_edit_changes_only_the_selected_post(self):
+        first = {"key": "first", "title": "Old title", "status": "pending"}
+        second = {"key": "second", "title": "Untouched title", "status": "pending"}
+        self.state["pending"] = {"first": first, "second": second}
+        self.state["edit_mode"] = {
+            "123456789": {"key": "first", "mode": "field", "field": "title"}
+        }
+        update = {"message": {
+            "chat": {"type": "private"},
+            "from": {"id": 123456789},
+            "text": "Updated title",
+        }}
+        with patch("src.marco_bot.send_user"), patch("src.marco_bot.api"):
+            handle_message(update, self.state)
+        self.assertEqual(self.state["pending"]["first"]["title"], "Updated title")
+        self.assertEqual(self.state["pending"]["second"]["title"], "Untouched title")
+        self.assertNotIn("123456789", self.state["edit_mode"])
+
+    def test_image_edit_changes_only_the_selected_post(self):
+        self.state["pending"] = {
+            "first": {"key": "first", "image_file_id": "old-first", "status": "pending"},
+            "second": {"key": "second", "image_file_id": "keep-second", "status": "pending"},
+        }
+        self.state["edit_mode"] = {"123456789": {"key": "first", "mode": "image"}}
+        update = {"message": {
+            "chat": {"type": "private"},
+            "from": {"id": 123456789},
+            "photo": [{"file_id": "new-first"}],
+        }}
+        with patch("src.marco_bot.send_user"), patch("src.marco_bot.api"):
+            handle_message(update, self.state)
+        self.assertEqual(self.state["pending"]["first"]["image_file_id"], "new-first")
+        self.assertEqual(self.state["pending"]["second"]["image_file_id"], "keep-second")
+
     def test_unknown_commands_receive_permission_feedback(self):
         update = {"message": {
             "chat": {"type": "private"},
