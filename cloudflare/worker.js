@@ -700,6 +700,23 @@ async function processReviewCallback(env, query) {
   }
 }
 
+function commandMenuKeyboard(isAdmin, isOwner) {
+  const rows = [
+    [{ text: "🏠 الرئيسية", callback_data: "cmdmenu:home" }, { text: "❓ المساعدة", callback_data: "cmdmenu:help" }],
+    [{ text: "🌐 البحث في المواقع", callback_data: "cmdmenu:websearch" }],
+    ...(isAdmin ? [
+      [{ text: "🔎 البحث في منشورات البوت", callback_data: "cmdmenu:find" }],
+      [{ text: "⚙️ مركز الإدارة", callback_data: "cmdmenu:admin" }],
+    ] : []),
+    ...(isOwner ? [
+      [{ text: "👥 قائمة المشرفين", callback_data: "cmdmenu:admins" }],
+      [{ text: "➕ إضافة مشرف", callback_data: "cmdmenu:addadmin" }, { text: "➖ حذف مشرف", callback_data: "cmdmenu:removeadmin" }],
+    ] : []),
+    [{ text: "🙈 إخفاء لوحة الأزرار", callback_data: "cmdmenu:hide" }, { text: "👁 إظهار لوحة الأزرار", callback_data: "cmdmenu:show" }],
+  ];
+  return { inline_keyboard: rows };
+}
+
 function mainReplyKeyboard(isAdmin, isOwner) {
   const keyboard = [];
   if (isAdmin) {
@@ -711,6 +728,7 @@ function mainReplyKeyboard(isAdmin, isOwner) {
     keyboard.push([{ text: "🔎 بحث في المواقع" }]);
   }
   if (isAdmin) keyboard.push([{ text: "🌐 بحث في المواقع" }]);
+  keyboard.push([{ text: "📋 جميع الأوامر" }]);
   return { keyboard, resize_keyboard: true, is_persistent: true, one_time_keyboard: false, input_field_placeholder: "اختر أمراً من القائمة…" };
 }
 
@@ -851,6 +869,52 @@ async function showSearchCard(env, chatId, session, index, messageId=null) {
   }
   await telegram(env,"sendMessage",{chat_id:chatId,text:caption,reply_markup,disable_web_page_preview:false});
 }
+async function processCommandMenuCallback(env, query) {
+  const data = String(query.data || "");
+  if (!data.startsWith("cmdmenu:")) return false;
+  const chatId = query.message?.chat?.id;
+  const userId = String(query.from?.id || "");
+  if (!chatId || query.message?.chat?.type !== "private" || String(chatId) !== userId) return true;
+  const current = await readReviewState(env);
+  const ownerId = String(current.state.owner_id || "");
+  const admins = Array.isArray(current.state.admins) ? current.state.admins.map(String) : [];
+  const isOwner = userId === ownerId;
+  const isAdmin = isOwner || admins.includes(userId);
+  const action = data.slice("cmdmenu:".length);
+  if (["admin", "find", "admins", "addadmin", "removeadmin"].includes(action) && !isAdmin) {
+    await ownerMessage(env, chatId, "⛔ هذا الأمر يتطلب صلاحية الإدارة.");
+    return true;
+  }
+  if (["admins", "addadmin", "removeadmin"].includes(action) && !isOwner) {
+    await ownerMessage(env, chatId, "⛔ هذا الأمر متاح للمالك فقط.");
+    return true;
+  }
+  if (action === "hide") {
+    await telegram(env, "sendMessage", { chat_id: chatId, text: "تم إخفاء لوحة الأزرار. استخدم «إظهار اللوحة» لإعادتها.", reply_markup: { remove_keyboard: true } });
+    return true;
+  }
+  if (action === "show") {
+    await telegram(env, "sendMessage", { chat_id: chatId, text: "تمت إعادة لوحة الأزرار.", reply_markup: mainReplyKeyboard(isAdmin, isOwner) });
+    return true;
+  }
+  const prompts = {
+    websearch: "أرسل اسم اللعبة للبحث، أو استخدم الصيغة:\nابحث في https://example.com عن اسم اللعبة",
+    find: "أرسل: بحث ثم اسم اللعبة. مثال: بحث God of War",
+    addadmin: "لإضافة مشرف، أرسل: إضافة مشرف @username أو إضافة مشرف ثم المعرّف الرقمي. يجب أن يفتح المستخدم البوت ويرسل «ابدأ» أولاً.",
+    removeadmin: "لحذف مشرف، أرسل: حذف مشرف @username أو حذف مشرف ثم المعرّف الرقمي.",
+  };
+  if (prompts[action]) {
+    await ownerMessage(env, chatId, prompts[action]);
+    return true;
+  }
+  const commands = { home: "/start", help: "/adminhelp", admin: "/admin", admins: "/admins" };
+  if (commands[action]) {
+    await processFastCommand(env, { chat: query.message.chat, from: query.from, text: commands[action] });
+    return true;
+  }
+  return true;
+}
+
 async function processSearchCallback(env, query) {
   const [prefix,id,indexText]=String(query.data||"").split(":");
   if(prefix!=="srch"||!id||!/^\d+$/.test(indexText||"")) return false;
@@ -1196,6 +1260,7 @@ async function receiveUpdate(request, env) {
       // Continue processing even if Telegram's transient callback acknowledgement fails.
     }
     try {
+      if (await processCommandMenuCallback(env, update.callback_query)) return json({ ok: true, processed: "command_menu_callback" });
       if (await processSearchCallback(env, update.callback_query)) return json({ ok: true, processed: "search_callback" });
       await processReviewCallback(env, update.callback_query);
     } catch (error) {
