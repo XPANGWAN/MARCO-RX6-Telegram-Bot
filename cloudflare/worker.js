@@ -169,7 +169,10 @@ async function receiveUpdate(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (request.method === "GET" && url.pathname === "/setup-page") {\n      return setupPage();\n    }\n    if (request.method === "GET" && url.pathname === "/") {
+    if (request.method === "GET" && url.pathname === "/setup-page") {
+      return setupPage();
+    }
+    if (request.method === "GET" && url.pathname === "/") {
       return json({ service: "MARCO RX6 Telegram Webhook", status: "ready" });
     }
     if (request.method === "POST" && url.pathname === "/setup") {
