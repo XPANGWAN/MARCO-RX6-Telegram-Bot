@@ -18,6 +18,11 @@
       "status": "pending"
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "dbbd862b3448f57f",
+      "mode": "field"
+    }
+  },
   "initialized": true
 }
