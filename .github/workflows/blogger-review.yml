@@ -28,7 +28,12 @@ jobs:
           cache: pip
       - name: Install dependencies
         run: pip install -r requirements.txt
+      - name: Check bot operating state
+        id: bot_state
+        run: |
+          python -c "import json, pathlib; p=pathlib.Path('data/state.json'); s=json.loads(p.read_text()) if p.exists() else {}; print('enabled=' + str(s.get('bot_enabled', True)).lower())" >> "$GITHUB_OUTPUT"
       - name: Poll Blogger and Telegram
+        if: steps.bot_state.outputs.enabled == 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           OWNER_TELEGRAM_ID: ${{ secrets.OWNER_TELEGRAM_ID }}
@@ -39,6 +44,7 @@ jobs:
           TELEGRAM_CALLBACK_ANSWERED: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.callback_answered && '1' || '0' }}
         run: python -m src.marco_bot
       - name: Save review state
+        if: steps.bot_state.outputs.enabled == 'true'
         run: |
           if ! git diff --quiet -- data/state.json; then
             git config user.name "github-actions[bot]"
