@@ -720,7 +720,6 @@ async function processReviewCallback(env, query) {
 function commandMenuKeyboard(isAdmin, isOwner, botEnabled = true) {
   const rows = [
     [{ text: "🏠 الرئيسية", callback_data: "cmdmenu:home" }, { text: "❓ المساعدة", callback_data: "cmdmenu:help" }],
-    [{ text: "🌐 البحث في المواقع", callback_data: "cmdmenu:websearch" }],
     ...(isAdmin ? [
       [{ text: "🔎 البحث في منشورات البوت", callback_data: "cmdmenu:find" }],
       [{ text: "⚙️ مركز الإدارة", callback_data: "cmdmenu:admin" }],
@@ -743,9 +742,7 @@ function mainReplyKeyboard(isAdmin, isOwner) {
     keyboard.push([{ text: "❓ المساعدة" }]);
   } else {
     keyboard.push([{ text: "🏠 الرئيسية" }, { text: "❓ المساعدة" }]);
-    keyboard.push([{ text: "🔎 بحث في المواقع" }]);
   }
-  if (isAdmin) keyboard.push([{ text: "🌐 بحث في المواقع" }]);
   keyboard.push([{ text: "📋 جميع الأوامر" }]);
   return { keyboard, resize_keyboard: true, is_persistent: true, one_time_keyboard: false, input_field_placeholder: "اختر أمراً من القائمة…" };
 }
@@ -916,7 +913,6 @@ async function processCommandMenuCallback(env, query) {
     return true;
   }
   const prompts = {
-    websearch: "أرسل اسم اللعبة للبحث، أو استخدم الصيغة:\nابحث في https://example.com عن اسم اللعبة",
     find: "أرسل: بحث ثم اسم اللعبة. مثال: بحث God of War",
     addadmin: "لإضافة مشرف، أرسل: إضافة مشرف @username أو إضافة مشرف ثم المعرّف الرقمي. يجب أن يفتح المستخدم البوت ويرسل «ابدأ» أولاً.",
     removeadmin: "لحذف مشرف، أرسل: حذف مشرف @username أو حذف مشرف ثم المعرّف الرقمي.",
@@ -1040,15 +1036,6 @@ async function processFastCommand(env, message) {
     });
     return true;
   }
-  const directSiteSearch = parseSiteSearch(incoming);
-  if (directSiteSearch) {
-    await runSiteSearch(env, message.from?.id, directSiteSearch);
-    return true;
-  }
-  if (incoming === "🔎 بحث في المواقع" || incoming === "🌐 بحث في المواقع" || incoming === "بحث في المواقع") {
-    await ownerMessage(env, message.from?.id, "يمكنك البحث بطريقتين:\n1) ابحث عن God of War — بحث بالاسم في PSPKG.\n2) ابحث في https://example.com عن God of War — بحث داخل موقع تحدده أنت.");
-    return true;
-  }
   const arabicCommands = [
     ["إضافة مشرف", "/addadmin"], ["حذف مشرف", "/removeadmin"],
     ["قائمة المشرفين", "/admins"], ["المشرفون", "/admins"],
@@ -1061,15 +1048,6 @@ async function processFastCommand(env, message) {
   ];
   const arabicMatch = arabicCommands.find(([label]) => incoming === label || incoming.startsWith(label + " "));
   if (arabicMatch) incoming = arabicMatch[1] + incoming.slice(arabicMatch[0].length);
-  const siteSearch = parseSiteSearch(incoming);
-  if (siteSearch) {
-    await runSiteSearch(env, message.from?.id, siteSearch);
-    return true;
-  }
-  if (incoming === "🔎 بحث في المواقع" || incoming === "بحث في المواقع") {
-    await ownerMessage(env, message.from?.id, "أرسل طلبك بهذا الشكل:\nابحث في https://example.com عن اسم اللعبة\n\nسيبحث البوت داخل الموقع المحدد فقط، دون Google.");
-    return true;
-  }
   const userId = String(message.from?.id || "");
   if (["إخفاء اللوحة", "اخفاء اللوحة"].includes(incoming)) {
     if (!userId) return true;
@@ -1293,7 +1271,6 @@ async function receiveUpdate(request, env) {
     }
     try {
       if (await processCommandMenuCallback(env, update.callback_query)) return json({ ok: true, processed: "command_menu_callback" });
-      if (await processSearchCallback(env, update.callback_query)) return json({ ok: true, processed: "search_callback" });
       await processReviewCallback(env, update.callback_query);
     } catch (error) {
       const chatId = update.callback_query.message?.chat?.id;
