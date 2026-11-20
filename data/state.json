@@ -36,6 +36,11 @@
       "status": "pending"
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "13835ae52f4fc689",
+      "mode": "image"
+    }
+  },
   "initialized": true
 }
