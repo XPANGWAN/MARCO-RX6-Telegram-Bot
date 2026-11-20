@@ -765,7 +765,7 @@ async function processFastCommand(env, message) {
     await runSiteSearch(env, message.from?.id, directSiteSearch);
     return true;
   }
-  if (incoming === "🔎 بحث في المواقع" || incoming === "بحث في المواقع") {
+  if (incoming === "🔎 بحث في المواقع" || incoming === "🌐 بحث في المواقع" || incoming === "بحث في المواقع") {
     await ownerMessage(env, message.from?.id, "أرسل طلبك بهذا الشكل:\nابحث في https://example.com عن اسم اللعبة\n\nسيبحث البوت داخل الموقع المحدد فقط، دون Google.");
     return true;
   }
