@@ -613,6 +613,148 @@ function mainReplyKeyboard(isAdmin, isOwner) {
   return { keyboard, resize_keyboard: true, is_persistent: true, one_time_keyboard: false, input_field_placeholder: "اختر أمراً من القائمة…" };
 }
 
+
+function decodeHtml(value) {
+  return String(value || "").replace(/&amp;/gi, "&").replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
+}
+function stripHtml(value) {
+  return decodeHtml(String(value || "").replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " "))
+    .replace(/\s+/g, " ").trim();
+}
+function safePublicUrl(raw, base) {
+  try {
+    const url = new URL(raw, base), host = url.hostname.toLowerCase();
+    if (!["http:", "https:"].includes(url.protocol) || !host ||
+        host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
+        host.endsWith(".internal") || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) ||
+        ![80, 443].includes(Number(url.port || (url.protocol === "https:" ? 443 : 80)))) return null;
+    url.username = ""; url.password = ""; url.hash = "";
+    return url;
+  } catch { return null; }
+}
+async function fetchSearchPage(rawUrl, allowedHost) {
+  let url = safePublicUrl(rawUrl);
+  if (!url) return null;
+  for (let hop = 0; hop < 4; hop += 1) {
+    if (url.hostname !== allowedHost && !url.hostname.endsWith("." + allowedHost)) return null;
+    let response;
+    try {
+      response = await fetch(url.toString(), {
+        headers: { "user-agent": "Mozilla/5.0 (compatible; MARCO-RX6-Search/1.0)", "accept": "text/html,application/xhtml+xml" },
+        redirect: "manual", signal: AbortSignal.timeout(9000),
+      });
+    } catch { return null; }
+    if ([301,302,303,307,308].includes(response.status)) {
+      const location = response.headers.get("location");
+      if (!location) return null;
+      url = safePublicUrl(location, url);
+      if (!url) return null;
+      continue;
+    }
+    if (!response.ok || !/text\/html|application\/xhtml\+xml/i.test(response.headers.get("content-type") || "")) return null;
+    if (Number(response.headers.get("content-length") || 0) > 1800000) return null;
+    return { html: (await response.text()).slice(0, 1800000), url: url.toString() };
+  }
+  return null;
+}
+function extractSiteResults(html, pageUrl, allowedHost) {
+  const results = [], seen = new Set();
+  const anchorPattern = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
+  let match;
+  while ((match = anchorPattern.exec(html)) && results.length < 12) {
+    const hrefMatch = match[1].match(/\bhref\s*=\s*["']([^"']+)["']/i);
+    if (!hrefMatch) continue;
+    const target = safePublicUrl(hrefMatch[1], pageUrl);
+    if (!target || (target.hostname !== allowedHost && !target.hostname.endsWith("." + allowedHost)) ||
+        target.pathname === "/" || seen.has(target.toString())) continue;
+    const inner = match[2], title = stripHtml(inner).slice(0, 180);
+    const imageMatch = inner.match(/<img\b[^>]*(?:src|data-src)\s*=\s*["']([^"']+)["'][^>]*>/i);
+    const image = imageMatch ? safePublicUrl(imageMatch[1], pageUrl)?.toString() : null;
+    if (!title && !image) continue;
+    seen.add(target.toString());
+    results.push({ title: title || "صورة أو صفحة من الموقع", url: target.toString(), image });
+  }
+  const metaImage = html.match(/<meta\b[^>]*(?:property|name)\s*=\s*["'](?:og:image|twitter:image)["'][^>]*content\s*=\s*["']([^"']+)["'][^>]*>/i)
+    || html.match(/<meta\b[^>]*content\s*=\s*["']([^"']+)["'][^>]*(?:property|name)\s*=\s*["'](?:og:image|twitter:image)["'][^>]*>/i);
+  return { results, pageImage: metaImage ? safePublicUrl(metaImage[1], pageUrl)?.toString() : null };
+}
+function parseSiteSearch(text) {
+  const value = String(text || "").trim();
+  let match = value.match(/^(?:\/site_search|بحث في المواقع|ابحث في المواقع)\s+(\S+)\s*(?:\|\s*|\s+عن\s+)(.+)$/i);
+  if (match) return { site: match[1], query: match[2].trim() };
+  match = value.match(/^(?:ابحث|بحث)\s+في\s+(https?:\/\/\S+)\s+عن\s+(.+)$/i);
+  if (match) return { site: match[1], query: match[2].trim() };
+  match = value.match(/^(?:ابحث|بحث)\s+عن\s+(.+?)\s+في\s+(https?:\/\/\S+)$/i);
+  if (match) return { site: match[2], query: match[1].trim() };
+  return null;
+}
+async function runSiteSearch(env, chatId, request) {
+  const base = safePublicUrl(request.site);
+  if (!base) {
+    await ownerMessage(env, chatId, "⚠️ رابط الموقع غير صالح. أرسل رابط موقع عام يبدأ بـ https:// أو http://");
+    return;
+  }
+  const query = request.query.slice(0, 120).trim();
+  if (!query) { await ownerMessage(env, chatId, "اكتب اسم اللعبة بعد رابط الموقع."); return; }
+  const host = base.hostname.toLowerCase(), encoded = encodeURIComponent(query);
+  const candidates = [
+    new URL("/?s=" + encoded, base.origin).toString(),
+    new URL("/?q=" + encoded, base.origin).toString(),
+    new URL("/search?q=" + encoded, base.origin).toString(),
+    new URL("/search?query=" + encoded, base.origin).toString(),
+    new URL("/search/" + encoded, base.origin).toString(),
+  ];
+  await ownerMessage(env, chatId, "🔎 أبحث عن «" + query + "» داخل " + host + " فقط…");
+  const found = []; let fallbackImage = null;
+  for (const candidate of [...new Set(candidates)]) {
+    const page = await fetchSearchPage(candidate, host);
+    if (!page) continue;
+    const extracted = extractSiteResults(page.html, page.url, host);
+    if (!fallbackImage) fallbackImage = extracted.pageImage;
+    for (const item of extracted.results) if (!found.some((existing) => existing.url === item.url)) found.push(item);
+    if (found.length >= 5) break;
+  }
+  if (!found.length) {
+    await ownerMessage(env, chatId, "لم أتمكن من استخراج نتائج من " + host +
+      ". قد لا يوفر الموقع بحثاً عاماً أو قد يمنع الوصول الآلي. جرّب موقعاً آخر.");
+    return;
+  }
+  await ownerMessage(env, chatId, "📚 نتائج البحث في " + host + " عن «" + query + "»\nعُثر على " +
+    Math.min(found.length, 5) + " نتيجة. الروابط من الموقع نفسه وليست تأكيداً بأن كل رابط تحميل يعمل.");
+  for (const [index, item] of found.slice(0, 5).entries()) {
+    let message = "🎮 النتيجة " + (index + 1) + "\n" + item.title +
+      "\n\n🌐 المصدر: " + host + "\n🔗 صفحة النتيجة:\n" + item.url;
+    if (item.image) message += "\n🖼 صورة:\n" + item.image;
+    const downloadLinks = [], page = await fetchSearchPage(item.url, host);
+    if (page) {
+      for (const link of page.html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+        const href = link[1].match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1];
+        if (!href) continue;
+        const target = safePublicUrl(href, page.url);
+        if (!target) continue;
+        const label = stripHtml(link[2]).slice(0, 90);
+        if (/\b(download|تحميل|تنزيل|direct|mediafire|mega|drive|gofile|1fichier)\b/i.test(label + " " + target.pathname) ||
+            /\.(zip|7z|rar|iso|pkg|apk|exe)(?:$|\?)/i.test(target.pathname + target.search)) {
+          if (!downloadLinks.includes(target.toString())) downloadLinks.push(target.toString());
+        }
+        if (downloadLinks.length >= 3) break;
+      }
+    }
+    if (downloadLinks.length) message += "\n\n⬇️ روابط تحميل عُثر عليها في الصفحة:\n" +
+      downloadLinks.map((link, i) => (i + 1) + ". " + link).join("\n");
+    await ownerMessage(env, chatId, message.slice(0, 3900));
+    const photo = item.image || (!index ? fallbackImage : null);
+    if (photo) {
+      try { await telegram(env, "sendPhoto", { chat_id: chatId, photo, caption: "🖼 صورة مرتبطة بنتيجة " + (index + 1) + " من " + host }); }
+      catch { await ownerMessage(env, chatId, "تعذر عرض الصورة تلقائياً، هذا رابطها:\n" + photo); }
+    }
+  }
+}
+
 async function processFastCommand(env, message) {
   if (message.chat?.type !== "private") return false;
   let incoming = String(message.text || "").trim();
@@ -628,7 +770,16 @@ async function processFastCommand(env, message) {
   ];
   const arabicMatch = arabicCommands.find(([label]) => incoming === label || incoming.startsWith(label + " "));
   if (arabicMatch) incoming = arabicMatch[1] + incoming.slice(arabicMatch[0].length);
-  const command = incoming.split(/\s+/, 1)[0].toLowerCase().split("@", 1)[0];
+  const siteSearch = parseSiteSearch(incoming);
+  if (siteSearch) {
+    await runSiteSearch(env, message.from?.id, siteSearch);
+    return true;
+  }
+  if (incoming === "🔎 بحث في المواقع" || incoming === "بحث في المواقع") {
+    await ownerMessage(env, message.from?.id, "أرسل طلبك بهذا الشكل:\nابحث في https://example.com عن اسم اللعبة\n\nسيبحث البوت داخل الموقع المحدد فقط، دون Google.");
+    return true;
+  }
+  const command = incoming.split(/\\s+/, 1)[0].toLowerCase().split("@", 1)[0];
   if (!command.startsWith("/")) return false;
   const user = message.from || {};
   const userId = String(user.id || "");
