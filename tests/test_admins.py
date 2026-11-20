@@ -80,7 +80,8 @@ class AdminManagementTests(unittest.TestCase):
         with patch("src.marco_bot.send_user") as send:
             handle_message({"message": {"chat": {"type": "private"}, "from": {"id": 123456789}, "text": "/addadmin @unknownuser"}}, self.state)
         self.assertEqual(self.state["admins"], [])
-        self.assertTrue(any("يرسل /start أولاً" in call.args[1] for call in send.call_args_list))
+        messages = [call.args[1] for call in send.call_args_list]
+        self.assertTrue(any("/start" in message and "أولاً" in message and "تسجيله" in message for message in messages))
 
     def test_username_change_removes_stale_alias(self):
         self.state["known_users"] = {"oldname": {"id": "444444444", "username": "oldname"}}
