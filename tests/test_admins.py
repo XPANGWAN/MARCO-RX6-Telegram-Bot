@@ -1,4 +1,7 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from src.marco_bot import admin_ids, audit, handle_message
@@ -65,6 +68,36 @@ class AdminManagementTests(unittest.TestCase):
             handle_message(update, self.state)
         self.assertNotIn("oldname", self.state["known_users"])
         self.assertEqual(self.state["known_users"]["newname"]["id"], "444444444")
+
+    def test_adminhelp_responds_even_before_admin_authorization(self):
+        update = {"message": {
+            "chat": {"type": "private"},
+            "from": {"id": 555555555},
+            "text": "/adminhelp",
+        }}
+        with patch("src.marco_bot.send_user") as send:
+            handle_message(update, self.state)
+        self.assertTrue(any("/addadmin" in call.args[1] for call in send.call_args_list))
+
+    def test_unknown_commands_receive_permission_feedback(self):
+        update = {"message": {
+            "chat": {"type": "private"},
+            "from": {"id": 555555555},
+            "text": "/admins",
+        }}
+        with patch("src.marco_bot.send_user") as send:
+            handle_message(update, self.state)
+        send.assert_called_once()
+        self.assertIn("يتطلب صلاحية", send.call_args.args[1])
+
+    def test_saved_owner_id_is_not_overwritten_by_environment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "state.json"
+            path.write_text(json.dumps({"owner_id": "123456789", "admins": []}), encoding="utf-8")
+            with patch("src.marco_bot.STATE_PATH", path), patch("src.marco_bot.OWNER_ID", "999999999"):
+                from src.marco_bot import load_state
+                loaded = load_state()
+        self.assertEqual(loaded["owner_id"], "123456789")
 
     def test_audit_log_is_bounded(self):
         for index in range(105):
