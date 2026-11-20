@@ -444,6 +444,11 @@
       "actor": "1399796450",
       "action": "bot_restarted",
       "target": "system"
+    },
+    {
+      "actor": "1399796450",
+      "action": "bot_restarted",
+      "target": "system"
     }
   ],
   "known_users": {
