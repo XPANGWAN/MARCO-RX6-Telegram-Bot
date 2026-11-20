@@ -424,7 +424,13 @@
   "edit_mode": {},
   "initialized": true,
   "admins": [],
-  "audit_log": [],
+  "audit_log": [
+    {
+      "actor": "1399796450",
+      "action": "bot_restarted",
+      "target": "system"
+    }
+  ],
   "known_users": {
     "xpangwan": {
       "id": "1399796450",
