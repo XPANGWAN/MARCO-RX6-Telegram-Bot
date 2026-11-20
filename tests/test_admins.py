@@ -226,6 +226,14 @@ class AdminManagementTests(unittest.TestCase):
             self.assertNotIn("is_persistent", markup)
             self.assertTrue(markup["resize_keyboard"])
 
+    def test_send_user_removes_keyboard_unless_explicitly_shown(self):
+        from src.marco_bot import send_user
+        with patch("src.marco_bot.api") as api_call:
+            send_user("123", "Done")
+            self.assertEqual(api_call.call_args.args[1]["reply_markup"], {"remove_keyboard": True})
+            send_user("123", "Start", {"keyboard": [[{"text": "ابدأ"}]]})
+            self.assertEqual(api_call.call_args.args[1]["reply_markup"], {"keyboard": [[{"text": "ابدأ"}]]})
+
 
 if __name__ == "__main__":
     unittest.main()
