@@ -70,3 +70,24 @@ Tests cover Blogger HTML field extraction (including values inside `strong` tags
 - Blogger labels must identify PS3, PS4, or PS5 for automatic routing; an unknown platform must be corrected during review.
 - The bot needs administrator posting rights in all three target channels.
 - GitHub Actions scheduling is best-effort and may be delayed.
+
+
+## Cloudflare Telegram webhook (instant button delivery)
+
+The Telegram webhook receiver lives in `cloudflare/worker.js`. It acknowledges button callbacks immediately, then forwards the full Telegram update to this repository through GitHub's `repository_dispatch` event. The existing Python bot remains responsible for owner checks, edit/reject/approve logic, channel publishing, and persistent review state in `data/state.json`.
+
+### Cloudflare Worker setup
+
+1. In Cloudflare, create a Worker from this repository and set the project root to the repository root. The repository's `wrangler.toml` points to `cloudflare/worker.js`.
+2. Add these Worker secrets in **Settings → Variables and Secrets** (all as secrets):
+   - `TELEGRAM_BOT_TOKEN`: the same bot token already stored in GitHub Actions.
+   - `TELEGRAM_WEBHOOK_SECRET`: a new random string containing only letters, numbers, underscores, and hyphens (1–256 characters).
+   - `SETUP_SECRET`: a different, strong random string used only to protect webhook registration.
+   - `GITHUB_TOKEN`: a fine-grained GitHub Personal Access Token restricted to this repository, with **Contents: Read and write** permission. It is used only to call the repository dispatch endpoint.
+3. Deploy the Worker and copy its `workers.dev` URL.
+4. Register the webhook by sending an HTTP POST to `<WORKER_URL>/setup` with header `x-setup-secret: <SETUP_SECRET>`. The Worker calls Telegram's `setWebhook`; do not enable Telegram polling at the same time.
+5. Confirm the Worker root URL returns a small JSON status response. Then test a safe button such as **Edit** or **Reject** before trying **Approve**.
+
+The scheduled GitHub Actions workflow continues checking Blogger every five minutes, but no longer calls Telegram `getUpdates`. Telegram updates arrive through the Worker and trigger the same workflow via `repository_dispatch`. GitHub Actions can take several seconds to start, so this is not guaranteed to be instantaneous end-to-end.
+
+Never commit Worker secrets or paste them into chat. Do not disable the existing GitHub Actions secrets; the Python publisher still needs them.
