@@ -299,7 +299,7 @@ def handle_callback(update: dict[str, Any], state: dict[str, Any], callback_answ
         state["edit_mode"][user_id] = {"key": key, "mode": "field"}
         send_user(user_id, "أرسل التعديل بصيغة: الحقل=القيمة\nالحقول: الاسم، النسخة، الصيغة، المنصة، الحجم، كلمة السر، اللغة، الحقوق.\nللإلغاء أرسل /cancel")
     elif action == "image":
-        state["edit_mode"][OWNER_ID] = {"key": key, "mode": "image"}
+        state["edit_mode"][user_id] = {"key": key, "mode": "image"}
         send_user(user_id, "أرسل صورة الغلاف الجديدة كصورة في هذه المحادثة. للإلغاء أرسل /cancel")
 
 
