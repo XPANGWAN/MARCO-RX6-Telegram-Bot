@@ -250,8 +250,51 @@ async function processReviewCallback(env, query) {
     return;
   }
   const [action, key, selectedField] = String(query.data || "").split(":", 3);
-  if (!key || !["approve", "reject", "edit", "image", "setfield"].includes(action)) {
+  if (!key || !["approve", "reject", "edit", "image", "setfield", "channel", "setchannel"].includes(action)) {
     await ownerMessage(env, chatId, "زر غير معروف.");
+    return;
+  }
+
+  if (action === "channel") {
+    const post = access.state.pending?.[key];
+    if (!post || post.status !== "pending") {
+      await ownerMessage(env, chatId, "هذا المنشور غير متاح لتغيير القناة.");
+      return;
+    }
+    await telegram(env, "editMessageReplyMarkup", {
+      chat_id: chatId,
+      message_id: query.message.message_id,
+      reply_markup: { inline_keyboard: [
+        [{ text: "🎮 PlayStation 3", callback_data: `setchannel:${key}:PS3` }],
+        [{ text: "🎮 PlayStation 4", callback_data: `setchannel:${key}:PS4` }],
+        [{ text: "🎮 PlayStation 5", callback_data: `setchannel:${key}:PS5` }],
+      ] },
+    });
+    return;
+  }
+
+  if (action === "setchannel") {
+    if (!["PS3", "PS4", "PS5"].includes(selectedField)) {
+      await ownerMessage(env, chatId, "القناة المختارة غير صالحة.");
+      return;
+    }
+    const result = await mutateReviewState(env, (state) => {
+      const post = state.pending?.[key];
+      if (!post || post.status !== "pending") {
+        return { changed: false, result: { kind: "missing" } };
+      }
+      post.selected_channel = selectedField;
+      appendAudit(state, senderId, "post_channel_changed", `${key}:${selectedField}`);
+      return { changed: true, result: { kind: "saved", title: post.title } };
+    });
+    await telegram(env, "editMessageReplyMarkup", {
+      chat_id: chatId,
+      message_id: query.message.message_id,
+      reply_markup: { inline_keyboard: [] },
+    });
+    await ownerMessage(env, chatId, result.kind === "saved"
+      ? `✅ تم تغيير وجهة هذا المنشور وحده إلى ${selectedField}. لم يتم النشر. وضع التطوير ما زال ينشر إلى ${TEST_CHANNEL_ID} فقط.`
+      : "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
     return;
   }
 
