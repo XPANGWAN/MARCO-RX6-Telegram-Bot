@@ -584,6 +584,7 @@ async function processReviewCallback(env, query) {
           String(saved?.chat_id) === String(item.chat_id) && Number(saved?.message_id) === item.message_id
         )) current.review_messages.push(item);
       }
+      current.review_messages = current.review_messages.slice(-40);
       return { changed: true, result: true };
     });
     if (!tracked) {
@@ -632,6 +633,10 @@ async function processReviewCallback(env, query) {
       appendAudit(state, senderId, "failed_post_requeued", key);
       return { changed: true, result: true };
     });
+    if (result) {
+      const refreshed = await readReviewState(env);
+      await refreshAdminQueueMessages(env, refreshed.state);
+    }
     await ownerMessage(env, chatId, result ? "تمت إعادة المنشور إلى قائمة المراجعة. راجعه ثم وافق عليه." : "لا يوجد منشور فاشل بهذا المعرف.");
     return;
   }
@@ -796,6 +801,8 @@ async function processReviewCallback(env, query) {
         return { changed: true, result: null };
       });
       await removeProcessedReviewMessages(env, claim.post, chatId, query.message?.message_id);
+      const refreshed = await readReviewState(env);
+      await refreshAdminQueueMessages(env, refreshed.state);
       await ownerMessage(env, chatId, `✅ تم النشر بنجاح في ${destination}: ${claim.post.title}`);
     } catch {
       await ownerMessage(env, chatId, "تم إرسال المنشور إلى القناة، لكن تعذر تحديث سجل الحالة. لا تضغط موافقة مرة أخرى؛ يلزم فحص السجل أولاً.");
