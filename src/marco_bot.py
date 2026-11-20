@@ -229,11 +229,12 @@ def save_state(state: dict[str, Any]) -> None:
     STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def handle_callback(update: dict[str, Any], state: dict[str, Any]) -> None:
+def handle_callback(update: dict[str, Any], state: dict[str, Any], callback_answered: bool = False) -> None:
     query = update["callback_query"]
     user_id = str(query.get("from", {}).get("id", ""))
     data = query.get("data", "")
-    api("answerCallbackQuery", {"callback_query_id": query["id"]})
+    if not callback_answered:
+        api("answerCallbackQuery", {"callback_query_id": query["id"]})
     if user_id != OWNER_ID:
         return
     action, _, key = data.partition(":")
@@ -334,16 +335,21 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
     send_owner(format_post(post), keyboard(post["key"], not missing_fields(post)))
 
 
+def process_update(update: dict[str, Any], state: dict[str, Any], callback_answered: bool = False) -> None:
+    """Process one Telegram webhook update delivered by the Cloudflare Worker."""
+    if "callback_query" in update:
+        handle_callback(update, state, callback_answered=callback_answered)
+    elif "message" in update:
+        handle_message(update, state)
+
+
 def poll_updates(state: dict[str, Any]) -> None:
     if not OWNER_ID:
         raise RuntimeError("Missing OWNER_TELEGRAM_ID secret")
     result = api("getUpdates", {"offset": int(state.get("offset", 0)), "timeout": 0, "allowed_updates": ["message", "callback_query"]})
     for update in result:
         state["offset"] = max(int(state.get("offset", 0)), int(update["update_id"]) + 1)
-        if "callback_query" in update:
-            handle_callback(update, state)
-        elif "message" in update:
-            handle_message(update, state)
+        process_update(update, state)
 
 
 def poll_blogger(state: dict[str, Any]) -> None:
@@ -375,7 +381,19 @@ def main() -> int:
         print("Configure TELEGRAM_BOT_TOKEN and OWNER_TELEGRAM_ID in GitHub Secrets.")
         return 2
     state = load_state()
-    poll_updates(state)
+    raw_update = os.getenv("TELEGRAM_UPDATE_JSON", "").strip()
+    if raw_update:
+        try:
+            update = json.loads(raw_update)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError("TELEGRAM_UPDATE_JSON is not valid JSON") from exc
+        process_update(
+            update,
+            state,
+            callback_answered=os.getenv("TELEGRAM_CALLBACK_ANSWERED", "") == "1",
+        )
+    elif os.getenv("SKIP_TELEGRAM_POLLING", "") != "1":
+        poll_updates(state)
     poll_blogger(state)
     save_state(state)
     return 0
