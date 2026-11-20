@@ -42,7 +42,17 @@
       "language": "En",
       "password": "Xpd",
       "rights": "Xpd",
-      "status": "published"
+      "status": "published",
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 476
+        },
+        {
+          "chat_id": 1399796450,
+          "message_id": 477
+        }
+      ]
     },
     "aee892c2afb657bd": {
       "key": "aee892c2afb657bd",
