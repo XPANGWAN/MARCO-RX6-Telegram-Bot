@@ -400,7 +400,7 @@
       "version": "PPSA23226",
       "format": "PKG",
       "language": "العربية",
-      "password": "pspkg.com",
+      "password": "PSPKG",
       "rights": "4GAMER",
       "status": "pending",
       "review_messages": [
@@ -416,13 +416,7 @@
       "image_file_id": "AgACAgQAAxkBAAICCGsAAbtD9dI7vS2NfaIzR3es8lkf0gAChBFrG_xRCVAxnVBqF72CHAEAAwIAA3kAAz0E"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "dd7e28539de9ecb0",
-      "mode": "field",
-      "field": "password"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -542,6 +536,11 @@
       "actor": "1399796450",
       "action": "field_edit_started",
       "target": "password"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
+      "target": "dd7e28539de9ecb0"
     }
   ],
   "known_users": {
