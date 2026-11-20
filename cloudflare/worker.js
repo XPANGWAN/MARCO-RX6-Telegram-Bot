@@ -927,7 +927,7 @@ async function processFastCommand(env, message) {
     await ownerMessage(env, message.from?.id, "أرسل طلبك بهذا الشكل:\nابحث في https://example.com عن اسم اللعبة\n\nسيبحث البوت داخل الموقع المحدد فقط، دون Google.");
     return true;
   }
-  const command = incoming.split(/\\s+/, 1)[0].toLowerCase().split("@", 1)[0];
+  const command = incoming.split(/\s+/, 1)[0].toLowerCase().split("@", 1)[0];
   if (!command.startsWith("/")) return false;
   const user = message.from || {};
   const userId = String(user.id || "");
