@@ -447,7 +447,14 @@ async function processFastCommand(env, message) {
     }
     if (command === "/admins") {
       if (userId !== ownerId) return { changed: false, result: { messages: ["⛔ هذا الأمر متاح للمالك فقط."] } };
-      const rows = admins.map((id, index) => `${index === 0 ? "👑 OWNER" : "🛡 ADMIN"} · ${id}`);
+      const knownUsers = Object.values(state.known_users || {});
+      const rows = admins.map((id, index) => {
+        const profile = knownUsers.find((item) => String(item?.id || "") === id) || {};
+        const username = String(profile.username || "").trim().replace(/^@/, "");
+        const displayName = [profile.first_name, profile.last_name].filter(Boolean).join(" ").trim();
+        const label = username ? `@${username}` : (displayName || `ID: ${id}`);
+        return `${index === 0 ? "👑 OWNER" : "🛡 ADMIN"} · ${label}`;
+      });
       return { changed: false, result: { messages: ["إدارة المشرفين\n" + rows.join("\n")] } };
     }
     if (command === "/cancel") {
