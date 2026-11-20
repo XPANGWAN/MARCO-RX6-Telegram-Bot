@@ -8,10 +8,10 @@ import feedparser
 from src.marco_bot import load_state, parse_entry, save_state, send_preview
 
 ARTICLE_URL = os.environ["TEST_ARTICLE_URL"].strip()
-FEED_URL = os.getenv(
-    "BLOGGER_FEED_URL",
-    "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=100",
-).strip()
+FEED_URL = (
+    os.getenv("BLOGGER_FEED_URL", "").strip()
+    or "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=100"
+)
 
 
 def clean_url(value: str) -> str:
