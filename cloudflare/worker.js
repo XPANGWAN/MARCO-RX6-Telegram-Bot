@@ -391,6 +391,112 @@ async function processReviewCallback(env, query) {
   }
 }
 
+async function processFastCommand(env, message) {
+  if (message.chat?.type !== "private") return false;
+  const incoming = String(message.text || "").trim();
+  const command = incoming.split(/\s+/, 1)[0].toLowerCase().split("@", 1)[0];
+  if (!command.startsWith("/")) return false;
+  const user = message.from || {};
+  const userId = String(user.id || "");
+  if (!userId) return true;
+
+  const helpText =
+    "MARCO RX6 Publisher\n" +
+    "الأوامر المتاحة:\n" +
+    "/adminhelp — عرض المساعدة\n" +
+    "/admins — قائمة المشرفين (للمالك)\n" +
+    "/addadmin @username أو ID — إضافة مشرف (للمالك)\n" +
+    "/removeadmin @username أو ID — حذف مشرف (للمالك)\n" +
+    "/cancel — إلغاء التعديل\n" +
+    "ملاحظة: أوامر الإدارة متاحة للمالك والمشرفين المصرح لهم فقط.";
+
+  if (["/admin", "/adminhelp", "/help"].includes(command)) {
+    await ownerMessage(env, userId, helpText);
+    return true;
+  }
+
+  const outcome = await mutateReviewState(env, (state) => {
+    state.admins = Array.isArray(state.admins) ? state.admins.map(String) : [];
+    state.edit_mode = state.edit_mode || {};
+    state.audit_log = Array.isArray(state.audit_log) ? state.audit_log : [];
+    state.known_users = state.known_users || {};
+    const username = String(user.username || "").trim().replace(/^@/, "").toLowerCase();
+    if (username) {
+      for (const [key, value] of Object.entries(state.known_users)) {
+        if (String(value?.id || "") === userId && key !== username) delete state.known_users[key];
+      }
+      state.known_users[username] = {
+        id: userId, username,
+        first_name: String(user.first_name || ""),
+        last_name: String(user.last_name || ""),
+      };
+    }
+
+    const ownerId = String(state.owner_id || "");
+    const admins = [...new Set([...(ownerId ? [ownerId] : []), ...state.admins])];
+    if (command === "/start") {
+      return { changed: true, result: { messages: [
+        "مرحباً بك في MARCO RX6 Publisher!\n\n" +
+        "تم تسجيل حسابك بنجاح. إذا أراد مالك البوت تعيينك مشرفاً، " +
+        "يمكنه إضافتك باستخدام @username الخاص بك.\n" +
+        "لن تحصل على صلاحيات الإدارة إلا بعد إضافتك من المالك."
+      ] } };
+    }
+    if (!admins.includes(userId)) {
+      return { changed: false, result: { messages: ["⛔ هذا الأمر يتطلب صلاحية المالك أو مشرف معتمد."] } };
+    }
+    if (command === "/admins") {
+      if (userId !== ownerId) return { changed: false, result: { messages: ["⛔ هذا الأمر متاح للمالك فقط."] } };
+      const rows = admins.map((id, index) => `${index === 0 ? "👑 OWNER" : "🛡 ADMIN"} · ${id}`);
+      return { changed: false, result: { messages: ["إدارة المشرفين\n" + rows.join("\n")] } };
+    }
+    if (command === "/cancel") {
+      const existed = Boolean(state.edit_mode[userId]);
+      delete state.edit_mode[userId];
+      return { changed: existed, result: { messages: [existed ? "تم إلغاء التعديل." : "لا يوجد تعديل نشط لإلغائه."] } };
+    }
+    if (command === "/addadmin" || command === "/removeadmin") {
+      if (userId !== ownerId) return { changed: false, result: { messages: ["⛔ إدارة المشرفين متاحة للمالك فقط."] } };
+      const targetInput = incoming.split(/\s+/, 2)[1] || "";
+      let target = /^\d{5,15}$/.test(targetInput) ? targetInput : "";
+      const normalized = targetInput.replace(/^@/, "").toLowerCase();
+      if (!target && /^[a-z0-9_]{5,32}$/.test(normalized)) {
+        const known = state.known_users[normalized];
+        if (known && /^\d+$/.test(String(known.id || ""))) target = String(known.id);
+      }
+      if (!target) return { changed: false, result: { messages: [
+        targetInput.startsWith("@")
+          ? "لم أجد هذا الـ Username. يجب أن يفتح الشخص البوت ويرسل /start أولاً، ثم أعد المحاولة. ويمكنك استخدام Telegram ID مباشرة."
+          : "أرسل @username مسجلاً عبر /start أو Telegram ID رقمياً صحيحاً. مثال: /addadmin @username"
+      ] } };
+      if (target === ownerId) return { changed: false, result: { messages: ["المالك يمتلك جميع الصلاحيات بالفعل."] } };
+      if (command === "/addadmin") {
+        if (state.admins.includes(target)) return { changed: false, result: { messages: ["هذا المستخدم مشرف بالفعل."] } };
+        state.admins.push(target);
+        appendAudit(state, userId, "admin_added", target);
+        const profile = Object.values(state.known_users).find((item) => String(item.id) === target);
+        const label = profile?.username ? "@" + profile.username : target;
+        return { changed: true, result: { messages: [
+          `✅ تمت إضافة المشرف ${label} (ID: ${target}).`,
+          { chatId: target, text: "مرحباً بك في MARCO RX6 Publisher. تم منحك صلاحية ADMIN. أرسل /adminhelp للمساعدة." }
+        ] } };
+      }
+      if (!state.admins.includes(target)) return { changed: false, result: { messages: ["هذا المستخدم ليس ضمن قائمة المشرفين."] } };
+      state.admins = state.admins.filter((id) => id !== target);
+      delete state.edit_mode[target];
+      appendAudit(state, userId, "admin_removed", target);
+      return { changed: true, result: { messages: [`تم سحب صلاحية المشرف ${target}.`] } };
+    }
+    return { changed: false, result: { messages: [] } };
+  });
+
+  for (const item of outcome.messages || []) {
+    if (typeof item === "string") await ownerMessage(env, userId, item);
+    else await ownerMessage(env, item.chatId, item.text);
+  }
+  return true;
+}
+
 async function receiveUpdate(request, env) {
   if (!env.TELEGRAM_WEBHOOK_SECRET ||
       request.headers.get("x-telegram-bot-api-secret-token") !== env.TELEGRAM_WEBHOOK_SECRET) {
@@ -408,6 +514,10 @@ async function receiveUpdate(request, env) {
   }
   if (!update || (!update.message && !update.callback_query)) {
     return json({ ok: true, ignored: true });
+  }
+
+  if (update.message && await processFastCommand(env, update.message)) {
+    return json({ ok: true, processed: "command" });
   }
 
   if (update.callback_query?.id) {
