@@ -1,578 +1,216 @@
-from __future__ import annotations
-
-import hashlib
-import html
 import json
-import os
-import re
-import sys
+import tempfile
+import unittest
 from pathlib import Path
-from typing import Any
-from urllib.parse import urlsplit, urlunsplit
+from unittest.mock import patch
 
-import feedparser
-import requests
-from bs4 import BeautifulSoup
+from types import SimpleNamespace
 
-ROOT = Path(__file__).resolve().parents[1]
-STATE_PATH = ROOT / "data" / "state.json"
-BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-OWNER_ID = os.getenv("OWNER_TELEGRAM_ID", "").strip()
-FEED_URL = (
-    os.getenv("BLOGGER_FEED_URL")
-    or "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=25"
-).strip()
-CHANNELS = {"PS3": "@MARCO_RX1", "PS4": "@MARCO_RX3", "PS5": "@MARCO_RX9"}
-TEST_CHANNEL_ID = os.getenv("TEST_CHANNEL_ID", "").strip()
+from src.marco_bot import admin_ids, audit, handle_message, keyboard, poll_blogger, send_owner, target_channel
 
 
-def target_channel(platform: str) -> str:
-    """Keep this development build isolated from all production channels."""
-    if platform not in CHANNELS or not TEST_CHANNEL_ID:
-        return ""
-    return TEST_CHANNEL_ID
-REQUIRED = ("version", "format", "platform", "size", "password", "article_url", "image_url")
-FIELD_LABELS = {
-    "size": ("الحجم", "حجم اللعبة", "size"),
-    "version": ("رقم النسخة", "النسخة", "الإصدار", "الاصدار", "version", "cusa"),
-    "format": ("الصيغة", "التنسيق", "format"),
-    "language": ("اللغة", "اللغات", "language"),
-    "password": ("كلمة السر", "كلمة المرور", "password", "pass"),
-    "rights": ("الحقوق", "الناشر", "credits", "rights"),
-}
-
-
-def clean_url(value: str) -> str:
-    value = (value or "").strip()
-    parts = urlsplit(value)
-    return urlunsplit((parts.scheme, parts.netloc, parts.path, "", "")) if parts.scheme else value
-
-def display_platform(platform: str) -> str:
-    """Show full console names in Telegram while retaining short internal IDs."""
-    names = {
-        "PS2": "PLAYSTATION 2",
-        "PS3": "PLAYSTATION 3",
-        "PS4": "PLAYSTATION 4",
-        "PS5": "PLAYSTATION 5",
-    }
-    value = (platform or "").strip().upper()
-    return names.get(value, platform or "غير محدد")
-
-
-def extract_fields(markup: str) -> dict[str, str]:
-    soup = BeautifulSoup(markup or "", "html.parser")
-    fields: dict[str, str] = {}
-    for item in soup.find_all("li"):
-        text = " ".join(item.stripped_strings).replace("\u200f", "").replace("\u200e", "")
-        normalized = re.sub(r"\s+", " ", text).strip()
-        for key, labels in FIELD_LABELS.items():
-            for label in labels:
-                match = re.match(rf"^\s*{re.escape(label)}\s*[:：\-]?\s*(.*?)\s*$", normalized, re.I)
-                if match and match.group(1):
-                    fields[key] = match.group(1).strip()
-                    break
-            if key in fields:
-                continue
-    return fields
-
-
-def extract_image(markup: str) -> str:
-    soup = BeautifulSoup(markup or "", "html.parser")
-    for img in soup.find_all("img"):
-        parent = img.find_parent("a")
-        candidate = (parent.get("href") if parent else None) or img.get("src") or img.get("data-src")
-        if candidate and candidate.startswith("http"):
-            # Blogger's /s320/ thumbnail can usually be upgraded to the original image.
-            candidate = re.sub(r"/s\d+(-c)?/", "/s1600/", candidate)
-            return candidate
-    return ""
-
-
-def parse_entry(entry: Any) -> dict[str, Any]:
-    content = ""
-    if getattr(entry, "content", None):
-        content = entry.content[0].get("value", "")
-    if not content:
-        content = getattr(entry, "summary", "")
-    links = getattr(entry, "links", [])
-    article_url = next((x.get("href", "") for x in links if x.get("rel") == "alternate"), "")
-    if not article_url:
-        article_url = getattr(entry, "link", "")
-    tags = [re.sub(r"[^A-Z0-9]", "", str(x.get("term", "")).upper()) for x in getattr(entry, "tags", [])]
-    platform = ""
-    for candidate in ("PS2", "PS3", "PS4", "PS5"):
-        aliases = (candidate, "PLAYSTATION" + candidate[-1])
-        if any(any(alias in tag for alias in aliases) for tag in tags):
-            platform = candidate
-            break
-    fields = extract_fields(content)
-    title = html.unescape(getattr(entry, "title", "")).strip()
-    image_url = extract_image(content)
-    post_id = str(getattr(entry, "id", "") or article_url or title)
-    key = hashlib.sha256(post_id.encode("utf-8")).hexdigest()[:16]
-    return {
-        "key": key,
-        "post_id": post_id,
-        "title": title,
-        "platform": platform,
-        "article_url": clean_url(article_url),
-        "image_url": image_url,
-        **fields,
-        "status": "pending",
-    }
-
-
-def missing_fields(post: dict[str, Any]) -> list[str]:
-    missing = [name for name in REQUIRED if name != "image_url" and not str(post.get(name, "")).strip()]
-    if not post.get("image_url") and not post.get("image_file_id"):
-        missing.append("image_url")
-    return missing
-
-
-def format_post(post: dict[str, Any]) -> str:
-    # Keep the preview and published caption identical to the owner's requested template.
-    values = {k: str(post.get(k, "")) for k in ("title", "version", "format", "platform", "size", "article_url", "password")}
-    return (
-        f"اسـم اللـعـبـة // ▼\n{values['title']}\n\n"
-        f"رقـم الـنـسـخـة // ⫸ {values['version']}\n\n"
-        f"الـصـيـغـة // ⫸ {values['format']}\n\n"
-        f"نـظـام التشغيل // ⫸ {display_platform(values['platform'])}\n\n"
-        f"الـحـجـم // ⫸ {values['size']}\n\n"
-        "⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯\n\n"
-        f"رابـط التحميل ▼\n\n{values['article_url']}\n\n"
-        f"كلمة السر\n\n{values['password']}\n\nRX6 / 𝘛𝘌𝘈𝘔"
-    )
-
-def api(method: str, payload: dict[str, Any]) -> dict[str, Any]:
-    if not BOT_TOKEN:
-        raise RuntimeError("Missing TELEGRAM_BOT_TOKEN secret")
-    try:
-        response = requests.post(
-            f"https://api.telegram.org/bot{BOT_TOKEN}/{method}",
-            json=payload,
-            timeout=25,
-        )
-        try:
-            data = response.json()
-        except ValueError as exc:
-            # Never include the request URL: it contains the bot token.
-            detail = (response.text or "").strip().replace("\n", " ")[:300]
-            raise RuntimeError(
-                f"Telegram API returned non-JSON response for {method} "
-                f"(HTTP {response.status_code}): {detail or 'empty response'}"
-            ) from exc
-        if not data.get("ok"):
-            error_code = data.get("error_code", response.status_code)
-            description = str(data.get("description", "Unknown Telegram API error"))
-            # Telegram's description is useful for diagnosis; never log the token or request URL.
-            raise RuntimeError(
-                f"Telegram API rejected {method} "
-                f"(HTTP {response.status_code}, error {error_code}): {description[:300]}"
-            )
-        return data.get("result", {})
-    except requests.RequestException as exc:
-        raise RuntimeError(f"Telegram network request failed: {method}: {type(exc).__name__}") from exc
-
-
-def send_user(user_id: str, text: str, reply_markup: dict[str, Any] | None = None) -> None:
-    payload: dict[str, Any] = {"chat_id": user_id, "text": text}
-    if reply_markup is not None:
-        payload["reply_markup"] = reply_markup
-    api("sendMessage", payload)
-
-
-def send_owner(state: dict[str, Any], text: str) -> None:
-    owner_id = str(state.get("owner_id") or OWNER_ID).strip()
-    if not owner_id:
-        raise RuntimeError("Missing owner Telegram ID in state and OWNER_TELEGRAM_ID secret.")
-    send_user(owner_id, text)
-
-
-def admin_ids(state: dict[str, Any]) -> list[str]:
-    owner = str(state.get("owner_id") or OWNER_ID)
-    configured = [str(value) for value in state.get("admins", []) if str(value).isdigit()]
-    return list(dict.fromkeys(([owner] if owner else []) + configured))
-
-
-def audit(state: dict[str, Any], actor: str, action: str, target: str = "") -> None:
-    log = state.setdefault("audit_log", [])
-    log.append({"actor": actor, "action": action, "target": target})
-    del log[:-100]
-
-def remember_private_user(state: dict[str, Any], user: dict[str, Any]) -> None:
-    """Remember users who contacted the bot so the owner can resolve their username."""
-    user_id = str(user.get("id") or "")
-    if not user_id.isdigit():
-        return
-    username = str(user.get("username") or "").strip().lstrip("@").lower()
-    known = state.setdefault("known_users", {})
-    # Remove outdated username aliases for this ID if the user changed their username.
-    for key, value in list(known.items()):
-        if str(value.get("id", "")) == user_id and key != username:
-            del known[key]
-    if username:
-        known[username] = {
-            "id": user_id,
-            "username": username,
-            "first_name": str(user.get("first_name") or ""),
-            "last_name": str(user.get("last_name") or ""),
+class AdminManagementTests(unittest.TestCase):
+    def setUp(self):
+        self.state = {
+            "owner_id": "123456789",
+            "admins": [],
+            "pending": {},
+            "edit_mode": {},
+            "seen": [],
         }
 
+    def test_owner_is_always_authorized_and_admins_are_unique(self):
+        self.state["admins"] = ["222222222", "222222222", "123456789"]
+        self.assertEqual(admin_ids(self.state), ["123456789", "222222222"])
 
-def resolve_admin_target(value: str, state: dict[str, Any]) -> str | None:
-    value = (value or "").strip()
-    if re.fullmatch(r"[0-9]{5,15}", value):
-        return value
-    username = value.lstrip("@").lower()
-    if not re.fullmatch(r"[a-z0-9_]{5,32}", username):
-        return None
-    record = state.get("known_users", {}).get(username)
-    return str(record.get("id")) if record and str(record.get("id", "")).isdigit() else None
+    def test_only_owner_can_add_and_remove_admins(self):
+        with patch("src.marco_bot.send_user") as send:
+            handle_message({"message": {"chat": {"type": "private"}, "from": {"id": 123456789}, "text": "/addadmin 222222222"}}, self.state)
+            self.assertEqual(self.state["admins"], ["222222222"])
+            self.assertEqual(self.state["audit_log"][-1]["action"], "admin_added")
 
+            handle_message({"message": {"chat": {"type": "private"}, "from": {"id": 222222222}, "text": "/removeadmin 333333333"}}, self.state)
+            self.assertEqual(self.state["admins"], ["222222222"])
+            send.assert_any_call("222222222", "⛔ إدارة المشرفين متاحة للمالك فقط.")
 
-def keyboard(key: str, ready: bool) -> dict[str, Any]:
-    rows = []
-    if ready:
-        rows.append([{"text": "✅ موافقة ونشر", "callback_data": f"approve:{key}"}])
-    rows.extend([
-        [{"text": "✏️ تعديل البيانات", "callback_data": f"edit:{key}"},
-         {"text": "🖼 تغيير الصورة", "callback_data": f"image:{key}"}],
-        [{"text": "🔀 تغيير القناة", "callback_data": f"channel:{key}"}],
-        [{"text": "❌ رفض المنشور", "callback_data": f"reject:{key}"}],
-    ])
-    return {"inline_keyboard": rows}
+            handle_message({"message": {"chat": {"type": "private"}, "from": {"id": 123456789}, "text": "/removeadmin 222222222"}}, self.state)
+            self.assertEqual(self.state["admins"], [])
+            self.assertEqual(self.state["audit_log"][-1]["action"], "admin_removed")
 
+    def test_start_registers_username_for_owner_lookup(self):
+        update = {"message": {
+            "chat": {"type": "private"},
+            "from": {"id": 444444444, "username": "NewAdmin", "first_name": "New"},
+            "text": "/start",
+        }}
+        with patch("src.marco_bot.send_user"):
+            handle_message(update, self.state)
+        self.assertEqual(self.state["known_users"]["newadmin"]["id"], "444444444")
 
-def send_preview(post: dict[str, Any], state: dict[str, Any]) -> None:
-    key = post["key"]
-    missing = missing_fields(post)
-    platform = display_platform(post.get("platform", ""))
-    target = target_channel(post.get("platform", "")) or "غير محددة"
-    if TEST_CHANNEL_ID:
-        target += " (وضع الاختبار)"
-    status = "⚠️ توجد بيانات ناقصة: " + ", ".join(missing) if missing else "✅ البيانات الأساسية مكتملة"
-    review = (
-        f"مراجعة منشور جديد\n"
-        f"القناة المستهدفة: {target}\n"
-        f"المنصة: {platform}\n"
-        f"الحالة: {status}\n\n"
-        f"اللغة: {post.get('language', 'غير مذكورة')}\n"
-        f"الحقوق: {post.get('rights', 'غير مذكورة')}\n"
-        f"رابط المقال: {post.get('article_url', '')}"
-    )
-    # Deliver review controls privately to the owner and all registered admins.
-    publication = format_post(post)
-    photo = post.get("image_file_id") or post.get("image_url")
-    markup = keyboard(key, not missing)
-    recipients = admin_ids(state)
-    if not recipients:
-        raise RuntimeError("No owner/admin recipients configured.")
-    if photo and len(publication) > 1024:
-        raise RuntimeError("Publication preview caption exceeds Telegram's 1024-character photo caption limit.")
-    for recipient in recipients:
-        send_user(recipient, review)
-        if photo:
-            api("sendPhoto", {
-                "chat_id": recipient,
-                "photo": photo,
-                "caption": publication,
-                "reply_markup": markup,
-            })
-        else:
-            send_user(recipient, publication, markup)
+    def test_admins_list_shows_usernames_instead_of_private_ids(self):
+        self.state["admins"] = ["222222222"]
+        self.state["known_users"] = {
+            "ownername": {"id": "123456789", "username": "OwnerName"},
+            "adminname": {"id": "222222222", "username": "AdminName"},
+        }
+        update = {"message": {
+            "chat": {"type": "private"},
+            "from": {"id": 123456789, "username": "OwnerName"},
+            "text": "/admins",
+        }}
+        with patch("src.marco_bot.send_user") as send:
+            handle_message(update, self.state)
+        response = send.call_args.args[1]
+        self.assertIn("@ownername", response)
+        self.assertIn("@adminname", response)
+        self.assertNotIn("123456789", response)
+        self.assertNotIn("222222222", response)
 
+    def test_add_and_remove_admin_by_registered_username(self):
+        self.state["known_users"] = {
+            "ahmed123": {"id": "222222222", "username": "ahmed123"}
+        }
+        with patch("src.marco_bot.send_user"):
+            handle_message({"message": {"chat": {"type": "private"}, "from": {"id": 123456789}, "text": "/addadmin @Ahmed123"}}, self.state)
+            self.assertEqual(self.state["admins"], ["222222222"])
+            handle_message({"message": {"chat": {"type": "private"}, "from": {"id": 123456789}, "text": "/removeadmin @ahmed123"}}, self.state)
+            self.assertEqual(self.state["admins"], [])
 
+    def test_unknown_username_requires_start(self):
+        with patch("src.marco_bot.send_user") as send:
+            handle_message({"message": {"chat": {"type": "private"}, "from": {"id": 123456789}, "text": "/addadmin @unknownuser"}}, self.state)
+        self.assertEqual(self.state["admins"], [])
+        self.assertTrue(any("يرسل /start أولاً" in call.args[1] for call in send.call_args_list))
 
-def load_state() -> dict[str, Any]:
-    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    if not STATE_PATH.exists():
-        state = {"offset": 0, "seen": [], "pending": {}, "edit_mode": {}, "initialized": False}
-    else:
-        state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
-    state.setdefault("admins", [])
-    state.setdefault("audit_log", [])
-    state.setdefault("edit_mode", {})
-    state.setdefault("known_users", {})
-    # Keep the owner ID already stored in the repository. A stale or mistyped
-    # OWNER_TELEGRAM_ID secret must not silently lock the real owner out.
-    if not str(state.get("owner_id") or "").strip() and OWNER_ID:
-        state["owner_id"] = OWNER_ID
-    return state
+    def test_username_change_removes_stale_alias(self):
+        self.state["known_users"] = {"oldname": {"id": "444444444", "username": "oldname"}}
+        update = {"message": {"chat": {"type": "private"}, "from": {"id": 444444444, "username": "newname"}, "text": "/start"}}
+        with patch("src.marco_bot.send_user"):
+            handle_message(update, self.state)
+        self.assertNotIn("oldname", self.state["known_users"])
+        self.assertEqual(self.state["known_users"]["newname"]["id"], "444444444")
 
+    def test_adminhelp_responds_even_before_admin_authorization(self):
+        update = {"message": {
+            "chat": {"type": "private"},
+            "from": {"id": 555555555},
+            "text": "/adminhelp",
+        }}
+        with patch("src.marco_bot.send_user") as send:
+            handle_message(update, self.state)
+        self.assertTrue(any("/addadmin" in call.args[1] for call in send.call_args_list))
 
-def save_state(state: dict[str, Any]) -> None:
-    STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    def test_edit_changes_only_the_selected_post(self):
+        first = {"key": "first", "title": "Old title", "status": "pending"}
+        second = {"key": "second", "title": "Untouched title", "status": "pending"}
+        self.state["pending"] = {"first": first, "second": second}
+        self.state["edit_mode"] = {
+            "123456789": {"key": "first", "mode": "field", "field": "title"}
+        }
+        update = {"message": {
+            "chat": {"type": "private"},
+            "from": {"id": 123456789},
+            "text": "Updated title",
+        }}
+        with patch("src.marco_bot.send_user"), patch("src.marco_bot.api"):
+            handle_message(update, self.state)
+        self.assertEqual(self.state["pending"]["first"]["title"], "Updated title")
+        self.assertEqual(self.state["pending"]["second"]["title"], "Untouched title")
+        self.assertNotIn("123456789", self.state["edit_mode"])
 
+    def test_image_edit_changes_only_the_selected_post(self):
+        self.state["pending"] = {
+            "first": {"key": "first", "image_file_id": "old-first", "status": "pending"},
+            "second": {"key": "second", "image_file_id": "keep-second", "status": "pending"},
+        }
+        self.state["edit_mode"] = {"123456789": {"key": "first", "mode": "image"}}
+        update = {"message": {
+            "chat": {"type": "private"},
+            "from": {"id": 123456789},
+            "photo": [{"file_id": "new-first"}],
+        }}
+        with patch("src.marco_bot.send_user"), patch("src.marco_bot.api"):
+            handle_message(update, self.state)
+        self.assertEqual(self.state["pending"]["first"]["image_file_id"], "new-first")
+        self.assertEqual(self.state["pending"]["second"]["image_file_id"], "keep-second")
 
-def handle_callback(update: dict[str, Any], state: dict[str, Any], callback_answered: bool = False) -> None:
-    query = update["callback_query"]
-    user_id = str(query.get("from", {}).get("id", ""))
-    data = query.get("data", "")
-    if not callback_answered:
-        api("answerCallbackQuery", {"callback_query_id": query["id"]})
-    if user_id not in admin_ids(state):
-        return
-    action, _, key = data.partition(":")
-    post = state["pending"].get(key)
-    if not post:
-        send_user(user_id, "هذا المنشور غير موجود أو تمت معالجته مسبقاً.")
-        return
-    if post.get("status") != "pending":
-        send_user(user_id, "تمت معالجة هذا المنشور مسبقاً؛ لن أكرر النشر.")
-        return
-    if action == "approve":
-        missing = missing_fields(post)
-        channel = target_channel(post.get("platform", ""))
-        if missing:
-            send_user(user_id, "لا يمكن النشر بعد. أكمل البيانات التالية أولاً: " + ", ".join(missing))
-            return
-        if not channel:
-            send_user(user_id, "النشر متوقف بأمان: لم يتم ضبط TEST_CHANNEL_ID لقناة الاختبار. لم يُرسل أي منشور.")
-            return
-        try:
-            photo = post.get("image_file_id") or post.get("image_url")
-            api("sendPhoto", {"chat_id": channel, "photo": photo, "caption": format_post(post)})
-        except RuntimeError:
-            send_user(user_id, "تعذر النشر إلى القناة. تحقق من أن البوت مشرف ويملك صلاحية نشر الرسائل.")
-            return
-        post["status"] = "published"
-        state["seen"].append(post["post_id"])
-        send_user(user_id, f"✅ تم النشر بنجاح في {channel}: {post['title']}")
-    elif action == "reject":
-        post["status"] = "rejected"
-        state["seen"].append(post["post_id"])
-        send_user(user_id, f"تم رفض المنشور: {post['title']}")
-    elif action == "edit":
-        state["edit_mode"][user_id] = {"key": key, "mode": "field"}
-        send_user(user_id, "أرسل التعديل بصيغة: الحقل=القيمة\nالحقول: الاسم، النسخة، الصيغة، المنصة، الحجم، كلمة السر، اللغة، الحقوق.\nللإلغاء أرسل /cancel")
-    elif action == "image":
-        state["edit_mode"][user_id] = {"key": key, "mode": "image"}
-        send_user(user_id, "أرسل صورة الغلاف الجديدة كصورة في هذه المحادثة. للإلغاء أرسل /cancel")
+    def test_schedule_time_is_saved_only_for_selected_post(self):
+        from src.marco_bot import handle_message
+        from datetime import datetime, timedelta
+        from zoneinfo import ZoneInfo
+        scheduled = (datetime.now(ZoneInfo("Africa/Casablanca")) + timedelta(days=1)).strftime("%Y-%m-%d %H:%M")
+        self.state["pending"] = {
+            "first": {"key": "first", "title": "First", "status": "pending"},
+            "second": {"key": "second", "title": "Second", "status": "pending"},
+        }
+        self.state["edit_mode"] = {"123456789": {"key": "first", "mode": "schedule"}}
+        with patch("src.marco_bot.send_user"):
+            handle_message({"message": {"chat": {"type": "private"}, "from": {"id": 123456789}, "text": scheduled}}, self.state)
+        self.assertIn("scheduled_at", self.state["pending"]["first"])
+        self.assertNotIn("scheduled_at", self.state["pending"]["second"])
+        self.assertNotIn("123456789", self.state["edit_mode"])
 
+    def test_unknown_commands_receive_permission_feedback(self):
+        update = {"message": {
+            "chat": {"type": "private"},
+            "from": {"id": 555555555},
+            "text": "/admins",
+        }}
+        with patch("src.marco_bot.send_user") as send:
+            handle_message(update, self.state)
+        send.assert_called_once()
+        self.assertIn("يتطلب صلاحية", send.call_args.args[1])
 
-def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
-    message = update.get("message", {})
-    if message.get("chat", {}).get("type") != "private":
-        return
-    sender = message.get("from", {})
-    user_id = str(sender.get("id", ""))
-    remember_private_user(state, sender)
+    def test_saved_owner_id_is_not_overwritten_by_environment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "state.json"
+            path.write_text(json.dumps({"owner_id": "123456789", "admins": []}), encoding="utf-8")
+            with patch("src.marco_bot.STATE_PATH", path), patch("src.marco_bot.OWNER_ID", "999999999"):
+                from src.marco_bot import load_state
+                loaded = load_state()
+        self.assertEqual(loaded["owner_id"], "123456789")
 
-    incoming_text = (message.get("text") or "").strip()
-    command = incoming_text.split(maxsplit=1)[0].lower().split("@", 1)[0] if incoming_text else ""
-    # /start is intentionally available to everyone; it registers their username.
-    if command == "/start":
-        send_user(user_id,
-            "مرحباً بك في MARCO RX6 Publisher!\n\n"
-            "تم تسجيل حسابك بنجاح. إذا أراد مالك البوت تعيينك مشرفاً، "
-            "يمكنه إضافتك باستخدام @username الخاص بك.\n"
-            "لن تحصل على صلاحيات الإدارة إلا بعد إضافتك من المالك."
-        )
-        return
-    if command in ("/admin", "/adminhelp", "/help"):
-        send_user(
-            user_id,
-            "MARCO RX6 Publisher\n"
-            "الأوامر المتاحة:\n"
-            "/adminhelp — عرض المساعدة\n"
-            "/admins — قائمة المشرفين (للمالك)\n"
-            "/addadmin @username أو ID — إضافة مشرف (للمالك)\n"
-            "/removeadmin @username أو ID — حذف مشرف (للمالك)\n"
-            "/cancel — إلغاء التعديل\n"
-            "ملاحظة: أوامر الإدارة متاحة للمالك والمشرفين المصرح لهم فقط."
-        )
-        return
-    if user_id not in admin_ids(state):
-        if command.startswith("/"):
-            send_user(user_id, "⛔ هذا الأمر يتطلب صلاحية المالك أو مشرف معتمد.")
-        return
-    if command == "/admins":
-        if user_id != str(state.get("owner_id") or OWNER_ID):
-            send_user(user_id, "⛔ هذا الأمر متاح للمالك فقط.")
-            return
-        members = admin_ids(state)
-        known_users = state.get("known_users", {})
-        def admin_label(member: str) -> str:
-            profile = next(
-                (item for item in known_users.values() if str(item.get("id", "")) == member),
-                {},
-            )
-            username = str(profile.get("username") or "").strip().lstrip("@").lower()
-            display_name = " ".join(
-                part for part in (str(profile.get("first_name") or ""), str(profile.get("last_name") or ""))
-                if part
-            ).strip()
-            return f"@{username}" if username else (display_name or f"ID: {member}")
-        lines = [
-            f"{'👑 OWNER' if index == 0 else '🛡 ADMIN'} · {admin_label(member)}"
-            for index, member in enumerate(members)
-        ]
-        send_user(user_id, "إدارة المشرفين\n" + "\n".join(lines))
-        return
-    if command in ("/addadmin", "/removeadmin"):
-        if user_id != str(state.get("owner_id") or OWNER_ID):
-            send_user(user_id, "⛔ إدارة المشرفين متاحة للمالك فقط.")
-            return
-        parts = incoming_text.split(maxsplit=1)
-        target = parts[1].strip() if len(parts) > 1 else ""
-        resolved_target = resolve_admin_target(target, state)
-        if not resolved_target:
-            if target.startswith("@"):
-                send_user(user_id, "لم أجد هذا الـ Username. يجب أن يفتح الشخص البوت ويرسل /start أولاً، ثم أعد المحاولة. ويمكنك استخدام Telegram ID مباشرة.")
-            else:
-                send_user(user_id, "أرسل @username مسجلاً عبر /start أو Telegram ID رقمياً صحيحاً. مثال: /addadmin @username")
-            return
-        target = resolved_target
-        admins = state.setdefault("admins", [])
-        admins[:] = [str(value) for value in admins]
-        if target == str(state.get("owner_id") or OWNER_ID):
-            send_user(user_id, "المالك يمتلك جميع الصلاحيات بالفعل.")
-            return
-        if command == "/addadmin":
-            if target in admins:
-                send_user(user_id, "هذا المستخدم مشرف بالفعل.")
-                return
-            admins.append(target)
-            known = state.get("known_users", {})
-            profile = next((item for item in known.values() if str(item.get("id", "")) == target), {})
-            label = "@" + str(profile.get("username")) if profile.get("username") else target
-            audit(state, user_id, "admin_added", target)
-            send_user(user_id, f"✅ تمت إضافة المشرف {label} (ID: {target}).")
-            send_user(target, "مرحباً بك في MARCO RX6 Publisher. تم منحك صلاحية ADMIN. أرسل /adminhelp للمساعدة.")
-        else:
-            if target not in admins:
-                send_user(user_id, "هذا المستخدم ليس ضمن قائمة المشرفين.")
-                return
-            admins.remove(target)
-            state.setdefault("edit_mode", {}).pop(target, None)
-            audit(state, user_id, "admin_removed", target)
-            send_user(user_id, f"تم سحب صلاحية المشرف {target}.")
-        return
-    mode = state["edit_mode"].get(user_id)
-    if not mode:
-        return
-    if (message.get("text") or "").strip() == "/cancel":
-        state["edit_mode"].pop(user_id, None)
-        send_user(user_id, "تم إلغاء التعديل.")
-        return
-    post = state["pending"].get(mode["key"])
-    if not post:
-        state["edit_mode"].pop(user_id, None)
-        return
-    if mode["mode"] == "image":
-        photos = message.get("photo", [])
-        if not photos:
-            send_user(user_id, "لم أجد صورة. أرسل الغلاف كصورة، وليس كملف.")
-            return
-        post["image_file_id"] = photos[-1]["file_id"]
-        post["image_url"] = ""
-    else:
-        text = (message.get("text") or "").strip()
-        if mode.get("field"):
-            field = mode["field"]
-            value = text
-        else:
-            if "=" not in text:
-                send_user(user_id, "اكتب القيمة الجديدة مباشرة بعد اختيار الحقل.")
-                return
-            label, value = [part.strip() for part in text.split("=", 1)]
-            aliases = {
-                "الاسم": "title", "اسم اللعبة": "title", "النسخة": "version", "رقم النسخة": "version",
-                "الصيغة": "format", "المنصة": "platform", "نظام التشغيل": "platform",
-                "الحجم": "size", "كلمة السر": "password", "اللغة": "language", "الحقوق": "rights",
-            }
-            field = aliases.get(label.lower())
-        if not field:
-            send_user(user_id, "الحقل غير معروف. اضغط تعديل البيانات واختر أحد الحقول.")
-            return
-        if not value:
-            send_user(user_id, "القيمة فارغة. أرسل القيمة الجديدة.")
-            return
-        if field == "platform":
-            normalized = re.sub(r"\s+", " ", value.strip().upper())
-            platform_aliases = {
-                "PLAYSTATION 2": "PS2", "PLAYSTATION 3": "PS3",
-                "PLAYSTATION 4": "PS4", "PLAYSTATION 5": "PS5",
-            }
-            value = platform_aliases.get(normalized, normalized)
-            if value not in CHANNELS:
-                send_user(user_id, "المنصة المدعومة للنشر هي PLAYSTATION 3 أو PLAYSTATION 4 أو PLAYSTATION 5.")
-                return
-        post[field] = value
-    state["edit_mode"].pop(user_id, None)
-    audit(state, user_id, "post_edited", mode["key"])
-    send_user(user_id, "تم حفظ التعديل. هذه معاينة البيانات المحدّثة:")
-    if mode["mode"] == "image":
-        api("sendPhoto", {"chat_id": user_id, "photo": post["image_file_id"], "caption": "🖼 تمت معاينة صورة الغلاف الجديدة."})
-    send_user(user_id, format_post(post), keyboard(post["key"], not missing_fields(post)))
+    def test_audit_log_is_bounded(self):
+        for index in range(105):
+            audit(self.state, "123456789", "test", str(index))
+        self.assertEqual(len(self.state["audit_log"]), 100)
+        self.assertEqual(self.state["audit_log"][0]["target"], "5")
 
+    def test_send_owner_uses_saved_owner_id_without_environment_secret(self):
+        with patch("src.marco_bot.OWNER_ID", ""), patch("src.marco_bot.send_user") as send:
+            send_owner(self.state, "hello")
+        send.assert_called_once_with("123456789", "hello")
 
-def process_update(update: dict[str, Any], state: dict[str, Any], callback_answered: bool = False) -> None:
-    """Process one Telegram webhook update delivered by the Cloudflare Worker."""
-    if "callback_query" in update:
-        handle_callback(update, state, callback_answered=callback_answered)
-    elif "message" in update:
-        handle_message(update, state)
+    def test_test_channel_routing_fails_closed_when_unconfigured(self):
+        with patch("src.marco_bot.TEST_CHANNEL_ID", ""):
+            self.assertEqual(target_channel("PS4"), "")
+        with patch("src.marco_bot.TEST_CHANNEL_ID", "@MARCO_RX6_TEST"):
+            self.assertEqual(target_channel("PS4"), "@MARCO_RX6_TEST")
+        with patch("src.marco_bot.TEST_CHANNEL_ID", "@MARCO_RX6_TEST"):
+            self.assertEqual(target_channel("UNKNOWN"), "")
 
+    def test_first_blogger_poll_records_baseline_and_notifies_saved_owner(self):
+        entry = SimpleNamespace(id="blogger-post-1", link="https://example.com/post", title="Old post")
+        feed = SimpleNamespace(bozo=False, entries=[entry])
+        state = {"owner_id": "123456789", "initialized": False, "seen": [], "pending": {}}
+        with patch("src.marco_bot.feedparser.parse", return_value=feed), \
+             patch("src.marco_bot.FEED_URL", "https://example.com/feed"), \
+             patch("src.marco_bot.OWNER_ID", ""), \
+             patch("src.marco_bot.send_user") as send, \
+             patch("src.marco_bot.send_preview") as preview:
+            poll_blogger(state)
+        self.assertTrue(state["initialized"])
+        self.assertEqual(state["seen"], ["blogger-post-1"])
+        send.assert_called_once()
+        self.assertEqual(send.call_args.args[0], "123456789")
+        preview.assert_not_called()
 
-def poll_updates(state: dict[str, Any]) -> None:
-    if not str(state.get("owner_id") or OWNER_ID).strip():
-        raise RuntimeError("Missing owner Telegram ID in state and OWNER_TELEGRAM_ID secret.")
-    result = api("getUpdates", {"offset": int(state.get("offset", 0)), "timeout": 0, "allowed_updates": ["message", "callback_query"]})
-    for update in result:
-        state["offset"] = max(int(state.get("offset", 0)), int(update["update_id"]) + 1)
-        process_update(update, state)
-
-
-def poll_blogger(state: dict[str, Any]) -> None:
-    feed = feedparser.parse(FEED_URL)
-    if getattr(feed, "bozo", False) and not feed.entries:
-        raise RuntimeError("Could not read Blogger feed")
-    # First run establishes a baseline, preventing old Blogger articles from flooding the review chat.
-    if not state.get("initialized", False):
-        state["seen"] = list(dict.fromkeys(
-            str(getattr(entry, "id", "") or getattr(entry, "link", "") or getattr(entry, "title", ""))
-            for entry in feed.entries
-        ))
-        state["initialized"] = True
-        send_owner(state, f"✅ تم تفعيل مراقبة Blogger. تمت مزامنة {len(feed.entries)} منشوراً سابقاً دون نشرها. سأرسل المنشورات الجديدة للمراجعة فقط.")
-        return
-    seen = set(state.get("seen", []))
-    pending_ids = {p.get("post_id") for p in state.get("pending", {}).values()}
-    for entry in reversed(feed.entries):
-        post = parse_entry(entry)
-        if not post["post_id"] or post["post_id"] in seen or post["post_id"] in pending_ids:
-            continue
-        state["pending"][post["key"]] = post
-        pending_ids.add(post["post_id"])
-        send_preview(post, state)
-
-
-def main() -> int:
-    if not BOT_TOKEN:
-        print("Configure TELEGRAM_BOT_TOKEN in GitHub Secrets.")
-        return 2
-    state = load_state()
-    if not str(state.get("owner_id") or OWNER_ID).strip():
-        print("Set owner_id in data/state.json or configure OWNER_TELEGRAM_ID in GitHub Secrets.")
-        return 2
-    raw_update = os.getenv("TELEGRAM_UPDATE_JSON", "").strip()
-    if raw_update:
-        try:
-            update = json.loads(raw_update)
-        except json.JSONDecodeError as exc:
-            raise RuntimeError("TELEGRAM_UPDATE_JSON is not valid JSON") from exc
-        process_update(
-            update,
-            state,
-            callback_answered=os.getenv("TELEGRAM_CALLBACK_ANSWERED", "") == "1",
-        )
-    elif os.getenv("SKIP_TELEGRAM_POLLING", "") != "1":
-        poll_updates(state)
-    poll_blogger(state)
-    save_state(state)
-    return 0
+    def test_publish_button_is_hidden_until_post_is_ready(self):
+        incomplete = keyboard("abc123", False)["inline_keyboard"]
+        complete = keyboard("abc123", True)["inline_keyboard"]
+        self.assertFalse(any(button["callback_data"].startswith("approve:") for row in incomplete for button in row))
+        self.assertTrue(any(button["callback_data"] == "approve:abc123" for row in complete for button in row))
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    unittest.main()
