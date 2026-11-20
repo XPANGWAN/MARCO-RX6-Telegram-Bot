@@ -246,51 +246,22 @@ def keyboard(key: str, ready: bool) -> dict[str, Any]:
 
 
 def send_preview(post: dict[str, Any], state: dict[str, Any]) -> None:
-    key = post["key"]
-    missing = missing_fields(post)
-    platform = display_platform(post.get("platform", ""))
-    target = target_channel(post.get("platform", ""), post.get("selected_channel", "")) or "غير محددة"
-    channel_key = (post.get("selected_channel") or post.get("platform") or "").strip().upper()
-    channel_label = f"{channel_key} — {target}" if target != "غير محددة" else target
-    status = "⚠️ توجد بيانات ناقصة: " + ", ".join(missing) if missing else "✅ البيانات الأساسية مكتملة"
-    review = (
-        f"مراجعة منشور جديد\n"
-        f"📢 وجهة النشر: {channel_label}\n"
-        f"المنصة: {platform}\n"
-        f"الحالة: {status}\n\n"
-        f"اللغة: {post.get('language', 'غير مذكورة')}\n"
-        f"الحقوق: {post.get('rights', 'غير مذكورة')}\n"
-        f"رابط المقال: {post.get('article_url', '')}"
-    )
-    # Deliver review controls privately to the owner and all registered admins.
-    publication = format_post(post)
-    photo = post.get("image_file_id") or post.get("image_url")
-    markup = keyboard(key, not missing)
+    """Notify admins briefly; the full post is opened from the shared queue."""
     recipients = admin_ids(state)
     if not recipients:
         raise RuntimeError("No owner/admin recipients configured.")
-    if photo and len(publication) > 1024:
-        raise RuntimeError("Publication preview caption exceeds Telegram's 1024-character photo caption limit.")
-    # Store every actionable preview message so a decision by any admin
-    # can remove the same review from all admins' private chats.
     post["review_messages"] = []
+    missing = missing_fields(post)
+    status = "⚠️ يحتاج استكمال بيانات" if missing else "✅ جاهز للمراجعة"
+    markup = {"inline_keyboard": [[
+        {"text": "📥 فتح قائمة الانتظار", "callback_data": "panel:queue"}
+    ]]}
     for recipient in recipients:
-        send_user(recipient, review)
-        if photo:
-            sent = api("sendPhoto", {
-                "chat_id": recipient,
-                "photo": photo,
-                "caption": publication,
-                "reply_markup": markup,
-            })
-        else:
-            sent = send_user(recipient, publication, markup)
-        message_id = sent.get("message_id") if isinstance(sent, dict) else None
-        if message_id is not None:
-            post["review_messages"].append({
-                "chat_id": str(recipient),
-                "message_id": int(message_id),
-            })
+        send_user(
+            recipient,
+            f"📥 منشور جديد في قائمة الانتظار\n{post.get('title', 'منشور بلا عنوان')}\n{status}",
+            markup,
+        )
 
 
 
