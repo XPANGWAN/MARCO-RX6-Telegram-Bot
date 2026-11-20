@@ -2,3 +2,6 @@ name = "marco-rx6-telegram-bot"
 main = "cloudflare/worker.js"
 compatibility_date = "2026-11-20"
 workers_dev = true
+
+[triggers]
+crons = ["* * * * *"]
