@@ -24,11 +24,12 @@ FEED_URL = (
     os.getenv("BLOGGER_FEED_URL")
     or "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=25"
 ).strip()
-CHANNELS = {"PS3": "@MARCO_RX1", "PS4": "@MARCO_RX3", "PS5": "@MARCO_RX9", "TEST": "@MARCO_RX6_TEST"}
+CHANNELS = {"PS3": "@MARCO_RX1", "PS4": "@MARCO_RX3", "PS5": "@MARCO_RX9"}
 def target_channel(platform: str, selected_channel: str = "") -> str:
     """Route an approved post to its matching production platform channel."""
-    selected = (selected_channel or platform or "").strip().upper()
-    return CHANNELS.get(selected, "")
+    selected = (selected_channel or "").strip().upper()
+    fallback = (platform or "").strip().upper()
+    return CHANNELS.get(selected) or CHANNELS.get(fallback, "")
 REQUIRED = ("version", "format", "platform", "size", "password", "article_url", "image_url")
 FIELD_LABELS = {
     "size": ("الحجم", "حجم اللعبة", "size"),
