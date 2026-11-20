@@ -248,7 +248,8 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
         return
 
     incoming_text = (message.get("text") or "").strip()
-    if incoming_text.split(maxsplit=1)[0].lower() in ("/start", "/start@marco_rx6_bot"):
+    command = incoming_text.split(maxsplit=1)[0].lower().split("@", 1)[0] if incoming_text else ""
+    if command == "/start":
         send_owner(
             "مرحباً بك في MARCO RX6 Bot!\\n\\n"
             "✅ تم ربط محادثتك بالبوت بنجاح.\\n"
