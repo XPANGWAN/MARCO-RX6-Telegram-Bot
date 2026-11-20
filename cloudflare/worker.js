@@ -522,14 +522,46 @@ async function processReviewCallback(env, query) {
       let queueMessageId = Number(query.message.message_id);
       if (Array.isArray(query.message.photo) && query.message.photo.length) {
         // Telegram cannot edit a photo message with editMessageText.
-        // Replace the preview with a clean text queue message instead.
-        try {
-          await telegram(env, "deleteMessage", {
-            chat_id: chatId,
-            message_id: query.message.message_id,
+        // Remove this admin's paired detail/preview messages, then open a
+        // clean text queue message instead.
+        const openedPost = Object.entries(access.state.pending || {}).find(([, post]) =>
+          Array.isArray(post.review_messages) && post.review_messages.some((item) =>
+            String(item?.chat_id) === String(chatId) &&
+            Number(item?.message_id) === Number(query.message.message_id)
+          )
+        );
+        if (openedPost) {
+          const [openedKey, opened] = openedPost;
+          for (const item of opened.review_messages.filter((entry) => String(entry?.chat_id) === String(chatId))) {
+            try {
+              await telegram(env, "deleteMessage", {
+                chat_id: chatId,
+                message_id: Number(item.message_id),
+              });
+            } catch {
+              // Continue opening the queue even if one preview is already gone.
+            }
+          }
+          await mutateReviewState(env, (state) => {
+            const current = state.pending?.[openedKey];
+            if (!current || !Array.isArray(current.review_messages)) {
+              return { changed: false, result: false };
+            }
+            const before = current.review_messages.length;
+            current.review_messages = current.review_messages.filter((item) =>
+              String(item?.chat_id) !== String(chatId)
+            );
+            return { changed: current.review_messages.length !== before, result: true };
           });
-        } catch {
-          // Continue by opening a fresh queue message.
+        } else {
+          try {
+            await telegram(env, "deleteMessage", {
+              chat_id: chatId,
+              message_id: query.message.message_id,
+            });
+          } catch {
+            // Continue by opening a fresh queue message.
+          }
         }
         const posts = Object.values(access.state.pending || {})
           .filter((post) => post.status === "pending")
