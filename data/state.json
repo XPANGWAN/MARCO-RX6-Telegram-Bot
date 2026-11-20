@@ -17,7 +17,7 @@
       "format": "PKG",
       "language": "En",
       "password": "لايوجد",
-      "rights": "MARCO",
+      "rights": "Xpd",
       "status": "pending"
     },
     "13835ae52f4fc689": {
@@ -37,12 +37,6 @@
       "image_file_id": "AgACAgQAAxkBAAMWav_vuxBn6uCIkFLBE6lOvR3yBc8AAjYTaxvpTvlTZ_Iu9H7mUWIBAAMCAAN5AAM9BA"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "dbbd862b3448f57f",
-      "mode": "field",
-      "field": "rights"
-    }
-  },
+  "edit_mode": {},
   "initialized": true
 }
