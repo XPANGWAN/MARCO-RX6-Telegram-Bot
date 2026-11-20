@@ -18,9 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 STATE_PATH = ROOT / "data" / "state.json"
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 OWNER_ID = os.getenv("OWNER_TELEGRAM_ID", "").strip()
-FEED_URL = os.getenv(
-    "BLOGGER_FEED_URL",
-    "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=25",
+FEED_URL = (
+    os.getenv("BLOGGER_FEED_URL")
+    or "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=25"
 ).strip()
 CHANNELS = {"PS3": "@MARCO_RX1", "PS4": "@MARCO_RX3", "PS5": "@MARCO_RX9"}
 TEST_CHANNEL_ID = os.getenv("TEST_CHANNEL_ID", "").strip()
