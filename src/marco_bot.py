@@ -246,6 +246,18 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
     user_id = str(message.get("from", {}).get("id", ""))
     if user_id != OWNER_ID:
         return
+
+    incoming_text = (message.get("text") or "").strip()
+    if incoming_text.split(maxsplit=1)[0].lower() in ("/start", "/start@marco_rx6_bot"):
+        send_owner(
+            "مرحباً بك في MARCO RX6 Bot!\\n\\n"
+            "✅ تم ربط محادثتك بالبوت بنجاح.\\n"
+            "سأراقب منشورات Blogger وأرسل لك معاينة خاصة لمراجعتها.\\n"
+            "لن يُنشر أي منشور إلا بعد موافقتك الصريحة.\\n\\n"
+            "ملاحظة: يعمل الفحص عبر GitHub Actions، لذلك قد يتأخر الرد أو وصول المعاينات قليلاً."
+        )
+        return
+
     mode = state["edit_mode"].get(OWNER_ID)
     if not mode:
         return
