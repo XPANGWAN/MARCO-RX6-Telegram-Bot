@@ -400,6 +400,15 @@ async function editAdminPanelMessage(env, chatId, messageId, message, replyMarku
   }
 }
 
+async function removeProcessedReviewMessage(env, chatId, messageId) {
+  if (!messageId) return;
+  try {
+    await telegram(env, "deleteMessage", { chat_id: chatId, message_id: messageId });
+  } catch {
+    // Message cleanup must never undo a completed publish/rejection.
+  }
+}
+
 async function processReviewCallback(env, query) {
   const senderId = String(query.from?.id ?? "");
   const chat = query.message?.chat;
@@ -683,6 +692,7 @@ async function processReviewCallback(env, query) {
         if (post.post_id && !state.seen.includes(post.post_id)) state.seen.push(post.post_id);
         return { changed: true, result: null };
       });
+      await removeProcessedReviewMessage(env, chatId, query.message?.message_id);
       await ownerMessage(env, chatId, `✅ تم النشر بنجاح في ${destination}: ${claim.post.title}`);
     } catch {
       await ownerMessage(env, chatId, "تم إرسال المنشور إلى القناة، لكن تعذر تحديث سجل الحالة. لا تضغط موافقة مرة أخرى؛ يلزم فحص السجل أولاً.");
@@ -701,6 +711,9 @@ async function processReviewCallback(env, query) {
       if (post.post_id && !state.seen.includes(post.post_id)) state.seen.push(post.post_id);
       return { changed: true, result: { kind: "rejected", title: post.title } };
     });
+    if (result.kind === "rejected") {
+      await removeProcessedReviewMessage(env, chatId, query.message?.message_id);
+    }
     await ownerMessage(env, chatId, result.kind === "rejected"
       ? `تم رفض المنشور: ${result.title}`
       : "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
