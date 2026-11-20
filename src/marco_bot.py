@@ -250,10 +250,12 @@ def send_preview(post: dict[str, Any], state: dict[str, Any]) -> None:
     missing = missing_fields(post)
     platform = display_platform(post.get("platform", ""))
     target = target_channel(post.get("platform", ""), post.get("selected_channel", "")) or "غير محددة"
+    channel_key = (post.get("selected_channel") or post.get("platform") or "").strip().upper()
+    channel_label = f"{channel_key} — {target}" if target != "غير محددة" else target
     status = "⚠️ توجد بيانات ناقصة: " + ", ".join(missing) if missing else "✅ البيانات الأساسية مكتملة"
     review = (
         f"مراجعة منشور جديد\n"
-        f"القناة المستهدفة: {target}\n"
+        f"📢 وجهة النشر: {channel_label}\n"
         f"المنصة: {platform}\n"
         f"الحالة: {status}\n\n"
         f"اللغة: {post.get('language', 'غير مذكورة')}\n"
