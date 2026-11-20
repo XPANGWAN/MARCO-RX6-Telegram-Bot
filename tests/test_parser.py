@@ -1,9 +1,16 @@
 import unittest
 
-from src.marco_bot import extract_fields, extract_image, missing_fields, parse_entry
+from src.marco_bot import extract_fields, extract_image, missing_fields, parse_entry, target_channel
 
 
 class BloggerParserTests(unittest.TestCase):
+    def test_routes_to_correct_production_channel(self):
+        self.assertEqual(target_channel("PS3"), "@MARCO_RX1")
+        self.assertEqual(target_channel("PS4"), "@MARCO_RX3")
+        self.assertEqual(target_channel("PS5"), "@MARCO_RX9")
+        self.assertEqual(target_channel("PS4", "PS5"), "@MARCO_RX9")
+        self.assertEqual(target_channel("PS2"), "")
+
     def test_extracts_fields_when_value_is_inside_strong(self):
         markup = """
         <ul>
