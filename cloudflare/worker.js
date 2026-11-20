@@ -315,12 +315,12 @@ async function processReviewCallback(env, query) {
     }
     if (key === "history") {
       const posts = Object.values(access.state.pending || {}).filter((post) => ["published", "rejected", "failed"].includes(post.status)).slice(-10).reverse();
-      await telegram(env, "sendMessage", { chat_id: chatId, text: posts.length ? "🗂 آخر المنشورات المعالجة:" : "لا يوجد سجل منشورات بعد.", ...(posts.length ? { reply_markup: postListKeyboard(posts) } : { reply_markup: adminPanelKeyboard() }) });
+      await telegram(env, "sendMessage", { chat_id: chatId, text: posts.length ? "🗂 آخر المنشورات المعالجة:" : "لا توجد منشورات في السجل حتى الآن.", ...(posts.length ? { reply_markup: postListKeyboard(posts) } : { reply_markup: adminPanelKeyboard() }) });
       return;
     }
     if (key === "audit") {
       const rows = (access.state.audit_log || []).slice(-10).reverse().map((item) => `• ${item.action} — ${item.target || "—"} (ID: ${item.actor})`);
-      await telegram(env, "sendMessage", { chat_id: chatId, text: "🧾 آخر نشاط المشرفين\n\n" + (rows.join("\n") || "لا يوجد نشاط مسجل."), reply_markup: adminPanelKeyboard() });
+      await telegram(env, "sendMessage", { chat_id: chatId, text: "🧾 أحدث نشاط للمشرفين\n\n" + (rows.join("\n") || "لا يوجد نشاط مسجّل حتى الآن."), reply_markup: adminPanelKeyboard() });
       return;
     }
   }
@@ -334,7 +334,7 @@ async function processReviewCallback(env, query) {
     const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]]
       : post.status === "failed" ? [[{ text: "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف", callback_data: `delete:${key}` }], [{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]]
       : [[{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]];
-    await telegram(env, "sendMessage", { chat_id: chatId, text: `📄 ${post.title || "بلا عنوان"}\nالحالة: ${post.status}\nالمنصة: ${post.platform || "غير محددة"}\nالقناة المختارة: ${post.selected_channel || post.platform || "غير محددة"}\nالجدولة: ${post.scheduled_at || "غير مجدول"}\nالرابط: ${post.article_url || "—"}`, reply_markup: { inline_keyboard: rows } });
+    await telegram(env, "sendMessage", { chat_id: chatId, text: `📄 ${post.title || "بلا عنوان"}\nالحالة: ${{pending:"بانتظار المراجعة",publishing:"قيد النشر",published:"تم النشر",rejected:"مرفوض",failed:"فشل النشر",ignored:"تم التجاهل"}[post.status] || post.status}\nالمنصة: ${post.platform || "غير محددة"}\nالقناة المحددة: ${post.selected_channel || post.platform || "غير محددة"}\nموعد النشر: ${post.scheduled_at || "غير مجدول"}\nرابط المقال: ${post.article_url || "—"}`, reply_markup: { inline_keyboard: rows } });
     return;
   }
   if (action === "delete") {
@@ -370,7 +370,7 @@ async function processReviewCallback(env, query) {
       appendAudit(state, senderId, "schedule_started", key);
       return { changed: true, result: true };
     });
-    await ownerMessage(env, chatId, "أرسل موعد النشر بتوقيت المغرب بهذا الشكل: YYYY-MM-DD HH:MM\nمثال: 2026-12-01 18:30\nللإلغاء أرسل /cancel");
+    await ownerMessage(env, chatId, "أرسل موعد النشر بتوقيت المغرب بهذا الشكل: YYYY-MM-DD HH:MM\nمثال: 2026-12-01 18:30\nلإلغاء العملية اكتب «إلغاء»");
     return;
   }
 
@@ -384,9 +384,9 @@ async function processReviewCallback(env, query) {
       chat_id: chatId,
       message_id: query.message.message_id,
       reply_markup: { inline_keyboard: [
-        [{ text: "🎮 PlayStation 3", callback_data: `setchannel:${key}:PS3` }],
-        [{ text: "🎮 PlayStation 4", callback_data: `setchannel:${key}:PS4` }],
-        [{ text: "🎮 PlayStation 5", callback_data: `setchannel:${key}:PS5` }],
+        [{ text: "🎮 بلايستيشن 3", callback_data: `setchannel:${key}:PS3` }],
+        [{ text: "🎮 بلايستيشن 4", callback_data: `setchannel:${key}:PS4` }],
+        [{ text: "🎮 بلايستيشن 5", callback_data: `setchannel:${key}:PS5` }],
       ] },
     });
     return;
@@ -551,13 +551,22 @@ async function processReviewCallback(env, query) {
       reply_markup: editFieldsKeyboard(key),
     });
   } else {
-    await ownerMessage(env, chatId, "أرسل صورة الغلاف الجديدة كصورة في هذه المحادثة. للإلغاء أرسل /cancel");
+    await ownerMessage(env, chatId, "أرسل صورة الغلاف الجديدة هنا. لإلغاء العملية اكتب «إلغاء».");
   }
 }
 
 async function processFastCommand(env, message) {
   if (message.chat?.type !== "private") return false;
-  const incoming = String(message.text || "").trim();
+  let incoming = String(message.text || "").trim();
+  const arabicCommands = [
+    ["إضافة مشرف", "/addadmin"], ["حذف مشرف", "/removeadmin"],
+    ["قائمة المشرفين", "/admins"], ["المشرفون", "/admins"],
+    ["لوحة الإدارة", "/admin"], ["مركز الإدارة", "/admin"],
+    ["مساعدة", "/adminhelp"], ["إلغاء", "/cancel"], ["ابدأ", "/start"],
+    ["بحث", "/find"],
+  ];
+  const arabicMatch = arabicCommands.find(([label]) => incoming === label || incoming.startsWith(label + " "));
+  if (arabicMatch) incoming = arabicMatch[1] + incoming.slice(arabicMatch[0].length);
   const command = incoming.split(/\s+/, 1)[0].toLowerCase().split("@", 1)[0];
   if (!command.startsWith("/")) return false;
   const user = message.from || {};
@@ -565,14 +574,14 @@ async function processFastCommand(env, message) {
   if (!userId) return true;
 
   const helpText =
-    "MARCO RX6 Publisher\n" +
-    "الأوامر المتاحة:\n" +
-    "/adminhelp — عرض المساعدة\n" +
-    "/admins — قائمة المشرفين (للمالك)\n" +
-    "/addadmin @username أو ID — إضافة مشرف (للمالك)\n" +
-    "/removeadmin @username أو ID — حذف مشرف (للمالك)\n" +
-    "/cancel — إلغاء التعديل\n" +
-    "ملاحظة: أوامر الإدارة متاحة للمالك والمشرفين المصرح لهم فقط.";
+    "مساعد إدارة MARCO RX6\n" +
+    "الأوامر المتاحة (يمكنك كتابة الاسم العربي مباشرة):\n" +
+    "مساعدة — عرض التعليمات\n" +
+    "المشرفون — قائمة المشرفين (للمالك)\n" +
+    "إضافة مشرف @username أو المعرّف — إضافة مشرف (للمالك)\n" +
+    "حذف مشرف @username أو المعرّف — حذف مشرف (للمالك)\n" +
+    "إلغاء — إلغاء العملية الحالية\n" +
+    "تنبيه: أدوات الإدارة متاحة للمالك والمشرفين المعتمدين فقط.";
 
   if (["/adminhelp", "/help"].includes(command)) {
     await ownerMessage(env, userId, helpText);
@@ -596,7 +605,7 @@ async function processFastCommand(env, message) {
       return true;
     }
     const term = incoming.slice(command.length).trim().toLowerCase();
-    if (!term) { await ownerMessage(env, userId, "استخدم: /find اسم_اللعبة"); return true; }
+    if (!term) { await ownerMessage(env, userId, "اكتب: بحث ثم اسم اللعبة."); return true; }
     const matches = Object.values(state.state.pending || {}).filter((post) => String(post.title || "").toLowerCase().includes(term)).slice(0, 10);
     await telegram(env, "sendMessage", { chat_id: userId, text: matches.length ? `نتائج البحث عن: ${term}` : "لم أجد منشورات مطابقة.", ...(matches.length ? { reply_markup: postListKeyboard(matches) } : { reply_markup: adminPanelKeyboard() }) });
     return true;
@@ -623,7 +632,7 @@ async function processFastCommand(env, message) {
     const admins = [...new Set([...(ownerId ? [ownerId] : []), ...state.admins])];
     if (command === "/start") {
       return { changed: true, result: { messages: [
-        "مرحباً بك في MARCO RX6 Publisher!\n\n" +
+        "مرحباً بك في مساعد إدارة MARCO RX6!\n\n" +
         "تم تسجيل حسابك بنجاح. إذا أراد مالك البوت تعيينك مشرفاً، " +
         "يمكنه إضافتك باستخدام @username الخاص بك.\n" +
         "لن تحصل على صلاحيات الإدارة إلا بعد إضافتك من المالك."
@@ -639,7 +648,7 @@ async function processFastCommand(env, message) {
         const profile = knownUsers.find((item) => String(item?.id || "") === id) || {};
         const username = String(profile.username || "").trim().replace(/^@/, "");
         const displayName = [profile.first_name, profile.last_name].filter(Boolean).join(" ").trim();
-        const label = username ? `@${username}` : (displayName || `ID: ${id}`);
+        const label = username ? `@${username}` : (displayName || `المعرّف: ${id}`);
         return `${index === 0 ? "👑 OWNER" : "🛡 ADMIN"} · ${label}`;
       });
       return { changed: false, result: { messages: ["إدارة المشرفين\n" + rows.join("\n")] } };
@@ -651,7 +660,7 @@ async function processFastCommand(env, message) {
     }
     if (command === "/addadmin" || command === "/removeadmin") {
       if (userId !== ownerId) return { changed: false, result: { messages: ["⛔ إدارة المشرفين متاحة للمالك فقط."] } };
-      const targetInput = incoming.split(/\s+/, 2)[1] || "";
+      const targetInput = incoming.slice(command.length).trim();
       let target = /^\d{5,15}$/.test(targetInput) ? targetInput : "";
       const normalized = targetInput.replace(/^@/, "").toLowerCase();
       if (!target && /^[a-z0-9_]{5,32}$/.test(normalized)) {
@@ -660,8 +669,8 @@ async function processFastCommand(env, message) {
       }
       if (!target) return { changed: false, result: { messages: [
         targetInput.startsWith("@")
-          ? "لم أجد هذا الـ Username. يجب أن يفتح الشخص البوت ويرسل /start أولاً، ثم أعد المحاولة. ويمكنك استخدام Telegram ID مباشرة."
-          : "أرسل @username مسجلاً عبر /start أو Telegram ID رقمياً صحيحاً. مثال: /addadmin @username"
+          ? "لم أجد اسم المستخدم. يجب أن يفتح الشخص البوت ويرسل «ابدأ» أولاً، ثم أعد المحاولة. ويمكنك استخدام المعرّف الرقمي مباشرة."
+          : "أرسل اسم مستخدم مسجلاً بعد أن يرسل صاحبه «ابدأ»، أو أرسل المعرّف الرقمي الصحيح. مثال: إضافة مشرف @username"
       ] } };
       if (target === ownerId) return { changed: false, result: { messages: ["المالك يمتلك جميع الصلاحيات بالفعل."] } };
       if (command === "/addadmin") {
@@ -671,8 +680,8 @@ async function processFastCommand(env, message) {
         const profile = Object.values(state.known_users).find((item) => String(item.id) === target);
         const label = profile?.username ? "@" + profile.username : target;
         return { changed: true, result: { messages: [
-          `✅ تمت إضافة المشرف ${label} (ID: ${target}).`,
-          { chatId: target, text: "مرحباً بك في MARCO RX6 Publisher. تم منحك صلاحية ADMIN. أرسل /adminhelp للمساعدة." }
+          `✅ تمت إضافة المشرف ${label} (المعرّف: ${target}).`,
+          { chatId: target, text: "مرحباً بك في مساعد إدارة MARCO RX6. تم منحك صلاحية مشرف. أرسل «مساعدة» لعرض التعليمات." }
         ] } };
       }
       if (!state.admins.includes(target)) return { changed: false, result: { messages: ["هذا المستخدم ليس ضمن قائمة المشرفين."] } };
