@@ -319,8 +319,11 @@ def handle_callback(update: dict[str, Any], state: dict[str, Any], callback_answ
     if action == "approve":
         missing = missing_fields(post)
         channel = target_channel(post.get("platform", ""))
-        if missing or not channel:
-            send_user(user_id, "لا يمكن النشر بعد. أكمل البيانات التالية أولاً: " + ", ".join(missing or ["المنصة PS3/PS4/PS5"]))
+        if missing:
+            send_user(user_id, "لا يمكن النشر بعد. أكمل البيانات التالية أولاً: " + ", ".join(missing))
+            return
+        if not channel:
+            send_user(user_id, "النشر متوقف بأمان: لم يتم ضبط TEST_CHANNEL_ID لقناة الاختبار. لم يُرسل أي منشور.")
             return
         try:
             photo = post.get("image_file_id") or post.get("image_url")
