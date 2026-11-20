@@ -266,8 +266,8 @@ function postCounts(state) {
 
 function panelSummary(state) {
   const c = postCounts(state);
-  return "🎛 مركز إدارة MARCO RX6\\n\\n" +
-    `📥 بانتظار المراجعة: ${c.pending}\\n⏳ قيد النشر: ${c.publishing}\\n✅ منشورة: ${c.published}\\n❌ مرفوضة: ${c.rejected}\\n⚠️ فاشلة: ${c.failed}`;
+  return "🎛 مركز إدارة MARCO RX6\n\n" +
+    `📥 بانتظار المراجعة: ${c.pending}\n⏳ قيد النشر: ${c.publishing}\n✅ منشورة: ${c.published}\n❌ مرفوضة: ${c.rejected}\n⚠️ فاشلة: ${c.failed}`;
 }
 
 function postListKeyboard(posts, action = "view") {
@@ -320,7 +320,7 @@ async function processReviewCallback(env, query) {
     }
     if (key === "audit") {
       const rows = (access.state.audit_log || []).slice(-10).reverse().map((item) => `• ${item.action} — ${item.target || "—"} (ID: ${item.actor})`);
-      await telegram(env, "sendMessage", { chat_id: chatId, text: "🧾 آخر نشاط المشرفين\\n\\n" + (rows.join("\\n") || "لا يوجد نشاط مسجل."), reply_markup: adminPanelKeyboard() });
+      await telegram(env, "sendMessage", { chat_id: chatId, text: "🧾 آخر نشاط المشرفين\n\n" + (rows.join("\n") || "لا يوجد نشاط مسجل."), reply_markup: adminPanelKeyboard() });
       return;
     }
   }
@@ -334,7 +334,7 @@ async function processReviewCallback(env, query) {
     const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]]
       : post.status === "failed" ? [[{ text: "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف", callback_data: `delete:${key}` }], [{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]]
       : [[{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]];
-    await telegram(env, "sendMessage", { chat_id: chatId, text: `📄 ${post.title || "بلا عنوان"}\\nالحالة: ${post.status}\\nالمنصة: ${post.platform || "غير محددة"}\\nالقناة المختارة: ${post.selected_channel || post.platform || "غير محددة"}\\nالجدولة: ${post.scheduled_at || "غير مجدول"}\\nالرابط: ${post.article_url || "—"}`, reply_markup: { inline_keyboard: rows } });
+    await telegram(env, "sendMessage", { chat_id: chatId, text: `📄 ${post.title || "بلا عنوان"}\nالحالة: ${post.status}\nالمنصة: ${post.platform || "غير محددة"}\nالقناة المختارة: ${post.selected_channel || post.platform || "غير محددة"}\nالجدولة: ${post.scheduled_at || "غير مجدول"}\nالرابط: ${post.article_url || "—"}`, reply_markup: { inline_keyboard: rows } });
     return;
   }
   if (action === "delete") {
@@ -370,7 +370,7 @@ async function processReviewCallback(env, query) {
       appendAudit(state, senderId, "schedule_started", key);
       return { changed: true, result: true };
     });
-    await ownerMessage(env, chatId, "أرسل موعد النشر بتوقيت المغرب بهذا الشكل: YYYY-MM-DD HH:MM\\nمثال: 2026-12-01 18:30\\nللإلغاء أرسل /cancel");
+    await ownerMessage(env, chatId, "أرسل موعد النشر بتوقيت المغرب بهذا الشكل: YYYY-MM-DD HH:MM\nمثال: 2026-12-01 18:30\nللإلغاء أرسل /cancel");
     return;
   }
 
