@@ -165,7 +165,10 @@ def api(method: str, payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def send_owner(text: str, reply_markup: dict[str, Any] | None = None) -> None:
-    api("sendMessage", {"chat_id": OWNER_ID, "text": text, "reply_markup": reply_markup})
+    payload: dict[str, Any] = {"chat_id": OWNER_ID, "text": text}
+    if reply_markup is not None:
+        payload["reply_markup"] = reply_markup
+    api("sendMessage", payload)
 
 
 def keyboard(key: str, ready: bool) -> dict[str, Any]:
