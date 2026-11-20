@@ -134,6 +134,28 @@ class AdminManagementTests(unittest.TestCase):
         self.assertEqual(self.state["pending"]["first"]["image_file_id"], "new-first")
         self.assertEqual(self.state["pending"]["second"]["image_file_id"], "keep-second")
 
+    def test_publish_due_scheduled_post_uses_test_channel_and_marks_seen(self):
+        from src.marco_bot import publish_due_scheduled
+        from datetime import datetime, timedelta
+        from zoneinfo import ZoneInfo
+        due = (datetime.now(ZoneInfo("Africa/Casablanca")) - timedelta(minutes=10)).isoformat()
+        post = {
+            "key": "scheduled1", "post_id": "blogger-1", "title": "Scheduled game",
+            "platform": "PS4", "version": "CUSA12345", "format": "PKG",
+            "size": "10GB", "password": "none", "article_url": "https://example.com/game",
+            "image_url": "https://example.com/cover.jpg", "status": "pending", "scheduled_at": due,
+        }
+        state = {"owner_id": "123456789", "admins": [], "pending": {"scheduled1": post}, "seen": [], "audit_log": []}
+        with patch("src.marco_bot.target_channel", return_value="@MARCO_RX6_TEST"), \
+             patch("src.marco_bot.api") as api_call, patch("src.marco_bot.send_user"):
+            publish_due_scheduled(state)
+        api_call.assert_called_once()
+        self.assertEqual(api_call.call_args.args[0], "sendPhoto")
+        self.assertEqual(api_call.call_args.args[1]["chat_id"], "@MARCO_RX6_TEST")
+        self.assertEqual(post["status"], "published")
+        self.assertIn("blogger-1", state["seen"])
+        self.assertNotIn("scheduled_at", post)
+
     def test_unknown_commands_receive_permission_feedback(self):
         update = {"message": {
             "chat": {"type": "private"},
