@@ -319,7 +319,13 @@ async function processReviewCallback(env, query) {
       return;
     }
     if (key === "audit") {
-      const rows = (access.state.audit_log || []).slice(-10).reverse().map((item) => `• ${item.action} — ${item.target || "—"} (ID: ${item.actor})`);
+      const actionNames = {
+        admin_added: "إضافة مشرف", admin_removed: "إزالة مشرف",
+        post_deleted_from_queue: "حذف من قائمة الإدارة", failed_post_requeued: "إعادة للمراجعة",
+        schedule_started: "بدء جدولة النشر", post_scheduled: "تحديد موعد النشر",
+        scheduled_post_published: "نشر موعد مجدول", post_edited: "تعديل بيانات منشور",
+      };
+      const rows = (access.state.audit_log || []).slice(-10).reverse().map((item) => `• ${actionNames[item.action] || "نشاط إداري"} — ${item.target || "—"} (المعرّف: ${item.actor})`);
       await telegram(env, "sendMessage", { chat_id: chatId, text: "🧾 أحدث نشاط للمشرفين\n\n" + (rows.join("\n") || "لا يوجد نشاط مسجّل حتى الآن."), reply_markup: adminPanelKeyboard() });
       return;
     }
