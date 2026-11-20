@@ -27,8 +27,10 @@ TEST_CHANNEL_ID = os.getenv("TEST_CHANNEL_ID", "").strip()
 
 
 def target_channel(platform: str) -> str:
-    """Route every platform to the test channel when test mode is configured."""
-    return TEST_CHANNEL_ID or CHANNELS.get(platform, "")
+    """Keep this development build isolated from all production channels."""
+    if not TEST_CHANNEL_ID:
+        raise RuntimeError("TEST_CHANNEL_ID is required; production publishing is disabled in this build.")
+    return TEST_CHANNEL_ID if platform in CHANNELS else ""
 REQUIRED = ("version", "format", "platform", "size", "password", "article_url", "image_url")
 FIELD_LABELS = {
     "size": ("الحجم", "حجم اللعبة", "size"),
