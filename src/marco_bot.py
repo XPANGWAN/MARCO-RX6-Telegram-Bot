@@ -23,6 +23,12 @@ FEED_URL = os.getenv(
     "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=25",
 ).strip()
 CHANNELS = {"PS3": "@MARCO_RX1", "PS4": "@MARCO_RX3", "PS5": "@MARCO_RX9"}
+TEST_CHANNEL_ID = os.getenv("TEST_CHANNEL_ID", "").strip()
+
+
+def target_channel(platform: str) -> str:
+    """Route every platform to the test channel when test mode is configured."""
+    return TEST_CHANNEL_ID or CHANNELS.get(platform, "")
 REQUIRED = ("version", "format", "platform", "size", "password", "article_url", "image_url")
 FIELD_LABELS = {
     "size": ("الحجم", "حجم اللعبة", "size"),
@@ -159,7 +165,9 @@ def send_preview(post: dict[str, Any]) -> None:
     key = post["key"]
     missing = missing_fields(post)
     platform = post.get("platform") or "غير محدد"
-    target = CHANNELS.get(post.get("platform", ""), "غير محددة")
+    target = target_channel(post.get("platform", "")) or "غير محددة"
+    if TEST_CHANNEL_ID:
+        target += " (وضع الاختبار)"
     status = "⚠️ توجد بيانات ناقصة: " + ", ".join(missing) if missing else "✅ البيانات الأساسية مكتملة"
     caption = (
         f"مراجعة منشور جديد\n"
@@ -206,7 +214,7 @@ def handle_callback(update: dict[str, Any], state: dict[str, Any]) -> None:
         return
     if action == "approve":
         missing = missing_fields(post)
-        channel = CHANNELS.get(post.get("platform", ""))
+        channel = target_channel(post.get("platform", ""))
         if missing or not channel:
             send_owner("لا يمكن النشر بعد. أكمل البيانات التالية أولاً: " + ", ".join(missing or ["المنصة PS3/PS4/PS5"]))
             return
