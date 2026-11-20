@@ -434,5 +434,40 @@
     }
   },
   "owner_id": "1399796450",
-  "bot_enabled": true
+  "bot_enabled": true,
+  "search_sessions": {
+    "9cc5dd580202": {
+      "id": "9cc5dd580202",
+      "owner": "1399796450",
+      "host": "pspkg.com",
+      "query": "god of war Ragnarok",
+      "results": [
+        {
+          "title": "God of War Ragnarök",
+          "url": "https://pspkg.com/ar/arabic-games/god-of-war-ragnark-arabic-236.html",
+          "image": "https://img.pspkg.com/arabic-games/image/696bebc28b077.webp",
+          "download": "https://pspkg.com/ar/arabic-games/download-god-of-war-ragnark-arabic-236.html",
+          "platform": "PS4",
+          "size": null
+        },
+        {
+          "title": "God of War Ragnar&ouml;k",
+          "url": "https://pspkg.com/ar/ps5/god-of-war-ragnarok-7014.html",
+          "image": "https://img.pspkg.com/ps5/image/God%20of%20War%20Ragnar%C3%B6k%20PS5.webp",
+          "download": "https://pspkg.com/ar/ps5/download-god-of-war-ragnarok-7014.html",
+          "platform": "ps5",
+          "size": "162GB"
+        },
+        {
+          "title": "God of War Ragnarök",
+          "url": "https://pspkg.com/ar/arabic-games/god-of-war-ragnarok-13776.html",
+          "image": "https://img.pspkg.com/arabic-games/image/god-of-war-ragnarok.webp",
+          "download": "https://pspkg.com/ar/arabic-games/download-god-of-war-ragnarok-13776.html",
+          "platform": "ps5",
+          "size": null
+        }
+      ],
+      "created_at": 1795166793699
+    }
+  }
 }
