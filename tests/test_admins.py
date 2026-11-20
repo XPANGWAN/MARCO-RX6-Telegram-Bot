@@ -20,15 +20,15 @@ class AdminManagementTests(unittest.TestCase):
 
     def test_only_owner_can_add_and_remove_admins(self):
         with patch("src.marco_bot.send_user") as send:
-            handle_message({"message": {"from": {"id": 123456789}, "text": "/addadmin 222222222"}}, self.state)
+            handle_message({"message": {"chat": {"type": "private"}, "from": {"id": 123456789}, "text": "/addadmin 222222222"}}, self.state)
             self.assertEqual(self.state["admins"], ["222222222"])
             self.assertEqual(self.state["audit_log"][-1]["action"], "admin_added")
 
-            handle_message({"message": {"from": {"id": 222222222}, "text": "/removeadmin 333333333"}}, self.state)
+            handle_message({"message": {"chat": {"type": "private"}, "from": {"id": 222222222}, "text": "/removeadmin 333333333"}}, self.state)
             self.assertEqual(self.state["admins"], ["222222222"])
             send.assert_any_call("222222222", "⛔ إدارة المشرفين متاحة للمالك فقط.")
 
-            handle_message({"message": {"from": {"id": 123456789}, "text": "/removeadmin 222222222"}}, self.state)
+            handle_message({"message": {"chat": {"type": "private"}, "from": {"id": 123456789}, "text": "/removeadmin 222222222"}}, self.state)
             self.assertEqual(self.state["admins"], [])
             self.assertEqual(self.state["audit_log"][-1]["action"], "admin_removed")
 
