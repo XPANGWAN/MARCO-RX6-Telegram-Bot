@@ -266,12 +266,10 @@ function formatApprovedPost(post) {
 }
 
 async function ownerMessage(env, chatId, message) {
-  // Remove the persistent reply keyboard whenever the bot answers with plain text.
-  // Inline keyboards are attached by their own sendMessage calls and remain unaffected.
+  // Preserve the user's reply keyboard; plain text responses must not hide it.
   await telegram(env, "sendMessage", {
     chat_id: chatId,
     text: message,
-    reply_markup: { remove_keyboard: true },
   });
 }
 
