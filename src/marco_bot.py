@@ -109,7 +109,7 @@ def missing_fields(post: dict[str, Any]) -> list[str]:
 
 def format_post(post: dict[str, Any]) -> str:
     # Keep this publication template aligned with the owner's requested Arabic layout.
-    values = {k: html.escape(str(post.get(k, ""))) for k in ("title", "version", "format", "platform", "size", "article_url", "password")}
+    values = {k: str(post.get(k, "")) for k in ("title", "version", "format", "platform", "size", "article_url", "password")}
     return (
         f"اسـم اللـعـبـة // ▼\n{values['title']}\n\n"
         f"رقـم الـنسـخـة // ⫸ {values['version']}\n\n"
@@ -196,6 +196,9 @@ def handle_callback(update: dict[str, Any], state: dict[str, Any]) -> None:
     post = state["pending"].get(key)
     if not post:
         send_owner("هذا المنشور غير موجود أو تمت معالجته مسبقاً.")
+        return
+    if post.get("status") != "pending":
+        send_owner("تمت معالجة هذا المنشور مسبقاً؛ لن أكرر النشر.")
         return
     if action == "approve":
         missing = missing_fields(post)
