@@ -4,7 +4,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from src.marco_bot import admin_ids, audit, handle_message, send_owner, target_channel
+from types import SimpleNamespace
+
+from src.marco_bot import admin_ids, audit, handle_message, poll_blogger, send_owner, target_channel
 
 
 class AdminManagementTests(unittest.TestCase):
@@ -117,6 +119,22 @@ class AdminManagementTests(unittest.TestCase):
             self.assertEqual(target_channel("PS4"), "@MARCO_RX6_TEST")
         with patch("src.marco_bot.TEST_CHANNEL_ID", "@MARCO_RX6_TEST"):
             self.assertEqual(target_channel("UNKNOWN"), "")
+
+    def test_first_blogger_poll_records_baseline_and_notifies_saved_owner(self):
+        entry = SimpleNamespace(id="blogger-post-1", link="https://example.com/post", title="Old post")
+        feed = SimpleNamespace(bozo=False, entries=[entry])
+        state = {"owner_id": "123456789", "initialized": False, "seen": [], "pending": {}}
+        with patch("src.marco_bot.feedparser.parse", return_value=feed), \
+             patch("src.marco_bot.FEED_URL", "https://example.com/feed"), \
+             patch("src.marco_bot.OWNER_ID", ""), \
+             patch("src.marco_bot.send_user") as send, \
+             patch("src.marco_bot.send_preview") as preview:
+            poll_blogger(state)
+        self.assertTrue(state["initialized"])
+        self.assertEqual(state["seen"], ["blogger-post-1"])
+        send.assert_called_once()
+        self.assertEqual(send.call_args.args[0], "123456789")
+        preview.assert_not_called()
 
 
 if __name__ == "__main__":
