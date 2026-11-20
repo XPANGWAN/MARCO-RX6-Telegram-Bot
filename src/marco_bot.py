@@ -321,23 +321,36 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
         post["image_url"] = ""
     else:
         text = (message.get("text") or "").strip()
-        if "=" not in text:
-            send_owner("صيغة غير صحيحة. استخدم الحقل=القيمة.")
-            return
-        label, value = [part.strip() for part in text.split("=", 1)]
-        aliases = {
-            "الاسم": "title", "اسم اللعبة": "title", "النسخة": "version", "رقم النسخة": "version",
-            "الصيغة": "format", "المنصة": "platform", "نظام التشغيل": "platform",
-            "الحجم": "size", "كلمة السر": "password", "اللغة": "language", "الحقوق": "rights",
-        }
-        field = aliases.get(label.lower())
+        if mode.get("field"):
+            field = mode["field"]
+            value = text
+        else:
+            if "=" not in text:
+                send_owner("اكتب القيمة الجديدة مباشرة بعد اختيار الحقل.")
+                return
+            label, value = [part.strip() for part in text.split("=", 1)]
+            aliases = {
+                "الاسم": "title", "اسم اللعبة": "title", "النسخة": "version", "رقم النسخة": "version",
+                "الصيغة": "format", "المنصة": "platform", "نظام التشغيل": "platform",
+                "الحجم": "size", "كلمة السر": "password", "اللغة": "language", "الحقوق": "rights",
+            }
+            field = aliases.get(label.lower())
         if not field:
-            send_owner("اسم الحقل غير معروف. راجع قائمة الحقول وأعد المحاولة.")
+            send_owner("الحقل غير معروف. اضغط تعديل البيانات واختر أحد الحقول.")
             return
-        value = value.upper() if field == "platform" else value
-        if field == "platform" and value not in CHANNELS:
-            send_owner("المنصة يجب أن تكون PS3 أو PS4 أو PS5.")
+        if not value:
+            send_owner("القيمة فارغة. أرسل القيمة الجديدة.")
             return
+        if field == "platform":
+            normalized = re.sub(r"\\s+", " ", value.strip().upper())
+            platform_aliases = {
+                "PLAYSTATION 2": "PS2", "PLAYSTATION 3": "PS3",
+                "PLAYSTATION 4": "PS4", "PLAYSTATION 5": "PS5",
+            }
+            value = platform_aliases.get(normalized, normalized)
+            if value not in CHANNELS:
+                send_owner("المنصة المدعومة للنشر هي PLAYSTATION 3 أو PLAYSTATION 4 أو PLAYSTATION 5.")
+                return
         post[field] = value
     state["edit_mode"].pop(OWNER_ID, None)
     send_owner("تم حفظ التعديل. هذه معاينة البيانات المحدّثة:")
