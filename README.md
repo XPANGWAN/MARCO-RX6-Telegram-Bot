@@ -1,6 +1,6 @@
 # MARCO RX6 Telegram Bot
 
-A dedicated Telegram publishing bot for the MARCO RX6 Blogger library. It detects new Blogger posts, extracts game details and cover images, sends private previews to the owner and authorized admins, and publishes only after an explicit approval. It does not provide game or website search.
+A dedicated Telegram publishing bot for the MARCO RX6 Blogger library. It detects new Blogger posts, extracts game details and cover images, notifies the owner and authorized admins, and opens full previews from a shared review queue. It publishes only after an explicit approval. It does not provide game or website search.
 
 ## Production publishing
 
@@ -8,15 +8,15 @@ A dedicated Telegram publishing bot for the MARCO RX6 Blogger library. It detect
 - Approved PS4 posts are published to `@MARCO_RX3`.
 - Approved PS5 posts are published to `@MARCO_RX9`.
 - The bot never publishes automatically. Every post requires explicit owner/admin approval.
-- Private previews and review controls are sent to the owner's and admins' private chats.
+- New-post notifications are sent privately; admins open the shared review queue to view full previews and moderation controls.
 - The per-post “change channel” control selects one of these three platform destinations.
 
 ## Review flow
 
 1. GitHub Actions checks the public Blogger Atom feed every five minutes.
 2. The first run records the existing feed entries as a baseline and does not send them for review.
-3. New posts are parsed and sent privately to the owner and registered admins.
-4. Admins can edit fields, replace the cover, or reject the post. Only authorized owner/admin accounts can use review controls.
+3. New posts are parsed and a short queue notification is sent privately to the owner and registered admins.
+4. Admins open the review queue to view the full post, then edit fields, replace the cover, reject, or approve it. Queue views are refreshed after processing, and opened review messages are removed after the post is processed. Only authorized owner/admin accounts can use review controls.
 5. Approval is blocked if required information, a supported platform (PS3/PS4/PS5), or a cover is missing.
 6. Approved posts are published to the channel matching the selected platform (PS3/PS4/PS5).
 7. Published and rejected Blogger post IDs are recorded to prevent normal duplicate processing.
