@@ -144,18 +144,23 @@ test("returning to the queue from a photo preview opens a text queue message", a
   assert.equal(result.state.queue_messages["100"], 900);
 });
 
-test("history deletion removes only the local history record and never deletes the Telegram post", async () => {
+test("history deletion removes the bot review messages without deleting the published channel post", async () => {
   const state = makeState();
   state.pending.abc123.status = "published";
   state.pending.abc123.telegram_message_id = 777;
   const result = await invokeCallback(state, "deletehistory:abc123");
   assert.equal(Object.hasOwn(result.state.pending, "abc123"), false);
   assert.equal(result.state.audit_log.at(-1).action, "post_removed_from_history");
-  assert.equal(result.calls.some((call) => call.method === "deleteMessage"), false);
-  assert.ok(result.calls.some((call) =>
-    call.method === "sendMessage" &&
-    String(call.payload.text).includes("لم يتم حذفه من قناة Telegram أو من Blogger")
-  ));
+  const deleted = result.calls.filter((call) => call.method === "deleteMessage");
+  assert.deepEqual(
+    deleted.map((call) => [String(call.payload.chat_id), call.payload.message_id]).sort(),
+    [["100", 11], ["200", 22]],
+  );
+  assert.equal(result.calls.some((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("تم حذف المنشور من السجل")
+  ), false);
+  // Deletion is limited to private bot review messages; no channel deletion API is called.
+  assert.equal(result.calls.some((call) => call.method === "deleteMessage" && Number(call.payload.message_id) === 777), false);
 });
 
 test("review-state failures acknowledge Telegram callbacks without webhook retries or chat spam", async () => {
