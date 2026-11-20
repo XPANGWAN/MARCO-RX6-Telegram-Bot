@@ -178,9 +178,9 @@ def api(method: str, payload: dict[str, Any]) -> dict[str, Any]:
 
 def send_user(user_id: str, text: str, reply_markup: dict[str, Any] | None = None) -> None:
     payload: dict[str, Any] = {"chat_id": user_id, "text": text}
-    # Explicitly remove the reply keyboard after a command or prompt.
-    # /start passes main_reply_keyboard(...) to show it again.
-    payload["reply_markup"] = reply_markup if reply_markup is not None else {"remove_keyboard": True}
+    # Keep the existing reply keyboard visible; only replace it when a new one is supplied.
+    if reply_markup is not None:
+        payload["reply_markup"] = reply_markup
     api("sendMessage", payload)
 
 
@@ -366,10 +366,10 @@ def main_reply_keyboard(is_admin: bool, is_owner: bool) -> dict[str, Any]:
         ]
     else:
         rows = [[{"text": "🏠 الرئيسية"}, {"text": "❓ المساعدة"}]]
-    # Telegram hides one-time keyboards after a user selects a button.
-    # Users can reopen the keyboard from Telegram when they need it again.
+    # Keep the menu available in the chat instead of hiding it after each selection.
     return {"keyboard": rows, "resize_keyboard": True,
-            "one_time_keyboard": True, "input_field_placeholder": "اختر أمراً من القائمة…"}
+            "one_time_keyboard": False, "is_persistent": True,
+            "input_field_placeholder": "اختر أمراً من القائمة…"}
 
 
 def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
