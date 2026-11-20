@@ -404,6 +404,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
             user_id,
             "مساعد إدارة MARCO RX6\n"
             "الأوامر المتاحة (يمكنك كتابة الاسم العربي مباشرة):\n"
+            "الأوامر الأصلية متاحة أيضاً: /start، /adminhelp، /admins، /addadmin، /removeadmin، /find، /cancel\\n"
             "ابدأ — تسجيل الحساب\\n"
             "لوحة الإدارة — فتح لوحة التحكم\\n"
             "بحث اسم اللعبة — البحث عن منشور\\n"
@@ -451,7 +452,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
         resolved_target = resolve_admin_target(target, state)
         if not resolved_target:
             if target.startswith("@"):
-                send_user(user_id, "لم أجد اسم المستخدم. يجب أن يفتح الشخص البوت ويرسل «ابدأ» أولاً، ثم أعد المحاولة. ويمكنك استخدام المعرّف الرقمي مباشرة.")
+                send_user(user_id, "لم أجد اسم المستخدم. يجب أن يفتح الشخص البوت ويرسل /start أو «ابدأ» أولاً، ثم أعد المحاولة. ويمكنك استخدام المعرّف الرقمي مباشرة.")
             else:
                 send_user(user_id, "أرسل اسم مستخدم مسجلاً بعد أن يرسل صاحبه «ابدأ»، أو أرسل المعرّف الرقمي الصحيح. مثال: إضافة مشرف @username")
             return
