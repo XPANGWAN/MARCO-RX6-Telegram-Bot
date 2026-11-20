@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from types import SimpleNamespace
 
-from src.marco_bot import admin_ids, audit, handle_message, poll_blogger, send_owner, target_channel
+from src.marco_bot import admin_ids, audit, handle_message, keyboard, poll_blogger, send_owner, target_channel
 
 
 class AdminManagementTests(unittest.TestCase):
@@ -135,6 +135,12 @@ class AdminManagementTests(unittest.TestCase):
         send.assert_called_once()
         self.assertEqual(send.call_args.args[0], "123456789")
         preview.assert_not_called()
+
+    def test_publish_button_is_hidden_until_post_is_ready(self):
+        incomplete = keyboard("abc123", False)["inline_keyboard"]
+        complete = keyboard("abc123", True)["inline_keyboard"]
+        self.assertFalse(any(button["callback_data"].startswith("approve:") for row in incomplete for button in row))
+        self.assertTrue(any(button["callback_data"] == "approve:abc123" for row in complete for button in row))
 
 
 if __name__ == "__main__":
