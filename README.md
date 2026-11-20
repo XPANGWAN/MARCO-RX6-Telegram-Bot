@@ -1,6 +1,6 @@
 # MARCO RX6 Telegram Bot
 
-A Telegram review bot for the MARCO RX6 Blogger library. It detects new Blogger posts, extracts game details and cover images, sends private previews to the owner and authorized admins, and publishes only after an explicit approval.
+A dedicated Telegram publishing bot for the MARCO RX6 Blogger library. It detects new Blogger posts, extracts game details and cover images, sends private previews to the owner and authorized admins, and publishes only after an explicit approval. It does not provide game or website search.
 
 ## Production publishing
 
@@ -38,12 +38,13 @@ In **Settings → Secrets and variables → Actions**, configure:
 
 Keep the repository state file intact. It contains the owner ID, authorized admins, known Telegram usernames, pending reviews, and duplicate-prevention history. Never put bot tokens or private credentials in source files or commits.
 
-## Admin management
+## Publishing controls and admin management
 
 - Anyone can send `/start` to register their Telegram username with the bot.
 - The owner can add a person using `/addadmin @username` after that person has started the bot, or by numeric Telegram ID: `/addadmin 123456789`.
 - The owner can remove an admin with `/removeadmin @username` or `/removeadmin 123456789`.
 - Use `/admins` to list authorized admins and `/adminhelp` for help.
+- The bot is dedicated to publishing workflows; search commands and search menus are not provided.
 - Username lookup only works after the person has opened the bot and sent `/start`. Numeric IDs do not require username lookup.
 - Admin management commands are owner-only. Review actions are available to the owner and registered admins.
 
