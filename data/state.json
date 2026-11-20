@@ -423,7 +423,9 @@
   },
   "edit_mode": {},
   "initialized": true,
-  "admins": [],
+  "admins": [
+    "5939816344"
+  ],
   "audit_log": [
     {
       "actor": "1399796450",
@@ -489,6 +491,11 @@
       "actor": "1399796450",
       "action": "bot_restarted",
       "target": "system"
+    },
+    {
+      "actor": "1399796450",
+      "action": "admin_added",
+      "target": "5939816344"
     }
   ],
   "known_users": {
