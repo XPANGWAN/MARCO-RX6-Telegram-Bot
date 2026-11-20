@@ -354,6 +354,16 @@ def handle_callback(update: dict[str, Any], state: dict[str, Any], callback_answ
         send_user(user_id, "أرسل صورة الغلاف الجديدة هنا. لإلغاء العملية اكتب «إلغاء».")
 
 
+def main_reply_keyboard(is_admin: bool, is_owner: bool) -> dict[str, Any]:
+    rows = [[{"text": "🏠 ابدأ"}, {"text": "❓ مساعدة"}]]
+    if is_admin:
+        rows.append([{"text": "🔎 بحث عن لعبة"}, {"text": "⚙️ لوحة الإدارة"}])
+    if is_owner:
+        rows.append([{"text": "👥 المشرفون"}])
+    return {"keyboard": rows, "resize_keyboard": True, "is_persistent": True,
+            "one_time_keyboard": False, "input_field_placeholder": "اختر أمراً من القائمة…"}
+
+
 def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
     message = update.get("message", {})
     if message.get("chat", {}).get("type") != "private":
@@ -368,7 +378,9 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
         ("قائمة المشرفين", "/admins"), ("المشرفون", "/admins"),
         ("لوحة الإدارة", "/admin"), ("مركز الإدارة", "/admin"),
         ("مساعدة", "/adminhelp"), ("إلغاء", "/cancel"), ("ابدأ", "/start"),
-        ("بحث", "/find"),
+        ("بحث", "/find"), ("🔎 بحث عن لعبة", "/find"),
+        ("⚙️ لوحة الإدارة", "/admin"), ("👥 المشرفون", "/admins"),
+        ("❓ مساعدة", "/adminhelp"), ("🏠 ابدأ", "/start"),
     )
     for label, alias in arabic_commands:
         if incoming_text == label or incoming_text.startswith(label + " "):
@@ -377,11 +389,14 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
     command = incoming_text.split(maxsplit=1)[0].lower().split("@", 1)[0] if incoming_text else ""
     # /start is intentionally available to everyone; it registers their username.
     if command == "/start":
-        send_user(user_id,
-            "مرحباً بك في مساعد إدارة MARCO RX6!\n\n"
-            "تم تسجيل حسابك بنجاح. إذا أراد مالك البوت تعيينك مشرفاً، "
-            "يمكنه إضافتك باستخدام @username الخاص بك.\n"
-            "لن تحصل على صلاحيات الإدارة إلا بعد إضافتك من المالك."
+        is_owner = user_id == str(state.get("owner_id") or OWNER_ID)
+        is_admin = user_id in admin_ids(state)
+        send_user(
+            user_id,
+            "مرحباً بك في مساعد إدارة MARCO RX6!\\n\\n"
+            "تم تسجيل حسابك بنجاح. استخدم الأزرار أسفل الشاشة للوصول إلى الأوامر المتاحة لك.\\n"
+            + ("لديك صلاحيات الإدارة المعتمدة." if is_admin else "إذا أراد مالك البوت تعيينك مشرفاً، يمكنه إضافتك باستخدام @username الخاص بك."),
+            main_reply_keyboard(is_admin, is_owner),
         )
         return
     if command in ("/admin", "/adminhelp", "/help"):
