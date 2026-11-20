@@ -973,6 +973,30 @@ async function processFastCommand(env, message) {
     await ownerMessage(env, message.from?.id, "أرسل طلبك بهذا الشكل:\nابحث في https://example.com عن اسم اللعبة\n\nسيبحث البوت داخل الموقع المحدد فقط، دون Google.");
     return true;
   }
+  const userId = String(message.from?.id || "");
+  if (["إخفاء اللوحة", "اخفاء اللوحة"].includes(incoming)) {
+    if (!userId) return true;
+    await telegram(env, "sendMessage", {
+      chat_id: userId,
+      text: "تم إخفاء لوحة الأزرار. لإعادتها اكتب: إظهار اللوحة",
+      reply_markup: { remove_keyboard: true },
+    });
+    return true;
+  }
+  if (["إظهار اللوحة", "اظهار اللوحة", "إرجاع اللوحة", "ارجاع اللوحة"].includes(incoming)) {
+    if (!userId) return true;
+    const current = await readReviewState(env);
+    const ownerId = String(current.state.owner_id || "");
+    const admins = Array.isArray(current.state.admins) ? current.state.admins.map(String) : [];
+    const isOwner = userId === ownerId;
+    const isAdmin = isOwner || admins.includes(userId);
+    await telegram(env, "sendMessage", {
+      chat_id: userId,
+      text: "تمت إعادة لوحة الأزرار.",
+      reply_markup: mainReplyKeyboard(isAdmin, isOwner),
+    });
+    return true;
+  }
   const command = incoming.split(/\s+/, 1)[0].toLowerCase().split("@", 1)[0];
   if (!command.startsWith("/")) return false;
   const user = message.from || {};
