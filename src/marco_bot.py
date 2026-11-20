@@ -30,7 +30,7 @@ def target_channel(platform: str, selected_channel: str = "") -> str:
     selected = (selected_channel or "").strip().upper()
     fallback = (platform or "").strip().upper()
     return CHANNELS.get(selected) or CHANNELS.get(fallback, "")
-REQUIRED = ("version", "format", "platform", "size", "password", "article_url", "image_url")
+REQUIRED = ("title", "version", "format", "platform", "size", "password", "article_url", "image_url")
 FIELD_LABELS = {
     "size": ("الحجم", "حجم اللعبة", "size"),
     "version": ("رقم النسخة", "النسخة", "الإصدار", "الاصدار", "version", "cusa"),
