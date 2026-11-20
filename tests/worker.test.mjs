@@ -203,3 +203,29 @@ test("review-state failures acknowledge Telegram callbacks without webhook retri
     globalThis.fetch = originalFetch;
   }
 });
+
+test("Cloudflare cron dispatches a Blogger poll event to GitHub Actions", async () => {
+  const originalFetch = globalThis.fetch;
+  let request;
+  globalThis.fetch = async (input, init = {}) => {
+    request = { url: String(input), init, body: JSON.parse(init.body || "{}") };
+    return Response.json({ message: "Dispatch accepted" }, { status: 204 });
+  };
+  try {
+    await worker.scheduled(
+      { scheduledTime: 1795219200000 },
+      { GITHUB_TOKEN: "github-token" },
+    );
+    assert.equal(
+      request.url,
+      "https://api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/dispatches",
+    );
+    assert.equal(request.init.method, "POST");
+    assert.equal(request.init.headers.authorization, "Bearer github-token");
+    assert.equal(request.body.event_type, "blogger_poll");
+    assert.equal(request.body.client_payload.source, "cloudflare_cron");
+    assert.equal(request.body.client_payload.scheduled_time, 1795219200000);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
