@@ -519,9 +519,32 @@ async function processReviewCallback(env, query) {
       return showPanel(env, chatId, refreshed.state);
     }
     if (key === "queue") {
+      let queueMessageId = Number(query.message.message_id);
+      if (Array.isArray(query.message.photo) && query.message.photo.length) {
+        // Telegram cannot edit a photo message with editMessageText.
+        // Replace the preview with a clean text queue message instead.
+        try {
+          await telegram(env, "deleteMessage", {
+            chat_id: chatId,
+            message_id: query.message.message_id,
+          });
+        } catch {
+          // Continue by opening a fresh queue message.
+        }
+        const posts = Object.values(access.state.pending || {})
+          .filter((post) => post.status === "pending")
+          .slice(0, 12);
+        const sent = await sendAdminPanelMessage(
+          env,
+          chatId,
+          posts.length ? "📥 المنشورات المنتظرة — اختر منشوراً:" : "لا توجد منشورات منتظرة حالياً.",
+          posts.length ? postListKeyboard(posts) : adminPanelKeyboard(access.state, senderId === ownerId),
+        );
+        queueMessageId = Number(sent.message_id);
+      }
       await mutateReviewState(env, (state) => {
         state.queue_messages = state.queue_messages || {};
-        state.queue_messages[String(chatId)] = Number(query.message.message_id);
+        state.queue_messages[String(chatId)] = queueMessageId;
         return { changed: true, result: true };
       });
       const refreshed = await readReviewState(env);
