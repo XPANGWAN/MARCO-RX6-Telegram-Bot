@@ -7,7 +7,6 @@ A dedicated Telegram publishing bot for the MARCO RX6 Blogger library. It detect
 - Approved PS3 posts are published to `@MARCO_RX1`.
 - Approved PS4 posts are published to `@MARCO_RX3`.
 - Approved PS5 posts are published to `@MARCO_RX9`.
-- The optional `TEST` destination is `@MARCO_RX6_TEST` and must be selected explicitly for testing; it does not replace production channels.
 - The bot never publishes automatically. Every post requires explicit owner/admin approval.
 - Private previews and review controls are sent to the owner's and admins' private chats.
 - The per-post “change channel” control selects one of these three platform destinations.
