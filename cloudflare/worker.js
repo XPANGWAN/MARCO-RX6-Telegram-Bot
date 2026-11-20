@@ -300,7 +300,10 @@ async function clearAdminPanelMessages(env, chatId) {
     const saved = Array.isArray(state.admin_panel_messages[String(chatId)])
       ? state.admin_panel_messages[String(chatId)] : [];
     delete state.admin_panel_messages[String(chatId)];
-    return { changed: saved.length > 0, result: saved };
+    state.queue_messages = state.queue_messages || {};
+    const hadQueue = Object.prototype.hasOwnProperty.call(state.queue_messages, String(chatId));
+    delete state.queue_messages[String(chatId)];
+    return { changed: saved.length > 0 || hadQueue, result: saved };
   });
   // Telegram permits deleting bot messages in private chats only within its
   // deletion window. Ignore already-expired or already-removed messages.
@@ -428,6 +431,33 @@ async function removeProcessedReviewMessages(env, post, fallbackChatId, fallback
   }
 }
 
+async function refreshAdminQueueMessages(env, suppliedState = null) {
+  const state = suppliedState || (await readReviewState(env)).state;
+  const queueMessages = state.queue_messages && typeof state.queue_messages === "object"
+    ? state.queue_messages : {};
+  const posts = Object.values(state.pending || {})
+    .filter((post) => post.status === "pending")
+    .slice(0, 12);
+  const text = posts.length
+    ? "📥 المنشورات المنتظرة — اختر منشوراً:"
+    : "لا توجد منشورات منتظرة حالياً.";
+  for (const [chatId, rawMessageId] of Object.entries(queueMessages)) {
+    const messageId = Number(rawMessageId);
+    if (!Number.isInteger(messageId) || messageId <= 0) continue;
+    try {
+      await editAdminPanelMessage(
+        env,
+        chatId,
+        messageId,
+        text,
+        posts.length ? postListKeyboard(posts) : adminPanelKeyboard(state, String(state.owner_id || "") === String(chatId)),
+      );
+    } catch {
+      // A deleted or expired queue message must not block post processing.
+    }
+  }
+}
+
 async function processReviewCallback(env, query) {
   const senderId = String(query.from?.id ?? "");
   const chat = query.message?.chat;
@@ -489,8 +519,13 @@ async function processReviewCallback(env, query) {
       return showPanel(env, chatId, refreshed.state);
     }
     if (key === "queue") {
-      const posts = Object.values(access.state.pending || {}).filter((post) => post.status === "pending").slice(0, 12);
-      await editAdminPanelMessage(env, chatId, query.message.message_id, posts.length ? "📥 المنشورات المنتظرة — اختر منشوراً:" : "لا توجد منشورات منتظرة حالياً.", posts.length ? postListKeyboard(posts) : adminPanelKeyboard(access.state, senderId === ownerId));
+      await mutateReviewState(env, (state) => {
+        state.queue_messages = state.queue_messages || {};
+        state.queue_messages[String(chatId)] = Number(query.message.message_id);
+        return { changed: true, result: true };
+      });
+      const refreshed = await readReviewState(env);
+      await refreshAdminQueueMessages(env, refreshed.state);
       return;
     }
     if (key === "stats") {
@@ -526,29 +561,65 @@ async function processReviewCallback(env, query) {
     const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "⬅️ قائمة الانتظار", callback_data: "panel:queue" }]]
       : post.status === "failed" ? [[{ text: "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف", callback_data: `delete:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]]
       : [[{ text: "⬅️ السجل", callback_data: "panel:history" }]];
-    await telegram(env, "sendMessage", {
+    const detailsMessage = await telegram(env, "sendMessage", {
       chat_id: chatId,
       text: `📄 ${post.title || "بلا عنوان"}\nالحالة: ${statusLabel}\nالمنصة: ${post.platform || "غير محددة"}\n📢 وجهة النشر: ${post.selected_channel || post.platform || "غير محددة"} — ${channel}\nموعد النشر: ${post.scheduled_at || "غير مجدول"}\nرابط المقال: ${post.article_url || "—"}`,
     });
     const photo = post.image_file_id || post.image_url;
+    let previewMessage;
     if (photo) {
       const caption = formatApprovedPost(post);
       if (caption.length > 1024) throw new Error("Review caption exceeds Telegram's 1024-character photo caption limit.");
-      await telegram(env, "sendPhoto", { chat_id: chatId, photo, caption, reply_markup: { inline_keyboard: rows } });
+      previewMessage = await telegram(env, "sendPhoto", { chat_id: chatId, photo, caption, reply_markup: { inline_keyboard: rows } });
     } else {
-      await telegram(env, "sendMessage", { chat_id: chatId, text: formatApprovedPost(post), reply_markup: { inline_keyboard: rows } });
+      previewMessage = await telegram(env, "sendMessage", { chat_id: chatId, text: formatApprovedPost(post), reply_markup: { inline_keyboard: rows } });
+    }
+    const tracked = await mutateReviewState(env, (state) => {
+      const current = state.pending?.[key];
+      if (!current) return { changed: false, result: false };
+      current.review_messages = Array.isArray(current.review_messages) ? current.review_messages : [];
+      for (const message of [detailsMessage, previewMessage]) {
+        const item = { chat_id: chatId, message_id: Number(message.message_id) };
+        if (!current.review_messages.some((saved) =>
+          String(saved?.chat_id) === String(item.chat_id) && Number(saved?.message_id) === item.message_id
+        )) current.review_messages.push(item);
+      }
+      return { changed: true, result: true };
+    });
+    if (!tracked) {
+      await removeProcessedReviewMessages(env, null, chatId, detailsMessage.message_id);
+      await removeProcessedReviewMessages(env, null, chatId, previewMessage.message_id);
+      await ownerMessage(env, chatId, "تمت معالجة هذا المنشور قبل فتح تفاصيله. حدّث قائمة الانتظار.");
     }
     return;
   }
   if (action === "delete") {
     const result = await mutateReviewState(env, (state) => {
       const post = state.pending?.[key];
-      if (!post || !["pending", "failed"].includes(post.status)) return { changed: false, result: false };
+      if (!post || !["pending", "failed"].includes(post.status)) {
+        return { changed: false, result: { kind: "missing", status: post?.status || "" } };
+      }
+      const snapshot = { ...post, review_messages: Array.isArray(post.review_messages) ? [...post.review_messages] : [] };
       delete state.pending[key];
+      for (const [adminId, mode] of Object.entries(state.edit_mode || {})) {
+        if (mode?.key === key) delete state.edit_mode[adminId];
+      }
       appendAudit(state, senderId, "post_deleted_from_queue", key);
-      return { changed: true, result: true };
+      return { changed: true, result: { kind: "deleted", post: snapshot } };
     });
-    await ownerMessage(env, chatId, result ? "🗑 تم حذف المنشور من قائمة الإدارة فقط؛ لم يتم حذف مقال Blogger." : "لا يمكن حذف هذا المنشور.");
+    if (result.kind === "deleted") {
+      await removeProcessedReviewMessages(env, result.post, chatId, query.message?.message_id);
+      const refreshed = await readReviewState(env);
+      await refreshAdminQueueMessages(env, refreshed.state);
+      await ownerMessage(env, chatId, "🗑 تم حذف المنشور من قائمة الإدارة فقط؛ لم يتم حذف مقال Blogger.");
+    } else {
+      await removeProcessedReviewMessages(env, null, chatId, query.message?.message_id);
+      const refreshed = await readReviewState(env);
+      await refreshAdminQueueMessages(env, refreshed.state);
+      await ownerMessage(env, chatId, result.status
+        ? "هذا المنشور لم يعد في قائمة الانتظار؛ حالته الحالية: " + result.status
+        : "هذا المنشور محذوف بالفعل من قائمة الإدارة.");
+    }
     return;
   }
   if (action === "retry") {
@@ -736,19 +807,26 @@ async function processReviewCallback(env, query) {
     const result = await mutateReviewState(env, (state) => {
       const post = state.pending?.[key];
       if (!post) return { changed: false, result: { kind: "missing" } };
-      if (post.status !== "pending") return { changed: false, result: { kind: "already" } };
+      if (post.status !== "pending") return { changed: false, result: { kind: "already", status: post.status } };
+      const snapshot = { ...post, review_messages: Array.isArray(post.review_messages) ? [...post.review_messages] : [] };
       post.status = "rejected";
       appendAudit(state, senderId, "post_rejected", key);
       state.seen = Array.isArray(state.seen) ? state.seen : [];
       if (post.post_id && !state.seen.includes(post.post_id)) state.seen.push(post.post_id);
-      return { changed: true, result: { kind: "rejected", title: post.title } };
+      return { changed: true, result: { kind: "rejected", title: post.title, post: snapshot } };
     });
     if (result.kind === "rejected") {
-      await removeProcessedReviewMessages(env, access.state.pending?.[key], chatId, query.message?.message_id);
+      await removeProcessedReviewMessages(env, result.post, chatId, query.message?.message_id);
+    } else {
+      await removeProcessedReviewMessages(env, null, chatId, query.message?.message_id);
     }
+    const refreshed = await readReviewState(env);
+    await refreshAdminQueueMessages(env, refreshed.state);
     await ownerMessage(env, chatId, result.kind === "rejected"
       ? `تم رفض المنشور: ${result.title}`
-      : "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
+      : result.kind === "already"
+        ? "هذا المنشور تمت معالجته مسبقاً؛ تم تحديث قائمة الانتظار."
+        : "هذا المنشور حُذف من قائمة الإدارة أو لم يعد موجوداً؛ تم تحديث القائمة.");
     return;
   }
 
