@@ -188,7 +188,7 @@ def send_preview(post: dict[str, Any]) -> None:
     if TEST_CHANNEL_ID:
         target += " (وضع الاختبار)"
     status = "⚠️ توجد بيانات ناقصة: " + ", ".join(missing) if missing else "✅ البيانات الأساسية مكتملة"
-    caption = (
+    review = (
         f"مراجعة منشور جديد\n"
         f"القناة المستهدفة: {target}\n"
         f"المنصة: {platform}\n"
@@ -197,12 +197,25 @@ def send_preview(post: dict[str, Any]) -> None:
         f"الحقوق: {post.get('rights', 'غير مذكورة')}\n"
         f"رابط المقال: {post.get('article_url', '')}"
     )
+    # Keep the cover, review details, publication template, and review buttons
+    # together in one Telegram message whenever a photo is available.
+    caption = review + "\n\n" + format_post(post)
     photo = post.get("image_file_id") or post.get("image_url")
+    markup = keyboard(key, not missing)
     if photo:
-        api("sendPhoto", {"chat_id": OWNER_ID, "photo": photo, "caption": caption[:1024]})
+        if len(caption) > 1024:
+            raise RuntimeError(
+                "Preview caption exceeds Telegram's 1024-character photo caption limit; "
+                "the preview was not sent."
+            )
+        api("sendPhoto", {
+            "chat_id": OWNER_ID,
+            "photo": photo,
+            "caption": caption,
+            "reply_markup": markup,
+        })
     else:
-        send_owner(caption)
-    send_owner(format_post(post), keyboard(key, not missing))
+        send_owner(caption, markup)
 
 
 def load_state() -> dict[str, Any]:
