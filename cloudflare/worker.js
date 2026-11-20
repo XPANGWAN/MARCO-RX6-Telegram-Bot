@@ -19,7 +19,7 @@ async function telegram(env, method, payload) {
 
 
 function privacyPage() {
-  const html = \`<!doctype html>
+  const html = `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
@@ -61,7 +61,7 @@ function privacyPage() {
   <h2>7. التغييرات على هذه السياسة</h2>
   <p>قد نحدّث هذه السياسة عند تغيير وظائف البوت أو الخدمات التي يعتمد عليها. ستُنشر النسخة الأحدث على هذه الصفحة مع تحديث تاريخ المراجعة.</p>
   <footer>© MARCO RX6 — سياسة الخصوصية الخاصة ببوت Telegram.</footer>
-</main></body></html>\`;
+</main></body></html>`;
   return new Response(html, { headers: {
     "content-type": "text/html; charset=utf-8",
     "cache-control": "public, max-age=300",
