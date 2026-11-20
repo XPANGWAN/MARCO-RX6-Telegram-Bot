@@ -667,7 +667,7 @@ function extractSiteResults(html, pageUrl, allowedHost) {
   const results = [], seen = new Set();
   const anchorPattern = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
   let match;
-  while ((match = anchorPattern.exec(html)) && results.length < 12) {
+  while ((match = anchorPattern.exec(html)) && results.length < 80) {
     const hrefMatch = match[1].match(/\bhref\s*=\s*["']([^"']+)["']/i);
     if (!hrefMatch) continue;
     const target = safePublicUrl(hrefMatch[1], pageUrl);
@@ -775,6 +775,9 @@ async function runSiteSearch(env, chatId, request) {
     new URL("/search?q="+encoded,base.origin).toString(),
     new URL("/search?query="+encoded,base.origin).toString(),
     new URL("/search/"+encoded,base.origin).toString(),
+    new URL("/ar/?search="+encoded,base.origin).toString(),
+    new URL("/ar/search?search="+encoded,base.origin).toString(),
+    new URL("/ar/arabic-games/?search="+encoded,base.origin).toString(),
   ];
   await ownerMessage(env,chatId,"🔎 أبحث عن «"+query+"» داخل "+host+"…");
   const pool=[]; let pageImage=null;
