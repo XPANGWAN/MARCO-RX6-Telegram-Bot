@@ -650,8 +650,8 @@ async function processFastCommand(env, message) {
       const isOwner = userId === ownerId;
       return { changed: true, result: { messages: [{
         chatId: userId,
-        text: "مرحباً بك في مساعد إدارة MARCO RX6!\\n\\n" +
-          "تم تسجيل حسابك بنجاح. استخدم الأزرار أسفل الشاشة للوصول إلى الأوامر المتاحة لك.\\n" +
+        text: "مرحباً بك في مساعد إدارة MARCO RX6!\n\n" +
+          "تم تسجيل حسابك بنجاح. استخدم الأزرار أسفل الشاشة للوصول إلى الأوامر المتاحة لك.\n" +
           (isAdmin ? "لديك صلاحيات الإدارة المعتمدة." : "إذا أراد مالك البوت تعيينك مشرفاً، يمكنه إضافتك باستخدام @username الخاص بك."),
         reply_markup: mainReplyKeyboard(isAdmin, isOwner),
       }] } };
