@@ -47,6 +47,25 @@ class AdminManagementTests(unittest.TestCase):
             handle_message(update, self.state)
         self.assertEqual(self.state["known_users"]["newadmin"]["id"], "444444444")
 
+    def test_admins_list_shows_usernames_instead_of_private_ids(self):
+        self.state["admins"] = ["222222222"]
+        self.state["known_users"] = {
+            "ownername": {"id": "123456789", "username": "OwnerName"},
+            "adminname": {"id": "222222222", "username": "AdminName"},
+        }
+        update = {"message": {
+            "chat": {"type": "private"},
+            "from": {"id": 123456789, "username": "OwnerName"},
+            "text": "/admins",
+        }}
+        with patch("src.marco_bot.send_user") as send:
+            handle_message(update, self.state)
+        response = send.call_args.args[1]
+        self.assertIn("@ownername", response)
+        self.assertIn("@adminname", response)
+        self.assertNotIn("123456789", response)
+        self.assertNotIn("222222222", response)
+
     def test_add_and_remove_admin_by_registered_username(self):
         self.state["known_users"] = {
             "ahmed123": {"id": "222222222", "username": "ahmed123"}
