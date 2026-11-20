@@ -52,10 +52,10 @@ def clean_url(value: str) -> str:
 def display_platform(platform: str) -> str:
     """Show full console names in Telegram while retaining short internal IDs."""
     names = {
-        "PS2": "PLAYSTATION 2",
-        "PS3": "PLAYSTATION 3",
-        "PS4": "PLAYSTATION 4",
-        "PS5": "PLAYSTATION 5",
+        "PS2": "بلايستيشن 2",
+        "PS3": "بلايستيشن 3",
+        "PS4": "بلايستيشن 4",
+        "PS5": "بلايستيشن 5",
     }
     value = (platform or "").strip().upper()
     return names.get(value, platform or "غير محدد")
@@ -394,7 +394,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
             "إضافة مشرف @username أو المعرّف — إضافة مشرف (للمالك)\n"
             "حذف مشرف @username أو المعرّف — حذف مشرف (للمالك)\n"
             "إلغاء — إلغاء العملية الحالية\n"
-            "ملاحظة: أوامر الإدارة متاحة للمالك والمشرفين المصرح لهم فقط."
+            "تنبيه: أدوات الإدارة متاحة للمالك والمشرفين المعتمدين فقط."
         )
         return
     if user_id not in admin_ids(state):
