@@ -458,7 +458,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
         resolved_target = resolve_admin_target(target, state)
         if not resolved_target:
             if target.startswith("@"):
-                send_user(user_id, "لم أجد اسم المستخدم. يجب أن يفتح الشخص البوت ويرسل /start أو «ابدأ» أولاً، ثم أعد المحاولة. ويمكنك استخدام المعرّف الرقمي مباشرة.")
+                send_user(user_id, "لم أجد اسم المستخدم. يجب أن يرسل الشخص /start أولاً أو يضغط «ابدأ» داخل البوت حتى يتم تسجيله، ثم أعد المحاولة. ويمكنك استخدام المعرّف الرقمي مباشرة.")
             else:
                 send_user(user_id, "أرسل اسم مستخدم مسجلاً بعد أن يرسل صاحبه «ابدأ»، أو أرسل المعرّف الرقمي الصحيح. مثال: إضافة مشرف @username")
             return
