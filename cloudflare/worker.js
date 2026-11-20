@@ -561,6 +561,13 @@ async function processReviewCallback(env, query) {
   }
 }
 
+function mainReplyKeyboard(isAdmin, isOwner) {
+  const keyboard = [[{ text: "🏠 ابدأ" }, { text: "❓ مساعدة" }]];
+  if (isAdmin) keyboard.push([{ text: "🔎 بحث عن لعبة" }, { text: "⚙️ لوحة الإدارة" }]);
+  if (isOwner) keyboard.push([{ text: "👥 المشرفون" }]);
+  return { keyboard, resize_keyboard: true, is_persistent: true, one_time_keyboard: false, input_field_placeholder: "اختر أمراً من القائمة…" };
+}
+
 async function processFastCommand(env, message) {
   if (message.chat?.type !== "private") return false;
   let incoming = String(message.text || "").trim();
@@ -569,7 +576,9 @@ async function processFastCommand(env, message) {
     ["قائمة المشرفين", "/admins"], ["المشرفون", "/admins"],
     ["لوحة الإدارة", "/admin"], ["مركز الإدارة", "/admin"],
     ["مساعدة", "/adminhelp"], ["إلغاء", "/cancel"], ["ابدأ", "/start"],
-    ["بحث", "/find"],
+    ["بحث", "/find"], ["🔎 بحث عن لعبة", "/find"],
+    ["⚙️ لوحة الإدارة", "/admin"], ["👥 المشرفون", "/admins"],
+    ["❓ مساعدة", "/adminhelp"], ["🏠 ابدأ", "/start"],
   ];
   const arabicMatch = arabicCommands.find(([label]) => incoming === label || incoming.startsWith(label + " "));
   if (arabicMatch) incoming = arabicMatch[1] + incoming.slice(arabicMatch[0].length);
@@ -637,12 +646,15 @@ async function processFastCommand(env, message) {
     const ownerId = String(state.owner_id || "");
     const admins = [...new Set([...(ownerId ? [ownerId] : []), ...state.admins])];
     if (command === "/start") {
-      return { changed: true, result: { messages: [
-        "مرحباً بك في مساعد إدارة MARCO RX6!\n\n" +
-        "تم تسجيل حسابك بنجاح. إذا أراد مالك البوت تعيينك مشرفاً، " +
-        "يمكنه إضافتك باستخدام @username الخاص بك.\n" +
-        "لن تحصل على صلاحيات الإدارة إلا بعد إضافتك من المالك."
-      ] } };
+      const isAdmin = admins.includes(userId);
+      const isOwner = userId === ownerId;
+      return { changed: true, result: { messages: [{
+        chatId: userId,
+        text: "مرحباً بك في مساعد إدارة MARCO RX6!\\n\\n" +
+          "تم تسجيل حسابك بنجاح. استخدم الأزرار أسفل الشاشة للوصول إلى الأوامر المتاحة لك.\\n" +
+          (isAdmin ? "لديك صلاحيات الإدارة المعتمدة." : "إذا أراد مالك البوت تعيينك مشرفاً، يمكنه إضافتك باستخدام @username الخاص بك."),
+        reply_markup: mainReplyKeyboard(isAdmin, isOwner),
+      }] } };
     }
     if (!admins.includes(userId)) {
       return { changed: false, result: { messages: ["⛔ هذا الأمر يتطلب صلاحية المالك أو مشرف معتمد."] } };
@@ -701,7 +713,7 @@ async function processFastCommand(env, message) {
 
   for (const item of outcome.messages || []) {
     if (typeof item === "string") await ownerMessage(env, userId, item);
-    else await ownerMessage(env, item.chatId, item.text);
+    else await telegram(env, "sendMessage", { chat_id: item.chatId, text: item.text, ...(item.reply_markup ? { reply_markup: item.reply_markup } : {}) });
   }
   return true;
 }
