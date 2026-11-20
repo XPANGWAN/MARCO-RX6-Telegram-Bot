@@ -37,7 +37,6 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           OWNER_TELEGRAM_ID: ${{ secrets.OWNER_TELEGRAM_ID }}
-          TEST_CHANNEL_ID: ${{ secrets.TEST_CHANNEL_ID }}
           BLOGGER_FEED_URL: ${{ vars.BLOGGER_FEED_URL }}
           SKIP_TELEGRAM_POLLING: "1"
           TELEGRAM_UPDATE_JSON: ${{ github.event_name == 'repository_dispatch' && toJSON(github.event.client_payload.update) || '' }}
