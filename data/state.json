@@ -33,8 +33,9 @@
       "language": "العربيه",
       "password": "4GAMER",
       "rights": "4GAMER",
-      "status": "pending",
-      "image_file_id": "AgACAgQAAxkBAAMWav_vuxBn6uCIkFLBE6lOvR3yBc8AAjYTaxvpTvlTZ_Iu9H7mUWIBAAMCAAN5AAM9BA"
+      "status": "publishing",
+      "image_file_id": "AgACAgQAAxkBAAMWav_vuxBn6uCIkFLBE6lOvR3yBc8AAjYTaxvpTvlTZ_Iu9H7mUWIBAAMCAAN5AAM9BA",
+      "publishing_at": 1795158079303
     }
   },
   "edit_mode": {},
