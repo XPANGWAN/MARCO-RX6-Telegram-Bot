@@ -44,22 +44,6 @@
       "rights": "Xpd",
       "status": "published"
     },
-    "13835ae52f4fc689": {
-      "key": "13835ae52f4fc689",
-      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-7568786324675362020",
-      "title": "The Witcher 3",
-      "platform": "PS4",
-      "article_url": "https://marcorx6.blogspot.com/2026/10/the-witcher-3.html",
-      "image_url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEggzm66J849UPxtoSYfY-mT5ps847g8jqwlAclcUDPerA7ui44EoNMVCLl-_1DYrqSOLnpclW1Fvd0O5sY2rcgEJGqXjg9JIz8bWX8fNaIjsZwazAlr7HXv3wZJYt41L_0-5xfTMn5q-6WlTarZDAlW1gKe6-JYdGMOccSUXKpJSgJT26iIwE6ucsCB2j4/s1600/1000195282.webp",
-      "size": "41GB",
-      "version": "CUSA05574",
-      "format": "PKG",
-      "language": "العربيه",
-      "password": "4GAMER",
-      "rights": "4GAMER",
-      "status": "pending",
-      "review_messages": []
-    },
     "aee892c2afb657bd": {
       "key": "aee892c2afb657bd",
       "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-2069741961628812702",
@@ -496,6 +480,11 @@
       "actor": "1399796450",
       "action": "admin_added",
       "target": "5939816344"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_deleted_from_queue",
+      "target": "13835ae52f4fc689"
     }
   ],
   "known_users": {
