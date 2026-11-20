@@ -562,9 +562,14 @@ async function processReviewCallback(env, query) {
 }
 
 function mainReplyKeyboard(isAdmin, isOwner) {
-  const keyboard = [[{ text: "🏠 ابدأ" }, { text: "❓ مساعدة" }]];
-  if (isAdmin) keyboard.push([{ text: "🔎 بحث عن لعبة" }, { text: "⚙️ لوحة الإدارة" }]);
-  if (isOwner) keyboard.push([{ text: "👥 المشرفون" }]);
+  const keyboard = [];
+  if (isAdmin) {
+    keyboard.push([{ text: "🏠 الرئيسية" }, { text: "🔎 البحث عن لعبة" }]);
+    keyboard.push([{ text: "⚙️ مركز الإدارة" }, ...(isOwner ? [{ text: "👥 إدارة المشرفين" }] : [])]);
+    keyboard.push([{ text: "❓ المساعدة" }]);
+  } else {
+    keyboard.push([{ text: "🏠 الرئيسية" }, { text: "❓ المساعدة" }]);
+  }
   return { keyboard, resize_keyboard: true, is_persistent: true, one_time_keyboard: false, input_field_placeholder: "اختر أمراً من القائمة…" };
 }
 
@@ -574,11 +579,12 @@ async function processFastCommand(env, message) {
   const arabicCommands = [
     ["إضافة مشرف", "/addadmin"], ["حذف مشرف", "/removeadmin"],
     ["قائمة المشرفين", "/admins"], ["المشرفون", "/admins"],
-    ["لوحة الإدارة", "/admin"], ["مركز الإدارة", "/admin"],
-    ["مساعدة", "/adminhelp"], ["إلغاء", "/cancel"], ["ابدأ", "/start"],
-    ["بحث", "/find"], ["🔎 بحث عن لعبة", "/find"],
-    ["⚙️ لوحة الإدارة", "/admin"], ["👥 المشرفون", "/admins"],
-    ["❓ مساعدة", "/adminhelp"], ["🏠 ابدأ", "/start"],
+    ["إدارة المشرفين", "/admins"], ["لوحة الإدارة", "/admin"], ["مركز الإدارة", "/admin"],
+    ["مساعدة", "/adminhelp"], ["إلغاء", "/cancel"], ["ابدأ", "/start"], ["الرئيسية", "/start"],
+    ["بحث", "/find"], ["🔎 بحث عن لعبة", "/find"], ["🔎 البحث عن لعبة", "/find"],
+    ["⚙️ لوحة الإدارة", "/admin"], ["⚙️ مركز الإدارة", "/admin"],
+    ["👥 المشرفون", "/admins"], ["👥 إدارة المشرفين", "/admins"],
+    ["❓ مساعدة", "/adminhelp"], ["❓ المساعدة", "/adminhelp"], ["🏠 ابدأ", "/start"], ["🏠 الرئيسية", "/start"],
   ];
   const arabicMatch = arabicCommands.find(([label]) => incoming === label || incoming.startsWith(label + " "));
   if (arabicMatch) incoming = arabicMatch[1] + incoming.slice(arabicMatch[0].length);
