@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from src.marco_bot import admin_ids, audit, handle_message
+from src.marco_bot import admin_ids, audit, handle_message, send_owner, target_channel
 
 
 class AdminManagementTests(unittest.TestCase):
@@ -104,6 +104,19 @@ class AdminManagementTests(unittest.TestCase):
             audit(self.state, "123456789", "test", str(index))
         self.assertEqual(len(self.state["audit_log"]), 100)
         self.assertEqual(self.state["audit_log"][0]["target"], "5")
+
+    def test_send_owner_uses_saved_owner_id_without_environment_secret(self):
+        with patch("src.marco_bot.OWNER_ID", ""), patch("src.marco_bot.send_user") as send:
+            send_owner(self.state, "hello")
+        send.assert_called_once_with("123456789", "hello")
+
+    def test_test_channel_routing_fails_closed_when_unconfigured(self):
+        with patch("src.marco_bot.TEST_CHANNEL_ID", ""):
+            self.assertEqual(target_channel("PS4"), "")
+        with patch("src.marco_bot.TEST_CHANNEL_ID", "@MARCO_RX6_TEST"):
+            self.assertEqual(target_channel("PS4"), "@MARCO_RX6_TEST")
+        with patch("src.marco_bot.TEST_CHANNEL_ID", "@MARCO_RX6_TEST"):
+            self.assertEqual(target_channel("UNKNOWN"), "")
 
 
 if __name__ == "__main__":
