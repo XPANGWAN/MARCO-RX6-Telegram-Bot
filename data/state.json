@@ -1,6 +1,8 @@
 {
   "offset": 346211065,
-  "seen": [],
+  "seen": [
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5128402688655791902"
+  ],
   "pending": {
     "dbbd862b3448f57f": {
       "key": "dbbd862b3448f57f",
@@ -15,7 +17,7 @@
       "language": "غير معروف",
       "password": "لايوجد",
       "rights": "MARCO",
-      "status": "pending",
+      "status": "published",
       "image_file_id": "AgACAgQAAxkBAAMLav_tAAH0l8nJhmSuRdmkZiue5aGRAAJDEGsb_FEBUDYSDnAAAVeM-wEAAwIAA20AAz0E"
     }
   },
