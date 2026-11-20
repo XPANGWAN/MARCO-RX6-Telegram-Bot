@@ -685,21 +685,15 @@ async function processReviewCallback(env, query) {
         return { changed: false, result: { kind: "missing", status: post?.status || "" } };
       }
       const status = post.status;
+      const snapshot = { ...post, review_messages: Array.isArray(post.review_messages) ? [...post.review_messages] : [] };
       delete state.pending[key];
       appendAudit(state, senderId, "post_removed_from_history", key);
-      return { changed: true, result: { kind: "deleted", status } };
+      return { changed: true, result: { kind: "deleted", status, post: snapshot } };
     });
     if (result.kind === "deleted") {
-      try {
-        await telegram(env, "editMessageReplyMarkup", {
-          chat_id: chatId,
-          message_id: query.message.message_id,
-          reply_markup: { inline_keyboard: [] },
-        });
-      } catch {
-        // History cleanup is independent of the already completed post.
-      }
-      await ownerMessage(env, chatId, "🗑 تم حذف المنشور من السجل فقط. لم يتم حذفه من قناة Telegram أو من Blogger.");
+      // Remove the bot's private review/details/preview messages for this post.
+      // This does not touch the published Telegram channel post or Blogger article.
+      await removeProcessedReviewMessages(env, result.post, chatId, query.message?.message_id);
     } else {
       await ownerMessage(env, chatId, result.status
         ? "لا يمكن حذف هذا المنشور من السجل؛ حالته الحالية: " + result.status
