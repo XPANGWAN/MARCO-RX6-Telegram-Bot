@@ -393,8 +393,8 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
         is_admin = user_id in admin_ids(state)
         send_user(
             user_id,
-            "مرحباً بك في مساعد إدارة MARCO RX6!\\n\\n"
-            "تم تسجيل حسابك بنجاح. استخدم الأزرار أسفل الشاشة للوصول إلى الأوامر المتاحة لك.\\n"
+            "مرحباً بك في مساعد إدارة MARCO RX6!\n\n"
+            "تم تسجيل حسابك بنجاح. استخدم الأزرار أسفل الشاشة للوصول إلى الأوامر المتاحة لك.\n"
             + ("لديك صلاحيات الإدارة المعتمدة." if is_admin else "إذا أراد مالك البوت تعيينك مشرفاً، يمكنه إضافتك باستخدام @username الخاص بك."),
             main_reply_keyboard(is_admin, is_owner),
         )
