@@ -109,6 +109,221 @@ async function registerWebhook(request, env) {
   }
 }
 
+
+const GITHUB_REPO = "XPANGWAN/MARCO-RX6-Telegram-Bot";
+const STATE_PATH = "data/state.json";
+// The current development build intentionally publishes only to the test channel.
+const TEST_CHANNEL_ID = "@MARCO_RX6_TEST";
+
+async function githubStateRequest(env, method, body) {
+  const response = await fetch(
+    `https://api.github.com/repos/${GITHUB_REPO}/contents/${STATE_PATH}`,
+    {
+      method,
+      headers: {
+        "accept": "application/vnd.github+json",
+        "authorization": `Bearer ${env.GITHUB_TOKEN}`,
+        "content-type": "application/json",
+        "x-github-api-version": "2022-11-28",
+        "user-agent": "MARCO-RX6-Telegram-Worker",
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    },
+  );
+  return response;
+}
+
+function decodeBase64Utf8(value) {
+  const binary = atob(value.replace(/\\s/g, ""));
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+function encodeBase64Utf8(value) {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  }
+  return btoa(binary);
+}
+
+async function readReviewState(env) {
+  const response = await githubStateRequest(env, "GET");
+  if (response.status === 404) {
+    return {
+      sha: null,
+      state: { offset: 0, seen: [], pending: {}, edit_mode: {}, initialized: false },
+    };
+  }
+  if (!response.ok) throw new Error(`GitHub state read failed (HTTP ${response.status})`);
+  const file = await response.json();
+  return { sha: file.sha, state: JSON.parse(decodeBase64Utf8(file.content || "")) };
+}
+
+async function mutateReviewState(env, mutator) {
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const current = await readReviewState(env);
+    const outcome = mutator(current.state);
+    if (!outcome.changed) return outcome.result;
+    const body = {
+      message: "chore: process Telegram review action",
+      content: encodeBase64Utf8(JSON.stringify(current.state, null, 2) + "\\n"),
+      branch: "main",
+      ...(current.sha ? { sha: current.sha } : {}),
+    };
+    const response = await githubStateRequest(env, "PUT", body);
+    if (response.ok) return outcome.result;
+    if (response.status !== 409 && response.status !== 422) {
+      throw new Error(`GitHub state update failed (HTTP ${response.status})`);
+    }
+  }
+  throw new Error("Review state changed repeatedly; please retry the button.");
+}
+
+function missingPostFields(post) {
+  const required = ["version", "format", "platform", "size", "password", "article_url"];
+  const missing = required.filter((field) => !String(post?.[field] ?? "").trim());
+  if (!post?.image_url && !post?.image_file_id) missing.push("image_url");
+  return missing;
+}
+
+function formatApprovedPost(post) {
+  const values = Object.fromEntries(
+    ["title", "version", "format", "platform", "size", "article_url", "password"]
+      .map((field) => [field, String(post?.[field] ?? "")]),
+  );
+  return (
+    `اسـم اللـعـبـة // ▼\\n${values.title}\\n\\n` +
+    `رقـم الـنسـخـة // ⫸ ${values.version}\\n\\n` +
+    `الـصـيـغـة // ⫸ ${values.format}\\n\\n` +
+    `نـظـام التشغيل // ⫸ ${values.platform}\\n\\n` +
+    `الـحـجـم // ⫸ ${values.size}\\n\\n` +
+    "⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯\\n\\n" +
+    `رابـط التحميل ▼\\n\\n${values.article_url}\\n\\n` +
+    `كلمة السر\\n\\n${values.password}\\n\\nRX6 / 𝘛𝘌𝘈𝘔`
+  );
+}
+
+async function ownerMessage(env, chatId, message) {
+  await telegram(env, "sendMessage", { chat_id: chatId, text: message });
+}
+
+async function processReviewCallback(env, query) {
+  const senderId = String(query.from?.id ?? "");
+  const chat = query.message?.chat;
+  // Review keyboards are only sent to the owner's private chat. Requiring the
+  // callback sender to be that private chat owner prevents forwarded/group use.
+  if (!senderId || chat?.type !== "private" || String(chat.id) !== senderId) {
+    return;
+  }
+  const chatId = chat.id;
+  const [action, key] = String(query.data || "").split(":", 2);
+  if (!key || !["approve", "reject", "edit", "image"].includes(action)) {
+    await ownerMessage(env, chatId, "زر غير معروف.");
+    return;
+  }
+
+  if (action === "approve") {
+    const claim = await mutateReviewState(env, (state) => {
+      const post = state.pending?.[key];
+      if (!post) return { changed: false, result: { kind: "missing" } };
+      if (post.status !== "pending") {
+        return { changed: false, result: { kind: "already", status: post.status } };
+      }
+      const missing = missingPostFields(post);
+      if (missing.length || !["PS3", "PS4", "PS5"].includes(post.platform)) {
+        return { changed: false, result: { kind: "incomplete", missing: missing.length ? missing : ["platform"] } };
+      }
+      post.status = "publishing";
+      post.publishing_at = Date.now();
+      return { changed: true, result: { kind: "claimed", post: { ...post } } };
+    });
+
+    if (claim.kind === "missing") {
+      await ownerMessage(env, chatId, "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
+      return;
+    }
+    if (claim.kind === "already") {
+      await ownerMessage(env, chatId, claim.status === "publishing"
+        ? "النشر قيد المعالجة بالفعل."
+        : "تمت معالجة هذا المنشور مسبقاً؛ لن أكرر النشر.");
+      return;
+    }
+    if (claim.kind === "incomplete") {
+      await ownerMessage(env, chatId, "لا يمكن النشر بعد. أكمل البيانات التالية أولاً: " + claim.missing.join(", "));
+      return;
+    }
+
+    try {
+      await telegram(env, "sendPhoto", {
+        chat_id: TEST_CHANNEL_ID,
+        photo: claim.post.image_file_id || claim.post.image_url,
+        caption: formatApprovedPost(claim.post),
+      });
+    } catch (error) {
+      await mutateReviewState(env, (state) => {
+        const post = state.pending?.[key];
+        if (!post || post.status !== "publishing") return { changed: false, result: null };
+        post.status = "pending";
+        delete post.publishing_at;
+        return { changed: true, result: null };
+      });
+      await ownerMessage(env, chatId, "تعذر النشر إلى قناة الاختبار. تحقق من صلاحيات البوت ثم حاول مجدداً.");
+      return;
+    }
+
+    try {
+      await mutateReviewState(env, (state) => {
+        const post = state.pending?.[key];
+        if (!post || post.status !== "publishing") return { changed: false, result: null };
+        post.status = "published";
+        delete post.publishing_at;
+        state.seen = Array.isArray(state.seen) ? state.seen : [];
+        if (post.post_id && !state.seen.includes(post.post_id)) state.seen.push(post.post_id);
+        return { changed: true, result: null };
+      });
+      await ownerMessage(env, chatId, `✅ تم النشر بنجاح في ${TEST_CHANNEL_ID}: ${claim.post.title}`);
+    } catch {
+      await ownerMessage(env, chatId, "تم إرسال المنشور إلى القناة، لكن تعذر تحديث سجل الحالة. لا تضغط موافقة مرة أخرى؛ يلزم فحص السجل أولاً.");
+    }
+    return;
+  }
+
+  if (action === "reject") {
+    const result = await mutateReviewState(env, (state) => {
+      const post = state.pending?.[key];
+      if (!post) return { changed: false, result: { kind: "missing" } };
+      if (post.status !== "pending") return { changed: false, result: { kind: "already" } };
+      post.status = "rejected";
+      state.seen = Array.isArray(state.seen) ? state.seen : [];
+      if (post.post_id && !state.seen.includes(post.post_id)) state.seen.push(post.post_id);
+      return { changed: true, result: { kind: "rejected", title: post.title } };
+    });
+    await ownerMessage(env, chatId, result.kind === "rejected"
+      ? `تم رفض المنشور: ${result.title}`
+      : "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
+    return;
+  }
+
+  const result = await mutateReviewState(env, (state) => {
+    const post = state.pending?.[key];
+    if (!post || post.status !== "pending") {
+      return { changed: false, result: { kind: "missing" } };
+    }
+    state.edit_mode = state.edit_mode || {};
+    state.edit_mode[senderId] = { key, mode: action === "edit" ? "field" : "image" };
+    return { changed: true, result: { kind: "ready" } };
+  });
+  if (result.kind !== "ready") {
+    await ownerMessage(env, chatId, "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
+  } else if (action === "edit") {
+    await ownerMessage(env, chatId, "أرسل التعديل بصيغة: الحقل=القيمة\\nالحقول: الاسم، النسخة، الصيغة، المنصة، الحجم، كلمة السر، اللغة، الحقوق.\\nللإلغاء أرسل /cancel");
+  } else {
+    await ownerMessage(env, chatId, "أرسل صورة الغلاف الجديدة كصورة في هذه المحادثة. للإلغاء أرسل /cancel");
+  }
+}
+
 async function receiveUpdate(request, env) {
   if (!env.TELEGRAM_WEBHOOK_SECRET ||
       request.headers.get("x-telegram-bot-api-secret-token") !== env.TELEGRAM_WEBHOOK_SECRET) {
@@ -128,18 +343,31 @@ async function receiveUpdate(request, env) {
     return json({ ok: true, ignored: true });
   }
 
-  let callbackAnswered = false;
   if (update.callback_query?.id) {
     try {
       await telegram(env, "answerCallbackQuery", {
         callback_query_id: update.callback_query.id,
         text: "تم استلام طلبك، جارٍ المعالجة…",
       });
-      callbackAnswered = true;
     } catch {
-      // The update is still forwarded; Python can attempt to answer it if needed.
+      // Continue processing even if Telegram's transient callback acknowledgement fails.
     }
+    try {
+      await processReviewCallback(env, update.callback_query);
+    } catch (error) {
+      const chatId = update.callback_query.message?.chat?.id;
+      if (chatId && update.callback_query.message?.chat?.type === "private") {
+        try {
+          await ownerMessage(env, chatId, "تعذر إكمال العملية حالياً بسبب مشكلة في سجل المراجعة. لم يتم تأكيد النشر.");
+        } catch {
+          // Preserve the original processing failure.
+        }
+      }
+      return json({ ok: false, error: "Review action processing failed" }, 500);
+    }
+    return json({ ok: true, processed: "callback" });
   }
+
 
   const dispatchResponse = await fetch(
     "https://api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/dispatches",
@@ -154,7 +382,7 @@ async function receiveUpdate(request, env) {
       },
       body: JSON.stringify({
         event_type: "telegram_update",
-        client_payload: { update, callback_answered: callbackAnswered },
+        client_payload: { update, callback_answered: false },
       }),
     },
   );
