@@ -519,7 +519,7 @@ def poll_blogger(state: dict[str, Any]) -> None:
             for entry in feed.entries
         ))
         state["initialized"] = True
-        send_owner(f"✅ تم تفعيل مراقبة Blogger. تمت مزامنة {len(feed.entries)} منشوراً سابقاً دون نشرها. سأرسل المنشورات الجديدة للمراجعة فقط.")
+        send_owner(state, f"✅ تم تفعيل مراقبة Blogger. تمت مزامنة {len(feed.entries)} منشوراً سابقاً دون نشرها. سأرسل المنشورات الجديدة للمراجعة فقط.")
         return
     seen = set(state.get("seen", []))
     pending_ids = {p.get("post_id") for p in state.get("pending", {}).values()}
