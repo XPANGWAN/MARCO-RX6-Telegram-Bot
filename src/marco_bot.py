@@ -231,12 +231,15 @@ def resolve_admin_target(value: str, state: dict[str, Any]) -> str | None:
 
 
 def keyboard(key: str, ready: bool) -> dict[str, Any]:
-    return {"inline_keyboard": [
-        [{"text": "✅ موافقة ونشر", "callback_data": f"approve:{key}"}],
+    rows = []
+    if ready:
+        rows.append([{"text": "✅ موافقة ونشر", "callback_data": f"approve:{key}"}])
+    rows.extend([
         [{"text": "✏️ تعديل البيانات", "callback_data": f"edit:{key}"},
          {"text": "🖼 تغيير الصورة", "callback_data": f"image:{key}"}],
         [{"text": "❌ رفض المنشور", "callback_data": f"reject:{key}"}],
-    ]}
+    ])
+    return {"inline_keyboard": rows}
 
 
 def send_preview(post: dict[str, Any], state: dict[str, Any]) -> None:
