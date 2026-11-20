@@ -3,7 +3,7 @@ name: MARCO RX6 Blogger review bot
 on:
   workflow_dispatch:
   repository_dispatch:
-    types: [telegram_update]
+    types: [telegram_update, restart_bot]
   schedule:
     - cron: "*/5 * * * *"
 
