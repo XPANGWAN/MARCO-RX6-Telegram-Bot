@@ -381,10 +381,10 @@ async function processReviewCallback(env, query) {
         return;
       }
       if (key === "restart") {
-        const response = await fetch("https://api.github.com/repos/" + GITHUB_REPO + "/actions/workflows/blogger-review.yml/dispatches", {
+        const response = await fetch("https://api.github.com/repos/" + GITHUB_REPO + "/dispatches", {
           method: "POST",
           headers: { "accept": "application/vnd.github+json", "authorization": `Bearer ${env.GITHUB_TOKEN}`, "content-type": "application/json", "x-github-api-version": "2022-11-28", "user-agent": "MARCO-RX6-Telegram-Worker" },
-          body: JSON.stringify({ ref: "main" }),
+          body: JSON.stringify({ event_type: "restart_bot", client_payload: { requested_by: String(chatId) } }),
         });
         if (!response.ok) {
           await ownerMessage(env, chatId, "تم تفعيل البوت، لكن تعذر تشغيل دورة المعالجة الجديدة. يمكنك إعادة المحاولة بعد التحقق من صلاحيات Actions في GitHub.");
