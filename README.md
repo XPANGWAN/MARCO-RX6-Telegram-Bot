@@ -2,13 +2,14 @@
 
 A Telegram review bot for the MARCO RX6 Blogger library. It detects new Blogger posts, extracts game details and cover images, sends private previews to the owner and authorized admins, and publishes only after an explicit approval.
 
-## Current safety mode
+## Production publishing
 
-- **All approved posts are sent only to `@MARCO_RX6_TEST`.**
-- Production channels are intentionally disabled in this build.
-- The bot never publishes automatically. Every post requires an explicit approval.
-- The test channel is not used for private previews; previews and review controls go to the owner's and admins' private chats.
-- Do not change the test-channel routing until a separate production rollout is explicitly approved.
+- Approved PS3 posts are published to `@MARCO_RX1`.
+- Approved PS4 posts are published to `@MARCO_RX3`.
+- Approved PS5 posts are published to `@MARCO_RX9`.
+- The bot never publishes automatically. Every post requires explicit owner/admin approval.
+- Private previews and review controls are sent to the owner's and admins' private chats.
+- The per-post “change channel” control selects one of these three platform destinations.
 
 ## Review flow
 
@@ -17,7 +18,7 @@ A Telegram review bot for the MARCO RX6 Blogger library. It detects new Blogger 
 3. New posts are parsed and sent privately to the owner and registered admins.
 4. Admins can edit fields, replace the cover, or reject the post. Only authorized owner/admin accounts can use review controls.
 5. Approval is blocked if required information, a supported platform (PS3/PS4/PS5), or a cover is missing.
-6. Approved posts are published to `@MARCO_RX6_TEST` only.
+6. Approved posts are published to the channel matching the selected platform (PS3/PS4/PS5).
 7. Published and rejected Blogger post IDs are recorded to prevent normal duplicate processing.
 
 The public caption follows the Arabic template requested for MARCO RX6. Language and rights are shown in the private review message, not in the public caption.
@@ -30,7 +31,6 @@ In **Settings → Secrets and variables → Actions**, configure:
 
 - `TELEGRAM_BOT_TOKEN`: token created with Telegram's BotFather.
 - `OWNER_TELEGRAM_ID`: numeric Telegram ID of the bot owner. The persisted `owner_id` in `data/state.json` is retained as the source of truth if this secret is stale; the secret is used as a fallback if the state has no owner ID.
-- `TEST_CHANNEL_ID`: set to `@MARCO_RX6_TEST` for the Python publisher.
 
 ### Repository variables
 
@@ -97,6 +97,6 @@ The tests run automatically on pushes to `main` and pull requests targeting `mai
 
 - The Blogger Atom feed must be publicly readable.
 - Blogger labels must identify PS3, PS4, or PS5 for automatic routing. Unsupported or missing platform data blocks publication.
-- The bot must be an administrator in `@MARCO_RX6_TEST` with permission to publish messages.
+- The bot must be an administrator in all three destination channels with permission to publish messages.
 - GitHub Actions scheduling is best-effort, not real-time hosting.
 - A failed or delayed GitHub run can delay private message processing; callback buttons are handled directly by the Worker.
