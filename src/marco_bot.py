@@ -174,11 +174,53 @@ def api(method: str, payload: dict[str, Any]) -> dict[str, Any]:
         raise RuntimeError(f"Telegram network request failed: {method}: {type(exc).__name__}") from exc
 
 
-def send_owner(text: str, reply_markup: dict[str, Any] | None = None) -> None:
-    payload: dict[str, Any] = {"chat_id": OWNER_ID, "text": text}
+def send_user(user_id: str, text: str, reply_markup: dict[str, Any] | None = None) -> None:
+    payload: dict[str, Any] = {"chat_id": user_id, "text": text}
     if reply_markup is not None:
         payload["reply_markup"] = reply_markup
     api("sendMessage", payload)
+
+
+def admin_ids(state: dict[str, Any]) -> list[str]:
+    owner = str(state.get("owner_id") or OWNER_ID)
+    configured = [str(value) for value in state.get("admins", []) if str(value).isdigit()]
+    return list(dict.fromkeys(([owner] if owner else []) + configured))
+
+
+def audit(state: dict[str, Any], actor: str, action: str, target: str = "") -> None:
+    log = state.setdefault("audit_log", [])
+    log.append({"actor": actor, "action": action, "target": target})
+    del log[:-100]
+
+def remember_private_user(state: dict[str, Any], user: dict[str, Any]) -> None:
+    """Remember users who contacted the bot so the owner can resolve their username."""
+    user_id = str(user.get("id") or "")
+    if not user_id.isdigit():
+        return
+    username = str(user.get("username") or "").strip().lstrip("@").lower()
+    known = state.setdefault("known_users", {})
+    # Remove outdated username aliases for this ID if the user changed their username.
+    for key, value in list(known.items()):
+        if str(value.get("id", "")) == user_id and key != username:
+            del known[key]
+    if username:
+        known[username] = {
+            "id": user_id,
+            "username": username,
+            "first_name": str(user.get("first_name") or ""),
+            "last_name": str(user.get("last_name") or ""),
+        }
+
+
+def resolve_admin_target(value: str, state: dict[str, Any]) -> str | None:
+    value = (value or "").strip()
+    if re.fullmatch(r"[0-9]{5,15}", value):
+        return value
+    username = value.lstrip("@").lower()
+    if not re.fullmatch(r"[a-z0-9_]{5,32}", username):
+        return None
+    record = state.get("known_users", {}).get(username)
+    return str(record.get("id")) if record and str(record.get("id", "")).isdigit() else None
 
 
 def keyboard(key: str, ready: bool) -> dict[str, Any]:
@@ -190,7 +232,7 @@ def keyboard(key: str, ready: bool) -> dict[str, Any]:
     ]}
 
 
-def send_preview(post: dict[str, Any]) -> None:
+def send_preview(post: dict[str, Any], state: dict[str, Any]) -> None:
     key = post["key"]
     missing = missing_fields(post)
     platform = display_platform(post.get("platform", ""))
@@ -207,32 +249,42 @@ def send_preview(post: dict[str, Any]) -> None:
         f"الحقوق: {post.get('rights', 'غير مذكورة')}\n"
         f"رابط المقال: {post.get('article_url', '')}"
     )
-    # Send the review summary as its own text message, separate from
-    # the cover image and publication details.
-    send_owner(review)
+    # Deliver review controls privately to the owner and all registered admins.
     publication = format_post(post)
     photo = post.get("image_file_id") or post.get("image_url")
     markup = keyboard(key, not missing)
-    if photo:
-        if len(publication) > 1024:
-            raise RuntimeError(
-                "Publication preview caption exceeds Telegram's 1024-character photo caption limit."
-            )
-        api("sendPhoto", {
-            "chat_id": OWNER_ID,
-            "photo": photo,
-            "caption": publication,
-            "reply_markup": markup,
-        })
-    else:
-        send_owner(publication, markup)
+    recipients = admin_ids(state)
+    if not recipients:
+        raise RuntimeError("No owner/admin recipients configured.")
+    if photo and len(publication) > 1024:
+        raise RuntimeError("Publication preview caption exceeds Telegram's 1024-character photo caption limit.")
+    for recipient in recipients:
+        send_user(recipient, review)
+        if photo:
+            api("sendPhoto", {
+                "chat_id": recipient,
+                "photo": photo,
+                "caption": publication,
+                "reply_markup": markup,
+            })
+        else:
+            send_user(recipient, publication, markup)
+
 
 
 def load_state() -> dict[str, Any]:
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     if not STATE_PATH.exists():
-        return {"offset": 0, "seen": [], "pending": {}, "edit_mode": {}, "initialized": False}
-    return json.loads(STATE_PATH.read_text(encoding="utf-8"))
+        state = {"offset": 0, "seen": [], "pending": {}, "edit_mode": {}, "initialized": False}
+    else:
+        state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+    state.setdefault("admins", [])
+    state.setdefault("audit_log", [])
+    state.setdefault("edit_mode", {})
+    state.setdefault("known_users", {})
+    if OWNER_ID:
+        state["owner_id"] = OWNER_ID
+    return state
 
 
 def save_state(state: dict[str, Any]) -> None:
@@ -245,76 +297,129 @@ def handle_callback(update: dict[str, Any], state: dict[str, Any], callback_answ
     data = query.get("data", "")
     if not callback_answered:
         api("answerCallbackQuery", {"callback_query_id": query["id"]})
-    if user_id != OWNER_ID:
+    if user_id not in admin_ids(state):
         return
     action, _, key = data.partition(":")
     post = state["pending"].get(key)
     if not post:
-        send_owner("هذا المنشور غير موجود أو تمت معالجته مسبقاً.")
+        send_user(user_id, "هذا المنشور غير موجود أو تمت معالجته مسبقاً.")
         return
     if post.get("status") != "pending":
-        send_owner("تمت معالجة هذا المنشور مسبقاً؛ لن أكرر النشر.")
+        send_user(user_id, "تمت معالجة هذا المنشور مسبقاً؛ لن أكرر النشر.")
         return
     if action == "approve":
         missing = missing_fields(post)
         channel = target_channel(post.get("platform", ""))
         if missing or not channel:
-            send_owner("لا يمكن النشر بعد. أكمل البيانات التالية أولاً: " + ", ".join(missing or ["المنصة PS3/PS4/PS5"]))
+            send_user(user_id, "لا يمكن النشر بعد. أكمل البيانات التالية أولاً: " + ", ".join(missing or ["المنصة PS3/PS4/PS5"]))
             return
         try:
             photo = post.get("image_file_id") or post.get("image_url")
             api("sendPhoto", {"chat_id": channel, "photo": photo, "caption": format_post(post)})
         except RuntimeError:
-            send_owner("تعذر النشر إلى القناة. تحقق من أن البوت مشرف ويملك صلاحية نشر الرسائل.")
+            send_user(user_id, "تعذر النشر إلى القناة. تحقق من أن البوت مشرف ويملك صلاحية نشر الرسائل.")
             return
         post["status"] = "published"
         state["seen"].append(post["post_id"])
-        send_owner(f"✅ تم النشر بنجاح في {channel}: {post['title']}")
+        send_user(user_id, f"✅ تم النشر بنجاح في {channel}: {post['title']}")
     elif action == "reject":
         post["status"] = "rejected"
         state["seen"].append(post["post_id"])
-        send_owner(f"تم رفض المنشور: {post['title']}")
+        send_user(user_id, f"تم رفض المنشور: {post['title']}")
     elif action == "edit":
-        state["edit_mode"][OWNER_ID] = {"key": key, "mode": "field"}
-        send_owner("أرسل التعديل بصيغة: الحقل=القيمة\nالحقول: الاسم، النسخة، الصيغة، المنصة، الحجم، كلمة السر، اللغة، الحقوق.\nللإلغاء أرسل /cancel")
+        state["edit_mode"][user_id] = {"key": key, "mode": "field"}
+        send_user(user_id, "أرسل التعديل بصيغة: الحقل=القيمة\nالحقول: الاسم، النسخة، الصيغة، المنصة، الحجم، كلمة السر، اللغة، الحقوق.\nللإلغاء أرسل /cancel")
     elif action == "image":
-        state["edit_mode"][OWNER_ID] = {"key": key, "mode": "image"}
-        send_owner("أرسل صورة الغلاف الجديدة كصورة في هذه المحادثة. للإلغاء أرسل /cancel")
+        state["edit_mode"][user_id] = {"key": key, "mode": "image"}
+        send_user(user_id, "أرسل صورة الغلاف الجديدة كصورة في هذه المحادثة. للإلغاء أرسل /cancel")
 
 
 def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
     message = update.get("message", {})
-    user_id = str(message.get("from", {}).get("id", ""))
-    if user_id != OWNER_ID:
+    if message.get("chat", {}).get("type") != "private":
         return
+    sender = message.get("from", {})
+    user_id = str(sender.get("id", ""))
+    remember_private_user(state, sender)
 
     incoming_text = (message.get("text") or "").strip()
     command = incoming_text.split(maxsplit=1)[0].lower().split("@", 1)[0] if incoming_text else ""
+    # /start is intentionally available to everyone; it registers their username.
     if command == "/start":
-        send_owner(
-            "مرحباً بك في MARCO RX6 Bot!\\n\\n"
-            "✅ تم ربط محادثتك بالبوت بنجاح.\\n"
-            "سأراقب منشورات Blogger وأرسل لك معاينة خاصة لمراجعتها.\\n"
-            "لن يُنشر أي منشور إلا بعد موافقتك الصريحة.\\n\\n"
-            "ملاحظة: يعمل الفحص عبر GitHub Actions، لذلك قد يتأخر الرد أو وصول المعاينات قليلاً."
+        send_user(user_id,
+            "مرحباً بك في MARCO RX6 Publisher!\\n\\n"
+            "تم تسجيل حسابك بنجاح. إذا أراد مالك البوت تعيينك مشرفاً، "
+            "يمكنه إضافتك باستخدام @username الخاص بك.\\n"
+            "لن تحصل على صلاحيات الإدارة إلا بعد إضافتك من المالك."
         )
         return
-
-    mode = state["edit_mode"].get(OWNER_ID)
+    if user_id not in admin_ids(state):
+        return
+    if command in ("/adminhelp", "/help"):
+        send_user(user_id, "MARCO RX6 Publisher\\n/adminhelp — المساعدة\\n/admins — قائمة المشرفين (المالك)\\n/addadmin @username أو ID — إضافة مشرف (المالك)\\n/removeadmin @username أو ID — حذف مشرف (المالك)\\n/cancel — إلغاء التعديل")
+        return
+    if command == "/admins":
+        if user_id != str(state.get("owner_id") or OWNER_ID):
+            send_user(user_id, "⛔ هذا الأمر متاح للمالك فقط.")
+            return
+        members = admin_ids(state)
+        lines = [f"👑 OWNER · {members[0]}"] + [f"🛡 ADMIN · {member}" for member in members[1:]]
+        send_user(user_id, "إدارة المشرفين\\n" + "\\n".join(lines))
+        return
+    if command in ("/addadmin", "/removeadmin"):
+        if user_id != str(state.get("owner_id") or OWNER_ID):
+            send_user(user_id, "⛔ إدارة المشرفين متاحة للمالك فقط.")
+            return
+        parts = incoming_text.split(maxsplit=1)
+        target = parts[1].strip() if len(parts) > 1 else ""
+        resolved_target = resolve_admin_target(target, state)
+        if not resolved_target:
+            if target.startswith("@"):
+                send_user(user_id, "لم أجد هذا الـ Username. يجب أن يفتح الشخص البوت ويرسل /start أولاً، ثم أعد المحاولة. ويمكنك استخدام Telegram ID مباشرة.")
+            else:
+                send_user(user_id, "أرسل @username مسجلاً عبر /start أو Telegram ID رقمياً صحيحاً. مثال: /addadmin @username")
+            return
+        target = resolved_target
+        admins = state.setdefault("admins", [])
+        admins[:] = [str(value) for value in admins]
+        if target == str(state.get("owner_id") or OWNER_ID):
+            send_user(user_id, "المالك يمتلك جميع الصلاحيات بالفعل.")
+            return
+        if command == "/addadmin":
+            if target in admins:
+                send_user(user_id, "هذا المستخدم مشرف بالفعل.")
+                return
+            admins.append(target)
+            known = state.get("known_users", {})
+            profile = next((item for item in known.values() if str(item.get("id", "")) == target), {})
+            label = "@" + str(profile.get("username")) if profile.get("username") else target
+            audit(state, user_id, "admin_added", target)
+            send_user(user_id, f"✅ تمت إضافة المشرف {label} (ID: {target}).")
+            send_user(target, "مرحباً بك في MARCO RX6 Publisher. تم منحك صلاحية ADMIN. أرسل /adminhelp للمساعدة.")
+        else:
+            if target not in admins:
+                send_user(user_id, "هذا المستخدم ليس ضمن قائمة المشرفين.")
+                return
+            admins.remove(target)
+            state.setdefault("edit_mode", {}).pop(target, None)
+            audit(state, user_id, "admin_removed", target)
+            send_user(user_id, f"تم سحب صلاحية المشرف {target}.")
+        return
+    mode = state["edit_mode"].get(user_id)
     if not mode:
         return
     if (message.get("text") or "").strip() == "/cancel":
-        state["edit_mode"].pop(OWNER_ID, None)
-        send_owner("تم إلغاء التعديل.")
+        state["edit_mode"].pop(user_id, None)
+        send_user(user_id, "تم إلغاء التعديل.")
         return
     post = state["pending"].get(mode["key"])
     if not post:
-        state["edit_mode"].pop(OWNER_ID, None)
+        state["edit_mode"].pop(user_id, None)
         return
     if mode["mode"] == "image":
         photos = message.get("photo", [])
         if not photos:
-            send_owner("لم أجد صورة. أرسل الغلاف كصورة، وليس كملف.")
+            send_user(user_id, "لم أجد صورة. أرسل الغلاف كصورة، وليس كملف.")
             return
         post["image_file_id"] = photos[-1]["file_id"]
         post["image_url"] = ""
@@ -325,7 +430,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
             value = text
         else:
             if "=" not in text:
-                send_owner("اكتب القيمة الجديدة مباشرة بعد اختيار الحقل.")
+                send_user(user_id, "اكتب القيمة الجديدة مباشرة بعد اختيار الحقل.")
                 return
             label, value = [part.strip() for part in text.split("=", 1)]
             aliases = {
@@ -335,10 +440,10 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
             }
             field = aliases.get(label.lower())
         if not field:
-            send_owner("الحقل غير معروف. اضغط تعديل البيانات واختر أحد الحقول.")
+            send_user(user_id, "الحقل غير معروف. اضغط تعديل البيانات واختر أحد الحقول.")
             return
         if not value:
-            send_owner("القيمة فارغة. أرسل القيمة الجديدة.")
+            send_user(user_id, "القيمة فارغة. أرسل القيمة الجديدة.")
             return
         if field == "platform":
             normalized = re.sub(r"\s+", " ", value.strip().upper())
@@ -348,14 +453,15 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
             }
             value = platform_aliases.get(normalized, normalized)
             if value not in CHANNELS:
-                send_owner("المنصة المدعومة للنشر هي PLAYSTATION 3 أو PLAYSTATION 4 أو PLAYSTATION 5.")
+                send_user(user_id, "المنصة المدعومة للنشر هي PLAYSTATION 3 أو PLAYSTATION 4 أو PLAYSTATION 5.")
                 return
         post[field] = value
-    state["edit_mode"].pop(OWNER_ID, None)
-    send_owner("تم حفظ التعديل. هذه معاينة البيانات المحدّثة:")
+    state["edit_mode"].pop(user_id, None)
+    audit(state, user_id, "post_edited", mode["key"])
+    send_user(user_id, "تم حفظ التعديل. هذه معاينة البيانات المحدّثة:")
     if mode["mode"] == "image":
-        api("sendPhoto", {"chat_id": OWNER_ID, "photo": post["image_file_id"], "caption": "🖼 تمت معاينة صورة الغلاف الجديدة."})
-    send_owner(format_post(post), keyboard(post["key"], not missing_fields(post)))
+        api("sendPhoto", {"chat_id": user_id, "photo": post["image_file_id"], "caption": "🖼 تمت معاينة صورة الغلاف الجديدة."})
+    send_user(user_id, format_post(post), keyboard(post["key"], not missing_fields(post)))
 
 
 def process_update(update: dict[str, Any], state: dict[str, Any], callback_answered: bool = False) -> None:
@@ -396,7 +502,7 @@ def poll_blogger(state: dict[str, Any]) -> None:
             continue
         state["pending"][post["key"]] = post
         pending_ids.add(post["post_id"])
-        send_preview(post)
+        send_preview(post, state)
 
 
 def main() -> int:

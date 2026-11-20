@@ -216,6 +216,12 @@ async function ownerMessage(env, chatId, message) {
   await telegram(env, "sendMessage", { chat_id: chatId, text: message });
 }
 
+function appendAudit(state, actor, action, target) {
+  const log = Array.isArray(state.audit_log) ? state.audit_log : [];
+  log.push({ actor: String(actor), action, target: String(target || "") });
+  state.audit_log = log.slice(-100);
+}
+
 function editFieldsKeyboard(key) {
   const fields = [
     ["الاسم", "title"], ["النسخة", "version"],
@@ -236,6 +242,13 @@ async function processReviewCallback(env, query) {
     return;
   }
   const chatId = chat.id;
+  const access = await readReviewState(env);
+  const ownerId = String(access.state.owner_id || "");
+  const admins = Array.isArray(access.state.admins) ? access.state.admins.map(String) : [];
+  if (!ownerId || (senderId !== ownerId && !admins.includes(senderId))) {
+    await ownerMessage(env, chatId, "⛔ ليس لديك صلاحية إدارة المنشورات. تواصل مع مالك البوت.");
+    return;
+  }
   const [action, key, selectedField] = String(query.data || "").split(":", 3);
   if (!key || !["approve", "reject", "edit", "image", "setfield"].includes(action)) {
     await ownerMessage(env, chatId, "زر غير معروف.");
@@ -255,6 +268,7 @@ async function processReviewCallback(env, query) {
         return { changed: false, result: { kind: "missing" } };
       }
       mode.field = selectedField;
+      appendAudit(state, senderId, "field_edit_started", selectedField);
       return { changed: true, result: { kind: "ready" } };
     });
     if (result.kind !== "ready") {
@@ -283,6 +297,7 @@ async function processReviewCallback(env, query) {
       }
       post.status = "publishing";
       post.publishing_at = Date.now();
+      appendAudit(state, senderId, "publish_approved", key);
       return { changed: true, result: { kind: "claimed", post: { ...post } } };
     });
 
@@ -342,6 +357,7 @@ async function processReviewCallback(env, query) {
       if (!post) return { changed: false, result: { kind: "missing" } };
       if (post.status !== "pending") return { changed: false, result: { kind: "already" } };
       post.status = "rejected";
+      appendAudit(state, senderId, "post_rejected", key);
       state.seen = Array.isArray(state.seen) ? state.seen : [];
       if (post.post_id && !state.seen.includes(post.post_id)) state.seen.push(post.post_id);
       return { changed: true, result: { kind: "rejected", title: post.title } };
@@ -359,6 +375,7 @@ async function processReviewCallback(env, query) {
     }
     state.edit_mode = state.edit_mode || {};
     state.edit_mode[senderId] = { key, mode: action === "edit" ? "field" : "image" };
+    appendAudit(state, senderId, action === "edit" ? "post_edit_started" : "image_change_started", key);
     return { changed: true, result: { kind: "ready" } };
   });
   if (result.kind !== "ready") {
