@@ -396,7 +396,7 @@
       "platform": "PS5",
       "article_url": "https://marcorx6.blogspot.com/2026/11/black-mythwukong.html",
       "image_url": "",
-      "size": "82 GB",
+      "size": "82GB",
       "version": "PPSA23226",
       "format": "PKG",
       "language": "العربية",
@@ -416,13 +416,7 @@
       "image_file_id": "AgACAgQAAxkBAAICCGsAAbtD9dI7vS2NfaIzR3es8lkf0gAChBFrG_xRCVAxnVBqF72CHAEAAwIAA3kAAz0E"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "dd7e28539de9ecb0",
-      "mode": "field",
-      "field": "size"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -527,6 +521,11 @@
       "actor": "1399796450",
       "action": "field_edit_started",
       "target": "size"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
+      "target": "dd7e28539de9ecb0"
     }
   ],
   "known_users": {
