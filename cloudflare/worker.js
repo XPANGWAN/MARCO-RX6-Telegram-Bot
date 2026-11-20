@@ -1097,7 +1097,6 @@ async function processFastCommand(env, message) {
   const command = incoming.split(/\s+/, 1)[0].toLowerCase().split("@", 1)[0];
   if (!command.startsWith("/")) return false;
   const user = message.from || {};
-  const userId = String(user.id || "");
   if (!userId) return true;
   const operatingState = await readReviewState(env);
   if (operatingState.state.bot_enabled === false && !["/admin", "/start"].includes(command)) {
