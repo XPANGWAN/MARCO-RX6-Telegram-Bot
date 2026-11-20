@@ -273,6 +273,44 @@ async function ownerMessage(env, chatId, message) {
   });
 }
 
+// Track only navigation/control messages. Post previews, editing prompts,
+// publishing confirmations, and search results are deliberately excluded.
+async function sendAdminPanelMessage(env, chatId, message, replyMarkup) {
+  const sent = await telegram(env, "sendMessage", {
+    chat_id: chatId,
+    text: message,
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+  });
+  await mutateReviewState(env, (state) => {
+    state.admin_panel_messages = state.admin_panel_messages || {};
+    const ids = Array.isArray(state.admin_panel_messages[String(chatId)])
+      ? state.admin_panel_messages[String(chatId)] : [];
+    ids.push(Number(sent.message_id));
+    state.admin_panel_messages[String(chatId)] = ids.slice(-25);
+    return { changed: true, result: true };
+  });
+  return sent;
+}
+
+async function clearAdminPanelMessages(env, chatId) {
+  const ids = await mutateReviewState(env, (state) => {
+    state.admin_panel_messages = state.admin_panel_messages || {};
+    const saved = Array.isArray(state.admin_panel_messages[String(chatId)])
+      ? state.admin_panel_messages[String(chatId)] : [];
+    delete state.admin_panel_messages[String(chatId)];
+    return { changed: saved.length > 0, result: saved };
+  });
+  // Telegram permits deleting bot messages in private chats only within its
+  // deletion window. Ignore already-expired or already-removed messages.
+  for (const messageId of ids || []) {
+    try {
+      await telegram(env, "deleteMessage", { chat_id: chatId, message_id: messageId });
+    } catch {
+      // Never let cleanup interfere with admin actions or post workflows.
+    }
+  }
+}
+
 function appendAudit(state, actor, action, target) {
   const log = Array.isArray(state.audit_log) ? state.audit_log : [];
   log.push({ actor: String(actor), action, target: String(target || "") });
@@ -342,7 +380,7 @@ function forty() { return 38; }
 async function showPanel(env, chatId, state) {
   const isOwner = String(state.owner_id || "") === String(chatId);
   const status = state.bot_enabled === false ? "⏸ البوت متوقف مؤقتاً" : "🟢 البوت يعمل";
-  await telegram(env, "sendMessage", { chat_id: chatId, text: panelSummary(state) + `\n\nحالة التشغيل: ${status}`, reply_markup: adminPanelKeyboard(state, isOwner) });
+  await sendAdminPanelMessage(env, chatId, panelSummary(state) + `\n\nحالة التشغيل: ${status}`, adminPanelKeyboard(state, isOwner));
 }
 
 async function processReviewCallback(env, query) {
@@ -400,14 +438,18 @@ async function processReviewCallback(env, query) {
     return;
   }
   if (action === "panel") {
-    if (key === "home") return showPanel(env, chatId, access.state);
+    if (key === "home") {
+      await clearAdminPanelMessages(env, chatId);
+      const refreshed = await readReviewState(env);
+      return showPanel(env, chatId, refreshed.state);
+    }
     if (key === "queue") {
       const posts = Object.values(access.state.pending || {}).filter((post) => post.status === "pending").slice(0, 12);
       await telegram(env, "sendMessage", { chat_id: chatId, text: posts.length ? "📥 المنشورات المنتظرة — اختر منشوراً:" : "لا توجد منشورات منتظرة حالياً.", ...(posts.length ? { reply_markup: postListKeyboard(posts) } : { reply_markup: adminPanelKeyboard() }) });
       return;
     }
     if (key === "stats") {
-      await telegram(env, "sendMessage", { chat_id: chatId, text: panelSummary(access.state), reply_markup: adminPanelKeyboard() });
+      await sendAdminPanelMessage(env, chatId, panelSummary(access.state), adminPanelKeyboard());
       return;
     }
     if (key === "history") {
@@ -423,7 +465,7 @@ async function processReviewCallback(env, query) {
         scheduled_post_published: "نشر موعد مجدول", post_edited: "تعديل بيانات منشور",
       };
       const rows = (access.state.audit_log || []).slice(-10).reverse().map((item) => `• ${actionNames[item.action] || "نشاط إداري"} — ${item.target || "—"} (المعرّف: ${item.actor})`);
-      await telegram(env, "sendMessage", { chat_id: chatId, text: "🧾 أحدث نشاط للمشرفين\n\n" + (rows.join("\n") || "لا يوجد نشاط مسجّل حتى الآن."), reply_markup: adminPanelKeyboard() });
+      await sendAdminPanelMessage(env, chatId, "🧾 أحدث نشاط للمشرفين\n\n" + (rows.join("\n") || "لا يوجد نشاط مسجّل حتى الآن."), adminPanelKeyboard());
       return;
     }
   }
@@ -957,6 +999,7 @@ async function processFastCommand(env, message) {
     return true;
   }
   if (command === "/admin") {
+    await clearAdminPanelMessages(env, userId);
     const state = await readReviewState(env);
     const admins = Array.isArray(state.state.admins) ? state.state.admins.map(String) : [];
     if (userId !== String(state.state.owner_id || "") && !admins.includes(userId)) {
@@ -979,6 +1022,8 @@ async function processFastCommand(env, message) {
     await telegram(env, "sendMessage", { chat_id: userId, text: matches.length ? `نتائج البحث عن: ${term}` : "لم أجد منشورات مطابقة.", ...(matches.length ? { reply_markup: postListKeyboard(matches) } : { reply_markup: adminPanelKeyboard() }) });
     return true;
   }
+
+  if (command === "/start") await clearAdminPanelMessages(env, userId);
 
   const outcome = await mutateReviewState(env, (state) => {
     state.admins = Array.isArray(state.admins) ? state.admins.map(String) : [];
