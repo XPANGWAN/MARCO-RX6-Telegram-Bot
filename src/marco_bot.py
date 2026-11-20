@@ -178,8 +178,9 @@ def api(method: str, payload: dict[str, Any]) -> dict[str, Any]:
 
 def send_user(user_id: str, text: str, reply_markup: dict[str, Any] | None = None) -> None:
     payload: dict[str, Any] = {"chat_id": user_id, "text": text}
-    if reply_markup is not None:
-        payload["reply_markup"] = reply_markup
+    # Explicitly remove the reply keyboard after a command or prompt.
+    # /start passes main_reply_keyboard(...) to show it again.
+    payload["reply_markup"] = reply_markup if reply_markup is not None else {"remove_keyboard": True}
     api("sendMessage", payload)
 
 
