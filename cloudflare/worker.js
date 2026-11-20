@@ -633,6 +633,11 @@ async function processFastCommand(env, message) {
   const user = message.from || {};
   const userId = String(user.id || "");
   if (!userId) return true;
+  const operatingState = await readReviewState(env);
+  if (operatingState.state.bot_enabled === false && !["/admin", "/start"].includes(command)) {
+    await ownerMessage(env, userId, "⏸ البوت متوقف مؤقتاً. افتح «مركز الإدارة» لاستئناف التشغيل.");
+    return true;
+  }
 
   const helpText =
     "مساعد إدارة MARCO RX6\n" +
