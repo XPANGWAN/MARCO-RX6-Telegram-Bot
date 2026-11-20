@@ -385,6 +385,21 @@ async function showPanel(env, chatId, state) {
   await sendAdminPanelMessage(env, chatId, panelSummary(state) + `\n\nحالة التشغيل: ${status}`, adminPanelKeyboard(state, isOwner));
 }
 
+async function editAdminPanelMessage(env, chatId, messageId, message, replyMarkup) {
+  try {
+    return await telegram(env, "editMessageText", {
+      chat_id: chatId,
+      message_id: messageId,
+      text: message,
+      ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+    });
+  } catch (error) {
+    // If Telegram says the content is unchanged, the existing panel is already correct.
+    if (String(error?.message || "").includes("message is not modified")) return null;
+    throw error;
+  }
+}
+
 async function processReviewCallback(env, query) {
   const senderId = String(query.from?.id ?? "");
   const chat = query.message?.chat;
@@ -447,16 +462,16 @@ async function processReviewCallback(env, query) {
     }
     if (key === "queue") {
       const posts = Object.values(access.state.pending || {}).filter((post) => post.status === "pending").slice(0, 12);
-      await telegram(env, "sendMessage", { chat_id: chatId, text: posts.length ? "📥 المنشورات المنتظرة — اختر منشوراً:" : "لا توجد منشورات منتظرة حالياً.", ...(posts.length ? { reply_markup: postListKeyboard(posts) } : { reply_markup: adminPanelKeyboard() }) });
+      await editAdminPanelMessage(env, chatId, query.message.message_id, posts.length ? "📥 المنشورات المنتظرة — اختر منشوراً:" : "لا توجد منشورات منتظرة حالياً.", posts.length ? postListKeyboard(posts) : adminPanelKeyboard(access.state, senderId === ownerId));
       return;
     }
     if (key === "stats") {
-      await sendAdminPanelMessage(env, chatId, panelSummary(access.state), adminPanelKeyboard());
+      await editAdminPanelMessage(env, chatId, query.message.message_id, panelSummary(access.state), adminPanelKeyboard(access.state, senderId === ownerId));
       return;
     }
     if (key === "history") {
       const posts = Object.values(access.state.pending || {}).filter((post) => ["published", "rejected", "failed"].includes(post.status)).slice(-10).reverse();
-      await telegram(env, "sendMessage", { chat_id: chatId, text: posts.length ? "🗂 آخر المنشورات المعالجة:" : "لا توجد منشورات في السجل حتى الآن.", ...(posts.length ? { reply_markup: postListKeyboard(posts) } : { reply_markup: adminPanelKeyboard() }) });
+      await editAdminPanelMessage(env, chatId, query.message.message_id, posts.length ? "🗂 آخر المنشورات المعالجة:" : "لا توجد منشورات في السجل حتى الآن.", posts.length ? postListKeyboard(posts) : adminPanelKeyboard(access.state, senderId === ownerId));
       return;
     }
     if (key === "audit") {
@@ -467,7 +482,7 @@ async function processReviewCallback(env, query) {
         scheduled_post_published: "نشر موعد مجدول", post_edited: "تعديل بيانات منشور",
       };
       const rows = (access.state.audit_log || []).slice(-10).reverse().map((item) => `• ${actionNames[item.action] || "نشاط إداري"} — ${item.target || "—"} (المعرّف: ${item.actor})`);
-      await sendAdminPanelMessage(env, chatId, "🧾 أحدث نشاط للمشرفين\n\n" + (rows.join("\n") || "لا يوجد نشاط مسجّل حتى الآن."), adminPanelKeyboard());
+      await editAdminPanelMessage(env, chatId, query.message.message_id, "🧾 أحدث نشاط للمشرفين\n\n" + (rows.join("\n") || "لا يوجد نشاط مسجّل حتى الآن."), adminPanelKeyboard(access.state, senderId === ownerId));
       return;
     }
   }
