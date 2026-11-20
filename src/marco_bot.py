@@ -1,0 +1,309 @@
+from __future__ import annotations
+
+import hashlib
+import html
+import json
+import os
+import re
+import sys
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlsplit, urlunsplit
+
+import feedparser
+import requests
+from bs4 import BeautifulSoup
+
+ROOT = Path(__file__).resolve().parents[1]
+STATE_PATH = ROOT / "data" / "state.json"
+BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+OWNER_ID = os.getenv("OWNER_TELEGRAM_ID", "").strip()
+FEED_URL = os.getenv(
+    "BLOGGER_FEED_URL",
+    "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=25",
+).strip()
+CHANNELS = {"PS3": "@MARCO_RX1", "PS4": "@MARCO_RX3", "PS5": "@MARCO_RX9"}
+REQUIRED = ("version", "format", "platform", "size", "password", "article_url", "image_url")
+FIELD_LABELS = {
+    "size": ("الحجم", "حجم اللعبة", "size"),
+    "version": ("رقم النسخة", "النسخة", "الإصدار", "الاصدار", "version", "cusa"),
+    "format": ("الصيغة", "التنسيق", "format"),
+    "language": ("اللغة", "اللغات", "language"),
+    "password": ("كلمة السر", "كلمة المرور", "password", "pass"),
+    "rights": ("الحقوق", "الناشر", "credits", "rights"),
+}
+
+
+def clean_url(value: str) -> str:
+    value = (value or "").strip()
+    parts = urlsplit(value)
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, "", "")) if parts.scheme else value
+
+
+def extract_fields(markup: str) -> dict[str, str]:
+    soup = BeautifulSoup(markup or "", "html.parser")
+    fields: dict[str, str] = {}
+    for item in soup.find_all("li"):
+        text = " ".join(item.stripped_strings).replace("\u200f", "").replace("\u200e", "")
+        normalized = re.sub(r"\s+", " ", text).strip()
+        for key, labels in FIELD_LABELS.items():
+            for label in labels:
+                match = re.match(rf"^\s*{re.escape(label)}\s*[:：\-]?\s*(.*?)\s*$", normalized, re.I)
+                if match and match.group(1):
+                    fields[key] = match.group(1).strip()
+                    break
+            if key in fields:
+                continue
+    return fields
+
+
+def extract_image(markup: str) -> str:
+    soup = BeautifulSoup(markup or "", "html.parser")
+    for img in soup.find_all("img"):
+        parent = img.find_parent("a")
+        candidate = (parent.get("href") if parent else None) or img.get("src") or img.get("data-src")
+        if candidate and candidate.startswith("http"):
+            # Blogger's /s320/ thumbnail can usually be upgraded to the original image.
+            candidate = re.sub(r"/s\d+(-c)?/", "/s1600/", candidate)
+            return candidate
+    return ""
+
+
+def parse_entry(entry: Any) -> dict[str, Any]:
+    content = ""
+    if getattr(entry, "content", None):
+        content = entry.content[0].get("value", "")
+    if not content:
+        content = getattr(entry, "summary", "")
+    links = getattr(entry, "links", [])
+    article_url = next((x.get("href", "") for x in links if x.get("rel") == "alternate"), "")
+    if not article_url:
+        article_url = getattr(entry, "link", "")
+    tags = [str(x.get("term", "")).upper().replace(" ", "") for x in getattr(entry, "tags", [])]
+    platform = next((p for p in CHANNELS if p in tags), "")
+    fields = extract_fields(content)
+    title = html.unescape(getattr(entry, "title", "")).strip()
+    image_url = extract_image(content)
+    post_id = str(getattr(entry, "id", "") or article_url or title)
+    key = hashlib.sha256(post_id.encode("utf-8")).hexdigest()[:16]
+    return {
+        "key": key,
+        "post_id": post_id,
+        "title": title,
+        "platform": platform,
+        "article_url": clean_url(article_url),
+        "image_url": image_url,
+        **fields,
+        "status": "pending",
+    }
+
+
+def missing_fields(post: dict[str, Any]) -> list[str]:
+    return [name for name in REQUIRED if not str(post.get(name, "")).strip()]
+
+
+def format_post(post: dict[str, Any]) -> str:
+    # Keep this publication template aligned with the owner's requested Arabic layout.
+    values = {k: html.escape(str(post.get(k, ""))) for k in ("title", "version", "format", "platform", "size", "article_url", "password")}
+    return (
+        f"اسـم اللـعـبـة // ▼\n{values['title']}\n\n"
+        f"رقـم الـنسـخـة // ⫸ {values['version']}\n\n"
+        f"الـصـيـغـة // ⫸ {values['format']}\n\n"
+        f"نـظـام التشغيل // ⫸ {values['platform']}\n\n"
+        f"الـحـجـم // ⫸ {values['size']}\n\n"
+        "⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯\n\n"
+        f"رابـط التحميل ▼\n\n{values['article_url']}\n\n"
+        f"كلمة السر\n\n{values['password']}\n\nRX6 / 𝘛𝘌𝘈𝘔"
+    )
+
+
+def api(method: str, payload: dict[str, Any]) -> dict[str, Any]:
+    if not BOT_TOKEN:
+        raise RuntimeError("Missing TELEGRAM_BOT_TOKEN secret")
+    try:
+        response = requests.post(
+            f"https://api.telegram.org/bot{BOT_TOKEN}/{method}",
+            json=payload,
+            timeout=25,
+        )
+        data = response.json()
+        if not data.get("ok"):
+            raise RuntimeError(f"Telegram API rejected {method}")
+        return data.get("result", {})
+    except (requests.RequestException, ValueError) as exc:
+        raise RuntimeError(f"Telegram request failed: {method}") from exc
+
+
+def send_owner(text: str, reply_markup: dict[str, Any] | None = None) -> None:
+    api("sendMessage", {"chat_id": OWNER_ID, "text": text, "reply_markup": reply_markup})
+
+
+def keyboard(key: str, ready: bool) -> dict[str, Any]:
+    return {"inline_keyboard": [
+        [{"text": "✅ موافقة ونشر", "callback_data": f"approve:{key}"}],
+        [{"text": "✏️ تعديل البيانات", "callback_data": f"edit:{key}"},
+         {"text": "🖼 تغيير الصورة", "callback_data": f"image:{key}"}],
+        [{"text": "❌ رفض المنشور", "callback_data": f"reject:{key}"}],
+    ]}
+
+
+def send_preview(post: dict[str, Any]) -> None:
+    key = post["key"]
+    missing = missing_fields(post)
+    platform = post.get("platform") or "غير محدد"
+    target = CHANNELS.get(post.get("platform", ""), "غير محددة")
+    status = "⚠️ توجد بيانات ناقصة: " + ", ".join(missing) if missing else "✅ البيانات الأساسية مكتملة"
+    caption = (
+        f"مراجعة منشور جديد\n"
+        f"القناة المستهدفة: {target}\n"
+        f"المنصة: {platform}\n"
+        f"الحالة: {status}\n\n"
+        f"اللغة: {post.get('language', 'غير مذكورة')}\n"
+        f"الحقوق: {post.get('rights', 'غير مذكورة')}\n"
+        f"رابط المقال: {post.get('article_url', '')}"
+    )
+    if post.get("image_url"):
+        api("sendPhoto", {"chat_id": OWNER_ID, "photo": post["image_url"], "caption": caption[:1024]})
+    else:
+        send_owner(caption)
+    send_owner(format_post(post), keyboard(key, not missing))
+
+
+def load_state() -> dict[str, Any]:
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    if not STATE_PATH.exists():
+        return {"offset": 0, "seen": [], "pending": {}, "edit_mode": {}}
+    return json.loads(STATE_PATH.read_text(encoding="utf-8"))
+
+
+def save_state(state: dict[str, Any]) -> None:
+    STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def handle_callback(update: dict[str, Any], state: dict[str, Any]) -> None:
+    query = update["callback_query"]
+    user_id = str(query.get("from", {}).get("id", ""))
+    data = query.get("data", "")
+    api("answerCallbackQuery", {"callback_query_id": query["id"]})
+    if user_id != OWNER_ID:
+        return
+    action, _, key = data.partition(":")
+    post = state["pending"].get(key)
+    if not post:
+        send_owner("هذا المنشور غير موجود أو تمت معالجته مسبقاً.")
+        return
+    if action == "approve":
+        missing = missing_fields(post)
+        channel = CHANNELS.get(post.get("platform", ""))
+        if missing or not channel:
+            send_owner("لا يمكن النشر بعد. أكمل البيانات التالية أولاً: " + ", ".join(missing or ["المنصة PS3/PS4/PS5"]))
+            return
+        try:
+            api("sendPhoto", {"chat_id": channel, "photo": post["image_url"], "caption": format_post(post)})
+        except RuntimeError:
+            send_owner("تعذر النشر إلى القناة. تحقق من أن البوت مشرف ويملك صلاحية نشر الرسائل.")
+            return
+        post["status"] = "published"
+        state["seen"].append(post["post_id"])
+        send_owner(f"✅ تم النشر بنجاح في {channel}: {post['title']}")
+    elif action == "reject":
+        post["status"] = "rejected"
+        state["seen"].append(post["post_id"])
+        send_owner(f"تم رفض المنشور: {post['title']}")
+    elif action == "edit":
+        state["edit_mode"][OWNER_ID] = {"key": key, "mode": "field"}
+        send_owner("أرسل التعديل بصيغة: الحقل=القيمة\nالحقول: الاسم، النسخة، الصيغة، المنصة، الحجم، كلمة السر، اللغة، الحقوق.\nللإلغاء أرسل /cancel")
+    elif action == "image":
+        state["edit_mode"][OWNER_ID] = {"key": key, "mode": "image"}
+        send_owner("أرسل صورة الغلاف الجديدة كصورة في هذه المحادثة. للإلغاء أرسل /cancel")
+
+
+def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
+    message = update.get("message", {})
+    user_id = str(message.get("from", {}).get("id", ""))
+    if user_id != OWNER_ID:
+        return
+    mode = state["edit_mode"].get(OWNER_ID)
+    if not mode:
+        return
+    if (message.get("text") or "").strip() == "/cancel":
+        state["edit_mode"].pop(OWNER_ID, None)
+        send_owner("تم إلغاء التعديل.")
+        return
+    post = state["pending"].get(mode["key"])
+    if not post:
+        state["edit_mode"].pop(OWNER_ID, None)
+        return
+    if mode["mode"] == "image":
+        photos = message.get("photo", [])
+        if not photos:
+            send_owner("لم أجد صورة. أرسل الغلاف كصورة، وليس كملف.")
+            return
+        file_id = photos[-1]["file_id"]
+        file_data = api("getFile", {"file_id": file_id})
+        post["image_url"] = f"https://api.telegram.org/file/bot{BOT_TOKEN}/{file_data['file_path']}"
+    else:
+        text = (message.get("text") or "").strip()
+        if "=" not in text:
+            send_owner("صيغة غير صحيحة. استخدم الحقل=القيمة.")
+            return
+        label, value = [part.strip() for part in text.split("=", 1)]
+        aliases = {
+            "الاسم": "title", "اسم اللعبة": "title", "النسخة": "version", "رقم النسخة": "version",
+            "الصيغة": "format", "المنصة": "platform", "نظام التشغيل": "platform",
+            "الحجم": "size", "كلمة السر": "password", "اللغة": "language", "الحقوق": "rights",
+        }
+        field = aliases.get(label.lower())
+        if not field:
+            send_owner("اسم الحقل غير معروف. راجع قائمة الحقول وأعد المحاولة.")
+            return
+        value = value.upper() if field == "platform" else value
+        if field == "platform" and value not in CHANNELS:
+            send_owner("المنصة يجب أن تكون PS3 أو PS4 أو PS5.")
+            return
+        post[field] = value
+    state["edit_mode"].pop(OWNER_ID, None)
+    send_owner("تم حفظ التعديل. هذه معاينة البيانات المحدّثة:")
+    send_owner(format_post(post), keyboard(post["key"], not missing_fields(post)))
+
+
+def poll_updates(state: dict[str, Any]) -> None:
+    if not OWNER_ID:
+        raise RuntimeError("Missing OWNER_TELEGRAM_ID secret")
+    result = api("getUpdates", {"offset": int(state.get("offset", 0)), "timeout": 0, "allowed_updates": ["message", "callback_query"]})
+    for update in result:
+        state["offset"] = max(int(state.get("offset", 0)), int(update["update_id"]) + 1)
+        if "callback_query" in update:
+            handle_callback(update, state)
+        elif "message" in update:
+            handle_message(update, state)
+
+
+def poll_blogger(state: dict[str, Any]) -> None:
+    feed = feedparser.parse(FEED_URL)
+    if getattr(feed, "bozo", False) and not feed.entries:
+        raise RuntimeError("Could not read Blogger feed")
+    seen = set(state.get("seen", []))
+    pending_ids = {p.get("post_id") for p in state.get("pending", {}).values()}
+    for entry in reversed(feed.entries):
+        post = parse_entry(entry)
+        if not post["post_id"] or post["post_id"] in seen or post["post_id"] in pending_ids:
+            continue
+        state["pending"][post["key"]] = post
+        pending_ids.add(post["post_id"])
+        send_preview(post)
+
+
+def main() -> int:
+    if not BOT_TOKEN or not OWNER_ID:
+        print("Configure TELEGRAM_BOT_TOKEN and OWNER_TELEGRAM_ID in GitHub Secrets.")
+        return 2
+    state = load_state()
+    poll_updates(state)
+    poll_blogger(state)
+    save_state(state)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
