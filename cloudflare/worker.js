@@ -40,16 +40,14 @@ function privacyPage() {
 <body><main>
   <div class="brand">MARCO RX6</div><h1>سياسة الخصوصية</h1>
   <p class="updated">آخر تحديث: 20 نوفمبر 2026</p>
-  <p>توضح هذه السياسة كيفية تعامل بوت MARCO RX6 على Telegram مع المعلومات اللازمة لتقديم خدمات البحث عن الألعاب وإدارة المحتوى ومراجعته ونشره.</p>
+  <p>توضح هذه السياسة كيفية تعامل بوت MARCO RX6 على Telegram مع المعلومات اللازمة لاستقبال منشورات Blogger ومراجعتها وإدارتها ونشرها في القنوات المحددة.</p>
   <h2>1. المعلومات التي تتم معالجتها</h2>
   <ul>
     <li>معرّف Telegram واسم المستخدم والاسم الظاهر، عند توفرها، للتعرّف على المستخدم وإدارة الصلاحيات.</li>
-    <li>الرسائل وطلبات البحث وروابط المواقع التي يرسلها المستخدم إلى البوت.</li>
     <li>بيانات المنشورات وصورها وروابطها وحالات المراجعة والنشر، إضافة إلى سجلات الإجراءات الإدارية.</li>
-    <li>نتائج البحث المؤقتة اللازمة لعرض النتائج والتنقل بينها.</li>
   </ul>
   <h2>2. كيف تُستخدم المعلومات</h2>
-  <p>تُستخدم المعلومات لتشغيل البوت، وتنفيذ عمليات البحث، وإدارة حسابات المشرفين، ومراجعة المنشورات، وتنفيذ النشر الذي يوافق عليه مشرف مخوّل. تخضع المنشورات لمسار المراجعة المعتمد قبل النشر.</p>
+  <p>تُستخدم المعلومات لتشغيل البوت، وإدارة حسابات المشرفين، واستقبال المنشورات ومراجعتها، وتنفيذ النشر الذي يوافق عليه مشرف مخوّل، وجدولة المنشورات ومتابعة حالتها.</p>
   <h2>3. التخزين والخدمات الخارجية</h2>
   <p>يعتمد تشغيل البوت على Telegram وCloudflare وGitHub Actions وواجهات GitHub API. قد تُعالج أو تُخزّن بعض المعلومات، مثل معرّفات المستخدمين وبيانات المنشورات وحالة المراجعة، في مستودع المشروع أو سجلات التشغيل اللازمة لتقديم الخدمة. كما تخضع الرسائل التي يرسلها المستخدم إلى معالجة Telegram وفق سياسات Telegram.</p>
   <h2>4. مشاركة المعلومات</h2>
@@ -721,7 +719,6 @@ function commandMenuKeyboard(isAdmin, isOwner, botEnabled = true) {
   const rows = [
     [{ text: "🏠 الرئيسية", callback_data: "cmdmenu:home" }, { text: "❓ المساعدة", callback_data: "cmdmenu:help" }],
     ...(isAdmin ? [
-      [{ text: "🔎 البحث في منشورات البوت", callback_data: "cmdmenu:find" }],
       [{ text: "⚙️ مركز الإدارة", callback_data: "cmdmenu:admin" }],
     ] : []),
     ...(isOwner ? [
@@ -737,7 +734,7 @@ function commandMenuKeyboard(isAdmin, isOwner, botEnabled = true) {
 function mainReplyKeyboard(isAdmin, isOwner) {
   const keyboard = [];
   if (isAdmin) {
-    keyboard.push([{ text: "🏠 الرئيسية" }, { text: "🔎 البحث عن لعبة" }]);
+    keyboard.push([{ text: "🏠 الرئيسية" }]);
     keyboard.push([{ text: "⚙️ مركز الإدارة" }, ...(isOwner ? [{ text: "👥 إدارة المشرفين" }] : [])]);
     keyboard.push([{ text: "❓ المساعدة" }]);
   } else {
@@ -748,142 +745,6 @@ function mainReplyKeyboard(isAdmin, isOwner) {
 }
 
 
-function decodeHtml(value) {
-  return String(value || "").replace(/&amp;/gi, "&").replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
-}
-function stripHtml(value) {
-  return decodeHtml(String(value || "").replace(/<script\b[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style\b[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " "))
-    .replace(/\s+/g, " ").trim();
-}
-function safePublicUrl(raw, base) {
-  try {
-    const url = new URL(raw, base), host = url.hostname.toLowerCase();
-    if (!["http:", "https:"].includes(url.protocol) || !host ||
-        host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
-        host.endsWith(".internal") || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) ||
-        ![80, 443].includes(Number(url.port || (url.protocol === "https:" ? 443 : 80)))) return null;
-    url.username = ""; url.password = ""; url.hash = "";
-    return url;
-  } catch { return null; }
-}
-async function fetchSearchPage(rawUrl, allowedHost) {
-  let url = safePublicUrl(rawUrl);
-  if (!url) return null;
-  for (let hop = 0; hop < 4; hop += 1) {
-    if (url.hostname !== allowedHost && !url.hostname.endsWith("." + allowedHost)) return null;
-    let response;
-    try {
-      response = await fetch(url.toString(), {
-        headers: { "user-agent": "Mozilla/5.0 (compatible; MARCO-RX6-Search/1.0)", "accept": "text/html,application/xhtml+xml" },
-        redirect: "manual", signal: AbortSignal.timeout(9000),
-      });
-    } catch { return null; }
-    if ([301,302,303,307,308].includes(response.status)) {
-      const location = response.headers.get("location");
-      if (!location) return null;
-      url = safePublicUrl(location, url);
-      if (!url) return null;
-      continue;
-    }
-    if (!response.ok || !/text\/html|application\/xhtml\+xml/i.test(response.headers.get("content-type") || "")) return null;
-    if (Number(response.headers.get("content-length") || 0) > 1800000) return null;
-    return { html: (await response.text()).slice(0, 1800000), url: url.toString() };
-  }
-  return null;
-}
-function extractSiteResults(html, pageUrl, allowedHost) {
-  const results = [], seen = new Set();
-  const anchorPattern = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
-  let match;
-  while ((match = anchorPattern.exec(html)) && results.length < 80) {
-    const hrefMatch = match[1].match(/\bhref\s*=\s*["']([^"']+)["']/i);
-    if (!hrefMatch) continue;
-    const target = safePublicUrl(hrefMatch[1], pageUrl);
-    if (!target || (target.hostname !== allowedHost && !target.hostname.endsWith("." + allowedHost)) ||
-        target.pathname === "/" || seen.has(target.toString())) continue;
-    const inner = match[2], title = stripHtml(inner).slice(0, 180);
-    const imageMatch = inner.match(/<img\b[^>]*(?:src|data-src)\s*=\s*["']([^"']+)["'][^>]*>/i);
-    const image = imageMatch ? safePublicUrl(imageMatch[1], pageUrl)?.toString() : null;
-    if (!title && !image) continue;
-    seen.add(target.toString());
-    results.push({ title: title || "صورة أو صفحة من الموقع", url: target.toString(), image });
-  }
-  const metaImage = html.match(/<meta\b[^>]*(?:property|name)\s*=\s*["'](?:og:image|twitter:image)["'][^>]*content\s*=\s*["']([^"']+)["'][^>]*>/i)
-    || html.match(/<meta\b[^>]*content\s*=\s*["']([^"']+)["'][^>]*(?:property|name)\s*=\s*["'](?:og:image|twitter:image)["'][^>]*>/i);
-  return { results, pageImage: metaImage ? safePublicUrl(metaImage[1], pageUrl)?.toString() : null };
-}
-function parseSiteSearch(text) {
-  const value = String(text || "").trim();
-  if (/^(?:ابحث|بحث)\s+عن\s+(.+)$/i.test(value)) return { site: "https://pspkg.com/ar/", query: value.match(/^(?:ابحث|بحث)\s+عن\s+(.+)$/i)[1].trim() };
-  let match = value.match(/^(?:\/site_search|بحث في المواقع|ابحث في المواقع)\s+(\S+)\s*(?:\|\s*|\s+عن\s+)(.+)$/i);
-  if (match) return { site: match[1], query: match[2].trim() };
-  match = value.match(/^(?:ابحث|بحث)\s+في\s+(https?:\/\/\S+)\s+عن\s+(.+)$/i);
-  if (match) return { site: match[1], query: match[2].trim() };
-  match = value.match(/^(?:ابحث|بحث)\s+عن\s+(.+?)\s+في\s+(https?:\/\/\S+)$/i);
-  if (match) return { site: match[2], query: match[1].trim() };
-  return null;
-}
-function normalizeSearchText(value) {
-  return String(value || "").normalize("NFKD").toLowerCase()
-    .replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-}
-function searchRelevance(title, query) {
-  const t=normalizeSearchText(title), q=normalizeSearchText(query);
-  if(!t||!q) return 0;
-  if(t===q) return 100;
-  if(t.includes(q)) return 90;
-  const tokens=q.split(/\s+/).filter(Boolean);
-  const matched=tokens.filter(token=>t.includes(token)).length;
-  return Math.round((matched/Math.max(tokens.length,1))*70) + (matched===tokens.length?10:0);
-}
-function searchCardKeyboard(session, index) {
-  const rows=[];
-  const nav=[];
-  if(index>0) nav.push({text:"⬅️ السابق",callback_data:"srch:"+session.id+":"+(index-1)});
-  nav.push({text:(index+1)+"/"+session.results.length,callback_data:"srch:"+session.id+":"+index});
-  if(index<session.results.length-1) nav.push({text:"التالي ➡️",callback_data:"srch:"+session.id+":"+(index+1)});
-  rows.push(nav);
-  const item=session.results[index];
-  rows.push([{text:"🌐 فتح صفحة اللعبة",url:item.url}]);
-  if(item.download) rows.push([{text:"⬇️ رابط التحميل",url:item.download}]);
-  return {inline_keyboard:rows};
-}
-function searchCardCaption(item, session, index) {
-  const bits=["🎮 "+item.title,"🌐 المصدر: "+session.host];
-  if(item.platform) bits.push("🎮 المنصة: "+item.platform);
-  if(item.size) bits.push("💾 الحجم: "+item.size);
-  bits.push("📄 صفحة اللعبة: "+item.url);
-  if(item.download) bits.push("⬇️ رابط تحميل مستخرج من الصفحة");
-  bits.push("النتيجة "+(index+1)+" من "+session.results.length);
-  return bits.join("\n\n").slice(0,1020);
-}
-async function showSearchCard(env, chatId, session, index, messageId=null) {
-  const item=session.results[index], caption=searchCardCaption(item,session,index), reply_markup=searchCardKeyboard(session,index);
-  if(messageId) {
-    if(item.image) {
-      try {
-        await telegram(env,"editMessageMedia",{chat_id:chatId,message_id:messageId,media:{type:"photo",media:item.image,caption},reply_markup});
-        return;
-      } catch {}
-    }
-    try {
-      await telegram(env,"editMessageCaption",{chat_id:chatId,message_id:messageId,caption,reply_markup});
-      return;
-    } catch {}
-    try {
-      await telegram(env,"editMessageText",{chat_id:chatId,message_id:messageId,text:caption,reply_markup,disable_web_page_preview:false});
-      return;
-    } catch {}
-  }
-  if(item.image) {
-    try { await telegram(env,"sendPhoto",{chat_id:chatId,photo:item.image,caption,reply_markup}); return; } catch {}
-  }
-  await telegram(env,"sendMessage",{chat_id:chatId,text:caption,reply_markup,disable_web_page_preview:false});
-}
 async function processCommandMenuCallback(env, query) {
   const data = String(query.data || "");
   if (!data.startsWith("cmdmenu:")) return false;
@@ -896,7 +757,7 @@ async function processCommandMenuCallback(env, query) {
   const isOwner = userId === ownerId;
   const isAdmin = isOwner || admins.includes(userId);
   const action = data.slice("cmdmenu:".length);
-  if (["admin", "find", "admins", "addadmin", "removeadmin"].includes(action) && !isAdmin) {
+  if (["admin", "admins", "addadmin", "removeadmin"].includes(action) && !isAdmin) {
     await ownerMessage(env, chatId, "⛔ هذا الأمر يتطلب صلاحية الإدارة.");
     return true;
   }
@@ -913,7 +774,6 @@ async function processCommandMenuCallback(env, query) {
     return true;
   }
   const prompts = {
-    find: "أرسل: بحث ثم اسم اللعبة. مثال: بحث God of War",
     addadmin: "لإضافة مشرف، أرسل: إضافة مشرف @username أو إضافة مشرف ثم المعرّف الرقمي. يجب أن يفتح المستخدم البوت ويرسل «ابدأ» أولاً.",
     removeadmin: "لحذف مشرف، أرسل: حذف مشرف @username أو حذف مشرف ثم المعرّف الرقمي.",
   };
@@ -927,95 +787,6 @@ async function processCommandMenuCallback(env, query) {
     return true;
   }
   return true;
-}
-
-async function processSearchCallback(env, query) {
-  const [prefix,id,indexText]=String(query.data||"").split(":");
-  if(prefix!=="srch"||!id||!/^\d+$/.test(indexText||"")) return false;
-  const sender=String(query.from?.id||""), chat=query.message?.chat;
-  if(!sender||chat?.type!=="private"||String(chat.id)!==sender) return true;
-  const current=await readReviewState(env), session=current.state.search_sessions?.[id];
-  if(!session||String(session.owner)!==sender) {
-    await ownerMessage(env,sender,"انتهت صلاحية جلسة البحث. أعد البحث عن اللعبة.");
-    return true;
-  }
-  const index=Number(indexText);
-  if(index<0||index>=session.results.length) return true;
-  await showSearchCard(env,sender,session,index,query.message?.message_id||null);
-  return true;
-}
-async function runSiteSearch(env, chatId, request) {
-  const base=safePublicUrl(request.site);
-  if(!base) { await ownerMessage(env,chatId,"⚠️ رابط الموقع غير صالح. أرسل رابطاً عاماً يبدأ بـ https:// أو http://"); return; }
-  const query=String(request.query||"").slice(0,120).trim();
-  if(!query) { await ownerMessage(env,chatId,"اكتب اسم اللعبة للبحث."); return; }
-  const host=base.hostname.toLowerCase(), encoded=encodeURIComponent(query);
-  const candidates=[
-    new URL("/?s="+encoded,base.origin).toString(),
-    new URL("/?q="+encoded,base.origin).toString(),
-    new URL("/search?q="+encoded,base.origin).toString(),
-    new URL("/search?query="+encoded,base.origin).toString(),
-    new URL("/search/"+encoded,base.origin).toString(),
-    new URL("/ar/?search="+encoded,base.origin).toString(),
-    new URL("/ar/search?search="+encoded,base.origin).toString(),
-    new URL("/ar/arabic-games/?search="+encoded,base.origin).toString(),
-  ];
-  await ownerMessage(env,chatId,"🔎 أبحث عن «"+query+"» داخل "+host+"…");
-  const pool=[]; let pageImage=null;
-  for(const candidate of [...new Set(candidates)]) {
-    const page=await fetchSearchPage(candidate,host);
-    if(!page) continue;
-    const extracted=extractSiteResults(page.html,page.url,host);
-    if(!pageImage) pageImage=extracted.pageImage;
-    for(const item of extracted.results) {
-      const score=searchRelevance(item.title,query);
-      if(score<45) continue;
-      const existing=pool.find(x=>x.url===item.url);
-      if(!existing) pool.push({...item,score});
-      else if(score>existing.score) Object.assign(existing,{...item,score});
-    }
-  }
-  pool.sort((a,b)=>b.score-a.score);
-  const results=[];
-  for(const item of pool.slice(0,12)) {
-    const page=await fetchSearchPage(item.url,host);
-    let download=null,platform=null,size=null,image=item.image;
-    if(page) {
-      const titleMatch=page.html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
-      if(titleMatch) item.title=stripHtml(titleMatch[1]).slice(0,180)||item.title;
-      const imageMeta=page.html.match(/<meta\b[^>]*(?:property|name)\s*=\s*["']og:image["'][^>]*content\s*=\s*["']([^"']+)/i)
-        ||page.html.match(/<meta\b[^>]*content\s*=\s*["']([^"']+)["'][^>]*(?:property|name)\s*=\s*["']og:image["']/i);
-      if(imageMeta) image=safePublicUrl(imageMeta[1],page.url)?.toString()||image;
-      const text=stripHtml(page.html);
-      platform=text.match(/(?:الجهاز|المنصة|Platform)\s*:?\s*(PS[2345]|Nintendo Switch)/i)?.[1]||null;
-      size=text.match(/(?:الحجم|Size)\s*:?\s*([\d.]+\s*(?:GB|MB|TB))/i)?.[1]||null;
-      for(const link of page.html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
-        const href=link[1].match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1];
-        if(!href) continue;
-        const label=stripHtml(link[2]);
-        if(!/(تحميل|تنزيل|download|download now|تحميل الآن)/i.test(label)) continue;
-        const target=safePublicUrl(href,page.url);
-        if(target) { download=target.toString(); break; }
-      }
-    }
-    results.push({title:item.title,url:item.url,image,download,platform,size});
-  }
-  if(!results.length) {
-    await ownerMessage(env,chatId,"لم أجد نتائج مطابقة لاسم «"+query+"» في "+host+". جرّب اسماً أقصر أو تحقق من رابط الموقع.");
-    return;
-  }
-  const id=crypto.randomUUID().replace(/-/g,"").slice(0,12);
-  const session={id,owner:String(chatId),host,query,results,created_at:Date.now()};
-  await mutateReviewState(env,state=>{
-    state.search_sessions=state.search_sessions||{};
-    for(const [key,value] of Object.entries(state.search_sessions)) if(Date.now()-Number(value.created_at||0)>86400000) delete state.search_sessions[key];
-    state.search_sessions[id]=session;
-    const keys=Object.keys(state.search_sessions);
-    for(const key of keys.slice(0,Math.max(0,keys.length-30))) delete state.search_sessions[key];
-    return {changed:true,result:true};
-  });
-  await ownerMessage(env,chatId,"📚 وجدت "+results.length+" نتيجة مرتبة حسب تطابق الاسم. استخدم التالي والسابق للتنقل داخل البطاقة.");
-  await showSearchCard(env,chatId,session,0);
 }
 
 async function processFastCommand(env, message) {
@@ -1041,7 +812,6 @@ async function processFastCommand(env, message) {
     ["قائمة المشرفين", "/admins"], ["المشرفون", "/admins"],
     ["إدارة المشرفين", "/admins"], ["لوحة الإدارة", "/admin"], ["مركز الإدارة", "/admin"],
     ["مساعدة", "/adminhelp"], ["إلغاء", "/cancel"], ["ابدأ", "/start"], ["الرئيسية", "/start"],
-    ["بحث", "/find"], ["🔎 بحث عن لعبة", "/find"], ["🔎 البحث عن لعبة", "/find"],
     ["⚙️ لوحة الإدارة", "/admin"], ["⚙️ مركز الإدارة", "/admin"],
     ["👥 المشرفون", "/admins"], ["👥 إدارة المشرفين", "/admins"],
     ["❓ مساعدة", "/adminhelp"], ["❓ المساعدة", "/adminhelp"], ["🏠 ابدأ", "/start"], ["🏠 الرئيسية", "/start"],
@@ -1105,19 +875,6 @@ async function processFastCommand(env, message) {
       return true;
     }
     await showPanel(env, userId, state.state);
-    return true;
-  }
-  if (command === "/find") {
-    const state = await readReviewState(env);
-    const admins = Array.isArray(state.state.admins) ? state.state.admins.map(String) : [];
-    if (userId !== String(state.state.owner_id || "") && !admins.includes(userId)) {
-      await ownerMessage(env, userId, "⛔ هذا الأمر يتطلب صلاحية الإدارة.");
-      return true;
-    }
-    const term = incoming.slice(command.length).trim().toLowerCase();
-    if (!term) { await ownerMessage(env, userId, "اكتب: بحث ثم اسم اللعبة."); return true; }
-    const matches = Object.values(state.state.pending || {}).filter((post) => String(post.title || "").toLowerCase().includes(term)).slice(0, 10);
-    await telegram(env, "sendMessage", { chat_id: userId, text: matches.length ? `نتائج البحث عن: ${term}` : "لم أجد منشورات مطابقة.", ...(matches.length ? { reply_markup: postListKeyboard(matches) } : { reply_markup: adminPanelKeyboard() }) });
     return true;
   }
 
@@ -1242,7 +999,7 @@ async function receiveUpdate(request, env) {
     try {
       const state = await readReviewState(env);
       const callbackData = String(update.callback_query?.data || "");
-      const controlCallback = callbackData.startsWith("system:") || callbackData.startsWith("panel:") || callbackData.startsWith("srch:");
+      const controlCallback = callbackData.startsWith("system:") || callbackData.startsWith("panel:");
       if (state.state.bot_enabled === false && !controlCallback) {
         if (update.message?.chat?.type === "private") {
           const sender = String(update.message.from?.id || "");
