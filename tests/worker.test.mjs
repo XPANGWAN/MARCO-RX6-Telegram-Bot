@@ -157,3 +157,44 @@ test("history deletion removes only the local history record and never deletes t
     String(call.payload.text).includes("لم يتم حذفه من قناة Telegram أو من Blogger")
   ));
 });
+
+test("review-state failures acknowledge Telegram callbacks without webhook retries or chat spam", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.includes("api.telegram.org/")) {
+      const method = url.split("/").pop();
+      calls.push(method);
+      return Response.json({ ok: true, result: true });
+    }
+    if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
+      return new Response("temporarily unavailable", { status: 503 });
+    }
+    throw new Error("Unexpected fetch URL: " + url);
+  };
+  try {
+    const request = new Request("https://worker.example/telegram", {
+      method: "POST",
+      headers: { "x-telegram-bot-api-secret-token": "webhook-secret" },
+      body: JSON.stringify({
+        callback_query: {
+          id: "callback-failure",
+          from: { id: 100 },
+          data: "approve:abc123",
+          message: { chat: { id: 100, type: "private" }, message_id: 11 },
+        },
+      }),
+    });
+    const response = await worker.fetch(request, {
+      TELEGRAM_BOT_TOKEN: "bot-token",
+      TELEGRAM_WEBHOOK_SECRET: "webhook-secret",
+      GITHUB_TOKEN: "github-token",
+    });
+    assert.equal(response.status, 200);
+    assert.equal(calls.filter((method) => method === "sendMessage").length, 0);
+    assert.equal(calls.filter((method) => method === "answerCallbackQuery").length, 2);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
