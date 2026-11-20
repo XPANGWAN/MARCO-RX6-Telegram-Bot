@@ -403,7 +403,16 @@
       "password": "pspkg.com",
       "rights": "4GAMER",
       "status": "pending",
-      "review_messages": []
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 517
+        },
+        {
+          "chat_id": 1399796450,
+          "message_id": 518
+        }
+      ]
     }
   },
   "edit_mode": {},
