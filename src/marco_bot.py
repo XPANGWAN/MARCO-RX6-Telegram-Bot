@@ -25,14 +25,10 @@ FEED_URL = (
     or "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=25"
 ).strip()
 CHANNELS = {"PS3": "@MARCO_RX1", "PS4": "@MARCO_RX3", "PS5": "@MARCO_RX9"}
-TEST_CHANNEL_ID = os.getenv("TEST_CHANNEL_ID", "").strip()
-
-
-def target_channel(platform: str) -> str:
-    """Keep this development build isolated from all production channels."""
-    if platform not in CHANNELS or not TEST_CHANNEL_ID:
-        return ""
-    return TEST_CHANNEL_ID
+def target_channel(platform: str, selected_channel: str = "") -> str:
+    """Route an approved post to its matching production platform channel."""
+    selected = (selected_channel or platform or "").strip().upper()
+    return CHANNELS.get(selected, "")
 REQUIRED = ("version", "format", "platform", "size", "password", "article_url", "image_url")
 FIELD_LABELS = {
     "size": ("الحجم", "حجم اللعبة", "size"),
@@ -252,9 +248,7 @@ def send_preview(post: dict[str, Any], state: dict[str, Any]) -> None:
     key = post["key"]
     missing = missing_fields(post)
     platform = display_platform(post.get("platform", ""))
-    target = target_channel(post.get("platform", "")) or "غير محددة"
-    if TEST_CHANNEL_ID:
-        target += " (وضع الاختبار)"
+    target = target_channel(post.get("platform", ""), post.get("selected_channel", "")) or "غير محددة"
     status = "⚠️ توجد بيانات ناقصة: " + ", ".join(missing) if missing else "✅ البيانات الأساسية مكتملة"
     review = (
         f"مراجعة منشور جديد\n"
@@ -328,12 +322,12 @@ def handle_callback(update: dict[str, Any], state: dict[str, Any], callback_answ
         return
     if action == "approve":
         missing = missing_fields(post)
-        channel = target_channel(post.get("platform", ""))
+        channel = target_channel(post.get("platform", ""), post.get("selected_channel", ""))
         if missing:
             send_user(user_id, "لا يمكن النشر بعد. أكمل البيانات التالية أولاً: " + ", ".join(missing))
             return
         if not channel:
-            send_user(user_id, "النشر متوقف بأمان: لم يتم ضبط TEST_CHANNEL_ID لقناة الاختبار. لم يُرسل أي منشور.")
+            send_user(user_id, "النشر متوقف بأمان: تعذر تحديد قناة المنصة (PS3/PS4/PS5). لم يُرسل أي منشور.")
             return
         try:
             photo = post.get("image_file_id") or post.get("image_url")
@@ -600,10 +594,10 @@ def publish_due_scheduled(state: dict[str, Any]) -> None:
         channel = target_channel(post.get("platform", ""))
         if missing or not channel:
             post["status"] = "failed"
-            post["last_error"] = "incomplete_or_test_channel_unconfigured"
+            post["last_error"] = "incomplete_or_platform_channel_unconfigured"
             audit(state, "scheduler", "scheduled_publish_failed", key)
             for recipient in admin_ids(state):
-                send_user(recipient, f"⚠️ تعذّر نشر «{post.get('title', key)}» في موعده. راجع البيانات وإعداد قناة الاختبار من مركز الإدارة.")
+                send_user(recipient, f"⚠️ تعذّر نشر «{post.get('title', key)}» في موعده. راجع بيانات المنشور والمنصة المختارة.")
             continue
         try:
             api("sendPhoto", {"chat_id": channel, "photo": post.get("image_file_id") or post.get("image_url"), "caption": format_post(post)})
@@ -621,7 +615,7 @@ def publish_due_scheduled(state: dict[str, Any]) -> None:
             state["seen"].append(post["post_id"])
         audit(state, "scheduler", "scheduled_post_published", key)
         for recipient in admin_ids(state):
-            send_user(recipient, f"✅ نُشر الموعد المجدول «{post.get('title', key)}» في قناة الاختبار {channel}.")
+            send_user(recipient, f"✅ نُشر الموعد المجدول «{post.get('title', key)}» في {channel}.")
 
 def poll_blogger(state: dict[str, Any]) -> None:
     publish_due_scheduled(state)
