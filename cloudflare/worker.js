@@ -194,10 +194,10 @@ function formatApprovedPost(post) {
       .map((field) => [field, String(post?.[field] ?? "")]),
   );
   const platformNames = {
-    PS2: "PLAYSTATION 2",
-    PS3: "PLAYSTATION 3",
-    PS4: "PLAYSTATION 4",
-    PS5: "PLAYSTATION 5",
+    PS2: "بلايستيشن 2",
+    PS3: "بلايستيشن 3",
+    PS4: "بلايستيشن 4",
+    PS5: "بلايستيشن 5",
   };
   const platform = platformNames[values.platform.trim().toUpperCase()] || values.platform;
   return (
