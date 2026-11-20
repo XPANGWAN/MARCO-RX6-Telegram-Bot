@@ -74,7 +74,9 @@ Tests cover Blogger HTML field extraction (including values inside `strong` tags
 
 ## Cloudflare Telegram webhook (instant button delivery)
 
-The Telegram webhook receiver lives in `cloudflare/worker.js`. It acknowledges button callbacks immediately, then forwards the full Telegram update to this repository through GitHub's `repository_dispatch` event. The existing Python bot remains responsible for owner checks, edit/reject/approve logic, channel publishing, and persistent review state in `data/state.json`.
+The Telegram webhook receiver lives in `cloudflare/worker.js`. Review button callbacks (approve, reject, edit, and replace cover) are now processed directly by the Worker: it acknowledges the callback, reads and safely updates `data/state.json` through the GitHub Contents API, and performs an approved test-channel publish without waiting for a GitHub Actions runner. The current Worker build is intentionally pinned to `@MARCO_RX6_TEST`; do not switch it to production channels until channel routing is explicitly configured and tested.
+
+Normal Telegram messages (including the text or image sent after choosing Edit or Replace cover) are forwarded through `repository_dispatch` and handled by the Python bot. GitHub Actions continues polling Blogger on its schedule. Publishing still requires an explicit owner approval; no article is auto-published.
 
 ### Cloudflare Worker setup
 
