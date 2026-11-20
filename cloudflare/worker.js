@@ -609,7 +609,9 @@ function mainReplyKeyboard(isAdmin, isOwner) {
     keyboard.push([{ text: "❓ المساعدة" }]);
   } else {
     keyboard.push([{ text: "🏠 الرئيسية" }, { text: "❓ المساعدة" }]);
+    keyboard.push([{ text: "🔎 بحث في المواقع" }]);
   }
+  if (isAdmin) keyboard.push([{ text: "🌐 بحث في المواقع" }]);
   return { keyboard, resize_keyboard: true, is_persistent: true, one_time_keyboard: false, input_field_placeholder: "اختر أمراً من القائمة…" };
 }
 
@@ -758,6 +760,15 @@ async function runSiteSearch(env, chatId, request) {
 async function processFastCommand(env, message) {
   if (message.chat?.type !== "private") return false;
   let incoming = String(message.text || "").trim();
+  const directSiteSearch = parseSiteSearch(incoming);
+  if (directSiteSearch) {
+    await runSiteSearch(env, message.from?.id, directSiteSearch);
+    return true;
+  }
+  if (incoming === "🔎 بحث في المواقع" || incoming === "بحث في المواقع") {
+    await ownerMessage(env, message.from?.id, "أرسل طلبك بهذا الشكل:\nابحث في https://example.com عن اسم اللعبة\n\nسيبحث البوت داخل الموقع المحدد فقط، دون Google.");
+    return true;
+  }
   const arabicCommands = [
     ["إضافة مشرف", "/addadmin"], ["حذف مشرف", "/removeadmin"],
     ["قائمة المشرفين", "/admins"], ["المشرفون", "/admins"],
