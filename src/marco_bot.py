@@ -19,7 +19,7 @@ from bs4 import BeautifulSoup
 ROOT = Path(__file__).resolve().parents[1]
 STATE_PATH = ROOT / "data" / "state.json"
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-OWNER_ID = os.getenv("OWNER_TELEGRAM_ID", "").strip()
+المالك_ID = os.getenv("المالك_TELEGRAM_ID", "").strip()
 FEED_URL = (
     os.getenv("BLOGGER_FEED_URL")
     or "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=25"
@@ -184,14 +184,14 @@ def send_user(user_id: str, text: str, reply_markup: dict[str, Any] | None = Non
 
 
 def send_owner(state: dict[str, Any], text: str) -> None:
-    owner_id = str(state.get("owner_id") or OWNER_ID).strip()
+    owner_id = str(state.get("owner_id") or المالك_ID).strip()
     if not owner_id:
-        raise RuntimeError("Missing owner Telegram ID in state and OWNER_TELEGRAM_ID secret.")
+        raise RuntimeError("Missing owner Telegram ID in state and المالك_TELEGRAM_ID secret.")
     send_user(owner_id, text)
 
 
 def admin_ids(state: dict[str, Any]) -> list[str]:
-    owner = str(state.get("owner_id") or OWNER_ID)
+    owner = str(state.get("owner_id") or المالك_ID)
     configured = [str(value) for value in state.get("admins", []) if str(value).isdigit()]
     return list(dict.fromkeys(([owner] if owner else []) + configured))
 
@@ -298,9 +298,9 @@ def load_state() -> dict[str, Any]:
     state.setdefault("edit_mode", {})
     state.setdefault("known_users", {})
     # Keep the owner ID already stored in the repository. A stale or mistyped
-    # OWNER_TELEGRAM_ID secret must not silently lock the real owner out.
-    if not str(state.get("owner_id") or "").strip() and OWNER_ID:
-        state["owner_id"] = OWNER_ID
+    # المالك_TELEGRAM_ID secret must not silently lock the real owner out.
+    if not str(state.get("owner_id") or "").strip() and المالك_ID:
+        state["owner_id"] = المالك_ID
     return state
 
 
@@ -348,10 +348,10 @@ def handle_callback(update: dict[str, Any], state: dict[str, Any], callback_answ
         send_user(user_id, f"تم رفض المنشور: {post['title']}")
     elif action == "edit":
         state["edit_mode"][user_id] = {"key": key, "mode": "field"}
-        send_user(user_id, "أرسل التعديل بصيغة: الحقل=القيمة\nالحقول: الاسم، النسخة، الصيغة، المنصة، الحجم، كلمة السر، اللغة، الحقوق.\nللإلغاء أرسل /cancel")
+        send_user(user_id, "أرسل التعديل بصيغة: اسم الحقل=القيمة\nالحقول: الاسم، النسخة، الصيغة، المنصة، الحجم، كلمة السر، اللغة، الحقوق.\nلإلغاء العملية اكتب «إلغاء»")
     elif action == "image":
         state["edit_mode"][user_id] = {"key": key, "mode": "image"}
-        send_user(user_id, "أرسل صورة الغلاف الجديدة كصورة في هذه المحادثة. للإلغاء أرسل /cancel")
+        send_user(user_id, "أرسل صورة الغلاف الجديدة هنا. لإلغاء العملية اكتب «إلغاء».")
 
 
 def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
@@ -363,11 +363,22 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
     remember_private_user(state, sender)
 
     incoming_text = (message.get("text") or "").strip()
+    arabic_commands = (
+        ("إضافة مشرف", "/addadmin"), ("حذف مشرف", "/removeadmin"),
+        ("قائمة المشرفين", "/admins"), ("المشرفون", "/admins"),
+        ("لوحة الإدارة", "/admin"), ("مركز الإدارة", "/admin"),
+        ("مساعدة", "/adminhelp"), ("إلغاء", "/cancel"), ("ابدأ", "/start"),
+        ("بحث", "/find"),
+    )
+    for label, alias in arabic_commands:
+        if incoming_text == label or incoming_text.startswith(label + " "):
+            incoming_text = alias + incoming_text[len(label):]
+            break
     command = incoming_text.split(maxsplit=1)[0].lower().split("@", 1)[0] if incoming_text else ""
     # /start is intentionally available to everyone; it registers their username.
     if command == "/start":
         send_user(user_id,
-            "مرحباً بك في MARCO RX6 Publisher!\n\n"
+            "مرحباً بك في مساعد إدارة MARCO RX6!\n\n"
             "تم تسجيل حسابك بنجاح. إذا أراد مالك البوت تعيينك مشرفاً، "
             "يمكنه إضافتك باستخدام @username الخاص بك.\n"
             "لن تحصل على صلاحيات الإدارة إلا بعد إضافتك من المالك."
@@ -376,13 +387,13 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
     if command in ("/admin", "/adminhelp", "/help"):
         send_user(
             user_id,
-            "MARCO RX6 Publisher\n"
-            "الأوامر المتاحة:\n"
-            "/adminhelp — عرض المساعدة\n"
-            "/admins — قائمة المشرفين (للمالك)\n"
-            "/addadmin @username أو ID — إضافة مشرف (للمالك)\n"
-            "/removeadmin @username أو ID — حذف مشرف (للمالك)\n"
-            "/cancel — إلغاء التعديل\n"
+            "مساعد إدارة MARCO RX6\n"
+            "الأوامر المتاحة (يمكنك كتابة الاسم العربي مباشرة):\n"
+            "مساعدة — عرض التعليمات\n"
+            "المشرفون — قائمة المشرفين (للمالك)\n"
+            "إضافة مشرف @username أو المعرّف — إضافة مشرف (للمالك)\n"
+            "حذف مشرف @username أو المعرّف — حذف مشرف (للمالك)\n"
+            "إلغاء — إلغاء العملية الحالية\n"
             "ملاحظة: أوامر الإدارة متاحة للمالك والمشرفين المصرح لهم فقط."
         )
         return
@@ -391,7 +402,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
             send_user(user_id, "⛔ هذا الأمر يتطلب صلاحية المالك أو مشرف معتمد.")
         return
     if command == "/admins":
-        if user_id != str(state.get("owner_id") or OWNER_ID):
+        if user_id != str(state.get("owner_id") or المالك_ID):
             send_user(user_id, "⛔ هذا الأمر متاح للمالك فقط.")
             return
         members = admin_ids(state)
@@ -406,30 +417,30 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
                 part for part in (str(profile.get("first_name") or ""), str(profile.get("last_name") or ""))
                 if part
             ).strip()
-            return f"@{username}" if username else (display_name or f"ID: {member}")
+            return f"@{username}" if username else (display_name or f"المعرّف: {member}")
         lines = [
-            f"{'👑 OWNER' if index == 0 else '🛡 ADMIN'} · {admin_label(member)}"
+            f"{'👑 المالك' if index == 0 else '🛡 المشرف'} · {admin_label(member)}"
             for index, member in enumerate(members)
         ]
         send_user(user_id, "إدارة المشرفين\n" + "\n".join(lines))
         return
     if command in ("/addadmin", "/removeadmin"):
-        if user_id != str(state.get("owner_id") or OWNER_ID):
+        if user_id != str(state.get("owner_id") or المالك_ID):
             send_user(user_id, "⛔ إدارة المشرفين متاحة للمالك فقط.")
             return
         parts = incoming_text.split(maxsplit=1)
-        target = parts[1].strip() if len(parts) > 1 else ""
+        target = incoming_text[len(command):].strip()
         resolved_target = resolve_admin_target(target, state)
         if not resolved_target:
             if target.startswith("@"):
-                send_user(user_id, "لم أجد هذا الـ Username. يجب أن يفتح الشخص البوت ويرسل /start أولاً، ثم أعد المحاولة. ويمكنك استخدام Telegram ID مباشرة.")
+                send_user(user_id, "لم أجد اسم المستخدم. يجب أن يفتح الشخص البوت ويرسل «ابدأ» أولاً، ثم أعد المحاولة. ويمكنك استخدام المعرّف الرقمي مباشرة.")
             else:
-                send_user(user_id, "أرسل @username مسجلاً عبر /start أو Telegram ID رقمياً صحيحاً. مثال: /addadmin @username")
+                send_user(user_id, "أرسل اسم مستخدم مسجلاً بعد أن يرسل صاحبه «ابدأ»، أو أرسل المعرّف الرقمي الصحيح. مثال: إضافة مشرف @username")
             return
         target = resolved_target
         admins = state.setdefault("admins", [])
         admins[:] = [str(value) for value in admins]
-        if target == str(state.get("owner_id") or OWNER_ID):
+        if target == str(state.get("owner_id") or المالك_ID):
             send_user(user_id, "المالك يمتلك جميع الصلاحيات بالفعل.")
             return
         if command == "/addadmin":
@@ -441,8 +452,8 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
             profile = next((item for item in known.values() if str(item.get("id", "")) == target), {})
             label = "@" + str(profile.get("username")) if profile.get("username") else target
             audit(state, user_id, "admin_added", target)
-            send_user(user_id, f"✅ تمت إضافة المشرف {label} (ID: {target}).")
-            send_user(target, "مرحباً بك في MARCO RX6 Publisher. تم منحك صلاحية ADMIN. أرسل /adminhelp للمساعدة.")
+            send_user(user_id, f"✅ تمت إضافة المشرف {label} (المعرّف: {target}).")
+            send_user(target, "مرحباً بك في مساعد إدارة MARCO RX6. تم منحك صلاحية المشرف. أرسل /adminhelp للمساعدة.")
         else:
             if target not in admins:
                 send_user(user_id, "هذا المستخدم ليس ضمن قائمة المشرفين.")
@@ -455,7 +466,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
     mode = state["edit_mode"].get(user_id)
     if not mode:
         return
-    if (message.get("text") or "").strip() == "/cancel":
+    if (message.get("text") or "").strip() in ("/cancel", "إلغاء"):
         state["edit_mode"].pop(user_id, None)
         send_user(user_id, "تم إلغاء التعديل.")
         return
@@ -471,7 +482,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
             send_user(user_id, "صيغة الموعد غير صحيحة. استخدم YYYY-MM-DD HH:MM بتوقيت المغرب.")
             return
         if scheduled <= datetime.now(ZoneInfo("Africa/Casablanca")):
-            send_user(user_id, "يجب أن يكون الموعد في المستقبل. أرسل موعداً جديداً أو /cancel.")
+            send_user(user_id, "يجب أن يكون الموعد في المستقبل. أرسل موعداً جديداً أو اكتب «إلغاء».")
             return
         post["scheduled_at"] = scheduled.isoformat()
         state["edit_mode"].pop(user_id, None)
@@ -515,7 +526,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
             }
             value = platform_aliases.get(normalized, normalized)
             if value not in CHANNELS:
-                send_user(user_id, "المنصة المدعومة للنشر هي PLAYSTATION 3 أو PLAYSTATION 4 أو PLAYSTATION 5.")
+                send_user(user_id, "المنصات المدعومة للنشر هي بلايستيشن 3 أو بلايستيشن 4 أو بلايستيشن 5.")
                 return
         post[field] = value
     state["edit_mode"].pop(user_id, None)
@@ -535,8 +546,8 @@ def process_update(update: dict[str, Any], state: dict[str, Any], callback_answe
 
 
 def poll_updates(state: dict[str, Any]) -> None:
-    if not str(state.get("owner_id") or OWNER_ID).strip():
-        raise RuntimeError("Missing owner Telegram ID in state and OWNER_TELEGRAM_ID secret.")
+    if not str(state.get("owner_id") or المالك_ID).strip():
+        raise RuntimeError("Missing owner Telegram ID in state and المالك_TELEGRAM_ID secret.")
     result = api("getUpdates", {"offset": int(state.get("offset", 0)), "timeout": 0, "allowed_updates": ["message", "callback_query"]})
     for update in result:
         state["offset"] = max(int(state.get("offset", 0)), int(update["update_id"]) + 1)
@@ -614,8 +625,8 @@ def main() -> int:
         print("Configure TELEGRAM_BOT_TOKEN in GitHub Secrets.")
         return 2
     state = load_state()
-    if not str(state.get("owner_id") or OWNER_ID).strip():
-        print("Set owner_id in data/state.json or configure OWNER_TELEGRAM_ID in GitHub Secrets.")
+    if not str(state.get("owner_id") or المالك_ID).strip():
+        print("Set owner_id in data/state.json or configure المالك_TELEGRAM_ID in GitHub Secrets.")
         return 2
     raw_update = os.getenv("TELEGRAM_UPDATE_JSON", "").strip()
     if raw_update:
