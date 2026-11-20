@@ -402,7 +402,7 @@
       "language": "العربية",
       "password": "PSPKG",
       "rights": "4GAMER",
-      "status": "pending",
+      "status": "publishing",
       "review_messages": [
         {
           "chat_id": 1399796450,
@@ -413,7 +413,8 @@
           "message_id": 518
         }
       ],
-      "image_file_id": "AgACAgQAAxkBAAICCGsAAbtD9dI7vS2NfaIzR3es8lkf0gAChBFrG_xRCVAxnVBqF72CHAEAAwIAA3kAAz0E"
+      "image_file_id": "AgACAgQAAxkBAAICCGsAAbtD9dI7vS2NfaIzR3es8lkf0gAChBFrG_xRCVAxnVBqF72CHAEAAwIAA3kAAz0E",
+      "publishing_at": 1795210243234
     }
   },
   "edit_mode": {},
@@ -540,6 +541,11 @@
     {
       "actor": "1399796450",
       "action": "post_edited",
+      "target": "dd7e28539de9ecb0"
+    },
+    {
+      "actor": "1399796450",
+      "action": "publish_approved",
       "target": "dd7e28539de9ecb0"
     }
   ],
