@@ -390,7 +390,6 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
                 send_user(user_id, "هذا المستخدم مشرف بالفعل.")
                 return
             admins.append(target)
-            audit(state, user_id, "admin_added", target)
             known = state.get("known_users", {})
             profile = next((item for item in known.values() if str(item.get("id", "")) == target), {})
             label = "@" + str(profile.get("username")) if profile.get("username") else target
