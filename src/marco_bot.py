@@ -591,7 +591,7 @@ def publish_due_scheduled(state: dict[str, Any]) -> None:
         if due > now:
             continue
         missing = missing_fields(post)
-        channel = target_channel(post.get("platform", ""))
+        channel = target_channel(post.get("platform", ""), post.get("selected_channel", ""))
         if missing or not channel:
             post["status"] = "failed"
             post["last_error"] = "incomplete_or_platform_channel_unconfigured"
