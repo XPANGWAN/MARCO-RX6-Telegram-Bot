@@ -38,6 +38,18 @@ In **Settings → Secrets and variables → Actions**, configure:
 
 Keep the repository state file intact. It contains the owner ID, authorized admins, known Telegram usernames, pending reviews, and duplicate-prevention history. Never put bot tokens or private credentials in source files or commits.
 
+## Independent website game search
+
+The Telegram bot also supports searching a website directly, independently from Blogger review and publishing.
+
+- Send `ابحث في https://example.com عن God of War` or `ابحث عن God of War في https://example.com`.
+- You can also tap **🔎 بحث في المواقع** and follow the prompt.
+- Search is performed against common on-site search routes; no Google account or Google API key is required.
+- Results can include the page title, source website, page URL, cover/preview image, and download links detected on the result page.
+- Search is available even while Blogger publishing is paused.
+- Site support depends on its search implementation and access rules. Sites that require JavaScript, sign-in, CAPTCHA, or block automated requests may not return results.
+- A detected download link is displayed as found; the bot does not guarantee file safety or that every link remains live. Check the source before opening or downloading.
+
 ## Admin management
 
 - Anyone can send `/start` to register their Telegram username with the bot.
