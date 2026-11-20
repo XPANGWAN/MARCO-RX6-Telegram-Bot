@@ -686,6 +686,7 @@ function extractSiteResults(html, pageUrl, allowedHost) {
 }
 function parseSiteSearch(text) {
   const value = String(text || "").trim();
+  if (/^(?:ابحث|بحث)\\s+عن\\s+(.+)$/i.test(value)) return { site: "https://pspkg.com/ar/", query: value.match(/^(?:ابحث|بحث)\\s+عن\\s+(.+)$/i)[1].trim() };
   let match = value.match(/^(?:\/site_search|بحث في المواقع|ابحث في المواقع)\s+(\S+)\s*(?:\|\s*|\s+عن\s+)(.+)$/i);
   if (match) return { site: match[1], query: match[2].trim() };
   match = value.match(/^(?:ابحث|بحث)\s+في\s+(https?:\/\/\S+)\s+عن\s+(.+)$/i);
@@ -694,67 +695,143 @@ function parseSiteSearch(text) {
   if (match) return { site: match[2], query: match[1].trim() };
   return null;
 }
+function normalizeSearchText(value) {
+  return String(value || "").normalize("NFKD").toLowerCase()
+    .replace(/[\\u0300-\\u036f]/g, "").replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
+}
+function searchRelevance(title, query) {
+  const t=normalizeSearchText(title), q=normalizeSearchText(query);
+  if(!t||!q) return 0;
+  if(t===q) return 100;
+  if(t.includes(q)) return 90;
+  const tokens=q.split(/\\s+/).filter(Boolean);
+  const matched=tokens.filter(token=>t.includes(token)).length;
+  return Math.round((matched/Math.max(tokens.length,1))*70) + (matched===tokens.length?10:0);
+}
+function searchCardKeyboard(session, index) {
+  const rows=[];
+  const nav=[];
+  if(index>0) nav.push({text:"⬅️ السابق",callback_data:"srch:"+session.id+":"+(index-1)});
+  nav.push({text:(index+1)+"/"+session.results.length,callback_data:"srch:"+session.id+":"+index});
+  if(index<session.results.length-1) nav.push({text:"التالي ➡️",callback_data:"srch:"+session.id+":"+(index+1)});
+  rows.push(nav);
+  const item=session.results[index];
+  rows.push([{text:"🌐 فتح صفحة اللعبة",url:item.url}]);
+  if(item.download) rows.push([{text:"⬇️ رابط التحميل",url:item.download}]);
+  return {inline_keyboard:rows};
+}
+function searchCardCaption(item, session, index) {
+  const bits=["🎮 "+item.title,"🌐 المصدر: "+session.host];
+  if(item.platform) bits.push("🎮 المنصة: "+item.platform);
+  if(item.size) bits.push("💾 الحجم: "+item.size);
+  bits.push("📄 صفحة اللعبة: "+item.url);
+  if(item.download) bits.push("⬇️ رابط تحميل مستخرج من الصفحة");
+  bits.push("النتيجة "+(index+1)+" من "+session.results.length);
+  return bits.join("\\n\\n").slice(0,1020);
+}
+async function showSearchCard(env, chatId, session, index, messageId=null) {
+  const item=session.results[index], caption=searchCardCaption(item,session,index), reply_markup=searchCardKeyboard(session,index);
+  if(messageId) {
+    if(item.image) {
+      try {
+        await telegram(env,"editMessageMedia",{chat_id:chatId,message_id:messageId,media:{type:"photo",media:item.image,caption},reply_markup});
+        return;
+      } catch {}
+    }
+    try {
+      await telegram(env,"editMessageText",{chat_id:chatId,message_id:messageId,text:caption,reply_markup,disable_web_page_preview:false});
+      return;
+    } catch {}
+  }
+  if(item.image) {
+    try { await telegram(env,"sendPhoto",{chat_id:chatId,photo:item.image,caption,reply_markup}); return; } catch {}
+  }
+  await telegram(env,"sendMessage",{chat_id:chatId,text:caption,reply_markup,disable_web_page_preview:false});
+}
+async function processSearchCallback(env, query) {
+  const [prefix,id,indexText]=String(query.data||"").split(":");
+  if(prefix!=="srch"||!id||!/^\\d+$/.test(indexText||"")) return false;
+  const sender=String(query.from?.id||""), chat=query.message?.chat;
+  if(!sender||chat?.type!=="private"||String(chat.id)!==sender) return true;
+  const current=await readReviewState(env), session=current.state.search_sessions?.[id];
+  if(!session||String(session.owner)!==sender) {
+    await ownerMessage(env,sender,"انتهت صلاحية جلسة البحث. أعد البحث عن اللعبة.");
+    return true;
+  }
+  const index=Number(indexText);
+  if(index<0||index>=session.results.length) return true;
+  await showSearchCard(env,sender,session,index,query.message?.message_id||null);
+  return true;
+}
 async function runSiteSearch(env, chatId, request) {
-  const base = safePublicUrl(request.site);
-  if (!base) {
-    await ownerMessage(env, chatId, "⚠️ رابط الموقع غير صالح. أرسل رابط موقع عام يبدأ بـ https:// أو http://");
-    return;
-  }
-  const query = request.query.slice(0, 120).trim();
-  if (!query) { await ownerMessage(env, chatId, "اكتب اسم اللعبة بعد رابط الموقع."); return; }
-  const host = base.hostname.toLowerCase(), encoded = encodeURIComponent(query);
-  const candidates = [
-    new URL("/?s=" + encoded, base.origin).toString(),
-    new URL("/?q=" + encoded, base.origin).toString(),
-    new URL("/search?q=" + encoded, base.origin).toString(),
-    new URL("/search?query=" + encoded, base.origin).toString(),
-    new URL("/search/" + encoded, base.origin).toString(),
+  const base=safePublicUrl(request.site);
+  if(!base) { await ownerMessage(env,chatId,"⚠️ رابط الموقع غير صالح. أرسل رابطاً عاماً يبدأ بـ https:// أو http://"); return; }
+  const query=String(request.query||"").slice(0,120).trim();
+  if(!query) { await ownerMessage(env,chatId,"اكتب اسم اللعبة للبحث."); return; }
+  const host=base.hostname.toLowerCase(), encoded=encodeURIComponent(query);
+  const candidates=[
+    new URL("/?s="+encoded,base.origin).toString(),
+    new URL("/?q="+encoded,base.origin).toString(),
+    new URL("/search?q="+encoded,base.origin).toString(),
+    new URL("/search?query="+encoded,base.origin).toString(),
+    new URL("/search/"+encoded,base.origin).toString(),
   ];
-  await ownerMessage(env, chatId, "🔎 أبحث عن «" + query + "» داخل " + host + " فقط…");
-  const found = []; let fallbackImage = null;
-  for (const candidate of [...new Set(candidates)]) {
-    const page = await fetchSearchPage(candidate, host);
-    if (!page) continue;
-    const extracted = extractSiteResults(page.html, page.url, host);
-    if (!fallbackImage) fallbackImage = extracted.pageImage;
-    for (const item of extracted.results) if (!found.some((existing) => existing.url === item.url)) found.push(item);
-    if (found.length >= 5) break;
+  await ownerMessage(env,chatId,"🔎 أبحث عن «"+query+"» داخل "+host+"…");
+  const pool=[]; let pageImage=null;
+  for(const candidate of [...new Set(candidates)]) {
+    const page=await fetchSearchPage(candidate,host);
+    if(!page) continue;
+    const extracted=extractSiteResults(page.html,page.url,host);
+    if(!pageImage) pageImage=extracted.pageImage;
+    for(const item of extracted.results) {
+      const score=searchRelevance(item.title,query);
+      if(score<45) continue;
+      const existing=pool.find(x=>x.url===item.url);
+      if(!existing) pool.push({...item,score});
+      else if(score>existing.score) Object.assign(existing,{...item,score});
+    }
   }
-  if (!found.length) {
-    await ownerMessage(env, chatId, "لم أتمكن من استخراج نتائج من " + host +
-      ". قد لا يوفر الموقع بحثاً عاماً أو قد يمنع الوصول الآلي. جرّب موقعاً آخر.");
-    return;
-  }
-  await ownerMessage(env, chatId, "📚 نتائج البحث في " + host + " عن «" + query + "»\nعُثر على " +
-    Math.min(found.length, 5) + " نتيجة. الروابط من الموقع نفسه وليست تأكيداً بأن كل رابط تحميل يعمل.");
-  for (const [index, item] of found.slice(0, 5).entries()) {
-    let message = "🎮 النتيجة " + (index + 1) + "\n" + item.title +
-      "\n\n🌐 المصدر: " + host + "\n🔗 صفحة النتيجة:\n" + item.url;
-    if (item.image) message += "\n🖼 صورة:\n" + item.image;
-    const downloadLinks = [], page = await fetchSearchPage(item.url, host);
-    if (page) {
-      for (const link of page.html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
-        const href = link[1].match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1];
-        if (!href) continue;
-        const target = safePublicUrl(href, page.url);
-        if (!target) continue;
-        const label = stripHtml(link[2]).slice(0, 90);
-        if (/\b(download|تحميل|تنزيل|direct|mediafire|mega|drive|gofile|1fichier)\b/i.test(label + " " + target.pathname) ||
-            /\.(zip|7z|rar|iso|pkg|apk|exe)(?:$|\?)/i.test(target.pathname + target.search)) {
-          if (!downloadLinks.includes(target.toString())) downloadLinks.push(target.toString());
-        }
-        if (downloadLinks.length >= 3) break;
+  pool.sort((a,b)=>b.score-a.score);
+  const results=[];
+  for(const item of pool.slice(0,12)) {
+    const page=await fetchSearchPage(item.url,host);
+    let download=null,platform=null,size=null,image=item.image;
+    if(page) {
+      const titleMatch=page.html.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i);
+      if(titleMatch) item.title=stripHtml(titleMatch[1]).slice(0,180)||item.title;
+      const imageMeta=page.html.match(/<meta\\b[^>]*(?:property|name)\\s*=\\s*["']og:image["'][^>]*content\\s*=\\s*["']([^"']+)/i)
+        ||page.html.match(/<meta\\b[^>]*content\\s*=\\s*["']([^"']+)["'][^>]*(?:property|name)\\s*=\\s*["']og:image["']/i);
+      if(imageMeta) image=safePublicUrl(imageMeta[1],page.url)?.toString()||image;
+      const text=stripHtml(page.html);
+      platform=text.match(/(?:الجهاز|المنصة|Platform)\\s*:?\\s*(PS[2345]|Nintendo Switch)/i)?.[1]||null;
+      size=text.match(/(?:الحجم|Size)\\s*:?\\s*([\\d.]+\\s*(?:GB|MB|TB))/i)?.[1]||null;
+      for(const link of page.html.matchAll(/<a\\b([^>]*)>([\\s\\S]*?)<\\/a>/gi)) {
+        const href=link[1].match(/\\bhref\\s*=\\s*["']([^"']+)["']/i)?.[1];
+        if(!href) continue;
+        const label=stripHtml(link[2]);
+        if(!/(تحميل|تنزيل|download|download now|تحميل الآن)/i.test(label)) continue;
+        const target=safePublicUrl(href,page.url);
+        if(target) { download=target.toString(); break; }
       }
     }
-    if (downloadLinks.length) message += "\n\n⬇️ روابط تحميل عُثر عليها في الصفحة:\n" +
-      downloadLinks.map((link, i) => (i + 1) + ". " + link).join("\n");
-    await ownerMessage(env, chatId, message.slice(0, 3900));
-    const photo = item.image || (!index ? fallbackImage : null);
-    if (photo) {
-      try { await telegram(env, "sendPhoto", { chat_id: chatId, photo, caption: "🖼 صورة مرتبطة بنتيجة " + (index + 1) + " من " + host }); }
-      catch { await ownerMessage(env, chatId, "تعذر عرض الصورة تلقائياً، هذا رابطها:\n" + photo); }
-    }
+    results.push({title:item.title,url:item.url,image,download,platform,size});
   }
+  if(!results.length) {
+    await ownerMessage(env,chatId,"لم أجد نتائج مطابقة لاسم «"+query+"» في "+host+". جرّب اسماً أقصر أو تحقق من رابط الموقع.");
+    return;
+  }
+  const id=crypto.randomUUID().replace(/-/g,"").slice(0,12);
+  const session={id,owner:String(chatId),host,query,results,created_at:Date.now()};
+  await mutateReviewState(env,state=>{
+    state.search_sessions=state.search_sessions||{};
+    for(const [key,value] of Object.entries(state.search_sessions)) if(Date.now()-Number(value.created_at||0)>86400000) delete state.search_sessions[key];
+    state.search_sessions[id]=session;
+    const keys=Object.keys(state.search_sessions);
+    for(const key of keys.slice(0,Math.max(0,keys.length-30))) delete state.search_sessions[key];
+    return {changed:true,result:true};
+  });
+  await ownerMessage(env,chatId,"📚 وجدت "+results.length+" نتيجة مرتبة حسب تطابق الاسم. استخدم التالي والسابق للتنقل داخل البطاقة.");
+  await showSearchCard(env,chatId,session,0);
 }
 
 async function processFastCommand(env, message) {
@@ -986,6 +1063,7 @@ async function receiveUpdate(request, env) {
       // Continue processing even if Telegram's transient callback acknowledgement fails.
     }
     try {
+      if (await processSearchCallback(env, update.callback_query)) return json({ ok: true, processed: "search_callback" });
       await processReviewCallback(env, update.callback_query);
     } catch (error) {
       const chatId = update.callback_query.message?.chat?.id;
