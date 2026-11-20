@@ -237,7 +237,7 @@ async function mutateReviewState(env, mutator) {
 }
 
 function missingPostFields(post) {
-  const required = ["version", "format", "platform", "size", "password", "article_url"];
+  const required = ["title", "version", "format", "platform", "size", "password", "article_url"];
   const missing = required.filter((field) => !String(post?.[field] ?? "").trim());
   if (!post?.image_url && !post?.image_file_id) missing.push("image_url");
   return missing;
