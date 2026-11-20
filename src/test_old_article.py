@@ -61,7 +61,7 @@ def main() -> None:
     state = load_state()
     # Manual tests intentionally allow an old article to be reviewed again.
     state.setdefault("pending", {})[post["key"]] = post
-    send_preview(post)
+    send_preview(post, state)
     save_state(state)
     print(f"Sent one-time private review preview: {post['title']}")
 
