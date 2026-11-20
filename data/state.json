@@ -37,6 +37,11 @@
       "image_file_id": "AgACAgQAAxkBAAMWav_vuxBn6uCIkFLBE6lOvR3yBc8AAjYTaxvpTvlTZ_Iu9H7mUWIBAAMCAAN5AAM9BA"
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "dbbd862b3448f57f",
+      "mode": "field"
+    }
+  },
   "initialized": true
 }
