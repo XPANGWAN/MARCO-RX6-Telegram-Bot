@@ -2,7 +2,31 @@
   "offset": 346211065,
   "seen": [
     "tag:blogger.com,1999:blog-3161574057841580756.post-5128402688655791902",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-7568786324675362020"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7568786324675362020",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-2069741961628812702",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5233263021507640721",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5301699680623306291",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7324924604524018382",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7206259977109001911",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-4303732896025084354",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-6821391987949700446",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-650080293923610311",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-602979927082043221",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-3855791251505409360",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-335958580555229583",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-3248605176958011747",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-313049037189225396",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7931472006355957754",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5377814797866626820",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-2888887430643566986",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-6820501357297183819",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-8181124130375735203",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7183958847689823390",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-4793630085330613948",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7399622378750309747",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5914097881729415489",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7937955937739657566",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5878426640931839296"
   ],
   "pending": {
     "dbbd862b3448f57f": {
@@ -49,7 +73,7 @@
       "language": "الإنجليزية",
       "password": "لايوجد",
       "rights": "MARCO",
-      "status": "pending"
+      "status": "ignored"
     },
     "1f86b5851427736f": {
       "key": "1f86b5851427736f",
@@ -64,7 +88,7 @@
       "language": "الإنجليزية",
       "password": "لا توجد",
       "rights": "KREASTX",
-      "status": "pending"
+      "status": "ignored"
     },
     "e35f540ca2898a4f": {
       "key": "e35f540ca2898a4f",
@@ -79,7 +103,7 @@
       "language": "الإنجليزية",
       "password": "لا توجد",
       "rights": "MARCO",
-      "status": "pending"
+      "status": "ignored"
     },
     "71ae441883a51f83": {
       "key": "71ae441883a51f83",
@@ -94,7 +118,7 @@
       "language": "الإنجليزية",
       "password": "لا توجد",
       "rights": "MARCO",
-      "status": "pending"
+      "status": "ignored"
     },
     "50219abd582eac98": {
       "key": "50219abd582eac98",
@@ -109,7 +133,7 @@
       "language": "الإنجليزية",
       "password": "لاتوجد",
       "rights": "MARCO",
-      "status": "pending"
+      "status": "ignored"
     },
     "88e6963bba3e8083": {
       "key": "88e6963bba3e8083",
@@ -124,7 +148,7 @@
       "language": "الإنجليزية",
       "password": "لا يوجد",
       "rights": "MARCO",
-      "status": "pending"
+      "status": "ignored"
     },
     "9a24b85d5f921f3c": {
       "key": "9a24b85d5f921f3c",
@@ -139,7 +163,7 @@
       "language": "الإنجليزية",
       "password": "لا يوجد",
       "rights": "MARCO",
-      "status": "pending"
+      "status": "ignored"
     },
     "debd96fb12333d6e": {
       "key": "debd96fb12333d6e",
@@ -154,7 +178,7 @@
       "language": "الإنجليزية",
       "password": "لا يوجد",
       "rights": "MARCO",
-      "status": "pending"
+      "status": "ignored"
     },
     "78aa4b76c8e57a98": {
       "key": "78aa4b76c8e57a98",
@@ -169,7 +193,7 @@
       "language": "الإنجليزية",
       "password": "لا يوجد",
       "rights": "MARCO",
-      "status": "pending"
+      "status": "ignored"
     },
     "cd1239f453a480d7": {
       "key": "cd1239f453a480d7",
@@ -184,7 +208,7 @@
       "language": "الإنجليزية",
       "password": "لا يوجد",
       "rights": "MARCO",
-      "status": "pending"
+      "status": "ignored"
     },
     "f086899c20bf44a4": {
       "key": "f086899c20bf44a4",
@@ -199,7 +223,7 @@
       "language": "الإنجليزية",
       "password": "لا يوجد",
       "rights": "MARCO",
-      "status": "pending"
+      "status": "ignored"
     },
     "7a7b5ec84bdd00aa": {
       "key": "7a7b5ec84bdd00aa",
@@ -214,7 +238,7 @@
       "language": "الإنجليزية",
       "password": "لا يوجد",
       "rights": "MARCO",
-      "status": "pending"
+      "status": "ignored"
     },
     "d5f1e827817c822c": {
       "key": "d5f1e827817c822c",
@@ -229,7 +253,7 @@
       "language": "العربية",
       "password": "لايوجد",
       "rights": "SKZEZO",
-      "status": "pending"
+      "status": "ignored"
     },
     "0d9e9f76e96ad440": {
       "key": "0d9e9f76e96ad440",
@@ -244,7 +268,7 @@
       "language": "العربية",
       "password": "لايوجد",
       "rights": "SKZEZO",
-      "status": "pending"
+      "status": "ignored"
     },
     "ca58886ea66ba838": {
       "key": "ca58886ea66ba838",
@@ -259,7 +283,7 @@
       "language": "العربية",
       "password": "لايوجد",
       "rights": "SKZEZO",
-      "status": "pending"
+      "status": "ignored"
     },
     "c55c69b991d5a8a0": {
       "key": "c55c69b991d5a8a0",
@@ -274,7 +298,7 @@
       "language": "الإنجليزية",
       "password": "Superpsx",
       "rights": "MARCO",
-      "status": "pending"
+      "status": "ignored"
     },
     "e62da5877da38cde": {
       "key": "e62da5877da38cde",
@@ -289,7 +313,7 @@
       "language": "الانجليزية",
       "password": "SPPXN",
       "rights": "]MARCO-AR7]",
-      "status": "pending"
+      "status": "ignored"
     },
     "fa5a4f8a367137fe": {
       "key": "fa5a4f8a367137fe",
@@ -304,7 +328,7 @@
       "language": "الانجليزية",
       "password": "لايوجد",
       "rights": "MARCO-AR7",
-      "status": "pending"
+      "status": "ignored"
     },
     "3d3a10b453a0260d": {
       "key": "3d3a10b453a0260d",
@@ -319,7 +343,7 @@
       "language": "الإنجليزية",
       "password": "لايوجد",
       "rights": "[MARCO-AR7]",
-      "status": "pending"
+      "status": "ignored"
     },
     "206713a25b2fa590": {
       "key": "206713a25b2fa590",
@@ -334,7 +358,7 @@
       "language": "الإنجليزية",
       "password": "SuperPSX",
       "rights": "[MARCO-AR7]",
-      "status": "pending"
+      "status": "ignored"
     },
     "3b05ef87fb4280ea": {
       "key": "3b05ef87fb4280ea",
@@ -349,7 +373,7 @@
       "language": "انجليزي",
       "password": "لايوجد",
       "rights": "[MARCO-AR7]",
-      "status": "pending"
+      "status": "ignored"
     },
     "f7a8d1c71b896216": {
       "key": "f7a8d1c71b896216",
@@ -364,7 +388,7 @@
       "language": "الإنجليزية",
       "password": "لايوجد",
       "rights": "[MARCO-AR7]",
-      "status": "pending"
+      "status": "ignored"
     },
     "b882b1cc83ae147b": {
       "key": "b882b1cc83ae147b",
@@ -379,7 +403,7 @@
       "language": "العربية",
       "password": "[MARCO-AR7]",
       "rights": "[MARCO-AR7]",
-      "status": "pending"
+      "status": "ignored"
     },
     "900c234a152769c5": {
       "key": "900c234a152769c5",
@@ -394,7 +418,7 @@
       "language": "الإنجليزية",
       "password": "[MARCO-AR7]",
       "rights": "[MARCO-AR7]",
-      "status": "pending"
+      "status": "ignored"
     }
   },
   "edit_mode": {},
