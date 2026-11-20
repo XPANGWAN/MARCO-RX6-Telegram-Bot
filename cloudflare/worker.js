@@ -521,10 +521,23 @@ async function processReviewCallback(env, query) {
   if (action === "view") {
     const post = access.state.pending?.[key];
     if (!post) return ownerMessage(env, chatId, "هذا المنشور غير موجود.");
-    const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]]
-      : post.status === "failed" ? [[{ text: "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف", callback_data: `delete:${key}` }], [{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]]
-      : [[{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]];
-    await telegram(env, "sendMessage", { chat_id: chatId, text: `📄 ${post.title || "بلا عنوان"}\nالحالة: ${{pending:"بانتظار المراجعة",publishing:"قيد النشر",published:"تم النشر",rejected:"مرفوض",failed:"فشل النشر",ignored:"تم التجاهل"}[post.status] || post.status}\nالمنصة: ${post.platform || "غير محددة"}\nالقناة المحددة: ${post.selected_channel || post.platform || "غير محددة"}\nموعد النشر: ${post.scheduled_at || "غير مجدول"}\nرابط المقال: ${post.article_url || "—"}`, reply_markup: { inline_keyboard: rows } });
+    const statusLabel = {pending:"بانتظار المراجعة",publishing:"قيد النشر",published:"تم النشر",rejected:"مرفوض",failed:"فشل النشر",ignored:"تم التجاهل"}[post.status] || post.status;
+    const channel = targetChannel(post) || "غير محددة";
+    const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "⬅️ قائمة الانتظار", callback_data: "panel:queue" }]]
+      : post.status === "failed" ? [[{ text: "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف", callback_data: `delete:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]]
+      : [[{ text: "⬅️ السجل", callback_data: "panel:history" }]];
+    await telegram(env, "sendMessage", {
+      chat_id: chatId,
+      text: `📄 ${post.title || "بلا عنوان"}\nالحالة: ${statusLabel}\nالمنصة: ${post.platform || "غير محددة"}\n📢 وجهة النشر: ${post.selected_channel || post.platform || "غير محددة"} — ${channel}\nموعد النشر: ${post.scheduled_at || "غير مجدول"}\nرابط المقال: ${post.article_url || "—"}`,
+    });
+    const photo = post.image_file_id || post.image_url;
+    if (photo) {
+      const caption = formatApprovedPost(post);
+      if (caption.length > 1024) throw new Error("Review caption exceeds Telegram's 1024-character photo caption limit.");
+      await telegram(env, "sendPhoto", { chat_id: chatId, photo, caption, reply_markup: { inline_keyboard: rows } });
+    } else {
+      await telegram(env, "sendMessage", { chat_id: chatId, text: formatApprovedPost(post), reply_markup: { inline_keyboard: rows } });
+    }
     return;
   }
   if (action === "delete") {
