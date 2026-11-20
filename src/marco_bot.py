@@ -79,8 +79,13 @@ def parse_entry(entry: Any) -> dict[str, Any]:
     article_url = next((x.get("href", "") for x in links if x.get("rel") == "alternate"), "")
     if not article_url:
         article_url = getattr(entry, "link", "")
-    tags = [str(x.get("term", "")).upper().replace(" ", "") for x in getattr(entry, "tags", [])]
-    platform = next((p for p in CHANNELS if p in tags), "")
+    tags = [re.sub(r"[^A-Z0-9]", "", str(x.get("term", "")).upper()) for x in getattr(entry, "tags", [])]
+    platform = ""
+    for candidate in ("PS3", "PS4", "PS5"):
+        aliases = (candidate, "PLAYSTATION" + candidate[-1])
+        if any(any(alias in tag for alias in aliases) for tag in tags):
+            platform = candidate
+            break
     fields = extract_fields(content)
     title = html.unescape(getattr(entry, "title", "")).strip()
     image_url = extract_image(content)
@@ -172,7 +177,7 @@ def send_preview(post: dict[str, Any]) -> None:
 def load_state() -> dict[str, Any]:
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     if not STATE_PATH.exists():
-        return {"offset": 0, "seen": [], "pending": {}, "edit_mode": {}}
+        return {"offset": 0, "seen": [], "pending": {}, "edit_mode": {}, "initialized": False}
     return json.loads(STATE_PATH.read_text(encoding="utf-8"))
 
 
@@ -283,6 +288,15 @@ def poll_blogger(state: dict[str, Any]) -> None:
     feed = feedparser.parse(FEED_URL)
     if getattr(feed, "bozo", False) and not feed.entries:
         raise RuntimeError("Could not read Blogger feed")
+    # First run establishes a baseline, preventing old Blogger articles from flooding the review chat.
+    if not state.get("initialized", False):
+        state["seen"] = list(dict.fromkeys(
+            str(getattr(entry, "id", "") or getattr(entry, "link", "") or getattr(entry, "title", ""))
+            for entry in feed.entries
+        ))
+        state["initialized"] = True
+        send_owner(f"✅ تم تفعيل مراقبة Blogger. تمت مزامنة {len(feed.entries)} منشوراً سابقاً دون نشرها. سأرسل المنشورات الجديدة للمراجعة فقط.")
+        return
     seen = set(state.get("seen", []))
     pending_ids = {p.get("post_id") for p in state.get("pending", {}).values()}
     for entry in reversed(feed.entries):
