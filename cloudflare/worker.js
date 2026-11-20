@@ -193,15 +193,22 @@ function formatApprovedPost(post) {
     ["title", "version", "format", "platform", "size", "article_url", "password"]
       .map((field) => [field, String(post?.[field] ?? "")]),
   );
+  const platformNames = {
+    PS2: "PLAYSTATION 2",
+    PS3: "PLAYSTATION 3",
+    PS4: "PLAYSTATION 4",
+    PS5: "PLAYSTATION 5",
+  };
+  const platform = platformNames[values.platform.trim().toUpperCase()] || values.platform;
   return (
-    `اسـم اللـعـبـة // ▼\n${values.title}\n\n` +
-    `رقـم الـنسـخـة // ⫸ ${values.version}\n\n` +
-    `الـصـيـغـة // ⫸ ${values.format}\n\n` +
-    `نـظـام التشغيل // ⫸ ${values.platform}\n\n` +
-    `الـحـجـم // ⫸ ${values.size}\n\n` +
+    \`اسـم اللـعـبـة // ▼\n\${values.title}\n\n\` +
+    \`رقـم الـنـسـخـة // ⫸ \${values.version}\n\n\` +
+    \`الـصـيـغـة // ⫸ \${values.format}\n\n\` +
+    \`نـظـام التشغيل // ⫸ \${platform}\n\n\` +
+    \`الـحـجـم // ⫸ \${values.size}\n\n\` +
     "⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯\n\n" +
-    `رابـط التحميل ▼\n\n${values.article_url}\n\n` +
-    `كلمة السر\n\n${values.password}\n\nRX6 / 𝘛𝘌𝘈𝘔`
+    \`رابـط التحميل ▼\n\n\${values.article_url}\n\n\` +
+    \`كلمة السر\n\n\${values.password}\n\nRX6 / 𝘛𝘌𝘈𝘔\`
   );
 }
 
