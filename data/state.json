@@ -2,5 +2,6 @@
   "offset": 0,
   "seen": [],
   "pending": {},
-  "edit_mode": {}
+  "edit_mode": {},
+  "initialized": false
 }
