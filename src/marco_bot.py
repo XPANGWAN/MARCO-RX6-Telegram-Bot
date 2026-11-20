@@ -28,9 +28,9 @@ TEST_CHANNEL_ID = os.getenv("TEST_CHANNEL_ID", "").strip()
 
 def target_channel(platform: str) -> str:
     """Keep this development build isolated from all production channels."""
-    if not TEST_CHANNEL_ID:
-        raise RuntimeError("TEST_CHANNEL_ID is required; production publishing is disabled in this build.")
-    return TEST_CHANNEL_ID if platform in CHANNELS else ""
+    if platform not in CHANNELS or not TEST_CHANNEL_ID:
+        return ""
+    return TEST_CHANNEL_ID
 REQUIRED = ("version", "format", "platform", "size", "password", "article_url", "image_url")
 FIELD_LABELS = {
     "size": ("الحجم", "حجم اللعبة", "size"),
@@ -179,6 +179,13 @@ def send_user(user_id: str, text: str, reply_markup: dict[str, Any] | None = Non
     if reply_markup is not None:
         payload["reply_markup"] = reply_markup
     api("sendMessage", payload)
+
+
+def send_owner(state: dict[str, Any], text: str) -> None:
+    owner_id = str(state.get("owner_id") or OWNER_ID).strip()
+    if not owner_id:
+        raise RuntimeError("Missing owner Telegram ID in state and OWNER_TELEGRAM_ID secret.")
+    send_user(owner_id, text)
 
 
 def admin_ids(state: dict[str, Any]) -> list[str]:
@@ -487,8 +494,8 @@ def process_update(update: dict[str, Any], state: dict[str, Any], callback_answe
 
 
 def poll_updates(state: dict[str, Any]) -> None:
-    if not OWNER_ID:
-        raise RuntimeError("Missing OWNER_TELEGRAM_ID secret")
+    if not str(state.get("owner_id") or OWNER_ID).strip():
+        raise RuntimeError("Missing owner Telegram ID in state and OWNER_TELEGRAM_ID secret.")
     result = api("getUpdates", {"offset": int(state.get("offset", 0)), "timeout": 0, "allowed_updates": ["message", "callback_query"]})
     for update in result:
         state["offset"] = max(int(state.get("offset", 0)), int(update["update_id"]) + 1)
@@ -520,10 +527,13 @@ def poll_blogger(state: dict[str, Any]) -> None:
 
 
 def main() -> int:
-    if not BOT_TOKEN or not OWNER_ID:
-        print("Configure TELEGRAM_BOT_TOKEN and OWNER_TELEGRAM_ID in GitHub Secrets.")
+    if not BOT_TOKEN:
+        print("Configure TELEGRAM_BOT_TOKEN in GitHub Secrets.")
         return 2
     state = load_state()
+    if not str(state.get("owner_id") or OWNER_ID).strip():
+        print("Set owner_id in data/state.json or configure OWNER_TELEGRAM_ID in GitHub Secrets.")
+        return 2
     raw_update = os.getenv("TELEGRAM_UPDATE_JSON", "").strip()
     if raw_update:
         try:
