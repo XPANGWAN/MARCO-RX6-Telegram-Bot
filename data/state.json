@@ -38,5 +38,16 @@
     }
   },
   "edit_mode": {},
-  "initialized": true
+  "initialized": true,
+  "admins": [],
+  "audit_log": [],
+  "known_users": {
+    "xpangwan": {
+      "id": "1399796450",
+      "username": "xpangwan",
+      "first_name": "X",
+      "last_name": "PANGWAN"
+    }
+  },
+  "owner_id": "1399796450"
 }
