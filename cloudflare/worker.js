@@ -244,8 +244,45 @@ function reviewKeyboard(key, post) {
     { text: "🖼 تغيير الصورة", callback_data: `image:${key}` },
   ]);
   rows.push([{ text: "🔀 تغيير القناة", callback_data: `channel:${key}` }]);
+  if (ready) rows.push([{ text: "🗓 جدولة النشر", callback_data: `schedule:${key}` }]);
   rows.push([{ text: "❌ رفض المنشور", callback_data: `reject:${key}` }]);
   return { inline_keyboard: rows };
+}
+
+
+function adminPanelKeyboard() {
+  return { inline_keyboard: [
+    [{ text: "📥 المنشورات المنتظرة", callback_data: "panel:queue" }],
+    [{ text: "📊 الإحصائيات", callback_data: "panel:stats" }, { text: "🗂 السجل", callback_data: "panel:history" }],
+    [{ text: "🧾 نشاط المشرفين", callback_data: "panel:audit" }],
+  ] };
+}
+
+function postCounts(state) {
+  const posts = Object.values(state.pending || {});
+  return Object.fromEntries(["pending", "publishing", "published", "rejected", "failed", "ignored"]
+    .map((status) => [status, posts.filter((post) => post.status === status).length]));
+}
+
+function panelSummary(state) {
+  const c = postCounts(state);
+  return "🎛 مركز إدارة MARCO RX6\\n\\n" +
+    `📥 بانتظار المراجعة: ${c.pending}\\n⏳ قيد النشر: ${c.publishing}\\n✅ منشورة: ${c.published}\\n❌ مرفوضة: ${c.rejected}\\n⚠️ فاشلة: ${c.failed}`;
+}
+
+function postListKeyboard(posts, action = "view") {
+  const rows = posts.map((post) => [{
+    text: `${post.status === "pending" ? "🟡" : post.status === "failed" ? "⚠️" : "📄"} ${String(post.title || "منشور بلا عنوان").slice(0,  forty())}`,
+    callback_data: `${action}:${post.key}`,
+  }]);
+  rows.push([{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]);
+  return { inline_keyboard: rows };
+}
+
+function forty() { return 38; }
+
+async function showPanel(env, chatId, state) {
+  await telegram(env, "sendMessage", { chat_id: chatId, text: panelSummary(state), reply_markup: adminPanelKeyboard() });
 }
 
 async function processReviewCallback(env, query) {
@@ -265,8 +302,72 @@ async function processReviewCallback(env, query) {
     return;
   }
   const [action, key, selectedField] = String(query.data || "").split(":", 3);
-  if (!key || !["approve", "reject", "edit", "image", "setfield", "channel", "setchannel"].includes(action)) {
+  if (action === "panel") {
+    if (key === "home") return showPanel(env, chatId, access.state);
+    if (key === "queue") {
+      const posts = Object.values(access.state.pending || {}).filter((post) => post.status === "pending").slice(0, 12);
+      await telegram(env, "sendMessage", { chat_id: chatId, text: posts.length ? "📥 المنشورات المنتظرة — اختر منشوراً:" : "لا توجد منشورات منتظرة حالياً.", ...(posts.length ? { reply_markup: postListKeyboard(posts) } : { reply_markup: adminPanelKeyboard() }) });
+      return;
+    }
+    if (key === "stats") {
+      await telegram(env, "sendMessage", { chat_id: chatId, text: panelSummary(access.state), reply_markup: adminPanelKeyboard() });
+      return;
+    }
+    if (key === "history") {
+      const posts = Object.values(access.state.pending || {}).filter((post) => ["published", "rejected", "failed"].includes(post.status)).slice(-10).reverse();
+      await telegram(env, "sendMessage", { chat_id: chatId, text: posts.length ? "🗂 آخر المنشورات المعالجة:" : "لا يوجد سجل منشورات بعد.", ...(posts.length ? { reply_markup: postListKeyboard(posts) } : { reply_markup: adminPanelKeyboard() }) });
+      return;
+    }
+    if (key === "audit") {
+      const rows = (access.state.audit_log || []).slice(-10).reverse().map((item) => `• ${item.action} — ${item.target || "—"} (ID: ${item.actor})`);
+      await telegram(env, "sendMessage", { chat_id: chatId, text: "🧾 آخر نشاط المشرفين\\n\\n" + (rows.join("\\n") || "لا يوجد نشاط مسجل."), reply_markup: adminPanelKeyboard() });
+      return;
+    }
+  }
+  if (!["approve", "reject", "edit", "image", "setfield", "channel", "setchannel", "view", "delete", "retry", "schedule"].includes(action) || (["approve","reject","edit","image","setfield","channel","setchannel","view","delete","retry","schedule"].includes(action) && !key)) {
     await ownerMessage(env, chatId, "زر غير معروف.");
+    return;
+  }
+  if (action === "view") {
+    const post = access.state.pending?.[key];
+    if (!post) return ownerMessage(env, chatId, "هذا المنشور غير موجود.");
+    await telegram(env, "sendMessage", { chat_id: chatId, text: `📄 ${post.title || "بلا عنوان"}\\nالحالة: ${post.status}\\nالمنصة: ${post.platform || "غير محددة"}\\nالقناة المختارة: ${post.selected_channel || post.platform || "غير محددة"}\\nالجدولة: ${post.scheduled_at || "غير مجدول"}\\nالرابط: ${post.article_url || "—"}`, reply_markup: post.status === "pending" ? reviewKeyboard(key, post) : { inline_keyboard: [[{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]] } });
+    return;
+  }
+  if (action === "delete") {
+    const result = await mutateReviewState(env, (state) => {
+      const post = state.pending?.[key];
+      if (!post || !["pending", "failed"].includes(post.status)) return { changed: false, result: false };
+      delete state.pending[key];
+      appendAudit(state, senderId, "post_deleted_from_queue", key);
+      return { changed: true, result: true };
+    });
+    await ownerMessage(env, chatId, result ? "🗑 تم حذف المنشور من قائمة الإدارة فقط؛ لم يتم حذف مقال Blogger." : "لا يمكن حذف هذا المنشور.");
+    return;
+  }
+  if (action === "retry") {
+    const result = await mutateReviewState(env, (state) => {
+      const post = state.pending?.[key];
+      if (!post || post.status !== "failed") return { changed: false, result: false };
+      post.status = "pending";
+      delete post.last_error;
+      delete post.scheduled_at;
+      appendAudit(state, senderId, "failed_post_requeued", key);
+      return { changed: true, result: true };
+    });
+    await ownerMessage(env, chatId, result ? "تمت إعادة المنشور إلى قائمة المراجعة. راجعه ثم وافق عليه." : "لا يوجد منشور فاشل بهذا المعرف.");
+    return;
+  }
+  if (action === "schedule") {
+    const post = access.state.pending?.[key];
+    if (!post || post.status !== "pending" || missingPostFields(post).length) return ownerMessage(env, chatId, "أكمل بيانات المنشور أولاً قبل جدولته.");
+    await mutateReviewState(env, (state) => {
+      state.edit_mode = state.edit_mode || {};
+      state.edit_mode[senderId] = { key, mode: "schedule" };
+      appendAudit(state, senderId, "schedule_started", key);
+      return { changed: true, result: true };
+    });
+    await ownerMessage(env, chatId, "أرسل موعد النشر بتوقيت المغرب بهذا الشكل: YYYY-MM-DD HH:MM\\nمثال: 2026-12-01 18:30\\nللإلغاء أرسل /cancel");
     return;
   }
 
@@ -470,8 +571,31 @@ async function processFastCommand(env, message) {
     "/cancel — إلغاء التعديل\n" +
     "ملاحظة: أوامر الإدارة متاحة للمالك والمشرفين المصرح لهم فقط.";
 
-  if (["/admin", "/adminhelp", "/help"].includes(command)) {
+  if (["/adminhelp", "/help"].includes(command)) {
     await ownerMessage(env, userId, helpText);
+    return true;
+  }
+  if (command === "/admin") {
+    const state = await readReviewState(env);
+    const admins = Array.isArray(state.state.admins) ? state.state.admins.map(String) : [];
+    if (userId !== String(state.state.owner_id || "") && !admins.includes(userId)) {
+      await ownerMessage(env, userId, "⛔ هذا الأمر يتطلب صلاحية الإدارة.");
+      return true;
+    }
+    await showPanel(env, userId, state.state);
+    return true;
+  }
+  if (command === "/find") {
+    const state = await readReviewState(env);
+    const admins = Array.isArray(state.state.admins) ? state.state.admins.map(String) : [];
+    if (userId !== String(state.state.owner_id || "") && !admins.includes(userId)) {
+      await ownerMessage(env, userId, "⛔ هذا الأمر يتطلب صلاحية الإدارة.");
+      return true;
+    }
+    const term = incoming.slice(command.length).trim().toLowerCase();
+    if (!term) { await ownerMessage(env, userId, "استخدم: /find اسم_اللعبة"); return true; }
+    const matches = Object.values(state.state.pending || {}).filter((post) => String(post.title || "").toLowerCase().includes(term)).slice(0, 10);
+    await telegram(env, "sendMessage", { chat_id: userId, text: matches.length ? `نتائج البحث عن: ${term}` : "لم أجد منشورات مطابقة.", ...(matches.length ? { reply_markup: postListKeyboard(matches) } : { reply_markup: adminPanelKeyboard() }) });
     return true;
   }
 
