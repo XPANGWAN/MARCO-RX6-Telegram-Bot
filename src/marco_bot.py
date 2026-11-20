@@ -509,7 +509,8 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
         post["scheduled_at"] = scheduled.isoformat()
         state["edit_mode"].pop(user_id, None)
         audit(state, user_id, "post_scheduled", mode["key"])
-        send_user(user_id, f"🗓 تمت جدولة «{post.get('title', 'المنشور')}» بتاريخ {scheduled.strftime('%Y-%m-%d %H:%M')} بتوقيت المغرب. سيتم النشر في قناة الاختبار بعد حلول الموعد، ما لم تلغِ الجدولة.")
+        channel = target_channel(post.get("platform", ""), post.get("selected_channel", ""))
+        send_user(user_id, f"🗓 تمت جدولة «{post.get('title', 'المنشور')}» بتاريخ {scheduled.strftime('%Y-%m-%d %H:%M')} بتوقيت المغرب. سيتم النشر في {channel or 'قناة المنصة المحددة'} بعد حلول الموعد، ما لم تلغِ الجدولة.")
         return
     if mode["mode"] == "image":
         photos = message.get("photo", [])
@@ -559,8 +560,10 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
     send_user(user_id, format_post(post), keyboard(post["key"], not missing_fields(post)))
 
 
-def process_update(update: dict[str, Any], state: dict[str, Any], callback_answered: bool = False) -> None:
-    """Process one Telegram webhook update delivered by the Cloudflare Worker."""
+def process_update(update: Any, state: dict[str, Any], callback_answered: bool = False) -> None:
+    """Process one valid Telegram update; ignore empty restart payloads safely."""
+    if not isinstance(update, dict):
+        return
     if "callback_query" in update:
         handle_callback(update, state, callback_answered=callback_answered)
     elif "message" in update:
@@ -659,11 +662,14 @@ def main() -> int:
             update = json.loads(raw_update)
         except json.JSONDecodeError as exc:
             raise RuntimeError("TELEGRAM_UPDATE_JSON is not valid JSON") from exc
-        process_update(
-            update,
-            state,
-            callback_answered=os.getenv("TELEGRAM_CALLBACK_ANSWERED", "") == "1",
-        )
+        if isinstance(update, dict):
+            process_update(
+                update,
+                state,
+                callback_answered=os.getenv("TELEGRAM_CALLBACK_ANSWERED", "") == "1",
+            )
+        else:
+            print("No Telegram update payload; continuing with the scheduled Blogger and publishing cycle.")
     elif os.getenv("SKIP_TELEGRAM_POLLING", "") != "1":
         poll_updates(state)
     poll_blogger(state)
