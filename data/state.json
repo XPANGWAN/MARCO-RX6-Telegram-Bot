@@ -459,6 +459,11 @@
       "actor": "1399796450",
       "action": "bot_paused",
       "target": "system"
+    },
+    {
+      "actor": "1399796450",
+      "action": "bot_paused",
+      "target": "system"
     }
   ],
   "known_users": {
