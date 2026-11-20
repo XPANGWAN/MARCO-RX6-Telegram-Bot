@@ -219,18 +219,18 @@ class AdminManagementTests(unittest.TestCase):
         self.assertTrue(any(button["callback_data"] == "approve:abc123" for row in complete for button in row))
 
 
-    def test_main_reply_keyboard_hides_after_selection(self):
+    def test_main_reply_keyboard_stays_visible_after_selection(self):
         for is_admin, is_owner in ((False, False), (True, False), (True, True)):
             markup = main_reply_keyboard(is_admin, is_owner)
-            self.assertTrue(markup["one_time_keyboard"])
-            self.assertNotIn("is_persistent", markup)
+            self.assertFalse(markup["one_time_keyboard"])
+            self.assertTrue(markup["is_persistent"])
             self.assertTrue(markup["resize_keyboard"])
 
-    def test_send_user_removes_keyboard_unless_explicitly_shown(self):
+    def test_send_user_preserves_keyboard_unless_replaced(self):
         from src.marco_bot import send_user
         with patch("src.marco_bot.api") as api_call:
             send_user("123", "Done")
-            self.assertEqual(api_call.call_args.args[1]["reply_markup"], {"remove_keyboard": True})
+            self.assertNotIn("reply_markup", api_call.call_args.args[1])
             send_user("123", "Start", {"keyboard": [[{"text": "ابدأ"}]]})
             self.assertEqual(api_call.call_args.args[1]["reply_markup"], {"keyboard": [[{"text": "ابدأ"}]]})
 
