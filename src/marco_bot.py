@@ -192,6 +192,36 @@ def audit(state: dict[str, Any], actor: str, action: str, target: str = "") -> N
     log.append({"actor": actor, "action": action, "target": target})
     del log[:-100]
 
+def remember_private_user(state: dict[str, Any], user: dict[str, Any]) -> None:
+    """Remember users who contacted the bot so the owner can resolve their username."""
+    user_id = str(user.get("id") or "")
+    if not user_id.isdigit():
+        return
+    username = str(user.get("username") or "").strip().lstrip("@").lower()
+    known = state.setdefault("known_users", {})
+    # Remove outdated username aliases for this ID if the user changed their username.
+    for key, value in list(known.items()):
+        if str(value.get("id", "")) == user_id and key != username:
+            del known[key]
+    if username:
+        known[username] = {
+            "id": user_id,
+            "username": username,
+            "first_name": str(user.get("first_name") or ""),
+            "last_name": str(user.get("last_name") or ""),
+        }
+
+
+def resolve_admin_target(value: str, state: dict[str, Any]) -> str | None:
+    value = (value or "").strip()
+    if re.fullmatch(r"[0-9]{5,15}", value):
+        return value
+    username = value.lstrip("@").lower()
+    if not re.fullmatch(r"[a-z0-9_]{5,32}", username):
+        return None
+    record = state.get("known_users", {}).get(username)
+    return str(record.get("id")) if record and str(record.get("id", "")).isdigit() else None
+
 
 def keyboard(key: str, ready: bool) -> dict[str, Any]:
     return {"inline_keyboard": [
@@ -251,6 +281,7 @@ def load_state() -> dict[str, Any]:
     state.setdefault("admins", [])
     state.setdefault("audit_log", [])
     state.setdefault("edit_mode", {})
+    state.setdefault("known_users", {})
     if OWNER_ID:
         state["owner_id"] = OWNER_ID
     return state
@@ -307,14 +338,25 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
     message = update.get("message", {})
     if message.get("chat", {}).get("type") != "private":
         return
-    user_id = str(message.get("from", {}).get("id", ""))
-    if user_id not in admin_ids(state):
-        return
+    sender = message.get("from", {})
+    user_id = str(sender.get("id", ""))
+    remember_private_user(state, sender)
 
     incoming_text = (message.get("text") or "").strip()
     command = incoming_text.split(maxsplit=1)[0].lower().split("@", 1)[0] if incoming_text else ""
+    # /start is intentionally available to everyone; it registers their username.
+    if command == "/start":
+        send_user(user_id,
+            "مرحباً بك في MARCO RX6 Publisher!\\n\\n"
+            "تم تسجيل حسابك بنجاح. إذا أراد مالك البوت تعيينك مشرفاً، "
+            "يمكنه إضافتك باستخدام @username الخاص بك.\\n"
+            "لن تحصل على صلاحيات الإدارة إلا بعد إضافتك من المالك."
+        )
+        return
+    if user_id not in admin_ids(state):
+        return
     if command in ("/adminhelp", "/help"):
-        send_user(user_id, "MARCO RX6 Publisher\\n/adminhelp — المساعدة\\n/admins — قائمة المشرفين (المالك)\\n/addadmin ID — إضافة مشرف (المالك)\\n/removeadmin ID — حذف مشرف (المالك)\\n/cancel — إلغاء التعديل")
+        send_user(user_id, "MARCO RX6 Publisher\\n/adminhelp — المساعدة\\n/admins — قائمة المشرفين (المالك)\\n/addadmin @username أو ID — إضافة مشرف (المالك)\\n/removeadmin @username أو ID — حذف مشرف (المالك)\\n/cancel — إلغاء التعديل")
         return
     if command == "/admins":
         if user_id != str(state.get("owner_id") or OWNER_ID):
@@ -330,9 +372,14 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
             return
         parts = incoming_text.split(maxsplit=1)
         target = parts[1].strip() if len(parts) > 1 else ""
-        if not re.fullmatch(r"[0-9]{5,15}", target):
-            send_user(user_id, "أرسل Telegram ID رقمياً صحيحاً. مثال: /addadmin 123456789")
+        resolved_target = resolve_admin_target(target, state)
+        if not resolved_target:
+            if target.startswith("@"):
+                send_user(user_id, "لم أجد هذا الـ Username. يجب أن يفتح الشخص البوت ويرسل /start أولاً، ثم أعد المحاولة. ويمكنك استخدام Telegram ID مباشرة.")
+            else:
+                send_user(user_id, "أرسل @username مسجلاً عبر /start أو Telegram ID رقمياً صحيحاً. مثال: /addadmin @username")
             return
+        target = resolved_target
         admins = state.setdefault("admins", [])
         admins[:] = [str(value) for value in admins]
         if target == str(state.get("owner_id") or OWNER_ID):
@@ -344,11 +391,12 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
                 return
             admins.append(target)
             audit(state, user_id, "admin_added", target)
-            send_user(user_id, f"✅ تمت إضافة المشرف {target}. اطلب منه فتح البوت وإرسال /start.")
-            try:
-                send_user(target, "مرحباً بك في MARCO RX6 Publisher. تم منحك صلاحية ADMIN. أرسل /adminhelp للمساعدة.")
-            except RuntimeError:
-                send_user(user_id, "لم يتمكن البوت من مراسلته بعد؛ اطلب منه فتح البوت وإرسال /start.")
+            known = state.get("known_users", {})
+            profile = next((item for item in known.values() if str(item.get("id", "")) == target), {})
+            label = "@" + str(profile.get("username")) if profile.get("username") else target
+            audit(state, user_id, "admin_added", target)
+            send_user(user_id, f"✅ تمت إضافة المشرف {label} (ID: {target}).")
+            send_user(target, "مرحباً بك في MARCO RX6 Publisher. تم منحك صلاحية ADMIN. أرسل /adminhelp للمساعدة.")
         else:
             if target not in admins:
                 send_user(user_id, "هذا المستخدم ليس ضمن قائمة المشرفين.")
@@ -358,16 +406,6 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
             audit(state, user_id, "admin_removed", target)
             send_user(user_id, f"تم سحب صلاحية المشرف {target}.")
         return
-    if command == "/start":
-        send_user(user_id, 
-            "مرحباً بك في MARCO RX6 Bot!\\n\\n"
-            "✅ تم ربط محادثتك بالبوت بنجاح.\\n"
-            "سأراقب منشورات Blogger وأرسل لك معاينة خاصة لمراجعتها.\\n"
-            "لن يُنشر أي منشور إلا بعد موافقتك الصريحة.\\n\\n"
-            "ملاحظة: يعمل الفحص عبر GitHub Actions، لذلك قد يتأخر الرد أو وصول المعاينات قليلاً."
-        )
-        return
-
     mode = state["edit_mode"].get(user_id)
     if not mode:
         return
