@@ -25,4 +25,5 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m compileall -q src tests
       - run: node --input-type=module --check < cloudflare/worker.js
+      - run: node --test tests/*.test.mjs
       - run: python -m unittest discover -s tests -v
