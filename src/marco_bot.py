@@ -353,7 +353,7 @@ def handle_callback(update: dict[str, Any], state: dict[str, Any], callback_answ
 def main_reply_keyboard(is_admin: bool, is_owner: bool) -> dict[str, Any]:
     if is_admin:
         rows = [
-            [{"text": "🏠 الرئيسية"}, {"text": "🔎 البحث عن لعبة"}],
+            [{"text": "🏠 الرئيسية"}],
             [{"text": "⚙️ مركز الإدارة"}]
             + ([{"text": "👥 إدارة المشرفين"}] if is_owner else []),
             [{"text": "❓ المساعدة"}],
@@ -380,7 +380,6 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
         ("قائمة المشرفين", "/admins"), ("المشرفون", "/admins"),
         ("إدارة المشرفين", "/admins"), ("لوحة الإدارة", "/admin"), ("مركز الإدارة", "/admin"),
         ("مساعدة", "/adminhelp"), ("إلغاء", "/cancel"), ("ابدأ", "/start"), ("الرئيسية", "/start"),
-        ("بحث", "/find"), ("🔎 بحث عن لعبة", "/find"), ("🔎 البحث عن لعبة", "/find"),
         ("⚙️ لوحة الإدارة", "/admin"), ("⚙️ مركز الإدارة", "/admin"),
         ("👥 المشرفون", "/admins"), ("👥 إدارة المشرفين", "/admins"),
         ("❓ مساعدة", "/adminhelp"), ("❓ المساعدة", "/adminhelp"), ("🏠 ابدأ", "/start"), ("🏠 الرئيسية", "/start"),
@@ -407,10 +406,9 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
             user_id,
             "مساعد إدارة MARCO RX6\n"
             "الأوامر المتاحة (يمكنك كتابة الاسم العربي مباشرة):\n"
-            "الأوامر الأصلية متاحة أيضاً: /start، /adminhelp، /admins، /addadmin، /removeadmin، /find، /cancel\\n"
+            "الأوامر الأصلية متاحة أيضاً: /start، /adminhelp، /admins، /addadmin، /removeadmin، /cancel\\n"
             "ابدأ — تسجيل الحساب\\n"
             "لوحة الإدارة — فتح لوحة التحكم\\n"
-            "بحث اسم اللعبة — البحث عن منشور\\n"
             "مساعدة — عرض التعليمات\n"
             "المشرفون — قائمة المشرفين (للمالك)\n"
             "إضافة مشرف @username أو المعرّف — إضافة مشرف (للمالك)\n"
