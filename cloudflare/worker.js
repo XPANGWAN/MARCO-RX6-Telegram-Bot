@@ -236,6 +236,13 @@ async function processReviewCallback(env, query) {
     return;
   }
   const chatId = chat.id;
+  const access = await readReviewState(env);
+  const ownerId = String(access.state.owner_id || "");
+  const admins = Array.isArray(access.state.admins) ? access.state.admins.map(String) : [];
+  if (!ownerId || (senderId !== ownerId && !admins.includes(senderId))) {
+    await ownerMessage(env, chatId, "⛔ ليس لديك صلاحية إدارة المنشورات. تواصل مع مالك البوت.");
+    return;
+  }
   const [action, key, selectedField] = String(query.data || "").split(":", 3);
   if (!key || !["approve", "reject", "edit", "image", "setfield"].includes(action)) {
     await ownerMessage(env, chatId, "زر غير معروف.");
