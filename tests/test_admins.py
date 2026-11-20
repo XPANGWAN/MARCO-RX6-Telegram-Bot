@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from types import SimpleNamespace
 
-from src.marco_bot import admin_ids, audit, handle_message, keyboard, poll_blogger, send_owner, target_channel
+from src.marco_bot import admin_ids, audit, handle_message, keyboard, main_reply_keyboard, poll_blogger, send_owner, target_channel
 
 
 class AdminManagementTests(unittest.TestCase):
@@ -217,6 +217,14 @@ class AdminManagementTests(unittest.TestCase):
         complete = keyboard("abc123", True)["inline_keyboard"]
         self.assertFalse(any(button["callback_data"].startswith("approve:") for row in incomplete for button in row))
         self.assertTrue(any(button["callback_data"] == "approve:abc123" for row in complete for button in row))
+
+
+    def test_main_reply_keyboard_hides_after_selection(self):
+        for is_admin, is_owner in ((False, False), (True, False), (True, True)):
+            markup = main_reply_keyboard(is_admin, is_owner)
+            self.assertTrue(markup["one_time_keyboard"])
+            self.assertNotIn("is_persistent", markup)
+            self.assertTrue(markup["resize_keyboard"])
 
 
 if __name__ == "__main__":
