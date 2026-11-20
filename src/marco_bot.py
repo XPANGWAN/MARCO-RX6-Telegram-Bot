@@ -142,12 +142,26 @@ def api(method: str, payload: dict[str, Any]) -> dict[str, Any]:
             json=payload,
             timeout=25,
         )
-        data = response.json()
+        try:
+            data = response.json()
+        except ValueError as exc:
+            # Never include the request URL: it contains the bot token.
+            detail = (response.text or "").strip().replace("\\n", " ")[:300]
+            raise RuntimeError(
+                f"Telegram API returned non-JSON response for {method} "
+                f"(HTTP {response.status_code}): {detail or 'empty response'}"
+            ) from exc
         if not data.get("ok"):
-            raise RuntimeError(f"Telegram API rejected {method}")
+            error_code = data.get("error_code", response.status_code)
+            description = str(data.get("description", "Unknown Telegram API error"))
+            # Telegram's description is useful for diagnosis; never log the token or request URL.
+            raise RuntimeError(
+                f"Telegram API rejected {method} "
+                f"(HTTP {response.status_code}, error {error_code}): {description[:300]}"
+            )
         return data.get("result", {})
-    except (requests.RequestException, ValueError) as exc:
-        raise RuntimeError(f"Telegram request failed: {method}") from exc
+    except requests.RequestException as exc:
+        raise RuntimeError(f"Telegram network request failed: {method}: {type(exc).__name__}") from exc
 
 
 def send_owner(text: str, reply_markup: dict[str, Any] | None = None) -> None:
