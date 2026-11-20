@@ -13,7 +13,7 @@
       "article_url": "https://marcorx6.blogspot.com/2026/11/patch-pes-2013-to-pes-2027.html",
       "image_url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhT4bctk7jAY6gAub04SRP9xwDKaw-0s1Ycfji1sWHPoUhQZ_c5bZDM86nCN75IfEHEfRTkhGJNKZ6pAHUNsjlhYHeyTjiqPqB9Y52bO3F5FQWzKIWL_hUy-XGgCpfzeXm_3svCvDFqggjfPhkjUUse1cX9OWypDgvAPKVAUI34sxLSljKwVi0Xi0oljUQ/s1600/1000250382.png",
       "size": "8.62GB",
-      "version": "غير معروف",
+      "version": "CUSA9191",
       "format": "PKG",
       "language": "غير معروف",
       "password": "لايوجد",
@@ -37,12 +37,6 @@
       "image_file_id": "AgACAgQAAxkBAAMWav_vuxBn6uCIkFLBE6lOvR3yBc8AAjYTaxvpTvlTZ_Iu9H7mUWIBAAMCAAN5AAM9BA"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "dbbd862b3448f57f",
-      "mode": "field",
-      "field": "version"
-    }
-  },
+  "edit_mode": {},
   "initialized": true
 }
