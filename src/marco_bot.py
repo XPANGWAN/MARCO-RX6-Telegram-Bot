@@ -130,11 +130,11 @@ def missing_fields(post: dict[str, Any]) -> list[str]:
 
 
 def format_post(post: dict[str, Any]) -> str:
-    # Keep this publication template aligned with the owner's requested Arabic layout.
+    # Keep the preview and published caption identical to the owner's requested template.
     values = {k: str(post.get(k, "")) for k in ("title", "version", "format", "platform", "size", "article_url", "password")}
     return (
         f"اسـم اللـعـبـة // ▼\n{values['title']}\n\n"
-        f"رقـم الـنسـخـة // ⫸ {values['version']}\n\n"
+        f"رقـم الـنـسـخـة // ⫸ {values['version']}\n\n"
         f"الـصـيـغـة // ⫸ {values['format']}\n\n"
         f"نـظـام التشغيل // ⫸ {display_platform(values['platform'])}\n\n"
         f"الـحـجـم // ⫸ {values['size']}\n\n"
@@ -142,7 +142,6 @@ def format_post(post: dict[str, Any]) -> str:
         f"رابـط التحميل ▼\n\n{values['article_url']}\n\n"
         f"كلمة السر\n\n{values['password']}\n\nRX6 / 𝘛𝘌𝘈𝘔"
     )
-
 
 def api(method: str, payload: dict[str, Any]) -> dict[str, Any]:
     if not BOT_TOKEN:
