@@ -209,6 +209,18 @@ async function ownerMessage(env, chatId, message) {
   await telegram(env, "sendMessage", { chat_id: chatId, text: message });
 }
 
+function editFieldsKeyboard(key) {
+  const fields = [
+    ["الاسم", "title"], ["النسخة", "version"],
+    ["الصيغة", "format"], ["المنصة", "platform"],
+    ["الحجم", "size"], ["كلمة السر", "password"],
+    ["اللغة", "language"], ["الحقوق", "rights"],
+  ];
+  return { inline_keyboard: fields.map(([label, field]) => [{
+    text: label, callback_data: `setfield:${key}:${field}`,
+  }]) };
+}
+
 async function processReviewCallback(env, query) {
   const senderId = String(query.from?.id ?? "");
   const chat = query.message?.chat;
@@ -218,9 +230,37 @@ async function processReviewCallback(env, query) {
     return;
   }
   const chatId = chat.id;
-  const [action, key] = String(query.data || "").split(":", 2);
-  if (!key || !["approve", "reject", "edit", "image"].includes(action)) {
+  const [action, key, selectedField] = String(query.data || "").split(":", 3);
+  if (!key || !["approve", "reject", "edit", "image", "setfield"].includes(action)) {
     await ownerMessage(env, chatId, "زر غير معروف.");
+    return;
+  }
+
+  if (action === "setfield") {
+    const allowedFields = ["title", "version", "format", "platform", "size", "password", "language", "rights"];
+    if (!allowedFields.includes(selectedField)) {
+      await ownerMessage(env, chatId, "حقل غير صالح.");
+      return;
+    }
+    const result = await mutateReviewState(env, (state) => {
+      const mode = state.edit_mode?.[senderId];
+      const post = state.pending?.[key];
+      if (!post || post.status !== "pending" || !mode || mode.key !== key || mode.mode !== "field") {
+        return { changed: false, result: { kind: "missing" } };
+      }
+      mode.field = selectedField;
+      return { changed: true, result: { kind: "ready" } };
+    });
+    if (result.kind !== "ready") {
+      await ownerMessage(env, chatId, "انتهت جلسة التعديل. اضغط تعديل البيانات مجدداً.");
+      return;
+    }
+    await telegram(env, "editMessageReplyMarkup", {
+      chat_id: chatId, message_id: query.message.message_id,
+      reply_markup: { inline_keyboard: [] },
+    });
+    const labels = { title: "الاسم", version: "النسخة", format: "الصيغة", platform: "المنصة", size: "الحجم", password: "كلمة السر", language: "اللغة", rights: "الحقوق" };
+    await ownerMessage(env, chatId, `أرسل القيمة الجديدة لـ ${labels[selectedField]}.`);
     return;
   }
 
@@ -318,7 +358,11 @@ async function processReviewCallback(env, query) {
   if (result.kind !== "ready") {
     await ownerMessage(env, chatId, "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
   } else if (action === "edit") {
-    await ownerMessage(env, chatId, "أرسل التعديل بصيغة: الحقل=القيمة\nالحقول: الاسم، النسخة، الصيغة، المنصة، الحجم، كلمة السر، اللغة، الحقوق.\nللإلغاء أرسل /cancel");
+    await telegram(env, "editMessageReplyMarkup", {
+      chat_id: chatId,
+      message_id: query.message.message_id,
+      reply_markup: editFieldsKeyboard(key),
+    });
   } else {
     await ownerMessage(env, chatId, "أرسل صورة الغلاف الجديدة كصورة في هذه المحادثة. للإلغاء أرسل /cancel");
   }
