@@ -47,6 +47,17 @@ def clean_url(value: str) -> str:
     parts = urlsplit(value)
     return urlunsplit((parts.scheme, parts.netloc, parts.path, "", "")) if parts.scheme else value
 
+def display_platform(platform: str) -> str:
+    """Show full console names in Telegram while retaining short internal IDs."""
+    names = {
+        "PS2": "PLAYSTATION 2",
+        "PS3": "PLAYSTATION 3",
+        "PS4": "PLAYSTATION 4",
+        "PS5": "PLAYSTATION 5",
+    }
+    value = (platform or "").strip().upper()
+    return names.get(value, platform or "غير محدد")
+
 
 def extract_fields(markup: str) -> dict[str, str]:
     soup = BeautifulSoup(markup or "", "html.parser")
@@ -89,7 +100,7 @@ def parse_entry(entry: Any) -> dict[str, Any]:
         article_url = getattr(entry, "link", "")
     tags = [re.sub(r"[^A-Z0-9]", "", str(x.get("term", "")).upper()) for x in getattr(entry, "tags", [])]
     platform = ""
-    for candidate in ("PS3", "PS4", "PS5"):
+    for candidate in ("PS2", "PS3", "PS4", "PS5"):
         aliases = (candidate, "PLAYSTATION" + candidate[-1])
         if any(any(alias in tag for alias in aliases) for tag in tags):
             platform = candidate
@@ -125,7 +136,7 @@ def format_post(post: dict[str, Any]) -> str:
         f"اسـم اللـعـبـة // ▼\n{values['title']}\n\n"
         f"رقـم الـنسـخـة // ⫸ {values['version']}\n\n"
         f"الـصـيـغـة // ⫸ {values['format']}\n\n"
-        f"نـظـام التشغيل // ⫸ {values['platform']}\n\n"
+        f"نـظـام التشغيل // ⫸ {display_platform(values['platform'])}\n\n"
         f"الـحـجـم // ⫸ {values['size']}\n\n"
         "⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯\n\n"
         f"رابـط التحميل ▼\n\n{values['article_url']}\n\n"
@@ -183,7 +194,7 @@ def keyboard(key: str, ready: bool) -> dict[str, Any]:
 def send_preview(post: dict[str, Any]) -> None:
     key = post["key"]
     missing = missing_fields(post)
-    platform = post.get("platform") or "غير محدد"
+    platform = display_platform(post.get("platform", ""))
     target = target_channel(post.get("platform", "")) or "غير محددة"
     if TEST_CHANNEL_ID:
         target += " (وضع الاختبار)"
