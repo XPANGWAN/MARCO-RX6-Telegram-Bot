@@ -305,6 +305,8 @@ def handle_callback(update: dict[str, Any], state: dict[str, Any], callback_answ
 
 def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
     message = update.get("message", {})
+    if message.get("chat", {}).get("type") != "private":
+        return
     user_id = str(message.get("from", {}).get("id", ""))
     if user_id not in admin_ids(state):
         return
