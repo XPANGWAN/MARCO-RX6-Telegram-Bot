@@ -390,8 +390,23 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
             send_user(user_id, "⛔ هذا الأمر متاح للمالك فقط.")
             return
         members = admin_ids(state)
-        lines = [f"👑 OWNER · {members[0]}"] + [f"🛡 ADMIN · {member}" for member in members[1:]]
-        send_user(user_id, "إدارة المشرفين\n" + "\n".join(lines))
+        known_users = state.get("known_users", {})
+        def admin_label(member: str) -> str:
+            profile = next(
+                (item for item in known_users.values() if str(item.get("id", "")) == member),
+                {},
+            )
+            username = str(profile.get("username") or "").strip().lstrip("@")
+            display_name = " ".join(
+                part for part in (str(profile.get("first_name") or ""), str(profile.get("last_name") or ""))
+                if part
+            ).strip()
+            return f"@{username}" if username else (display_name or f"ID: {member}")
+        lines = [
+            f"{'👑 OWNER' if index == 0 else '🛡 ADMIN'} · {admin_label(member)}"
+            for index, member in enumerate(members)
+        ]
+        send_user(user_id, "إدارة المشرفين\\n" + "\\n".join(lines))
         return
     if command in ("/addadmin", "/removeadmin"):
         if user_id != str(state.get("owner_id") or OWNER_ID):
