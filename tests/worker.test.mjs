@@ -209,7 +209,7 @@ test("Cloudflare cron dispatches a Blogger poll event to GitHub Actions", async 
   let request;
   globalThis.fetch = async (input, init = {}) => {
     request = { url: String(input), init, body: JSON.parse(init.body || "{}") };
-    return Response.json({ message: "Dispatch accepted" }, { status: 204 });
+    return Response.json({ message: "Dispatch accepted" }, { status: 200 });
   };
   try {
     await worker.scheduled(
