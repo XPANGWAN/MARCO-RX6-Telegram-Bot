@@ -355,11 +355,15 @@ def handle_callback(update: dict[str, Any], state: dict[str, Any], callback_answ
 
 
 def main_reply_keyboard(is_admin: bool, is_owner: bool) -> dict[str, Any]:
-    rows = [[{"text": "🏠 ابدأ"}, {"text": "❓ مساعدة"}]]
     if is_admin:
-        rows.append([{"text": "🔎 بحث عن لعبة"}, {"text": "⚙️ لوحة الإدارة"}])
-    if is_owner:
-        rows.append([{"text": "👥 المشرفون"}])
+        rows = [
+            [{"text": "🏠 الرئيسية"}, {"text": "🔎 البحث عن لعبة"}],
+            [{"text": "⚙️ مركز الإدارة"}]
+            + ([{"text": "👥 إدارة المشرفين"}] if is_owner else []),
+            [{"text": "❓ المساعدة"}],
+        ]
+    else:
+        rows = [[{"text": "🏠 الرئيسية"}, {"text": "❓ المساعدة"}]]
     return {"keyboard": rows, "resize_keyboard": True, "is_persistent": True,
             "one_time_keyboard": False, "input_field_placeholder": "اختر أمراً من القائمة…"}
 
@@ -376,11 +380,12 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
     arabic_commands = (
         ("إضافة مشرف", "/addadmin"), ("حذف مشرف", "/removeadmin"),
         ("قائمة المشرفين", "/admins"), ("المشرفون", "/admins"),
-        ("لوحة الإدارة", "/admin"), ("مركز الإدارة", "/admin"),
-        ("مساعدة", "/adminhelp"), ("إلغاء", "/cancel"), ("ابدأ", "/start"),
-        ("بحث", "/find"), ("🔎 بحث عن لعبة", "/find"),
-        ("⚙️ لوحة الإدارة", "/admin"), ("👥 المشرفون", "/admins"),
-        ("❓ مساعدة", "/adminhelp"), ("🏠 ابدأ", "/start"),
+        ("إدارة المشرفين", "/admins"), ("لوحة الإدارة", "/admin"), ("مركز الإدارة", "/admin"),
+        ("مساعدة", "/adminhelp"), ("إلغاء", "/cancel"), ("ابدأ", "/start"), ("الرئيسية", "/start"),
+        ("بحث", "/find"), ("🔎 بحث عن لعبة", "/find"), ("🔎 البحث عن لعبة", "/find"),
+        ("⚙️ لوحة الإدارة", "/admin"), ("⚙️ مركز الإدارة", "/admin"),
+        ("👥 المشرفون", "/admins"), ("👥 إدارة المشرفين", "/admins"),
+        ("❓ مساعدة", "/adminhelp"), ("❓ المساعدة", "/adminhelp"), ("🏠 ابدأ", "/start"), ("🏠 الرئيسية", "/start"),
     )
     for label, alias in arabic_commands:
         if incoming_text == label or incoming_text.startswith(label + " "):
