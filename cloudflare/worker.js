@@ -165,8 +165,12 @@ async function registerWebhook(request, env) {
 
 const GITHUB_REPO = "XPANGWAN/MARCO-RX6-Telegram-Bot";
 const STATE_PATH = "data/state.json";
-// The current development build intentionally publishes only to the test channel.
-const TEST_CHANNEL_ID = "@MARCO_RX6_TEST";
+// Production destinations: each approved post goes to its platform channel.
+const CHANNELS = { PS3: "@MARCO_RX1", PS4: "@MARCO_RX3", PS5: "@MARCO_RX9" };
+function targetChannel(post) {
+  const platform = String(post?.selected_channel || post?.platform || "").trim().toUpperCase();
+  return CHANNELS[platform] || "";
+}
 
 async function githubStateRequest(env, method, body) {
   const response = await fetch(
@@ -559,7 +563,7 @@ async function processReviewCallback(env, query) {
       });
     }
     await ownerMessage(env, chatId, result.kind === "saved"
-      ? `✅ تم حفظ الوجهة ${selectedField} لهذا المنشور وحده. أزرار المراجعة بقيت متاحة. وضع التطوير ما زال ينشر إلى ${TEST_CHANNEL_ID} فقط؛ لم يتم النشر إلى قناة الإنتاج.`
+      ? `✅ تم حفظ وجهة النشر ${selectedField} لهذا المنشور وحده. سيتم النشر إلى القناة المطابقة للمنصة بعد الموافقة.`
       : "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
     return;
   }
@@ -625,9 +629,22 @@ async function processReviewCallback(env, query) {
       return;
     }
 
+    const destination = targetChannel(claim.post);
+    if (!destination) {
+      await mutateReviewState(env, (state) => {
+        const post = state.pending?.[key];
+        if (!post || post.status !== "publishing") return { changed: false, result: null };
+        post.status = "pending";
+        delete post.publishing_at;
+        return { changed: true, result: null };
+      });
+      await ownerMessage(env, chatId, "تعذر تحديد قناة المنصة. لم يتم النشر؛ تحقق من المنصة أو القناة المختارة.");
+      return;
+    }
+
     try {
       await telegram(env, "sendPhoto", {
-        chat_id: TEST_CHANNEL_ID,
+        chat_id: destination,
         photo: claim.post.image_file_id || claim.post.image_url,
         caption: formatApprovedPost(claim.post),
       });
@@ -639,7 +656,7 @@ async function processReviewCallback(env, query) {
         delete post.publishing_at;
         return { changed: true, result: null };
       });
-      await ownerMessage(env, chatId, "تعذر النشر إلى قناة الاختبار. تحقق من صلاحيات البوت ثم حاول مجدداً.");
+      await ownerMessage(env, chatId, `تعذر النشر إلى ${destination}. تحقق من أن البوت مشرف في القناة ويملك صلاحية النشر ثم حاول مجدداً.`);
       return;
     }
 
@@ -653,7 +670,7 @@ async function processReviewCallback(env, query) {
         if (post.post_id && !state.seen.includes(post.post_id)) state.seen.push(post.post_id);
         return { changed: true, result: null };
       });
-      await ownerMessage(env, chatId, `✅ تم النشر بنجاح في ${TEST_CHANNEL_ID}: ${claim.post.title}`);
+      await ownerMessage(env, chatId, `✅ تم النشر بنجاح في ${destination}: ${claim.post.title}`);
     } catch {
       await ownerMessage(env, chatId, "تم إرسال المنشور إلى القناة، لكن تعذر تحديث سجل الحالة. لا تضغط موافقة مرة أخرى؛ يلزم فحص السجل أولاً.");
     }
