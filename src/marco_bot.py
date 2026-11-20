@@ -365,8 +365,10 @@ def main_reply_keyboard(is_admin: bool, is_owner: bool) -> dict[str, Any]:
         ]
     else:
         rows = [[{"text": "🏠 الرئيسية"}, {"text": "❓ المساعدة"}]]
-    return {"keyboard": rows, "resize_keyboard": True, "is_persistent": True,
-            "one_time_keyboard": False, "input_field_placeholder": "اختر أمراً من القائمة…"}
+    # Telegram hides one-time keyboards after a user selects a button.
+    # Users can reopen the keyboard from Telegram when they need it again.
+    return {"keyboard": rows, "resize_keyboard": True,
+            "one_time_keyboard": True, "input_field_placeholder": "اختر أمراً من القائمة…"}
 
 
 def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
