@@ -1007,6 +1007,21 @@ async function runSiteSearch(env, chatId, request) {
 async function processFastCommand(env, message) {
   if (message.chat?.type !== "private") return false;
   let incoming = String(message.text || "").trim();
+  if (["📋 جميع الأوامر", "جميع الأوامر", "الأوامر"].includes(incoming)) {
+    const userId = String(message.from?.id || "");
+    if (!userId) return true;
+    const current = await readReviewState(env);
+    const ownerId = String(current.state.owner_id || "");
+    const admins = Array.isArray(current.state.admins) ? current.state.admins.map(String) : [];
+    const isOwner = userId === ownerId;
+    const isAdmin = isOwner || admins.includes(userId);
+    await telegram(env, "sendMessage", {
+      chat_id: userId,
+      text: "📋 قائمة الأوامر\nاختر الإجراء الذي تريده من الأزرار التالية:",
+      reply_markup: commandMenuKeyboard(isAdmin, isOwner),
+    });
+    return true;
+  }
   const directSiteSearch = parseSiteSearch(incoming);
   if (directSiteSearch) {
     await runSiteSearch(env, message.from?.id, directSiteSearch);
