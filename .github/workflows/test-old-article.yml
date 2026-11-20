@@ -34,6 +34,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           OWNER_TELEGRAM_ID: ${{ secrets.OWNER_TELEGRAM_ID }}
           TEST_CHANNEL_ID: ${{ secrets.TEST_CHANNEL_ID }}
+          BLOGGER_FEED_URL: ${{ vars.BLOGGER_FEED_URL }}
           TEST_ARTICLE_URL: ${{ inputs.article_url }}
         run: python -m src.test_old_article
       - name: Save pending review state
