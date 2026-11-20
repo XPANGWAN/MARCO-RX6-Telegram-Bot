@@ -1,95 +1,90 @@
 # MARCO RX6 Telegram Bot
 
-A separate Telegram review bot for the MARCO RX6 Blogger library. It detects new Blogger posts, extracts game details and cover images, sends a private preview, and publishes to the matching PlayStation channel **only after the owner's explicit approval**.
+A Telegram review bot for the MARCO RX6 Blogger library. It detects new Blogger posts, extracts game details and cover images, sends private previews to the owner and authorized admins, and publishes only after an explicit approval.
 
-## Channel routing
+## Current safety mode
 
-| Blogger platform label | Telegram channel |
-|---|---|
-| PS3 | [@MARCO_RX1](https://t.me/MARCO_RX1) |
-| PS4 | [@MARCO_RX3](https://t.me/MARCO_RX3) |
-| PS5 | [@MARCO_RX9](https://t.me/MARCO_RX9) |
-
-The bot never cross-posts to the community channel.
+- **All approved posts are sent only to `@MARCO_RX6_TEST`.**
+- Production channels are intentionally disabled in this build.
+- The bot never publishes automatically. Every post requires an explicit approval.
+- The test channel is not used for private previews; previews and review controls go to the owner's and admins' private chats.
+- Do not change the test-channel routing until a separate production rollout is explicitly approved.
 
 ## Review flow
 
 1. GitHub Actions checks the public Blogger Atom feed every five minutes.
-2. The first run records existing posts as a baseline; it does not send old posts for review.
-3. New posts are parsed and sent to the configured owner in a private Telegram chat.
-4. The owner can approve, edit fields, replace the cover image, or reject the preview.
-5. Publishing is blocked if a required field or a valid PS3/PS4/PS5 destination is missing.
-6. Published and rejected Blogger post IDs are recorded to prevent duplicates.
+2. The first run records the existing feed entries as a baseline and does not send them for review.
+3. New posts are parsed and sent privately to the owner and registered admins.
+4. Admins can edit fields, replace the cover, or reject the post. Only authorized owner/admin accounts can use review controls.
+5. Approval is blocked if required information, a supported platform (PS3/PS4/PS5), or a cover is missing.
+6. Approved posts are published to `@MARCO_RX6_TEST` only.
+7. Published and rejected Blogger post IDs are recorded to prevent normal duplicate processing.
 
-The final channel caption follows the Arabic format requested for MARCO RX6. Language and rights appear in private review information, not in the public post template.
+The public caption follows the Arabic template requested for MARCO RX6. Language and rights are shown in the private review message, not in the public caption.
 
-## GitHub setup
+## GitHub Actions configuration
 
-Keep this repository private. In **Settings → Secrets and variables → Actions → New repository secret**, add:
+In **Settings → Secrets and variables → Actions**, configure:
+
+### Repository secrets
 
 - `TELEGRAM_BOT_TOKEN`: token created with Telegram's BotFather.
-- `OWNER_TELEGRAM_ID`: your numeric Telegram user ID.
+- `OWNER_TELEGRAM_ID`: numeric Telegram ID of the bot owner. The persisted `owner_id` in `data/state.json` is retained as the source of truth if this secret is stale; the secret is used as a fallback if the state has no owner ID.
+- `TEST_CHANNEL_ID`: set to `@MARCO_RX6_TEST` for the Python publisher.
 
-Optional repository variable:
+### Repository variables
 
-- `BLOGGER_FEED_URL`: custom Atom feed URL. If omitted, the bot uses the public MARCO RX6 Blogger feed.
+- `BLOGGER_FEED_URL` (optional): custom Blogger Atom feed URL. If omitted, the public MARCO RX6 feed is used.
 
-Never put tokens, passwords, or private credentials in source files, commits, issues, or chat messages.
+Keep the repository state file intact. It contains the owner ID, authorized admins, known Telegram usernames, pending reviews, and duplicate-prevention history. Never put bot tokens or private credentials in source files or commits.
 
-## Telegram setup
+## Admin management
 
-1. Create a bot with [@BotFather](https://t.me/BotFather).
-2. Start a private chat with the bot.
-3. Add the bot as an administrator to each target channel and grant permission to post messages:
-   - @MARCO_RX1
-   - @MARCO_RX3
-   - @MARCO_RX9
-4. Add the two GitHub Actions secrets listed above.
-5. Run **Actions → MARCO RX6 Blogger review bot → Run workflow** once.
+- Anyone can send `/start` to register their Telegram username with the bot.
+- The owner can add a person using `/addadmin @username` after that person has started the bot, or by numeric Telegram ID: `/addadmin 123456789`.
+- The owner can remove an admin with `/removeadmin @username` or `/removeadmin 123456789`.
+- Use `/admins` to list authorized admins and `/adminhelp` for help.
+- Username lookup only works after the person has opened the bot and sent `/start`. Numeric IDs do not require username lookup.
+- Admin management commands are owner-only. Review actions are available to the owner and registered admins.
 
-Only the configured `OWNER_TELEGRAM_ID` can process review buttons or edit pending posts.
+## Cloudflare Telegram webhook
 
-## Running and timing
+The webhook receiver lives in `cloudflare/worker.js`. It acknowledges Telegram callbacks and processes review-button actions directly, avoiding a GitHub Actions wait for those button presses. Ordinary messages (including edit values and replacement cover photos) are forwarded to GitHub Actions through `repository_dispatch`. Blogger polling remains scheduled through GitHub Actions.
 
-The scheduled GitHub Actions workflow runs approximately every five minutes. GitHub may delay scheduled runs, so this is not real-time or always-on hosting. Telegram review actions are processed on the next successful run. A manual workflow dispatch is also available.
+### Worker secrets
 
-The bot does not publish automatically. A human approval is required for every post.
+In Cloudflare Worker **Settings → Variables and Secrets**, configure:
+
+- `TELEGRAM_BOT_TOKEN`: the same bot token used by GitHub Actions.
+- `TELEGRAM_WEBHOOK_SECRET`: a random Telegram webhook secret token (letters, numbers, underscores, and hyphens).
+- `SETUP_SECRET`: a separate strong secret used only to protect webhook registration.
+- `GITHUB_TOKEN`: a fine-grained GitHub token restricted to this repository with **Contents: Read and write** and **Actions: Read and write** permissions. The Worker uses it to update `data/state.json` and send `repository_dispatch` events.
+
+### Registering the webhook
+
+1. Deploy the Worker from this repository using `wrangler.toml`.
+2. Open `/setup-page` on the Worker URL.
+3. Enter the `SETUP_SECRET` value to register the Telegram webhook.
+4. Confirm the Worker root URL returns `{"service":"MARCO RX6 Telegram Webhook","status":"ready"}`.
+5. Test safe review actions before approving a post.
+
+Do not enable Telegram long polling while the webhook is active. GitHub Actions may take several seconds to process ordinary messages, and scheduled Blogger checks may be delayed by GitHub.
 
 ## Development and tests
 
 ```bash
 pip install -r requirements.txt
+python -m compileall -q src tests
+node --input-type=module --check < cloudflare/worker.js
 python -m unittest discover -s tests -v
 ```
 
-Tests cover Blogger HTML field extraction (including values inside `strong` tags), cover image selection, and missing-field detection. No Telegram credentials are needed.
+The tests run automatically on pushes to `main` and pull requests targeting `main`.
 
-## Current limitations
+## Important limitations
 
-- The Blogger source must expose a readable public Atom feed.
-- Blogger labels must identify PS3, PS4, or PS5 for automatic routing; an unknown platform must be corrected during review.
-- The bot needs administrator posting rights in all three target channels.
-- GitHub Actions scheduling is best-effort and may be delayed.
-
-
-## Cloudflare Telegram webhook (instant button delivery)
-
-The Telegram webhook receiver lives in `cloudflare/worker.js`. Review button callbacks (approve, reject, edit, and replace cover) are now processed directly by the Worker: it acknowledges the callback, reads and safely updates `data/state.json` through the GitHub Contents API, and performs an approved test-channel publish without waiting for a GitHub Actions runner. The current Worker build is intentionally pinned to `@MARCO_RX6_TEST`; do not switch it to production channels until channel routing is explicitly configured and tested.
-
-Normal Telegram messages (including the text or image sent after choosing Edit or Replace cover) are forwarded through `repository_dispatch` and handled by the Python bot. GitHub Actions continues polling Blogger on its schedule. Publishing still requires an explicit owner approval; no article is auto-published.
-
-### Cloudflare Worker setup
-
-1. In Cloudflare, create a Worker from this repository and set the project root to the repository root. The repository's `wrangler.toml` points to `cloudflare/worker.js`.
-2. Add these Worker secrets in **Settings → Variables and Secrets** (all as secrets):
-   - `TELEGRAM_BOT_TOKEN`: the same bot token already stored in GitHub Actions.
-   - `TELEGRAM_WEBHOOK_SECRET`: a new random string containing only letters, numbers, underscores, and hyphens (1–256 characters).
-   - `SETUP_SECRET`: a different, strong random string used only to protect webhook registration.
-   - `GITHUB_TOKEN`: a fine-grained GitHub Personal Access Token restricted to this repository, with **Contents: Read and write** permission. It is used only to call the repository dispatch endpoint.
-3. Deploy the Worker and copy its `workers.dev` URL.
-4. Register the webhook by sending an HTTP POST to `<WORKER_URL>/setup` with header `x-setup-secret: <SETUP_SECRET>`. The Worker calls Telegram's `setWebhook`; do not enable Telegram polling at the same time.
-5. Confirm the Worker root URL returns a small JSON status response. Then test a safe button such as **Edit** or **Reject** before trying **Approve**.
-
-The scheduled GitHub Actions workflow continues checking Blogger every five minutes, but no longer calls Telegram `getUpdates`. Telegram updates arrive through the Worker and trigger the same workflow via `repository_dispatch`. GitHub Actions can take several seconds to start, so this is not guaranteed to be instantaneous end-to-end.
-
-Never commit Worker secrets or paste them into chat. Do not disable the existing GitHub Actions secrets; the Python publisher still needs them.
+- The Blogger Atom feed must be publicly readable.
+- Blogger labels must identify PS3, PS4, or PS5 for automatic routing. Unsupported or missing platform data blocks publication.
+- The bot must be an administrator in `@MARCO_RX6_TEST` with permission to publish messages.
+- GitHub Actions scheduling is best-effort, not real-time hosting.
+- A failed or delayed GitHub run can delay private message processing; callback buttons are handled directly by the Worker.
