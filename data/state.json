@@ -542,6 +542,111 @@
         }
       ],
       "created_at": 1795168488142
+    },
+    "b01e8e3c33c1": {
+      "id": "b01e8e3c33c1",
+      "owner": "1399796450",
+      "host": "pspkg.com",
+      "query": "fifa",
+      "results": [
+        {
+          "title": "FIFA 17",
+          "url": "https://pspkg.com/ar/ps4/fifa-17-ps4-5100.html",
+          "image": "https://img.pspkg.com/ps4/image/FIFA%2017.webp",
+          "download": "https://pspkg.com/ar/ps4/download-fifa-17-ps4-5100.html",
+          "platform": "ps4",
+          "size": "30GB"
+        },
+        {
+          "title": "FIFA 2003",
+          "url": "https://pspkg.com/ar/ps4/fifa-2003-ps4-2059.html",
+          "image": "https://img.pspkg.com/ps4/image/FIFA%202003.webp",
+          "download": "https://pspkg.com/ar/ps4/download-fifa-2003-ps4-2059.html",
+          "platform": "ps4",
+          "size": null
+        },
+        {
+          "title": "FIFA World Cup Germany 2006",
+          "url": "https://pspkg.com/ar/ps4/fifa-world-cup-germany-2006-ps4-4625.html",
+          "image": "https://img.pspkg.com/ps4/image/FIFA%20World%20Cup%20Germany%202006.webp",
+          "download": null,
+          "platform": "ps4",
+          "size": null
+        },
+        {
+          "title": "FIFA 20",
+          "url": "https://pspkg.com/ar/ps4/fifa-20-ps4-2113.html",
+          "image": "https://img.pspkg.com/ps4/image/FIFA%2020.webp",
+          "download": "https://pspkg.com/ar/ps4/download-fifa-20-ps4-2113.html",
+          "platform": "ps4",
+          "size": null
+        },
+        {
+          "title": "FIFA 22",
+          "url": "https://pspkg.com/ar/ps4/fifa-22-ps4-6480.html",
+          "image": "https://img.pspkg.com/ps4/image/FIFA%2022.webp",
+          "download": "https://pspkg.com/ar/ps4/download-fifa-22-ps4-6480.html",
+          "platform": "ps4",
+          "size": null
+        },
+        {
+          "title": "FIFA 21",
+          "url": "https://pspkg.com/ar/ps5/fifa-21-7777.html",
+          "image": "https://img.pspkg.com/ps5/image/FIFA%2021%20PS5.webp",
+          "download": "https://pspkg.com/ar/ps5/download-fifa-21-7777.html",
+          "platform": "ps5",
+          "size": "62 GB"
+        },
+        {
+          "title": "FIFA 16",
+          "url": "https://pspkg.com/ar/ps4/fifa-16-ps4-4994.html",
+          "image": "https://img.pspkg.com/ps4/image/FIFA%2016.webp",
+          "download": "https://pspkg.com/ar/ps4/download-fifa-16-ps4-4994.html",
+          "platform": "ps4",
+          "size": null
+        },
+        {
+          "title": "FIFA 21",
+          "url": "https://pspkg.com/ar/ps4/fifa-21-ps4-6539.html",
+          "image": "https://img.pspkg.com/ps4/image/FIFA%2021.webp",
+          "download": "https://pspkg.com/ar/ps4/download-fifa-21-ps4-6539.html",
+          "platform": "ps4",
+          "size": null
+        },
+        {
+          "title": "FIFA 18",
+          "url": "https://pspkg.com/ar/ps4/fifa-18-ps4-5044.html",
+          "image": "https://img.pspkg.com/ps4/image/FIFA%2018.webp",
+          "download": "https://pspkg.com/ar/ps4/download-fifa-18-ps4-5044.html",
+          "platform": "ps4",
+          "size": null
+        },
+        {
+          "title": "FIFA 19",
+          "url": "https://pspkg.com/ar/ps4/fifa-19-ps4-5089.html",
+          "image": "https://img.pspkg.com/ps4/image/FIFA%2019.webp",
+          "download": null,
+          "platform": "ps4",
+          "size": null
+        },
+        {
+          "title": "FIFA Street 2",
+          "url": "https://pspkg.com/ar/ps4/fifa-street-2-ps4-4670.html",
+          "image": "https://img.pspkg.com/ps4/image/FIFA%20Street%202.webp",
+          "download": "https://pspkg.com/ar/ps4/download-fifa-street-2-ps4-4670.html",
+          "platform": "ps4",
+          "size": null
+        },
+        {
+          "title": "FIFA 19",
+          "url": "https://pspkg.com/ar/ps3/fifa-19-ps3-1252.html",
+          "image": "https://img.pspkg.com/ps3/image/FIFA_19.webp",
+          "download": null,
+          "platform": "ps3",
+          "size": null
+        }
+      ],
+      "created_at": 1795168652214
     }
   }
 }
