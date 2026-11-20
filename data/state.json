@@ -468,6 +468,55 @@
         }
       ],
       "created_at": 1795166793699
+    },
+    "468790f9bb40": {
+      "id": "468790f9bb40",
+      "owner": "1399796450",
+      "host": "pspkg.com",
+      "query": "stray",
+      "results": [
+        {
+          "title": "Stray",
+          "url": "https://pspkg.com/ar/ps4/stray-ps4-5000.html",
+          "image": "https://img.pspkg.com/ps4/image/Stray.webp",
+          "download": "https://pspkg.com/ar/ps4/download-stray-ps4-5000.html",
+          "platform": "ps4",
+          "size": "6.7 GB"
+        },
+        {
+          "title": "Stray",
+          "url": "https://pspkg.com/ar/ps5/stray-ps5-6766.html",
+          "image": "https://img.pspkg.com/ps5/image/Stray.webp",
+          "download": "https://pspkg.com/ar/ps5/download-stray-ps5-6766.html",
+          "platform": "ps5",
+          "size": null
+        },
+        {
+          "title": "Strayed Lights",
+          "url": "https://pspkg.com/ar/arabic-games/strayed-lights-7669.html",
+          "image": "https://img.pspkg.com/arabic-games/image/strayed-lights.webp",
+          "download": "https://pspkg.com/ar/arabic-games/download-strayed-lights-7669.html",
+          "platform": "PS4",
+          "size": "5GB"
+        },
+        {
+          "title": "Stray Souls",
+          "url": "https://pspkg.com/ar/ps4/stray-souls-ps4-5038.html",
+          "image": "https://img.pspkg.com/ps4/image/Stray%20Souls.webp",
+          "download": "https://pspkg.com/ar/ps4/download-stray-souls-ps4-5038.html",
+          "platform": "ps4",
+          "size": "22.25 GB"
+        },
+        {
+          "title": "Strayed Lights",
+          "url": "https://pspkg.com/ar/ps4/strayed-lights-ps4-5076.html",
+          "image": "https://img.pspkg.com/ps4/image/Strayed%20Lights.webp",
+          "download": "https://pspkg.com/ar/ps4/download-strayed-lights-ps4-5076.html",
+          "platform": "ps4",
+          "size": "2.54 GB"
+        }
+      ],
+      "created_at": 1795166902125
     }
   }
 }
