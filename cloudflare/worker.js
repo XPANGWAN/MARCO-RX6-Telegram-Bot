@@ -700,7 +700,7 @@ async function processReviewCallback(env, query) {
   }
 }
 
-function commandMenuKeyboard(isAdmin, isOwner) {
+function commandMenuKeyboard(isAdmin, isOwner, botEnabled = true) {
   const rows = [
     [{ text: "🏠 الرئيسية", callback_data: "cmdmenu:home" }, { text: "❓ المساعدة", callback_data: "cmdmenu:help" }],
     [{ text: "🌐 البحث في المواقع", callback_data: "cmdmenu:websearch" }],
@@ -709,6 +709,7 @@ function commandMenuKeyboard(isAdmin, isOwner) {
       [{ text: "⚙️ مركز الإدارة", callback_data: "cmdmenu:admin" }],
     ] : []),
     ...(isOwner ? [
+      [{ text: botEnabled === false ? "▶️ تشغيل البوت" : "⏸ إيقاف البوت", callback_data: botEnabled === false ? "system:resume" : "system:pause" }],
       [{ text: "👥 قائمة المشرفين", callback_data: "cmdmenu:admins" }],
       [{ text: "➕ إضافة مشرف", callback_data: "cmdmenu:addadmin" }, { text: "➖ حذف مشرف", callback_data: "cmdmenu:removeadmin" }],
     ] : []),
@@ -1018,7 +1019,7 @@ async function processFastCommand(env, message) {
     await telegram(env, "sendMessage", {
       chat_id: menuUserId,
       text: "📋 قائمة الأوامر\nاختر الإجراء الذي تريده من الأزرار التالية:",
-      reply_markup: commandMenuKeyboard(isAdmin, isOwner),
+      reply_markup: commandMenuKeyboard(isAdmin, isOwner, current.state.bot_enabled),
     });
     return true;
   }
