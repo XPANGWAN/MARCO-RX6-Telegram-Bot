@@ -134,7 +134,7 @@ async function githubStateRequest(env, method, body) {
 }
 
 function decodeBase64Utf8(value) {
-  const binary = atob(value.replace(/\\s/g, ""));
+  const binary = atob(value.replace(/\s/g, ""));
   const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 }
@@ -168,7 +168,7 @@ async function mutateReviewState(env, mutator) {
     if (!outcome.changed) return outcome.result;
     const body = {
       message: "chore: process Telegram review action",
-      content: encodeBase64Utf8(JSON.stringify(current.state, null, 2) + "\\n"),
+      content: encodeBase64Utf8(JSON.stringify(current.state, null, 2) + "\n"),
       branch: "main",
       ...(current.sha ? { sha: current.sha } : {}),
     };
@@ -194,14 +194,14 @@ function formatApprovedPost(post) {
       .map((field) => [field, String(post?.[field] ?? "")]),
   );
   return (
-    `اسـم اللـعـبـة // ▼\\n${values.title}\\n\\n` +
-    `رقـم الـنسـخـة // ⫸ ${values.version}\\n\\n` +
-    `الـصـيـغـة // ⫸ ${values.format}\\n\\n` +
-    `نـظـام التشغيل // ⫸ ${values.platform}\\n\\n` +
-    `الـحـجـم // ⫸ ${values.size}\\n\\n` +
-    "⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯\\n\\n" +
-    `رابـط التحميل ▼\\n\\n${values.article_url}\\n\\n` +
-    `كلمة السر\\n\\n${values.password}\\n\\nRX6 / 𝘛𝘌𝘈𝘔`
+    `اسـم اللـعـبـة // ▼\n${values.title}\n\n` +
+    `رقـم الـنسـخـة // ⫸ ${values.version}\n\n` +
+    `الـصـيـغـة // ⫸ ${values.format}\n\n` +
+    `نـظـام التشغيل // ⫸ ${values.platform}\n\n` +
+    `الـحـجـم // ⫸ ${values.size}\n\n` +
+    "⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯\n\n" +
+    `رابـط التحميل ▼\n\n${values.article_url}\n\n` +
+    `كلمة السر\n\n${values.password}\n\nRX6 / 𝘛𝘌𝘈𝘔`
   );
 }
 
@@ -318,7 +318,7 @@ async function processReviewCallback(env, query) {
   if (result.kind !== "ready") {
     await ownerMessage(env, chatId, "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
   } else if (action === "edit") {
-    await ownerMessage(env, chatId, "أرسل التعديل بصيغة: الحقل=القيمة\\nالحقول: الاسم، النسخة، الصيغة، المنصة، الحجم، كلمة السر، اللغة، الحقوق.\\nللإلغاء أرسل /cancel");
+    await ownerMessage(env, chatId, "أرسل التعديل بصيغة: الحقل=القيمة\nالحقول: الاسم، النسخة، الصيغة، المنصة، الحجم، كلمة السر، اللغة، الحقوق.\nللإلغاء أرسل /cancel");
   } else {
     await ownerMessage(env, chatId, "أرسل صورة الغلاف الجديدة كصورة في هذه المحادثة. للإلغاء أرسل /cancel");
   }
