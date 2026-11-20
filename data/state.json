@@ -419,7 +419,8 @@
   "edit_mode": {
     "1399796450": {
       "key": "dd7e28539de9ecb0",
-      "mode": "field"
+      "mode": "field",
+      "field": "password"
     }
   },
   "initialized": true,
@@ -536,6 +537,11 @@
       "actor": "1399796450",
       "action": "post_edit_started",
       "target": "dd7e28539de9ecb0"
+    },
+    {
+      "actor": "1399796450",
+      "action": "field_edit_started",
+      "target": "password"
     }
   ],
   "known_users": {
