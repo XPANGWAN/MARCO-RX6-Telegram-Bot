@@ -17,6 +17,77 @@ async function telegram(env, method, payload) {
 }
 
 
+function privacyPage() {
+  const html = `<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="سياسة الخصوصية لبوت MARCO RX6 Telegram.">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#0b1020">
+  <title>سياسة الخصوصية | MARCO RX6</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;padding:28px 16px;min-height:100vh;background:#080d18;color:#edf3ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.85}
+    main{width:min(100%,760px);margin:0 auto;padding:clamp(22px,5vw,42px);background:#111a2b;border:1px solid #293954;border-radius:22px;box-shadow:0 20px 60px #0005}
+    .brand{color:#8dbaff;font-size:13px;font-weight:800;letter-spacing:2px}
+    h1{font-size:clamp(25px,5vw,36px);margin:8px 0 4px}
+    .updated{color:#9eacc4;font-size:13px;margin:0 0 26px}
+    h2{font-size:18px;color:#b9d4ff;margin:26px 0 6px}
+    p,li{color:#d1daea;font-size:15px}
+    ul{padding-right:22px}
+    a{color:#91bdff}
+    footer{border-top:1px solid #293954;margin-top:30px;padding-top:18px;color:#9eacc4;font-size:13px}
+  </style>
+</head>
+<body>
+<main>
+  <div class="brand">MARCO RX6</div>
+  <h1>سياسة الخصوصية</h1>
+  <p class="updated">آخر تحديث: 20 نوفمبر 2026</p>
+  <p>توضح هذه السياسة كيفية تعامل بوت MARCO RX6 على Telegram مع المعلومات اللازمة لتقديم خدمات البحث عن الألعاب وإدارة المحتوى ومراجعته ونشره.</p>
+
+  <h2>1. المعلومات التي تتم معالجتها</h2>
+  <ul>
+    <li>معرّف Telegram واسم المستخدم والاسم الظاهر، عند توفرها، للتعرّف على المستخدم وإدارة الصلاحيات.</li>
+    <li>الرسائل وطلبات البحث وروابط المواقع التي يرسلها المستخدم إلى البوت.</li>
+    <li>بيانات المنشورات وصورها وروابطها وحالات المراجعة والنشر، إضافة إلى سجلات الإجراءات الإدارية.</li>
+    <li>نتائج البحث المؤقتة اللازمة لعرض النتائج والتنقل بينها.</li>
+  </ul>
+
+  <h2>2. كيف تُستخدم المعلومات</h2>
+  <p>تُستخدم المعلومات لتشغيل البوت، وتنفيذ عمليات البحث، وإدارة حسابات المشرفين، ومراجعة المنشورات، وتنفيذ النشر الذي يوافق عليه مشرف مخوّل. لا يعني إرسال محتوى إلى البوت الموافقة على نشره؛ تخضع المنشورات لمسار المراجعة المعتمد.</p>
+
+  <h2>3. التخزين والخدمات الخارجية</h2>
+  <p>يعتمد تشغيل البوت على Telegram وCloudflare وGitHub Actions وواجهات GitHub API. قد تُعالج أو تُخزّن بعض المعلومات، مثل معرّفات المستخدمين وبيانات المنشورات وحالة المراجعة، في مستودع المشروع أو سجلات التشغيل اللازمة لتقديم الخدمة. كما تخضع الرسائل التي يرسلها المستخدم إلى معالجة Telegram وفق سياسات Telegram.</p>
+
+  <h2>4. مشاركة المعلومات</h2>
+  <p>لا يبيع MARCO RX6 البيانات الشخصية. تُرسل المعلومات إلى الخدمات التقنية المذكورة بالقدر اللازم لتشغيل البوت. وقد يصبح محتوى المنشور ومعلوماته متاحاً للجمهور عند الموافقة على نشره في القناة المحددة.</p>
+
+  <h2>5. الاحتفاظ والحماية</h2>
+  <p>نحتفظ بالمعلومات ما دامت لازمة لتشغيل وظائف البوت وسجلات الإدارة ومنع تكرار المعالجة، أو وفق ما تتطلبه الخدمات التقنية المستخدمة. تُتخذ تدابير معقولة لحماية البيانات، لكن لا يمكن ضمان أمان أي خدمة أو نقل عبر الإنترنت بصورة مطلقة.</p>
+
+  <h2>6. خيارات المستخدم وطلبات الخصوصية</h2>
+  <p>يمكنك التوقف عن استخدام البوت في أي وقت. لطلب الاستفسار عن معلوماتك أو تصحيحها أو حذفها، يرجى التواصل مع إدارة المشروع عبر <a href="https://github.com/XPANGWAN/MARCO-RX6-Telegram-Bot/issues">صفحة Issues في GitHub</a>. قد يتعذر حذف بعض السجلات التي يلزم الاحتفاظ بها لأغراض الأمان أو سلامة تشغيل الخدمة.</p>
+
+  <h2>7. التغييرات على هذه السياسة</h2>
+  <p>قد نحدّث هذه السياسة عند تغيير وظائف البوت أو الخدمات التي يعتمد عليها. ستُنشر النسخة الأحدث على هذه الصفحة مع تحديث تاريخ المراجعة.</p>
+
+  <footer>© MARCO RX6 — سياسة الخصوصية الخاصة ببوت Telegram.</footer>
+</main>
+</body>
+</html>`;
+  return new Response(html, {
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "public, max-age=300",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "strict-origin-when-cross-origin",
+    },
+  });
+}
+
 function setupPage() {
   const html = `<!doctype html>
 <html lang="ar" dir="rtl">
@@ -134,7 +205,7 @@ async function githubStateRequest(env, method, body) {
 }
 
 function decodeBase64Utf8(value) {
-  const binary = atob(value.replace(/\s/g, ""));
+  const binary = atob(value.replace(/\\s/g, ""));
   const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 }
@@ -168,7 +239,7 @@ async function mutateReviewState(env, mutator) {
     if (!outcome.changed) return outcome.result;
     const body = {
       message: "chore: process Telegram review action",
-      content: encodeBase64Utf8(JSON.stringify(current.state, null, 2) + "\n"),
+      content: encodeBase64Utf8(JSON.stringify(current.state, null, 2) + "\\n"),
       branch: "main",
       ...(current.sha ? { sha: current.sha } : {}),
     };
@@ -201,14 +272,14 @@ function formatApprovedPost(post) {
   };
   const platform = platformNames[values.platform.trim().toUpperCase()] || values.platform;
   return (
-    `اسـم اللـعـبـة // ▼\n${values.title}\n\n` +
-    `رقـم الـنـسـخـة // ⫸ ${values.version}\n\n` +
-    `الـصـيـغـة // ⫸ ${values.format}\n\n` +
-    `نـظـام التشغيل // ⫸ ${platform}\n\n` +
-    `الـحـجـم // ⫸ ${values.size}\n\n` +
-    "⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯\n\n" +
-    `رابـط التحميل ▼\n\n${values.article_url}\n\n` +
-    `كلمة السر\n\n${values.password}\n\nRX6 / 𝘛𝘌𝘈𝘔`
+    `اسـم اللـعـبـة // ▼\\n${values.title}\\n\\n` +
+    `رقـم الـنـسـخـة // ⫸ ${values.version}\\n\\n` +
+    `الـصـيـغـة // ⫸ ${values.format}\\n\\n` +
+    `نـظـام التشغيل // ⫸ ${platform}\\n\\n` +
+    `الـحـجـم // ⫸ ${values.size}\\n\\n` +
+    "⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯\\n\\n" +
+    `رابـط التحميل ▼\\n\\n${values.article_url}\\n\\n` +
+    `كلمة السر\\n\\n${values.password}\\n\\nRX6 / 𝘛𝘌𝘈𝘔`
   );
 }
 
@@ -267,8 +338,8 @@ function postCounts(state) {
 
 function panelSummary(state) {
   const c = postCounts(state);
-  return "🎛 مركز إدارة MARCO RX6\n\n" +
-    `📥 بانتظار المراجعة: ${c.pending}\n⏳ قيد النشر: ${c.publishing}\n✅ منشورة: ${c.published}\n❌ مرفوضة: ${c.rejected}\n⚠️ فاشلة: ${c.failed}`;
+  return "🎛 مركز إدارة MARCO RX6\\n\\n" +
+    `📥 بانتظار المراجعة: ${c.pending}\\n⏳ قيد النشر: ${c.publishing}\\n✅ منشورة: ${c.published}\\n❌ مرفوضة: ${c.rejected}\\n⚠️ فاشلة: ${c.failed}`;
 }
 
 function postListKeyboard(posts, action = "view") {
@@ -285,7 +356,7 @@ function forty() { return 38; }
 async function showPanel(env, chatId, state) {
   const isOwner = String(state.owner_id || "") === String(chatId);
   const status = state.bot_enabled === false ? "⏸ البوت متوقف مؤقتاً" : "🟢 البوت يعمل";
-  await telegram(env, "sendMessage", { chat_id: chatId, text: panelSummary(state) + `\n\nحالة التشغيل: ${status}`, reply_markup: adminPanelKeyboard(state, isOwner) });
+  await telegram(env, "sendMessage", { chat_id: chatId, text: panelSummary(state) + `\\n\\nحالة التشغيل: ${status}`, reply_markup: adminPanelKeyboard(state, isOwner) });
 }
 
 async function processReviewCallback(env, query) {
@@ -324,7 +395,13 @@ async function processReviewCallback(env, query) {
       if (key === "restart") {
         const response = await fetch("https://api.github.com/repos/" + GITHUB_REPO + "/actions/workflows/blogger-review.yml/dispatches", {
           method: "POST",
-          headers: { "accept": "application/vnd.github+json", "authorization": `Bearer ${env.GITHUB_TOKEN}`, "content-type": "application/json", "x-github-api-version": "2022-11-28", "user-agent": "MARCO-RX6-Telegram-Worker" },
+          headers: {
+            "accept": "application/vnd.github+json",
+            "authorization": `Bearer ${env.GITHUB_TOKEN}`,
+            "content-type": "application/json",
+            "x-github-api-version": "2022-11-28",
+            "user-agent": "MARCO-RX6-Telegram-Worker",
+          },
           body: JSON.stringify({ ref: "main" }),
         });
         if (!response.ok) {
@@ -366,7 +443,7 @@ async function processReviewCallback(env, query) {
         scheduled_post_published: "نشر موعد مجدول", post_edited: "تعديل بيانات منشور",
       };
       const rows = (access.state.audit_log || []).slice(-10).reverse().map((item) => `• ${actionNames[item.action] || "نشاط إداري"} — ${item.target || "—"} (المعرّف: ${item.actor})`);
-      await telegram(env, "sendMessage", { chat_id: chatId, text: "🧾 أحدث نشاط للمشرفين\n\n" + (rows.join("\n") || "لا يوجد نشاط مسجّل حتى الآن."), reply_markup: adminPanelKeyboard() });
+      await telegram(env, "sendMessage", { chat_id: chatId, text: "🧾 أحدث نشاط للمشرفين\\n\\n" + (rows.join("\\n") || "لا يوجد نشاط مسجّل حتى الآن."), reply_markup: adminPanelKeyboard() });
       return;
     }
   }
@@ -380,408 +457,265 @@ async function processReviewCallback(env, query) {
     const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]]
       : post.status === "failed" ? [[{ text: "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف", callback_data: `delete:${key}` }], [{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]]
       : [[{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]];
-    await telegram(env, "sendMessage", { chat_id: chatId, text: `📄 ${post.title || "بلا عنوان"}\nالحالة: ${{pending:"بانتظار المراجعة",publishing:"قيد النشر",published:"تم النشر",rejected:"مرفوض",failed:"فشل النشر",ignored:"تم التجاهل"}[post.status] || post.status}\nالمنصة: ${post.platform || "غير محددة"}\nالقناة المحددة: ${post.selected_channel || post.platform || "غير محددة"}\nموعد النشر: ${post.scheduled_at || "غير مجدول"}\nرابط المقال: ${post.article_url || "—"}`, reply_markup: { inline_keyboard: rows } });
+    await telegram(env, "sendMessage", { chat_id: chatId, text: formatPostDetails(post), reply_markup: { inline_keyboard: rows } });
+    return;
+  }
+  if (action === "queue" || action === "stats" || action === "history" || action === "audit") {
+    await ownerMessage(env, chatId, "استخدم أزرار مركز الإدارة.");
     return;
   }
   if (action === "delete") {
-    const result = await mutateReviewState(env, (state) => {
+    await mutateReviewState(env, (state) => {
       const post = state.pending?.[key];
-      if (!post || !["pending", "failed"].includes(post.status)) return { changed: false, result: false };
+      if (!post) return { changed: false, result: false };
       delete state.pending[key];
-      appendAudit(state, senderId, "post_deleted_from_queue", key);
+      appendAudit(state, senderId, "post_deleted_from_queue", post.title);
       return { changed: true, result: true };
     });
-    await ownerMessage(env, chatId, result ? "🗑 تم حذف المنشور من قائمة الإدارة فقط؛ لم يتم حذف مقال Blogger." : "لا يمكن حذف هذا المنشور.");
+    await ownerMessage(env, chatId, "🗑 تم حذف المنشور من قائمة الإدارة فقط. لم يُحذف مقال Blogger.");
     return;
   }
   if (action === "retry") {
-    const result = await mutateReviewState(env, (state) => {
+    const changed = await mutateReviewState(env, (state) => {
       const post = state.pending?.[key];
       if (!post || post.status !== "failed") return { changed: false, result: false };
       post.status = "pending";
-      delete post.last_error;
-      delete post.scheduled_at;
-      appendAudit(state, senderId, "failed_post_requeued", key);
+      post.last_error = null;
+      appendAudit(state, senderId, "failed_post_requeued", post.title);
       return { changed: true, result: true };
     });
-    await ownerMessage(env, chatId, result ? "تمت إعادة المنشور إلى قائمة المراجعة. راجعه ثم وافق عليه." : "لا يوجد منشور فاشل بهذا المعرف.");
+    await ownerMessage(env, chatId, changed ? "🔄 أُعيد المنشور إلى قائمة المراجعة." : "تعذر إعادة المنشور؛ تحقق من حالته.");
+    return;
+  }
+  if (action === "approve") {
+    const outcome = await mutateReviewState(env, (state) => {
+      const post = state.pending?.[key];
+      if (!post || post.status !== "pending" || missingPostFields(post).length) return { changed: false, result: false };
+      post.status = "approved";
+      appendAudit(state, senderId, "post_approved", post.title);
+      return { changed: true, result: true };
+    });
+    await ownerMessage(env, chatId, outcome ? "تم اعتماد المنشور. ستتولى دورة المعالجة نشره في القناة المحددة." : "تعذر اعتماد المنشور؛ قد تكون بياناته ناقصة أو تمت معالجته.");
+    return;
+  }
+  if (action === "reject") {
+    const changed = await mutateReviewState(env, (state) => {
+      const post = state.pending?.[key];
+      if (!post || post.status !== "pending") return { changed: false, result: false };
+      post.status = "rejected";
+      appendAudit(state, senderId, "post_rejected", post.title);
+      return { changed: true, result: true };
+    });
+    await ownerMessage(env, chatId, changed ? "تم رفض المنشور." : "تعذر رفض المنشور؛ تحقق من حالته.");
+    return;
+  }
+  if (action === "edit") {
+    await telegram(env, "sendMessage", { chat_id: chatId, text: "اختر الحقل الذي تريد تعديله:", reply_markup: editFieldsKeyboard(key) });
+    return;
+  }
+  if (action === "image") {
+    await mutateReviewState(env, (state) => {
+      state.edit_mode = state.edit_mode || {};
+      state.edit_mode[senderId] = { key, field: "image_url" };
+      return { changed: true, result: true };
+    });
+    await ownerMessage(env, chatId, "أرسل رابط الصورة الجديدة أو أرسل الصورة مباشرة.");
+    return;
+  }
+  if (action === "setfield") {
+    const fields = ["title", "version", "format", "platform", "size", "password", "language", "rights"];
+    if (!fields.includes(selectedField)) return ownerMessage(env, chatId, "حقل غير صالح.");
+    await mutateReviewState(env, (state) => {
+      state.edit_mode = state.edit_mode || {};
+      state.edit_mode[senderId] = { key, field: selectedField };
+      return { changed: true, result: true };
+    });
+    await ownerMessage(env, chatId, "أرسل القيمة الجديدة للحقل المحدد.");
+    return;
+  }
+  if (action === "channel") {
+    await telegram(env, "sendMessage", { chat_id: chatId, text: "أرسل اسم القناة أو معرّفها لهذا المنشور، مثال: @MARCO_RX6_TEST" });
+    await mutateReviewState(env, (state) => {
+      state.edit_mode = state.edit_mode || {};
+      state.edit_mode[senderId] = { key, field: "channel" };
+      return { changed: true, result: true };
+    });
     return;
   }
   if (action === "schedule") {
-    const post = access.state.pending?.[key];
-    if (!post || post.status !== "pending" || missingPostFields(post).length) return ownerMessage(env, chatId, "أكمل بيانات المنشور أولاً قبل جدولته.");
     await mutateReviewState(env, (state) => {
       state.edit_mode = state.edit_mode || {};
-      state.edit_mode[senderId] = { key, mode: "schedule" };
-      appendAudit(state, senderId, "schedule_started", key);
+      state.edit_mode[senderId] = { key, field: "schedule" };
       return { changed: true, result: true };
     });
-    await ownerMessage(env, chatId, "أرسل موعد النشر بتوقيت المغرب بهذا الشكل: YYYY-MM-DD HH:MM\nمثال: 2026-12-01 18:30\nلإلغاء العملية اكتب «إلغاء»");
+    await ownerMessage(env, chatId, "أرسل موعد النشر بصيغة YYYY-MM-DD HH:MM بتوقيت المغرب (Africa/Casablanca).");
     return;
-  }
-
-  if (action === "channel") {
-    const post = access.state.pending?.[key];
-    if (!post || post.status !== "pending") {
-      await ownerMessage(env, chatId, "هذا المنشور غير متاح لتغيير القناة.");
-      return;
-    }
-    await telegram(env, "editMessageReplyMarkup", {
-      chat_id: chatId,
-      message_id: query.message.message_id,
-      reply_markup: { inline_keyboard: [
-        [{ text: "🎮 بلايستيشن 3", callback_data: `setchannel:${key}:PS3` }],
-        [{ text: "🎮 بلايستيشن 4", callback_data: `setchannel:${key}:PS4` }],
-        [{ text: "🎮 بلايستيشن 5", callback_data: `setchannel:${key}:PS5` }],
-      ] },
-    });
-    return;
-  }
-
-  if (action === "setchannel") {
-    if (!["PS3", "PS4", "PS5"].includes(selectedField)) {
-      await ownerMessage(env, chatId, "القناة المختارة غير صالحة.");
-      return;
-    }
-    const result = await mutateReviewState(env, (state) => {
-      const post = state.pending?.[key];
-      if (!post || post.status !== "pending") {
-        return { changed: false, result: { kind: "missing" } };
-      }
-      post.selected_channel = selectedField;
-      appendAudit(state, senderId, "post_channel_changed", `${key}:${selectedField}`);
-      return { changed: true, result: { kind: "saved", title: post.title, post: { ...post } } };
-    });
-    if (result.kind === "saved") {
-      await telegram(env, "editMessageReplyMarkup", {
-        chat_id: chatId,
-        message_id: query.message.message_id,
-        reply_markup: reviewKeyboard(key, result.post),
-      });
-    }
-    await ownerMessage(env, chatId, result.kind === "saved"
-      ? `✅ تم حفظ الوجهة ${selectedField} لهذا المنشور وحده. أزرار المراجعة بقيت متاحة. وضع التطوير ما زال ينشر إلى ${TEST_CHANNEL_ID} فقط؛ لم يتم النشر إلى قناة الإنتاج.`
-      : "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
-    return;
-  }
-
-  if (action === "setfield") {
-    const allowedFields = ["title", "version", "format", "platform", "size", "password", "language", "rights"];
-    if (!allowedFields.includes(selectedField)) {
-      await ownerMessage(env, chatId, "حقل غير صالح.");
-      return;
-    }
-    const result = await mutateReviewState(env, (state) => {
-      const mode = state.edit_mode?.[senderId];
-      const post = state.pending?.[key];
-      if (!post || post.status !== "pending" || !mode || mode.key !== key || mode.mode !== "field") {
-        return { changed: false, result: { kind: "missing" } };
-      }
-      mode.field = selectedField;
-      appendAudit(state, senderId, "field_edit_started", selectedField);
-      return { changed: true, result: { kind: "ready" } };
-    });
-    if (result.kind !== "ready") {
-      await ownerMessage(env, chatId, "انتهت جلسة التعديل. اضغط تعديل البيانات مجدداً.");
-      return;
-    }
-    await telegram(env, "editMessageReplyMarkup", {
-      chat_id: chatId, message_id: query.message.message_id,
-      reply_markup: { inline_keyboard: [] },
-    });
-    const labels = { title: "الاسم", version: "النسخة", format: "الصيغة", platform: "المنصة", size: "الحجم", password: "كلمة السر", language: "اللغة", rights: "الحقوق" };
-    await ownerMessage(env, chatId, `أرسل القيمة الجديدة لـ ${labels[selectedField]}.`);
-    return;
-  }
-
-  if (action === "approve") {
-    const claim = await mutateReviewState(env, (state) => {
-      const post = state.pending?.[key];
-      if (!post) return { changed: false, result: { kind: "missing" } };
-      if (post.status !== "pending") {
-        return { changed: false, result: { kind: "already", status: post.status } };
-      }
-      const missing = missingPostFields(post);
-      if (missing.length || !["PS3", "PS4", "PS5"].includes(post.platform)) {
-        return { changed: false, result: { kind: "incomplete", missing: missing.length ? missing : ["platform"] } };
-      }
-      post.status = "publishing";
-      post.publishing_at = Date.now();
-      appendAudit(state, senderId, "publish_approved", key);
-      return { changed: true, result: { kind: "claimed", post: { ...post } } };
-    });
-
-    if (claim.kind === "missing") {
-      await ownerMessage(env, chatId, "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
-      return;
-    }
-    if (claim.kind === "already") {
-      await ownerMessage(env, chatId, claim.status === "publishing"
-        ? "النشر قيد المعالجة بالفعل."
-        : "تمت معالجة هذا المنشور مسبقاً؛ لن أكرر النشر.");
-      return;
-    }
-    if (claim.kind === "incomplete") {
-      await ownerMessage(env, chatId, "لا يمكن النشر بعد. أكمل البيانات التالية أولاً: " + claim.missing.join(", "));
-      return;
-    }
-
-    try {
-      await telegram(env, "sendPhoto", {
-        chat_id: TEST_CHANNEL_ID,
-        photo: claim.post.image_file_id || claim.post.image_url,
-        caption: formatApprovedPost(claim.post),
-      });
-    } catch (error) {
-      await mutateReviewState(env, (state) => {
-        const post = state.pending?.[key];
-        if (!post || post.status !== "publishing") return { changed: false, result: null };
-        post.status = "pending";
-        delete post.publishing_at;
-        return { changed: true, result: null };
-      });
-      await ownerMessage(env, chatId, "تعذر النشر إلى قناة الاختبار. تحقق من صلاحيات البوت ثم حاول مجدداً.");
-      return;
-    }
-
-    try {
-      await mutateReviewState(env, (state) => {
-        const post = state.pending?.[key];
-        if (!post || post.status !== "publishing") return { changed: false, result: null };
-        post.status = "published";
-        delete post.publishing_at;
-        state.seen = Array.isArray(state.seen) ? state.seen : [];
-        if (post.post_id && !state.seen.includes(post.post_id)) state.seen.push(post.post_id);
-        return { changed: true, result: null };
-      });
-      await ownerMessage(env, chatId, `✅ تم النشر بنجاح في ${TEST_CHANNEL_ID}: ${claim.post.title}`);
-    } catch {
-      await ownerMessage(env, chatId, "تم إرسال المنشور إلى القناة، لكن تعذر تحديث سجل الحالة. لا تضغط موافقة مرة أخرى؛ يلزم فحص السجل أولاً.");
-    }
-    return;
-  }
-
-  if (action === "reject") {
-    const result = await mutateReviewState(env, (state) => {
-      const post = state.pending?.[key];
-      if (!post) return { changed: false, result: { kind: "missing" } };
-      if (post.status !== "pending") return { changed: false, result: { kind: "already" } };
-      post.status = "rejected";
-      appendAudit(state, senderId, "post_rejected", key);
-      state.seen = Array.isArray(state.seen) ? state.seen : [];
-      if (post.post_id && !state.seen.includes(post.post_id)) state.seen.push(post.post_id);
-      return { changed: true, result: { kind: "rejected", title: post.title } };
-    });
-    await ownerMessage(env, chatId, result.kind === "rejected"
-      ? `تم رفض المنشور: ${result.title}`
-      : "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
-    return;
-  }
-
-  const result = await mutateReviewState(env, (state) => {
-    const post = state.pending?.[key];
-    if (!post || post.status !== "pending") {
-      return { changed: false, result: { kind: "missing" } };
-    }
-    state.edit_mode = state.edit_mode || {};
-    state.edit_mode[senderId] = { key, mode: action === "edit" ? "field" : "image" };
-    appendAudit(state, senderId, action === "edit" ? "post_edit_started" : "image_change_started", key);
-    return { changed: true, result: { kind: "ready" } };
-  });
-  if (result.kind !== "ready") {
-    await ownerMessage(env, chatId, "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
-  } else if (action === "edit") {
-    await telegram(env, "editMessageReplyMarkup", {
-      chat_id: chatId,
-      message_id: query.message.message_id,
-      reply_markup: editFieldsKeyboard(key),
-    });
-  } else {
-    await ownerMessage(env, chatId, "أرسل صورة الغلاف الجديدة هنا. لإلغاء العملية اكتب «إلغاء».");
   }
 }
 
-function mainReplyKeyboard(isAdmin, isOwner) {
-  const keyboard = [];
-  if (isAdmin) {
-    keyboard.push([{ text: "🏠 الرئيسية" }, { text: "🔎 البحث عن لعبة" }]);
-    keyboard.push([{ text: "⚙️ مركز الإدارة" }, ...(isOwner ? [{ text: "👥 إدارة المشرفين" }] : [])]);
-    keyboard.push([{ text: "❓ المساعدة" }]);
-  } else {
-    keyboard.push([{ text: "🏠 الرئيسية" }, { text: "❓ المساعدة" }]);
-    keyboard.push([{ text: "🔎 بحث في المواقع" }]);
-  }
-  if (isAdmin) keyboard.push([{ text: "🌐 بحث في المواقع" }]);
-  return { keyboard, resize_keyboard: true, is_persistent: true, one_time_keyboard: false, input_field_placeholder: "اختر أمراً من القائمة…" };
-}
-
-
-function decodeHtml(value) {
-  return String(value || "").replace(/&amp;/gi, "&").replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
-}
-function stripHtml(value) {
-  return decodeHtml(String(value || "").replace(/<script\b[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style\b[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " "))
-    .replace(/\s+/g, " ").trim();
-}
-function safePublicUrl(raw, base) {
+function safePublicUrl(value, base) {
   try {
-    const url = new URL(raw, base), host = url.hostname.toLowerCase();
-    if (!["http:", "https:"].includes(url.protocol) || !host ||
-        host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
-        host.endsWith(".internal") || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) ||
-        ![80, 443].includes(Number(url.port || (url.protocol === "https:" ? 443 : 80)))) return null;
-    url.username = ""; url.password = ""; url.hash = "";
+    const url = new URL(value, base);
+    if (!["http:", "https:"].includes(url.protocol)) return null;
+    if (url.username || url.password) return null;
+    if (url.port && !["80", "443"].includes(url.port)) return null;
+    const host = url.hostname.toLowerCase();
+    if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
+        /^(127\\.|10\\.|192\\.168\\.|169\\.254\\.|172\\.(1[6-9]|2\\d|3[01])\\.)/.test(host) ||
+        host === "::1" || host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80:")) return null;
     return url;
   } catch { return null; }
 }
-async function fetchSearchPage(rawUrl, allowedHost) {
-  let url = safePublicUrl(rawUrl);
-  if (!url) return null;
-  for (let hop = 0; hop < 4; hop += 1) {
-    if (url.hostname !== allowedHost && !url.hostname.endsWith("." + allowedHost)) return null;
-    let response;
-    try {
-      response = await fetch(url.toString(), {
-        headers: { "user-agent": "Mozilla/5.0 (compatible; MARCO-RX6-Search/1.0)", "accept": "text/html,application/xhtml+xml" },
-        redirect: "manual", signal: AbortSignal.timeout(9000),
-      });
-    } catch { return null; }
-    if ([301,302,303,307,308].includes(response.status)) {
-      const location = response.headers.get("location");
-      if (!location) return null;
-      url = safePublicUrl(location, url);
-      if (!url) return null;
-      continue;
-    }
-    if (!response.ok || !/text\/html|application\/xhtml\+xml/i.test(response.headers.get("content-type") || "")) return null;
-    if (Number(response.headers.get("content-length") || 0) > 1800000) return null;
-    return { html: (await response.text()).slice(0, 1800000), url: url.toString() };
-  }
-  return null;
+
+function stripHtml(value) {
+  return String(value || "").replace(/<script[\\s\\S]*?<\\/script>/gi, " ").replace(/<style[\\s\\S]*?<\\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&")
+    .replace(/&#39;|&apos;/gi, "'").replace(/&quot;/gi, '"').replace(/\\s+/g, " ").trim();
 }
-function extractSiteResults(html, pageUrl, allowedHost) {
-  const results = [], seen = new Set();
-  const anchorPattern = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
-  let match;
-  while ((match = anchorPattern.exec(html)) && results.length < 80) {
-    const hrefMatch = match[1].match(/\bhref\s*=\s*["']([^"']+)["']/i);
-    if (!hrefMatch) continue;
-    const target = safePublicUrl(hrefMatch[1], pageUrl);
-    if (!target || (target.hostname !== allowedHost && !target.hostname.endsWith("." + allowedHost)) ||
-        target.pathname === "/" || seen.has(target.toString())) continue;
-    const inner = match[2], title = stripHtml(inner).slice(0, 180);
-    const imageMatch = inner.match(/<img\b[^>]*(?:src|data-src)\s*=\s*["']([^"']+)["'][^>]*>/i);
-    const image = imageMatch ? safePublicUrl(imageMatch[1], pageUrl)?.toString() : null;
-    if (!title && !image) continue;
-    seen.add(target.toString());
-    results.push({ title: title || "صورة أو صفحة من الموقع", url: target.toString(), image });
-  }
-  const metaImage = html.match(/<meta\b[^>]*(?:property|name)\s*=\s*["'](?:og:image|twitter:image)["'][^>]*content\s*=\s*["']([^"']+)["'][^>]*>/i)
-    || html.match(/<meta\b[^>]*content\s*=\s*["']([^"']+)["'][^>]*(?:property|name)\s*=\s*["'](?:og:image|twitter:image)["'][^>]*>/i);
-  return { results, pageImage: metaImage ? safePublicUrl(metaImage[1], pageUrl)?.toString() : null };
-}
-function parseSiteSearch(text) {
-  const value = String(text || "").trim();
-  if (/^(?:ابحث|بحث)\s+عن\s+(.+)$/i.test(value)) return { site: "https://pspkg.com/ar/", query: value.match(/^(?:ابحث|بحث)\s+عن\s+(.+)$/i)[1].trim() };
-  let match = value.match(/^(?:\/site_search|بحث في المواقع|ابحث في المواقع)\s+(\S+)\s*(?:\|\s*|\s+عن\s+)(.+)$/i);
-  if (match) return { site: match[1], query: match[2].trim() };
-  match = value.match(/^(?:ابحث|بحث)\s+في\s+(https?:\/\/\S+)\s+عن\s+(.+)$/i);
-  if (match) return { site: match[1], query: match[2].trim() };
-  match = value.match(/^(?:ابحث|بحث)\s+عن\s+(.+?)\s+في\s+(https?:\/\/\S+)$/i);
-  if (match) return { site: match[2], query: match[1].trim() };
-  return null;
-}
+
 function normalizeSearchText(value) {
-  return String(value || "").normalize("NFKD").toLowerCase()
-    .replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  return stripHtml(value).toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[^a-z0-9\\u0600-\\u06ff]+/g, " ").trim().replace(/\\s+/g, " ");
 }
+
 function searchRelevance(title, query) {
-  const t=normalizeSearchText(title), q=normalizeSearchText(query);
-  if(!t||!q) return 0;
-  if(t===q) return 100;
-  if(t.includes(q)) return 90;
-  const tokens=q.split(/\s+/).filter(Boolean);
-  const matched=tokens.filter(token=>t.includes(token)).length;
-  return Math.round((matched/Math.max(tokens.length,1))*70) + (matched===tokens.length?10:0);
+  const a = normalizeSearchText(title), b = normalizeSearchText(query);
+  if (!a || !b) return 0;
+  if (a === b) return 100;
+  if (a.includes(b) || b.includes(a)) return 88;
+  const terms = b.split(" ").filter(Boolean);
+  if (!terms.length) return 0;
+  const matched = terms.filter(term => a.includes(term)).length;
+  return Math.round((matched / terms.length) * 75);
 }
-function searchCardKeyboard(session, index) {
-  const rows=[];
-  const nav=[];
-  if(index>0) nav.push({text:"⬅️ السابق",callback_data:"srch:"+session.id+":"+(index-1)});
-  nav.push({text:(index+1)+"/"+session.results.length,callback_data:"srch:"+session.id+":"+index});
-  if(index<session.results.length-1) nav.push({text:"التالي ➡️",callback_data:"srch:"+session.id+":"+(index+1)});
-  rows.push(nav);
-  const item=session.results[index];
+
+function parseSiteSearch(text) {
+  const value=String(text||"").trim();
+  let match=value.match(/^(?:\\/site_search|ابحث في المواقع?|بحث في المواقع)\\s+(https?:\\/\\/\\S+)\\s+(?:عن\\s+)?(.+)$/i);
+  if(match) return {site:match[1],query:match[2].trim()};
+  match=value.match(/^ابحث عن\\s+(.+)$/i);
+  if(match) return {site:"https://pspkg.com/ar/home",query:match[1].trim()};
+  match=value.match(/^\\/search\\s+(.+)$/i);
+  if(match) return {site:"https://pspkg.com/ar/home",query:match[1].trim()};
+  return null;
+}
+
+async function fetchSearchPage(url, expectedHost) {
+  const safe=safePublicUrl(url,"https://"+expectedHost);
+  if(!safe || safe.hostname!==expectedHost) return null;
+  try {
+    const response=await fetch(safe.toString(),{headers:{"user-agent":"Mozilla/5.0 (compatible; MARCORX6Bot/1.0)","accept":"text/html,application/xhtml+xml"},"redirect":"manual"});
+    if(!response.ok || !/^text\\/html/i.test(response.headers.get("content-type")||"")) return null;
+    const finalUrl=safePublicUrl(response.url||safe.toString(),safe.toString());
+    if(!finalUrl || finalUrl.hostname!==expectedHost) return null;
+    return {html:(await response.text()).slice(0,1500000),url:finalUrl.toString()};
+  } catch {return null;}
+}
+
+function extractSiteResults(html,baseUrl,expectedHost) {
+  const results=[],seen=new Set(); let pageImage=null;
+  const meta=html.match(/<meta\\b[^>]*(?:property|name)\\s*=\\s*["']og:image["'][^>]*content\\s*=\\s*["']([^"']+)/i)
+    ||html.match(/<meta\\b[^>]*content\\s*=\\s*["']([^"']+)["'][^>]*(?:property|name)\\s*=\\s*["']og:image["']/i);
+  if(meta) pageImage=safePublicUrl(meta[1],baseUrl)?.toString()||null;
+  for(const match of html.matchAll(/<a\\b([^>]*)>([\\s\\S]*?)<\\/a>/gi)) {
+    const href=match[1].match(/\\bhref\\s*=\\s*["']([^"']+)["']/i)?.[1];
+    if(!href) continue;
+    const url=safePublicUrl(href,baseUrl);
+    if(!url || url.hostname!==expectedHost || !/^https?:$/.test(url.protocol)) continue;
+    const title=stripHtml(match[2]);
+    if(title.length<3 || title.length>180 || /^(home|الرئيسية|تحميل|download|login|تسجيل الدخول)$/i.test(title)) continue;
+    if(seen.has(url.toString())) continue;
+    seen.add(url.toString());
+    const imageMatch=match[2].match(/<img\\b[^>]*src=["']([^"']+)["']/i);
+    results.push({title,url:url.toString(),image:imageMatch?safePublicUrl(imageMatch[1],baseUrl)?.toString()||null:null});
+  }
+  return {results,pageImage};
+}
+
+function searchCardKeyboard(session,index) {
+  const count=session.results.length, item=session.results[index];
+  const row=[];
+  if(index>0) row.push({text:"⬅️ السابق",callback_data:`srch:${session.id}:${index-1}`});
+  if(index<count-1) row.push({text:"التالي ➡️",callback_data:`srch:${session.id}:${index+1}`});
+  const rows=[]; if(row.length) rows.push(row);
   rows.push([{text:"🌐 فتح صفحة اللعبة",url:item.url}]);
   if(item.download) rows.push([{text:"⬇️ رابط التحميل",url:item.download}]);
   return {inline_keyboard:rows};
 }
-function searchCardCaption(item, session, index) {
-  const bits=["🎮 "+item.title,"🌐 المصدر: "+session.host];
-  if(item.platform) bits.push("🎮 المنصة: "+item.platform);
-  if(item.size) bits.push("💾 الحجم: "+item.size);
-  bits.push("📄 صفحة اللعبة: "+item.url);
-  if(item.download) bits.push("⬇️ رابط تحميل مستخرج من الصفحة");
-  bits.push("النتيجة "+(index+1)+" من "+session.results.length);
-  return bits.join("\n\n").slice(0,1020);
+
+function searchCardCaption(session,index) {
+  const item=session.results[index];
+  return `🎮 ${item.title}\\n\\n🌐 المصدر: ${session.host}\\n📄 النتيجة ${index+1} من ${session.results.length}`+
+    (item.platform? `\\n🕹 المنصة: ${item.platform}`:"")+(item.size? `\\n💾 الحجم: ${item.size}`:"");
 }
-async function showSearchCard(env, chatId, session, index, messageId=null) {
-  const item=session.results[index], caption=searchCardCaption(item,session,index), reply_markup=searchCardKeyboard(session,index);
+
+async function showSearchCard(env,chatId,session,index,messageId=null) {
+  const item=session.results[index];
+  const keyboard=searchCardKeyboard(session,index);
+  const caption=searchCardCaption(session,index);
   if(messageId) {
     if(item.image) {
       try {
-        await telegram(env,"editMessageMedia",{chat_id:chatId,message_id:messageId,media:{type:"photo",media:item.image,caption},reply_markup});
+        await telegram(env,"editMessageMedia",{chat_id:chatId,message_id:messageId,media:{type:"photo",media:item.image,caption,parse_mode:"HTML"},reply_markup:keyboard});
         return;
       } catch {}
     }
     try {
-      await telegram(env,"editMessageCaption",{chat_id:chatId,message_id:messageId,caption,reply_markup});
+      await telegram(env,"editMessageCaption",{chat_id:chatId,message_id:messageId,caption,parse_mode:"HTML",reply_markup:keyboard});
       return;
     } catch {}
     try {
-      await telegram(env,"editMessageText",{chat_id:chatId,message_id:messageId,text:caption,reply_markup,disable_web_page_preview:false});
+      await telegram(env,"editMessageText",{chat_id:chatId,message_id:messageId,text:caption,reply_markup:keyboard,disable_web_page_preview:false});
+      return;
+    } catch {}
+    return;
+  }
+  if(item.image) {
+    try {
+      const sent=await telegram(env,"sendPhoto",{chat_id:chatId,photo:item.image,caption,parse_mode:"HTML",reply_markup:keyboard});
+      session.message_id=sent.message_id;
       return;
     } catch {}
   }
-  if(item.image) {
-    try { await telegram(env,"sendPhoto",{chat_id:chatId,photo:item.image,caption,reply_markup}); return; } catch {}
-  }
-  await telegram(env,"sendMessage",{chat_id:chatId,text:caption,reply_markup,disable_web_page_preview:false});
+  const sent=await telegram(env,"sendMessage",{chat_id:chatId,text:caption,reply_markup:keyboard,disable_web_page_preview:false});
+  session.message_id=sent.message_id;
 }
-async function processSearchCallback(env, query) {
-  const [prefix,id,indexText]=String(query.data||"").split(":");
-  if(prefix!=="srch"||!id||!/^\d+$/.test(indexText||"")) return false;
-  const sender=String(query.from?.id||""), chat=query.message?.chat;
+
+async function processSearchCallback(env,query) {
+  const data=String(query.data||"");
+  const match=data.match(/^srch:([a-f0-9]{12}):(\\d{1,2})$/i);
+  if(!match) return false;
+  const sender=String(query.from?.id||"");
+  const chat=query.message?.chat;
   if(!sender||chat?.type!=="private"||String(chat.id)!==sender) return true;
-  const current=await readReviewState(env), session=current.state.search_sessions?.[id];
-  if(!session||String(session.owner)!==sender) {
-    await ownerMessage(env,sender,"انتهت صلاحية جلسة البحث. أعد البحث عن اللعبة.");
+  const current=await readReviewState(env);
+  const session=current.state.search_sessions?.[match[1]];
+  const index=Number(match[2]);
+  if(!session||session.owner!==sender||index<0||index>=session.results.length) {
+    await ownerMessage(env,chat.id,"انتهت صلاحية نتائج البحث. أرسل طلب البحث من جديد.");
     return true;
   }
-  const index=Number(indexText);
-  if(index<0||index>=session.results.length) return true;
-  await showSearchCard(env,sender,session,index,query.message?.message_id||null);
+  await showSearchCard(env,chat.id,session,index,query.message.message_id);
   return true;
 }
-async function runSiteSearch(env, chatId, request) {
-  const base=safePublicUrl(request.site);
-  if(!base) { await ownerMessage(env,chatId,"⚠️ رابط الموقع غير صالح. أرسل رابطاً عاماً يبدأ بـ https:// أو http://"); return; }
-  const query=String(request.query||"").slice(0,120).trim();
-  if(!query) { await ownerMessage(env,chatId,"اكتب اسم اللعبة للبحث."); return; }
-  const host=base.hostname.toLowerCase(), encoded=encodeURIComponent(query);
+
+async function runSiteSearch(env,chatId,request) {
+  const site=safePublicUrl(request.site,"https://example.com");
+  const query=String(request.query||"").trim();
+  if(!site||!query||query.length>120) {
+    await ownerMessage(env,chatId,"صيغة البحث غير صحيحة. مثال: ابحث في https://example.com عن God of War");
+    return;
+  }
+  const host=site.hostname;
+  const encoded=encodeURIComponent(query);
   const candidates=[
-    new URL("/?s="+encoded,base.origin).toString(),
-    new URL("/?q="+encoded,base.origin).toString(),
-    new URL("/search?q="+encoded,base.origin).toString(),
-    new URL("/search?query="+encoded,base.origin).toString(),
-    new URL("/search/"+encoded,base.origin).toString(),
-    new URL("/ar/?search="+encoded,base.origin).toString(),
-    new URL("/ar/search?search="+encoded,base.origin).toString(),
-    new URL("/ar/arabic-games/?search="+encoded,base.origin).toString(),
+    new URL("/?s="+encoded,site.origin).toString(),
+    new URL("/search?q="+encoded,site.origin).toString(),
+    new URL("/search?query="+encoded,site.origin).toString(),
+    new URL("/search/"+encoded,site.origin).toString(),
+    new URL("/ar/?search="+encoded,site.origin).toString(),
+    new URL("/ar/search?search="+encoded,site.origin).toString(),
+    new URL("/ar/arabic-games/?search="+encoded,site.origin).toString(),
   ];
   await ownerMessage(env,chatId,"🔎 أبحث عن «"+query+"» داخل "+host+"…");
   const pool=[]; let pageImage=null;
@@ -804,16 +738,16 @@ async function runSiteSearch(env, chatId, request) {
     const page=await fetchSearchPage(item.url,host);
     let download=null,platform=null,size=null,image=item.image;
     if(page) {
-      const titleMatch=page.html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+      const titleMatch=page.html.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i);
       if(titleMatch) item.title=stripHtml(titleMatch[1]).slice(0,180)||item.title;
-      const imageMeta=page.html.match(/<meta\b[^>]*(?:property|name)\s*=\s*["']og:image["'][^>]*content\s*=\s*["']([^"']+)/i)
-        ||page.html.match(/<meta\b[^>]*content\s*=\s*["']([^"']+)["'][^>]*(?:property|name)\s*=\s*["']og:image["']/i);
+      const imageMeta=page.html.match(/<meta\\b[^>]*(?:property|name)\\s*=\\s*["']og:image["'][^>]*content\\s*=\\s*["']([^"']+)/i)
+        ||page.html.match(/<meta\\b[^>]*content\\s*=\\s*["']([^"']+)["'][^>]*(?:property|name)\\s*=\\s*["']og:image["']/i);
       if(imageMeta) image=safePublicUrl(imageMeta[1],page.url)?.toString()||image;
       const text=stripHtml(page.html);
-      platform=text.match(/(?:الجهاز|المنصة|Platform)\s*:?\s*(PS[2345]|Nintendo Switch)/i)?.[1]||null;
-      size=text.match(/(?:الحجم|Size)\s*:?\s*([\d.]+\s*(?:GB|MB|TB))/i)?.[1]||null;
-      for(const link of page.html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
-        const href=link[1].match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1];
+      platform=text.match(/(?:الجهاز|المنصة|Platform)\\s*:?\\s*(PS[2345]|Nintendo Switch)/i)?.[1]||null;
+      size=text.match(/(?:الحجم|Size)\\s*:?\\s*([\\d.]+\\s*(?:GB|MB|TB))/i)?.[1]||null;
+      for(const link of page.html.matchAll(/<a\\b([^>]*)>([\\s\\S]*?)<\\/a>/gi)) {
+        const href=link[1].match(/\\bhref\\s*=\\s*["']([^"']+)["']/i)?.[1];
         if(!href) continue;
         const label=stripHtml(link[2]);
         if(!/(تحميل|تنزيل|download|download now|تحميل الآن)/i.test(label)) continue;
@@ -850,7 +784,7 @@ async function processFastCommand(env, message) {
     return true;
   }
   if (incoming === "🔎 بحث في المواقع" || incoming === "🌐 بحث في المواقع" || incoming === "بحث في المواقع") {
-    await ownerMessage(env, message.from?.id, "يمكنك البحث بطريقتين:\n1) ابحث عن God of War — بحث بالاسم في PSPKG.\n2) ابحث في https://example.com عن God of War — بحث داخل موقع تحدده أنت.");
+    await ownerMessage(env, message.from?.id, "يمكنك البحث بطريقتين:\\n1) ابحث عن God of War — بحث بالاسم في PSPKG.\\n2) ابحث في https://example.com عن God of War — بحث داخل موقع تحدده أنت.");
     return true;
   }
   const arabicCommands = [
@@ -871,7 +805,7 @@ async function processFastCommand(env, message) {
     return true;
   }
   if (incoming === "🔎 بحث في المواقع" || incoming === "بحث في المواقع") {
-    await ownerMessage(env, message.from?.id, "أرسل طلبك بهذا الشكل:\nابحث في https://example.com عن اسم اللعبة\n\nسيبحث البوت داخل الموقع المحدد فقط، دون Google.");
+    await ownerMessage(env, message.from?.id, "أرسل طلبك بهذا الشكل:\\nابحث في https://example.com عن اسم اللعبة\\n\\nسيبحث البوت داخل الموقع المحدد فقط، دون Google.");
     return true;
   }
   const command = incoming.split(/\\s+/, 1)[0].toLowerCase().split("@", 1)[0];
@@ -886,13 +820,13 @@ async function processFastCommand(env, message) {
   }
 
   const helpText =
-    "مساعد إدارة MARCO RX6\n" +
-    "الأوامر المتاحة (يمكنك كتابة الاسم العربي مباشرة):\n" +
-    "مساعدة — عرض التعليمات\n" +
-    "المشرفون — قائمة المشرفين (للمالك)\n" +
-    "إضافة مشرف @username أو المعرّف — إضافة مشرف (للمالك)\n" +
-    "حذف مشرف @username أو المعرّف — حذف مشرف (للمالك)\n" +
-    "إلغاء — إلغاء العملية الحالية\n" +
+    "مساعد إدارة MARCO RX6\\n" +
+    "الأوامر المتاحة (يمكنك كتابة الاسم العربي مباشرة):\\n" +
+    "مساعدة — عرض التعليمات\\n" +
+    "المشرفون — قائمة المشرفين (للمالك)\\n" +
+    "إضافة مشرف @username أو المعرّف — إضافة مشرف (للمالك)\\n" +
+    "حذف مشرف @username أو المعرّف — حذف مشرف (للمالك)\\n" +
+    "إلغاء — إلغاء العملية الحالية\\n" +
     "تنبيه: أدوات الإدارة متاحة للمالك والمشرفين المعتمدين فقط.";
 
   if (["/adminhelp", "/help"].includes(command)) {
@@ -947,8 +881,8 @@ async function processFastCommand(env, message) {
       const isOwner = userId === ownerId;
       return { changed: true, result: { messages: [{
         chatId: userId,
-        text: "مرحباً بك في مساعد إدارة MARCO RX6!\n\n" +
-          "تم تسجيل حسابك بنجاح. استخدم الأزرار أسفل الشاشة للوصول إلى الأوامر المتاحة لك.\n" +
+        text: "مرحباً بك في مساعد إدارة MARCO RX6!\\n\\n" +
+          "تم تسجيل حسابك بنجاح. استخدم الأزرار أسفل الشاشة للوصول إلى الأوامر المتاحة لك.\\n" +
           (isAdmin ? "لديك صلاحيات الإدارة المعتمدة." : "إذا أراد مالك البوت تعيينك مشرفاً، يمكنه إضافتك باستخدام @username الخاص بك."),
         reply_markup: mainReplyKeyboard(isAdmin, isOwner),
       }] } };
@@ -966,7 +900,7 @@ async function processFastCommand(env, message) {
         const label = username ? `@${username}` : (displayName || `المعرّف: ${id}`);
         return `${index === 0 ? "👑 OWNER" : "🛡 ADMIN"} · ${label}`;
       });
-      return { changed: false, result: { messages: ["إدارة المشرفين\n" + rows.join("\n")] } };
+      return { changed: false, result: { messages: ["إدارة المشرفين\\n" + rows.join("\\n")] } };
     }
     if (command === "/cancel") {
       const existed = Boolean(state.edit_mode[userId]);
@@ -976,11 +910,11 @@ async function processFastCommand(env, message) {
     if (command === "/addadmin" || command === "/removeadmin") {
       if (userId !== ownerId) return { changed: false, result: { messages: ["⛔ إدارة المشرفين متاحة للمالك فقط."] } };
       const targetInput = incoming.slice(command.length).trim();
-      let target = /^\d{5,15}$/.test(targetInput) ? targetInput : "";
+      let target = /^\\d{5,15}$/.test(targetInput) ? targetInput : "";
       const normalized = targetInput.replace(/^@/, "").toLowerCase();
       if (!target && /^[a-z0-9_]{5,32}$/.test(normalized)) {
         const known = state.known_users[normalized];
-        if (known && /^\d+$/.test(String(known.id || ""))) target = String(known.id);
+        if (known && /^\\d+$/.test(String(known.id || ""))) target = String(known.id);
       }
       if (!target) return { changed: false, result: { messages: [
         targetInput.startsWith("@")
@@ -1115,6 +1049,9 @@ async function receiveUpdate(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (request.method === "GET" && url.pathname === "/privacy") {
+      return privacyPage();
+    }
     if (request.method === "GET" && url.pathname === "/setup-page") {
       return setupPage();
     }
