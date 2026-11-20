@@ -127,3 +127,19 @@ test("stale reject button is cleaned up without crashing and refreshes the queue
     call.method === "editMessageText" && String(call.payload.chat_id) === "100"
   ));
 });
+
+test("returning to the queue from a photo preview opens a text queue message", async () => {
+  const result = await invokeCallback(makeState(), "panel:queue", {
+    photo: [{ file_id: "preview-photo" }],
+  });
+  assert.ok(result.calls.some((call) =>
+    call.method === "deleteMessage" && Number(call.payload.message_id) === 11
+  ));
+  assert.ok(result.calls.some((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("المنشورات المنتظرة")
+  ));
+  assert.ok(result.calls.some((call) =>
+    call.method === "editMessageText" && Number(call.payload.message_id) === 900
+  ));
+  assert.equal(result.state.queue_messages["100"], 900);
+});
