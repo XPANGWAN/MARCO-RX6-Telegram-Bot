@@ -686,7 +686,7 @@ function extractSiteResults(html, pageUrl, allowedHost) {
 }
 function parseSiteSearch(text) {
   const value = String(text || "").trim();
-  if (/^(?:ابحث|بحث)\\s+عن\\s+(.+)$/i.test(value)) return { site: "https://pspkg.com/ar/", query: value.match(/^(?:ابحث|بحث)\\s+عن\\s+(.+)$/i)[1].trim() };
+  if (/^(?:ابحث|بحث)\s+عن\s+(.+)$/i.test(value)) return { site: "https://pspkg.com/ar/", query: value.match(/^(?:ابحث|بحث)\s+عن\s+(.+)$/i)[1].trim() };
   let match = value.match(/^(?:\/site_search|بحث في المواقع|ابحث في المواقع)\s+(\S+)\s*(?:\|\s*|\s+عن\s+)(.+)$/i);
   if (match) return { site: match[1], query: match[2].trim() };
   match = value.match(/^(?:ابحث|بحث)\s+في\s+(https?:\/\/\S+)\s+عن\s+(.+)$/i);
