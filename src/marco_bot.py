@@ -297,6 +297,7 @@ def load_state() -> dict[str, Any]:
     state.setdefault("audit_log", [])
     state.setdefault("edit_mode", {})
     state.setdefault("known_users", {})
+    state.setdefault("bot_enabled", True)
     # Keep the owner ID already stored in the repository. A stale or mistyped
     # OWNER_TELEGRAM_ID secret must not silently lock the real owner out.
     if not str(state.get("owner_id") or "").strip() and OWNER_ID:
@@ -649,6 +650,9 @@ def main() -> int:
         print("Configure TELEGRAM_BOT_TOKEN in GitHub Secrets.")
         return 2
     state = load_state()
+    if state.get("bot_enabled") is False:
+        print("MARCO RX6 bot is paused; skipping this run.")
+        return 0
     if not str(state.get("owner_id") or OWNER_ID).strip():
         print("Set owner_id in data/state.json or configure OWNER_TELEGRAM_ID in GitHub Secrets.")
         return 2
