@@ -250,11 +250,12 @@ function reviewKeyboard(key, post) {
 }
 
 
-function adminPanelKeyboard() {
+function adminPanelKeyboard(state = null, isOwner = false) {
   return { inline_keyboard: [
     [{ text: "📥 المنشورات المنتظرة", callback_data: "panel:queue" }],
     [{ text: "📊 الإحصائيات", callback_data: "panel:stats" }, { text: "🗂 السجل", callback_data: "panel:history" }],
     [{ text: "🧾 نشاط المشرفين", callback_data: "panel:audit" }],
+    ...(isOwner ? [[{ text: state?.bot_enabled === false ? "▶️ تشغيل البوت" : "⏸ إيقاف البوت", callback_data: state?.bot_enabled === false ? "system:resume" : "system:pause" }, { text: "🔄 إعادة تشغيل", callback_data: "system:restart" }]] : []),
   ] };
 }
 
@@ -282,7 +283,9 @@ function postListKeyboard(posts, action = "view") {
 function forty() { return 38; }
 
 async function showPanel(env, chatId, state) {
-  await telegram(env, "sendMessage", { chat_id: chatId, text: panelSummary(state), reply_markup: adminPanelKeyboard() });
+  const isOwner = String(state.owner_id || "") === String(chatId);
+  const status = state.bot_enabled === false ? "⏸ البوت متوقف مؤقتاً" : "🟢 البوت يعمل";
+  await telegram(env, "sendMessage", { chat_id: chatId, text: panelSummary(state) + `\n\nحالة التشغيل: ${status}`, reply_markup: adminPanelKeyboard(state, isOwner) });
 }
 
 async function processReviewCallback(env, query) {
@@ -302,6 +305,43 @@ async function processReviewCallback(env, query) {
     return;
   }
   const [action, key, selectedField] = String(query.data || "").split(":", 3);
+  if (action === "system") {
+    if (senderId !== ownerId) {
+      await ownerMessage(env, chatId, "⛔ التحكم في تشغيل البوت متاح للمالك فقط.");
+      return;
+    }
+    if (key === "pause" || key === "resume" || key === "restart") {
+      const enabled = key !== "pause";
+      await mutateReviewState(env, (state) => {
+        state.bot_enabled = enabled;
+        appendAudit(state, senderId, key === "pause" ? "bot_paused" : key === "resume" ? "bot_resumed" : "bot_restarted", "system");
+        return { changed: true, result: true };
+      });
+      if (key === "pause") {
+        await ownerMessage(env, chatId, "⏸ تم إيقاف معالجة البوت مؤقتاً. ستظل لوحة التحكم متاحة لك، ولن تُعالج رسائل أو مراجعات جديدة حتى تستأنف التشغيل.");
+        return;
+      }
+      if (key === "restart") {
+        const response = await fetch("https://api.github.com/repos/" + GITHUB_REPO + "/actions/workflows/blogger-review.yml/dispatches", {
+          method: "POST",
+          headers: { "accept": "application/vnd.github+json", "authorization": `Bearer ${env.GITHUB_TOKEN}`, "content-type": "application/json", "x-github-api-version": "2022-11-28", "user-agent": "MARCO-RX6-Telegram-Worker" },
+          body: JSON.stringify({ ref: "main" }),
+        });
+        if (!response.ok) {
+          await ownerMessage(env, chatId, "تم تفعيل البوت، لكن تعذر تشغيل دورة المعالجة الجديدة. يمكنك إعادة المحاولة بعد التحقق من صلاحيات Actions في GitHub.");
+          return;
+        }
+        await ownerMessage(env, chatId, "🔄 تم تفعيل البوت وإطلاق دورة معالجة جديدة عبر GitHub Actions. ملاحظة: Cloudflare Worker يعمل دون عملية دائمة؛ لذلك لا يحتاج إلى Restart تقليدي.");
+        return;
+      }
+      await ownerMessage(env, chatId, "▶️ تم استئناف البوت. ستعود معالجة الرسائل ومراقبة Blogger في التشغيل المجدول القادم.");
+      return;
+    }
+  }
+  if (access.state.bot_enabled === false && action !== "panel") {
+    await ownerMessage(env, chatId, "⏸ البوت متوقف مؤقتاً من المالك. لا يمكن تنفيذ هذه العملية حتى استئناف التشغيل.");
+    return;
+  }
   if (action === "panel") {
     if (key === "home") return showPanel(env, chatId, access.state);
     if (key === "queue") {
@@ -745,6 +785,26 @@ async function receiveUpdate(request, env) {
 
   if (update.message && await processFastCommand(env, update.message)) {
     return json({ ok: true, processed: "command" });
+  }
+
+  if (update.message || update.callback_query) {
+    try {
+      const state = await readReviewState(env);
+      if (state.state.bot_enabled === false) {
+        if (update.message?.chat?.type === "private") {
+          const sender = String(update.message.from?.id || "");
+          if (sender && sender !== String(state.state.owner_id || "")) {
+            await ownerMessage(env, sender, "⏸ البوت متوقف مؤقتاً. يرجى المحاولة لاحقاً.");
+          }
+        }
+        if (update.callback_query?.id) {
+          await telegram(env, "answerCallbackQuery", { callback_query_id: update.callback_query.id, text: "البوت متوقف مؤقتاً." });
+        }
+        return json({ ok: true, paused: true });
+      }
+    } catch {
+      // Fail open only for normal operation if state lookup is temporarily unavailable.
+    }
   }
 
   if (update.callback_query?.id) {
