@@ -1298,6 +1298,35 @@ async function receiveUpdate(request, env) {
 }
 
 export default {
+  async scheduled(controller, env) {
+    if (!env.GITHUB_TOKEN) {
+      console.error("Blogger poll skipped: GITHUB_TOKEN is not configured.");
+      return;
+    }
+    const response = await fetch(
+      "https://api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/dispatches",
+      {
+        method: "POST",
+        headers: {
+          "accept": "application/vnd.github+json",
+          "authorization": `Bearer ${env.GITHUB_TOKEN}`,
+          "content-type": "application/json",
+          "x-github-api-version": "2022-11-28",
+          "user-agent": "MARCO-RX6-Blogger-Cron",
+        },
+        body: JSON.stringify({
+          event_type: "blogger_poll",
+          client_payload: {
+            source: "cloudflare_cron",
+            scheduled_time: controller?.scheduledTime || Date.now(),
+          },
+        }),
+      },
+    );
+    if (!response.ok) {
+      console.error(`Blogger poll dispatch failed (HTTP ${response.status}).`);
+    }
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/privacy") {
