@@ -29,7 +29,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-5878426640931839296",
     "tag:blogger.com,1999:blog-3161574057841580756.post-3244587520200751936",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1395357131176509076",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-7471588226378457572"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7471588226378457572",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7294445482282720053"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -450,7 +451,7 @@
       "version": "cusa222",
       "format": "PKG",
       "language": "English",
-      "status": "pending",
+      "status": "rejected",
       "review_messages": [
         {
           "chat_id": 1399796450,
@@ -613,6 +614,11 @@
       "actor": "1399796450",
       "action": "post_rejected",
       "target": "8444cc42539910c1"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_rejected",
+      "target": "7fd090f29d069b83"
     }
   ],
   "known_users": {
