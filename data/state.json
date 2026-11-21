@@ -418,35 +418,6 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAICCGsAAbtD9dI7vS2NfaIzR3es8lkf0gAChBFrG_xRCVAxnVBqF72CHAEAAwIAA3kAAz0E"
-    },
-    "8444cc42539910c1": {
-      "key": "8444cc42539910c1",
-      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-7471588226378457572",
-      "title": "notification test",
-      "platform": "",
-      "article_url": "https://marcorx6.blogspot.com/2026/11/notification-test.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1m0bmyTv7yGwhW3qBBJoY54uJsFth8cUV",
-      "format": "PKG",
-      "language": "English",
-      "status": "rejected",
-      "review_messages": [
-        {
-          "chat_id": 1399796450,
-          "message_id": 558
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 559
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 570
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 571
-        }
-      ]
     }
   },
   "edit_mode": {},
@@ -609,6 +580,11 @@
       "actor": "1399796450",
       "action": "post_removed_from_history",
       "target": "7fd090f29d069b83"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_removed_from_history",
+      "target": "8444cc42539910c1"
     }
   ],
   "known_users": {
