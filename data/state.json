@@ -439,37 +439,6 @@
           "message_id": 559
         }
       ]
-    },
-    "7fd090f29d069b83": {
-      "key": "7fd090f29d069b83",
-      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-7294445482282720053",
-      "title": "test",
-      "platform": "",
-      "article_url": "https://marcorx6.blogspot.com/2026/11/test_01318787492.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1Y8ASOmsXaQVXvbCX-DtVngWoao7VXnJY",
-      "size": "20gb",
-      "version": "cusa222",
-      "format": "PKG",
-      "language": "English",
-      "status": "rejected",
-      "review_messages": [
-        {
-          "chat_id": 1399796450,
-          "message_id": 564
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 565
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 568
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 569
-        }
-      ]
     }
   },
   "edit_mode": {},
@@ -626,6 +595,11 @@
     {
       "actor": "1399796450",
       "action": "post_rejected",
+      "target": "7fd090f29d069b83"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_removed_from_history",
       "target": "7fd090f29d069b83"
     }
   ],
