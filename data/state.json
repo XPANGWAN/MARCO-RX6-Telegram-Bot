@@ -564,6 +564,11 @@
       "actor": "1399796450",
       "action": "post_removed_from_history",
       "target": "dd7e28539de9ecb0"
+    },
+    {
+      "actor": "1399796450",
+      "action": "bot_paused",
+      "target": "system"
     }
   ],
   "known_users": {
@@ -581,7 +586,7 @@
     }
   },
   "owner_id": "1399796450",
-  "bot_enabled": true,
+  "bot_enabled": false,
   "search_sessions": {
     "9cc5dd580202": {
       "id": "9cc5dd580202",
