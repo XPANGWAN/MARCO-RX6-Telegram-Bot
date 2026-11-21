@@ -427,7 +427,16 @@
       "format": "PKG",
       "language": "English",
       "status": "pending",
-      "review_messages": []
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 558
+        },
+        {
+          "chat_id": 1399796450,
+          "message_id": 559
+        }
+      ]
     }
   },
   "edit_mode": {},
