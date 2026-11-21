@@ -28,7 +28,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-7937955937739657566",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5878426640931839296",
     "tag:blogger.com,1999:blog-3161574057841580756.post-3244587520200751936",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-1395357131176509076"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1395357131176509076",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7471588226378457572"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -426,7 +427,7 @@
       "image_url": "https://lh3.googleusercontent.com/d/1m0bmyTv7yGwhW3qBBJoY54uJsFth8cUV",
       "format": "PKG",
       "language": "English",
-      "status": "pending",
+      "status": "rejected",
       "review_messages": [
         {
           "chat_id": 1399796450,
@@ -583,6 +584,11 @@
     {
       "actor": "1399796450",
       "action": "post_deleted_from_queue",
+      "target": "8444cc42539910c1"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_rejected",
       "target": "8444cc42539910c1"
     }
   ],
