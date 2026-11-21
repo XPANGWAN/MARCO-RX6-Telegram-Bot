@@ -430,7 +430,16 @@
       "password": "test",
       "rights": "test",
       "status": "pending",
-      "review_messages": []
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 538
+        },
+        {
+          "chat_id": 1399796450,
+          "message_id": 539
+        }
+      ]
     }
   },
   "edit_mode": {},
