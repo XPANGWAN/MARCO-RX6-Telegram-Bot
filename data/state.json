@@ -392,40 +392,6 @@
       "password": "[MARCO-AR7]",
       "rights": "[MARCO-AR7]",
       "status": "ignored"
-    },
-    "dd7e28539de9ecb0": {
-      "key": "dd7e28539de9ecb0",
-      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-3244587520200751936",
-      "title": "Black Myth:Wukong",
-      "platform": "PS5",
-      "article_url": "https://marcorx6.blogspot.com/2026/11/black-mythwukong.html",
-      "image_url": "",
-      "size": "82GB",
-      "version": "PPSA23226",
-      "format": "PKG",
-      "language": "العربية",
-      "password": "PSPKG",
-      "rights": "4GAMER",
-      "status": "published",
-      "review_messages": [
-        {
-          "chat_id": 1399796450,
-          "message_id": 517
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 518
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 572
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 573
-        }
-      ],
-      "image_file_id": "AgACAgQAAxkBAAICCGsAAbtD9dI7vS2NfaIzR3es8lkf0gAChBFrG_xRCVAxnVBqF72CHAEAAwIAA3kAAz0E"
     }
   },
   "edit_mode": {},
@@ -593,6 +559,11 @@
       "actor": "1399796450",
       "action": "post_removed_from_history",
       "target": "8444cc42539910c1"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_removed_from_history",
+      "target": "dd7e28539de9ecb0"
     }
   ],
   "known_users": {
