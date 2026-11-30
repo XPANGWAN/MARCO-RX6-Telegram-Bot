@@ -445,7 +445,7 @@
       "title": "God of War II",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/11/god-of-war-ii.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1aj8DVLvoAROePP-paQrtVv0cwWomc-pT",
+      "image_url": "",
       "size": "6.60GB",
       "version": "SCES54206",
       "format": "PKG",
@@ -467,7 +467,8 @@
           "chat_id": 1399796450,
           "message_id": 658
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAICj2sNtFHPSKKXgFK56rt0gzOnYMuoAAJqE2sbQHtxUD_Jvi8CTlM9AQADAgADdwADPQQ"
     },
     "1576a45e78e8e42c": {
       "key": "1576a45e78e8e42c",
@@ -530,12 +531,7 @@
       ]
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "376428aef99148a1",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -769,6 +765,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "376428aef99148a1"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "376428aef99148a1"
     }
   ],
