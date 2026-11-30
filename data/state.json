@@ -458,7 +458,16 @@
         "1399796450",
         "5939816344"
       ],
-      "review_messages": []
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 657
+        },
+        {
+          "chat_id": 1399796450,
+          "message_id": 658
+        }
+      ]
     },
     "1576a45e78e8e42c": {
       "key": "1576a45e78e8e42c",
