@@ -216,13 +216,13 @@ async function readReviewState(env) {
   return { sha: file.sha, state: JSON.parse(decodeBase64Utf8(file.content || "")) };
 }
 
-async function mutateReviewState(env, mutator) {
+async function mutateReviewState(env, mutator, commitMessage = "chore: process Telegram review action") {
   for (let attempt = 0; attempt < 4; attempt += 1) {
     const current = await readReviewState(env);
     const outcome = mutator(current.state);
     if (!outcome.changed) return outcome.result;
     const body = {
-      message: "chore: process Telegram review action",
+      message: commitMessage,
       content: encodeBase64Utf8(JSON.stringify(current.state, null, 2) + "\n"),
       branch: "main",
       ...(current.sha ? { sha: current.sha } : {}),
@@ -1297,34 +1297,74 @@ async function receiveUpdate(request, env) {
   return json({ ok: true });
 }
 
+
+function decodeFeedText(value) {
+  return String(value || "")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
+}
+
+function atomTag(entry, name) {
+  const match = entry.match(new RegExp("<" + name + "\\b[^>]*>([\\s\\S]*?)<\\/" + name + ">", "i"));
+  return match ? decodeFeedText(match[1]).trim() : "";
+}
+
+function atomAttributes(tag) {
+  const attrs = {};
+  for (const match of String(tag || "").matchAll(/([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*("([^"]*)"|'([^']*)')/g)) {
+    attrs[match[1]] = decodeFeedText(match[3] ?? match[4] ?? "");
+  }
+  return attrs;
+}
+
+function cleanFeedUrl(value) {
+  try {
+    const url = new URL(String(value || "").trim());
+    url.search = "";
+    url.hash = "";
+    return url.toString();
+  } catch {
+    return String(value || "").trim();
+  }
+}
+
+function plainHtml(value) {
+  return decodeFeedText(value)
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/[\u200e\u200f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function extractAtomFields(markup) {
+  const labels = {
+    size: ["الحجم", "حجم اللعبة", "size"],
+    version: ["رقم النسخة", "النسخة", "الإصدار", "الاصدار", "version", "cusa"],
+    format: ["الصيغة", "التنسيق", "format"],
+    language: ["اللغة", "اللغات", "language"],
+    password: ["كلمة السر", "كلمة المرور", "password", "pass"],
+    rights: ["الحقوق", "الناشر", "credits", "rights"],
+  };
+  const fields = {};
+  for (const item of String(markup || "").matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)) {
+    const text = plainHtml(item[1]);
+    for (const [key, names] of Object.entries(labels)) {
+      if (fields[key]) continue;
+      for (const label of names) {
+        const escaped = label.replace(/[.*+?^$()|[\]\\]/g, "\\
 export default {
   async scheduled(controller, env) {
-    if (!env.GITHUB_TOKEN) {
-      console.error("Blogger poll skipped: GITHUB_TOKEN is not configured.");
-      return;
-    }
-    const response = await fetch(
-      "https://api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/dispatches",
-      {
-        method: "POST",
-        headers: {
-          "accept": "application/vnd.github+json",
-          "authorization": `Bearer ${env.GITHUB_TOKEN}`,
-          "content-type": "application/json",
-          "x-github-api-version": "2022-11-28",
-          "user-agent": "MARCO-RX6-Blogger-Cron",
-        },
-        body: JSON.stringify({
-          event_type: "blogger_poll",
-          client_payload: {
-            source: "cloudflare_cron",
-            scheduled_time: controller?.scheduledTime || Date.now(),
-          },
-        }),
-      },
-    );
-    if (!response.ok) {
-      console.error(`Blogger poll dispatch failed (HTTP ${response.status}).`);
+    try {
+      await pollBloggerOnWorker(env);
+    } catch (error) {
+      console.error("Cloudflare Blogger poll failed:", error?.message || String(error));
     }
   },
   async fetch(request, env) {
