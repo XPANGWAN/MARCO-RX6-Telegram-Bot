@@ -40,7 +40,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-2720719348561464644",
     "tag:blogger.com,1999:blog-3161574057841580756.post-7444955198485518829",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1201269167268422561",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-3818404910633389958"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-3818404910633389958",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-6486448810947651985"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -629,6 +630,19 @@
         "1399796450",
         "5939816344"
       ]
+    },
+    "027f4d6ae1ac2140": {
+      "key": "027f4d6ae1ac2140",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-6486448810947651985",
+      "title": "test",
+      "platform": "",
+      "article_url": "https://marcorx6.blogspot.com/2026/11/test_01331433881.html",
+      "image_url": "",
+      "format": "PKG",
+      "language": "English",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
