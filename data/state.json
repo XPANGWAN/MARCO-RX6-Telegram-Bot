@@ -35,7 +35,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-3609801707463109198",
     "tag:blogger.com,1999:blog-3161574057841580756.post-6822758266005584584",
     "tag:blogger.com,1999:blog-3161574057841580756.post-2847097580412329468",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-1338591088809560450"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1338591088809560450",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-9000352237631542478"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -479,6 +480,23 @@
       "language": "English",
       "password": "MARCO RX6",
       "rights": "MARCO RX6",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
+    },
+    "5ab993669a38400a": {
+      "key": "5ab993669a38400a",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-9000352237631542478",
+      "title": "Black",
+      "platform": "PS4",
+      "article_url": "https://marcorx6.blogspot.com/2026/11/black.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1GEs8dBMb0czP_uc1dD7jxdWKdY71AoSI",
+      "size": "1.92GB",
+      "version": "SLES53886",
+      "format": "PKG",
+      "language": "English",
+      "password": "MARCO RX6",
+      "rights": "MARCO RX5",
       "status": "pending",
       "notification_status": "pending",
       "notification_sent_to": []
