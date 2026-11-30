@@ -87,5 +87,5 @@ The tests run automatically on pushes to `main` and pull requests targeting `mai
 - The Blogger Atom feed must be publicly readable. The Worker uses `BLOGGER_FEED_URL` when configured as a Cloudflare Worker variable; otherwise it uses the MARCO RX6 default Atom feed.
 - Blogger labels must identify PS3, PS4, or PS5 for automatic routing. Unsupported or missing platform data blocks publication.
 - The bot must be an administrator in all three destination channels with permission to publish messages.
-- GitHub Actions scheduling is best-effort, not real-time hosting.
+- Cloudflare Cron checks Blogger once per minute; temporary feed or Telegram API failures are retried on the next scheduled poll.
 - A failed or delayed GitHub run can delay private message processing; callback buttons are handled directly by the Worker.
