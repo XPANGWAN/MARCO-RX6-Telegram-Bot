@@ -640,7 +640,7 @@
       "image_url": "",
       "format": "PKG",
       "language": "English",
-      "status": "pending",
+      "status": "rejected",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -973,6 +973,11 @@
       "actor": "1399796450",
       "action": "post_deleted_from_queue",
       "target": "3af9361d5283f619"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_rejected",
+      "target": "027f4d6ae1ac2140"
     }
   ],
   "known_users": {
