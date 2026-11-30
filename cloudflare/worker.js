@@ -1342,23 +1342,6 @@ async function receiveUpdate(request, env) {
     return json({ ok: true, processed: "command" });
   }
 
-  // Apply post edits directly in the Worker. Do not route these replies through
-  // GitHub Actions: the edit session is already stored in GitHub state and
-  // Actions runner availability must not determine whether the bot responds.
-  if (update.message) {
-    try {
-      if (await processReviewEditMessage(env, update.message)) {
-        return json({ ok: true, processed: "post_edit" });
-      }
-    } catch (error) {
-      const senderId = String(update.message.from?.id || "");
-      if (senderId) {
-        try { await ownerMessage(env, senderId, "تعذر حفظ التعديل حالياً بسبب خطأ في التخزين. لم يتم تأكيد الحفظ؛ أعد المحاولة."); } catch {}
-      }
-      console.error("Review edit message failed:", error?.message || String(error));
-      return json({ ok: true, processed: "post_edit_error_acknowledged" });
-    }
-  }
 
   if (update.message || update.callback_query) {
     try {
@@ -1382,6 +1365,23 @@ async function receiveUpdate(request, env) {
     }
   }
 
+  // Apply post edits directly in the Worker. Do not route these replies through
+  // GitHub Actions: the edit session is already stored in GitHub state and
+  // Actions runner availability must not determine whether the bot responds.
+  if (update.message) {
+    try {
+      if (await processReviewEditMessage(env, update.message)) {
+        return json({ ok: true, processed: "post_edit" });
+      }
+    } catch (error) {
+      const senderId = String(update.message.from?.id || "");
+      if (senderId) {
+        try { await ownerMessage(env, senderId, "تعذر حفظ التعديل حالياً بسبب خطأ في التخزين. لم يتم تأكيد الحفظ؛ أعد المحاولة."); } catch {}
+      }
+      console.error("Review edit message failed:", error?.message || String(error));
+      return json({ ok: true, processed: "post_edit_error_acknowledged" });
+    }
+  }
   if (update.callback_query?.id) {
     try {
       await telegram(env, "answerCallbackQuery", {
