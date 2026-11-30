@@ -204,27 +204,96 @@ test("review-state failures acknowledge Telegram callbacks without webhook retri
   }
 });
 
-test("Cloudflare cron dispatches a Blogger poll event to GitHub Actions", async () => {
+test("Cloudflare cron reads Blogger directly, queues new posts, and notifies admins", async () => {
   const originalFetch = globalThis.fetch;
-  let request;
+  const feed = \`<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <entry>
+    <id>tag:blogger.com,1999:blog-1.post-123</id>
+    <title>New PS4 Game</title>
+    <category term="PS4" />
+    <link rel="alternate" href="https://marcorx6.blogspot.com/2026/11/new-game.html" />
+    <content type="html">&lt;ul&gt;&lt;li&gt;الحجم: 4GB&lt;/li&gt;&lt;li&gt;رقم النسخة: CUSA12345&lt;/li&gt;&lt;li&gt;الصيغة: PKG&lt;/li&gt;&lt;li&gt;كلمة السر: none&lt;/li&gt;&lt;/ul&gt;&lt;a href=&quot;https://example.com/cover.jpg&quot;&gt;&lt;img src=&quot;https://example.com/thumb.jpg&quot; /&gt;&lt;/a&gt;</content>
+  </entry>
+</feed>\`;
+  let currentState = {
+    owner_id: "100", admins: ["200"], bot_enabled: true, initialized: true,
+    seen: [], pending: {}, edit_mode: {}, queue_messages: {},
+  };
+  let blobSha = "state-blob-1";
+  const calls = [];
   globalThis.fetch = async (input, init = {}) => {
-    request = { url: String(input), init, body: JSON.parse(init.body || "{}") };
-    return Response.json({ message: "Dispatch accepted" }, { status: 200 });
+    const url = String(input);
+    if (url.includes("blogger.com/feeds/posts/default")) return new Response(feed, { status: 200 });
+    if (url.includes("api.telegram.org/")) {
+      const method = url.split("/").pop();
+      const payload = JSON.parse(init.body || "{}");
+      calls.push({ method, payload });
+      return Response.json({ ok: true, result: { message_id: 901 } });
+    }
+    if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
+      if (init.method === "PUT") {
+        const payload = JSON.parse(init.body);
+        currentState = JSON.parse(Buffer.from(payload.content, "base64").toString("utf8"));
+        blobSha = "state-blob-" + (Number(blobSha.split("-").at(-1)) + 1);
+        return Response.json({ content: { sha: blobSha } });
+      }
+      return Response.json({ sha: blobSha, content: Buffer.from(JSON.stringify(currentState), "utf8").toString("base64") });
+    }
+    throw new Error("Unexpected fetch URL: " + url);
   };
   try {
-    await worker.scheduled(
-      { scheduledTime: 1795219200000 },
-      { GITHUB_TOKEN: "github-token" },
-    );
-    assert.equal(
-      request.url,
-      "https://api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/dispatches",
-    );
-    assert.equal(request.init.method, "POST");
-    assert.equal(request.init.headers.authorization, "Bearer github-token");
-    assert.equal(request.body.event_type, "blogger_poll");
-    assert.equal(request.body.client_payload.source, "cloudflare_cron");
-    assert.equal(request.body.client_payload.scheduled_time, 1795219200000);
+    await worker.scheduled({ scheduledTime: 1795219200000 }, {
+      GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token",
+    });
+    assert.equal(Object.keys(currentState.pending).length, 1);
+    const post = Object.values(currentState.pending)[0];
+    assert.equal(post.title, "New PS4 Game");
+    assert.equal(post.platform, "PS4");
+    assert.equal(post.size, "4GB");
+    assert.equal(post.version, "CUSA12345");
+    assert.equal(post.image_url, "https://example.com/cover.jpg");
+    assert.equal(post.status, "pending");
+    assert.equal(post.notification_status, "sent");
+    assert.deepEqual(post.notification_sent_to.sort(), ["100", "200"]);
+    const notices = calls.filter((call) => call.method === "sendMessage");
+    assert.equal(notices.length, 2);
+    assert.ok(notices.every((call) => call.payload.reply_markup.inline_keyboard[0][0].callback_data === "panel:queue"));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Cloudflare cron does not duplicate a Blogger post already queued", async () => {
+  const originalFetch = globalThis.fetch;
+  const feed = \`<feed xmlns="http://www.w3.org/2005/Atom"><entry>
+    <id>tag:blogger.com,1999:blog-1.post-123</id><title>Already queued</title>
+    <category term="PS4"/><link rel="alternate" href="https://example.com/post"/>
+    <content type="html">&lt;ul&gt;&lt;li&gt;الحجم: 4GB&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry></feed>\`;
+  let currentState = {
+    owner_id: "100", admins: [], bot_enabled: true, initialized: true,
+    seen: ["tag:blogger.com,1999:blog-1.post-123"],
+    pending: { existing: { key: "existing", post_id: "tag:blogger.com,1999:blog-1.post-123", title: "Already queued", status: "pending", notification_status: "sent" } },
+  };
+  const calls = [];
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.includes("blogger.com/feeds/posts/default")) return new Response(feed);
+    if (url.includes("api.telegram.org/")) { calls.push(url); return Response.json({ ok: true, result: true }); }
+    if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
+      if (init.method === "PUT") {
+        currentState = JSON.parse(Buffer.from(JSON.parse(init.body).content, "base64").toString("utf8"));
+        return Response.json({ content: { sha: "updated" } });
+      }
+      return Response.json({ sha: "state", content: Buffer.from(JSON.stringify(currentState)).toString("base64") });
+    }
+    throw new Error("Unexpected fetch URL: " + url);
+  };
+  try {
+    await worker.scheduled({}, { GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
+    assert.equal(Object.keys(currentState.pending).length, 1);
+    assert.equal(calls.length, 0);
   } finally {
     globalThis.fetch = originalFetch;
   }
