@@ -1358,69 +1358,165 @@ function extractAtomFields(markup) {
     for (const [key, names] of Object.entries(labels)) {
       if (fields[key]) continue;
       for (const label of names) {
-        const escaped = label.replace(/[.*+?^$()|[\]\\]/g, "\\
-
-function decodeFeedText(value) {
-  return String(value || "")
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
-    .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
-    .replace(/&amp;/g, "&");
-}
-
-function atomTag(entry, name) {
-  const match = entry.match(new RegExp("<" + name + "\\b[^>]*>([\\s\\S]*?)<\\/" + name + ">", "i"));
-  return match ? decodeFeedText(match[1]).trim() : "";
-}
-
-function atomAttributes(tag) {
-  const attrs = {};
-  for (const match of String(tag || "").matchAll(/([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*("([^"]*)"|'([^']*)')/g)) {
-    attrs[match[1]] = decodeFeedText(match[3] ?? match[4] ?? "");
+        const match = text.match(new RegExp("^\\s*" + label + "\\s*[:：-]?\\s*(.*?)\\s*$", "i"));
+        if (match && match[1]) {
+          fields[key] = match[1].trim();
+          break;
+        }
+      }
+    }
   }
-  return attrs;
+  return fields;
 }
 
-function cleanFeedUrl(value) {
-  try {
-    const url = new URL(String(value || "").trim());
-    url.search = "";
-    url.hash = "";
-    return url.toString();
-  } catch {
-    return String(value || "").trim();
+function extractAtomImage(markup) {
+  const html = decodeFeedText(markup);
+  for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
+    const attrs = atomAttributes(match[0]);
+    const before = html.slice(0, match.index);
+    const anchorStart = before.lastIndexOf("<a");
+    const anchorEnd = before.lastIndexOf("</a>");
+    let candidate = "";
+    if (anchorStart > anchorEnd) {
+      const opening = before.slice(anchorStart).match(/^<a\b[^>]*>/i);
+      candidate = atomAttributes(opening ? opening[0] : "").href || "";
+    }
+    candidate = candidate || attrs.src || attrs["data-src"] || "";
+    if (/^https?:\/\//i.test(candidate)) return candidate.replace(/\/s\d+(-c)?\//, "/s1600/");
   }
+  return "";
 }
 
-function plainHtml(value) {
-  return decodeFeedText(value)
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/[\u200e\u200f]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function extractAtomFields(markup) {
-  const labels = {
-    size: ["الحجم", "حجم اللعبة", "size"],
-    version: ["رقم النسخة", "النسخة", "الإصدار", "الاصدار", "version", "cusa"],
-    format: ["الصيغة", "التنسيق", "format"],
-    language: ["اللغة", "اللغات", "language"],
-    password: ["كلمة السر", "كلمة المرور", "password", "pass"],
-    rights: ["الحقوق", "الناشر", "credits", "rights"],
+async function parseAtomEntry(entry) {
+  const id = atomTag(entry, "id");
+  const title = plainHtml(atomTag(entry, "title"));
+  const content = atomTag(entry, "content") || atomTag(entry, "summary");
+  const alternate = [...entry.matchAll(/<link\b[^>]*\/?>/gi)]
+    .map((match) => atomAttributes(match[0]))
+    .find((attrs) => attrs.rel === "alternate" && attrs.href);
+  const articleUrl = cleanFeedUrl(alternate ? alternate.href : "");
+  const categories = [...entry.matchAll(/<category\b[^>]*\/?>/gi)]
+    .map((match) => String(atomAttributes(match[0]).term || "").toUpperCase().replace(/[^A-Z0-9]/g, ""));
+  let platform = "";
+  for (const candidate of ["PS2", "PS3", "PS4", "PS5"]) {
+    const aliases = [candidate, "PLAYSTATION" + candidate.slice(-1)];
+    if (categories.some((tag) => aliases.some((alias) => tag.includes(alias)))) {
+      platform = candidate;
+      break;
+    }
+  }
+  const postId = id || articleUrl || title;
+  if (!postId) return null;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(postId));
+  const key = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("").slice(0, 16);
+  return {
+    key, post_id: postId, title, platform, article_url: articleUrl,
+    image_url: extractAtomImage(content), ...extractAtomFields(content),
+    status: "pending", notification_status: "pending", notification_sent_to: [],
   };
-  const fields = {};
-  for (const item of String(markup || "").matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)) {
-    const text = plainHtml(item[1]);
-    for (const [key, names] of Object.entries(labels)) {
-      if (fields[key]) continue;
-      for (const label of names) {
-        const escaped = label.replace(/[.*+?^$()|[\]\\]/g, "\\
+}
+
+function atomEntries(xml) {
+  return [...String(xml || "").matchAll(/<entry(?:\s[^>]*)?>([\s\S]*?)<\/entry>/gi)].map((match) => match[1]);
+}
+
+function adminRecipients(state) {
+  return [...new Set([
+    String(state.owner_id || "").trim(),
+    ...(Array.isArray(state.admins) ? state.admins.map((id) => String(id).trim()) : []),
+  ].filter(Boolean))];
+}
+
+async function pollBloggerOnWorker(env) {
+  if (!env.GITHUB_TOKEN || !env.TELEGRAM_BOT_TOKEN) {
+    throw new Error("Blogger polling requires GITHUB_TOKEN and TELEGRAM_BOT_TOKEN.");
+  }
+  const state = (await readReviewState(env)).state || {};
+  if (state.bot_enabled === false) {
+    console.log("Blogger poll skipped: bot is paused.");
+    return { paused: true, discovered: 0, notified: 0 };
+  }
+  const feedUrl = String(env.BLOGGER_FEED_URL ||
+    "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=25").trim();
+  const response = await fetch(feedUrl, {
+    headers: { accept: "application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8" },
+  });
+  if (!response.ok) throw new Error("Blogger feed request failed (HTTP " + response.status + ").");
+  const xml = await response.text();
+  const rawEntries = atomEntries(xml);
+  if (!rawEntries.length && !/<feed\b/i.test(xml)) throw new Error("Blogger returned an unreadable Atom feed.");
+
+  if (!state.initialized) {
+    const baseline = rawEntries.map((raw) => atomTag(raw, "id")).filter(Boolean);
+    await mutateReviewState(env, (current) => {
+      current.seen = [...new Set([...(current.seen || []), ...baseline])].slice(-1000);
+      current.initialized = true;
+      return { changed: true, result: true };
+    }, "chore: initialize Cloudflare Blogger feed baseline");
+    if (state.owner_id) {
+      await telegram(env, "sendMessage", {
+        chat_id: state.owner_id,
+        text: "تمت مزامنة Blogger عبر Cloudflare. تم تسجيل " + baseline.length +
+          " منشوراً سابقاً دون إرسالها للمراجعة. سأرسل المنشورات الجديدة فقط.",
+      });
+    }
+    return { baseline: baseline.length, discovered: 0, notified: 0 };
+  }
+
+  const parsed = [];
+  for (const raw of rawEntries) {
+    const post = await parseAtomEntry(raw);
+    if (post) parsed.push(post);
+  }
+  let discovered = 0;
+  for (const post of parsed.reverse()) {
+    const inserted = await mutateReviewState(env, (current) => {
+      current.seen = Array.isArray(current.seen) ? current.seen : [];
+      current.pending = current.pending && typeof current.pending === "object" ? current.pending : {};
+      const alreadySeen = current.seen.includes(post.post_id);
+      const alreadyPending = Object.values(current.pending).some((item) => item && item.post_id === post.post_id);
+      if (alreadySeen || alreadyPending) return { changed: false, result: false };
+      current.pending[post.key] = post;
+      current.seen.push(post.post_id);
+      current.seen = current.seen.slice(-1000);
+      return { changed: true, result: true };
+    }, "chore: queue new Blogger post for review");
+    if (inserted) discovered += 1;
+  }
+
+  let notified = 0;
+  const freshState = (await readReviewState(env)).state;
+  const recipients = adminRecipients(freshState);
+  for (const post of Object.values(freshState.pending || {})) {
+    if (!post || post.status !== "pending" || post.notification_status === "sent") continue;
+    const sentTo = new Set((Array.isArray(post.notification_sent_to) ? post.notification_sent_to : []).map(String));
+    for (const recipient of recipients) {
+      if (sentTo.has(recipient)) continue;
+      const missing = missingPostFields(post);
+      const status = missing.length ? "يحتاج استكمال بيانات" : "جاهز للمراجعة";
+      await telegram(env, "sendMessage", {
+        chat_id: recipient,
+        text: "منشور جديد في قائمة الانتظار\n" + String(post.title || "منشور بلا عنوان").slice(0, 180) + "\n" + status,
+        reply_markup: { inline_keyboard: [[{ text: "فتح قائمة الانتظار", callback_data: "panel:queue" }]] },
+      });
+      await mutateReviewState(env, (current) => {
+        const saved = current.pending && current.pending[post.key];
+        if (!saved || saved.status !== "pending") return { changed: false, result: false };
+        saved.notification_sent_to = Array.isArray(saved.notification_sent_to) ? saved.notification_sent_to : [];
+        if (!saved.notification_sent_to.map(String).includes(recipient)) saved.notification_sent_to.push(recipient);
+        if (recipients.every((id) => saved.notification_sent_to.map(String).includes(id))) saved.notification_status = "sent";
+        return { changed: true, result: true };
+      }, "chore: record Blogger review notification delivery");
+      sentTo.add(recipient);
+      notified += 1;
+    }
+  }
+  if (discovered > 0) await refreshAdminQueueMessages(env);
+  console.log("Cloudflare Blogger poll complete: feed=" + parsed.length +
+    " discovered=" + discovered + " notifications=" + notified);
+  return { discovered, notified, feedEntries: parsed.length };
+}
+
 export default {
   async scheduled(controller, env) {
     try {
