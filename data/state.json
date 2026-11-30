@@ -612,32 +612,6 @@
           "message_id": 707
         }
       ]
-    },
-    "3af9361d5283f619": {
-      "key": "3af9361d5283f619",
-      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-1201269167268422561",
-      "title": "test",
-      "platform": "PS5",
-      "article_url": "https://marcorx6.blogspot.com/2026/11/test_01002602317.html",
-      "image_url": "",
-      "format": "PKG",
-      "language": "English",
-      "status": "pending",
-      "notification_status": "sent",
-      "notification_sent_to": [
-        "1399796450",
-        "5939816344"
-      ],
-      "review_messages": [
-        {
-          "chat_id": 1399796450,
-          "message_id": 719
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 720
-        }
-      ]
     }
   },
   "edit_mode": {},
@@ -950,6 +924,11 @@
       "actor": "1399796450",
       "action": "post_deleted_from_queue",
       "target": "0aa091a1c9b707d5"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_deleted_from_queue",
+      "target": "3af9361d5283f619"
     }
   ],
   "known_users": {
