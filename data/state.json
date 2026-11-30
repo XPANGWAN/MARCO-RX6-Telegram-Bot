@@ -572,7 +572,12 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "5ab993669a38400a",
+      "mode": "image"
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
@@ -842,6 +847,11 @@
       "actor": "1399796450",
       "action": "publish_approved",
       "target": "1576a45e78e8e42c"
+    },
+    {
+      "actor": "1399796450",
+      "action": "image_change_started",
+      "target": "5ab993669a38400a"
     }
   ],
   "known_users": {
