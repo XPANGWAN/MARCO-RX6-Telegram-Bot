@@ -31,7 +31,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-1395357131176509076",
     "tag:blogger.com,1999:blog-3161574057841580756.post-7471588226378457572",
     "tag:blogger.com,1999:blog-3161574057841580756.post-7294445482282720053",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-5363998015219668664"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5363998015219668664",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-3609801707463109198"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -406,6 +407,23 @@
       "format": "PKG",
       "language": "English",
       "password": "بدون كلمة السر",
+      "rights": "PSPULSE",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
+    },
+    "87ec35c5bfe6a05b": {
+      "key": "87ec35c5bfe6a05b",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-3609801707463109198",
+      "title": "eFootball PES 2018 GEMBOX PATCH SUMMER 2026-2027",
+      "platform": "PS3",
+      "article_url": "https://marcorx6.blogspot.com/2026/11/efootball-pes-2018-gembox-patch-summer.html",
+      "image_url": "https://lh3.googleusercontent.com/d/16lrBD3tGW14z8b3H1r0BPmR08gsHwaX0",
+      "size": "12.82GB",
+      "version": "غير متوفر",
+      "format": "PKG",
+      "language": "English",
+      "password": "No password",
       "rights": "PSPULSE",
       "status": "pending",
       "notification_status": "pending",
