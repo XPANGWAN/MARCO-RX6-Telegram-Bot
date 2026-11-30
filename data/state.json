@@ -36,7 +36,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-6822758266005584584",
     "tag:blogger.com,1999:blog-3161574057841580756.post-2847097580412329468",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1338591088809560450",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-9000352237631542478"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-9000352237631542478",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-2720719348561464644"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -582,6 +583,20 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAICrGsNtfEO9WJzkyKz3wwSkTFB4AWMAAJuE2sbQHtxULh2Uz23zHkxAQADAgADeQADPQQ"
+    },
+    "8de7bcaa3f5c550c": {
+      "key": "8de7bcaa3f5c550c",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-2720719348561464644",
+      "title": "test",
+      "platform": "PS4",
+      "article_url": "https://marcorx6.blogspot.com/2026/11/test.html",
+      "image_url": "",
+      "size": "18gb",
+      "format": "PKG",
+      "language": "English",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
