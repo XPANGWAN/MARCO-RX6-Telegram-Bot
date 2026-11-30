@@ -13,7 +13,7 @@ A dedicated Telegram publishing bot for the MARCO RX6 Blogger library. It detect
 
 ## Review flow
 
-1. GitHub Actions checks the public Blogger Atom feed every five minutes.
+1. Cloudflare Worker checks the public Blogger Atom feed every minute, independently of GitHub Actions.
 2. The first run records the existing feed entries as a baseline and does not send them for review.
 3. New posts are parsed and a short queue notification is sent privately to the owner and registered admins.
 4. Admins open the review queue to view the full post, then edit fields, replace the cover, reject, or approve it. Queue views are refreshed after processing, and opened review messages are removed after the post is processed. Only authorized owner/admin accounts can use review controls.
@@ -50,7 +50,7 @@ Keep the repository state file intact. It contains the owner ID, authorized admi
 
 ## Cloudflare Telegram webhook
 
-The webhook receiver lives in `cloudflare/worker.js`. It acknowledges Telegram callbacks and processes review-button actions directly, avoiding a GitHub Actions wait for those button presses. Ordinary messages (including edit values and replacement cover photos) are forwarded to GitHub Actions through `repository_dispatch`. Blogger polling remains scheduled through GitHub Actions.
+The webhook receiver lives in `cloudflare/worker.js`. It acknowledges Telegram callbacks and processes review-button actions directly, avoiding a GitHub Actions wait for those button presses. Ordinary messages (including edit values and replacement cover photos) are forwarded to GitHub Actions through `repository_dispatch`. Blogger polling runs directly in the Worker every minute, so new post discovery does not depend on an Actions runner.
 
 ### Worker secrets
 
@@ -84,7 +84,7 @@ The tests run automatically on pushes to `main` and pull requests targeting `mai
 
 ## Important limitations
 
-- The Blogger Atom feed must be publicly readable.
+- The Blogger Atom feed must be publicly readable. The Worker uses `BLOGGER_FEED_URL` when configured as a Cloudflare Worker variable; otherwise it uses the MARCO RX6 default Atom feed.
 - Blogger labels must identify PS3, PS4, or PS5 for automatic routing. Unsupported or missing platform data blocks publication.
 - The bot must be an administrator in all three destination channels with permission to publish messages.
 - GitHub Actions scheduling is best-effort, not real-time hosting.
