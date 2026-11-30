@@ -1359,6 +1359,68 @@ function extractAtomFields(markup) {
       if (fields[key]) continue;
       for (const label of names) {
         const escaped = label.replace(/[.*+?^$()|[\]\\]/g, "\\
+
+function decodeFeedText(value) {
+  return String(value || "")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
+}
+
+function atomTag(entry, name) {
+  const match = entry.match(new RegExp("<" + name + "\\b[^>]*>([\\s\\S]*?)<\\/" + name + ">", "i"));
+  return match ? decodeFeedText(match[1]).trim() : "";
+}
+
+function atomAttributes(tag) {
+  const attrs = {};
+  for (const match of String(tag || "").matchAll(/([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*("([^"]*)"|'([^']*)')/g)) {
+    attrs[match[1]] = decodeFeedText(match[3] ?? match[4] ?? "");
+  }
+  return attrs;
+}
+
+function cleanFeedUrl(value) {
+  try {
+    const url = new URL(String(value || "").trim());
+    url.search = "";
+    url.hash = "";
+    return url.toString();
+  } catch {
+    return String(value || "").trim();
+  }
+}
+
+function plainHtml(value) {
+  return decodeFeedText(value)
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/[\u200e\u200f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function extractAtomFields(markup) {
+  const labels = {
+    size: ["الحجم", "حجم اللعبة", "size"],
+    version: ["رقم النسخة", "النسخة", "الإصدار", "الاصدار", "version", "cusa"],
+    format: ["الصيغة", "التنسيق", "format"],
+    language: ["اللغة", "اللغات", "language"],
+    password: ["كلمة السر", "كلمة المرور", "password", "pass"],
+    rights: ["الحقوق", "الناشر", "credits", "rights"],
+  };
+  const fields = {};
+  for (const item of String(markup || "").matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)) {
+    const text = plainHtml(item[1]);
+    for (const [key, names] of Object.entries(labels)) {
+      if (fields[key]) continue;
+      for (const label of names) {
+        const escaped = label.replace(/[.*+?^$()|[\]\\]/g, "\\
 export default {
   async scheduled(controller, env) {
     try {
