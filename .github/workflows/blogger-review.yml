@@ -4,8 +4,6 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [telegram_update, restart_bot, blogger_poll]
-  schedule:
-    - cron: "*/5 * * * *"
 
 permissions:
   contents: write
@@ -32,6 +30,16 @@ jobs:
         id: bot_state
         run: |
           python -c "import json, pathlib; p=pathlib.Path('data/state.json'); s=json.loads(p.read_text()) if p.exists() else {}; print('enabled=' + str(s.get('bot_enabled', True)).lower())" >> "$GITHUB_OUTPUT"
+      - name: Validate required Telegram configuration
+        if: steps.bot_state.outputs.enabled == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ]; then
+            echo "::error::Missing TELEGRAM_BOT_TOKEN in GitHub Actions Secrets. The Cloudflare webhook token is separate."
+            exit 1
+          fi
+          echo "Telegram bot token is configured."
       - name: Poll Blogger and Telegram
         if: steps.bot_state.outputs.enabled == 'true'
         env:
