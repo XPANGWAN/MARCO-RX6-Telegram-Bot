@@ -547,7 +547,7 @@
       "title": "Black",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/11/black.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1GEs8dBMb0czP_uc1dD7jxdWKdY71AoSI",
+      "image_url": "",
       "size": "1.92GB",
       "version": "SLES53886",
       "format": "PKG",
@@ -569,15 +569,11 @@
           "chat_id": 1399796450,
           "message_id": 682
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAICrGsNtfEO9WJzkyKz3wwSkTFB4AWMAAJuE2sbQHtxULh2Uz23zHkxAQADAgADeQADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "5ab993669a38400a",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -851,6 +847,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "5ab993669a38400a"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "5ab993669a38400a"
     }
   ],
