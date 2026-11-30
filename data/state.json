@@ -30,7 +30,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-3244587520200751936",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1395357131176509076",
     "tag:blogger.com,1999:blog-3161574057841580756.post-7471588226378457572",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-7294445482282720053"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7294445482282720053",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5363998015219668664"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -392,6 +393,23 @@
       "password": "[MARCO-AR7]",
       "rights": "[MARCO-AR7]",
       "status": "ignored"
+    },
+    "71f4eb221e673875": {
+      "key": "71f4eb221e673875",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-5363998015219668664",
+      "title": "Grand Theft Auto VI",
+      "platform": "PS5",
+      "article_url": "https://marcorx6.blogspot.com/2026/11/grand-theft-auto-vi.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1VpHF7U8wXWgTbKQf91jVCphI5zRom2bH",
+      "size": "201.6GB",
+      "version": "PPSA38500",
+      "format": "PKG",
+      "language": "English",
+      "password": "بدون كلمة السر",
+      "rights": "PSPULSE",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
