@@ -530,7 +530,12 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "376428aef99148a1",
+      "mode": "field"
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
@@ -735,6 +740,11 @@
       "actor": "1399796450",
       "action": "bot_restarted",
       "target": "system"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edit_started",
+      "target": "376428aef99148a1"
     }
   ],
   "known_users": {
