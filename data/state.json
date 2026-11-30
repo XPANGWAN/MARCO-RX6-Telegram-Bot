@@ -458,32 +458,7 @@
         "1399796450",
         "5939816344"
       ],
-      "review_messages": [
-        {
-          "chat_id": 1399796450,
-          "message_id": 634
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 635
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 642
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 643
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 652
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 653
-        }
-      ]
+      "review_messages": []
     },
     "1576a45e78e8e42c": {
       "key": "1576a45e78e8e42c",
