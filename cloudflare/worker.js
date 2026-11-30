@@ -1195,6 +1195,130 @@ async function processFastCommand(env, message) {
   return true;
 }
 
+
+async function processReviewEditMessage(env, message) {
+  if (message.chat?.type !== "private") return false;
+  const senderId = String(message.from?.id || "");
+  if (!senderId) return false;
+  const snapshot = await readReviewState(env);
+  const ownerId = String(snapshot.state.owner_id || "");
+  const admins = Array.isArray(snapshot.state.admins) ? snapshot.state.admins.map(String) : [];
+  if (senderId !== ownerId && !admins.includes(senderId)) return false;
+  const mode = snapshot.state.edit_mode?.[senderId];
+  if (!mode) return false;
+
+  const incoming = String(message.text || "").trim();
+  if (incoming === "/cancel" || incoming === "إلغاء") {
+    await mutateReviewState(env, (state) => {
+      if (!state.edit_mode?.[senderId]) return { changed: false, result: false };
+      delete state.edit_mode[senderId];
+      return { changed: true, result: true };
+    }, "chore: cancel Telegram post edit");
+    await ownerMessage(env, senderId, "تم إلغاء العملية.");
+    return true;
+  }
+
+  const key = String(mode.key || "");
+  const post = snapshot.state.pending?.[key];
+  if (!key || !post || post.status !== "pending") {
+    await mutateReviewState(env, (state) => {
+      if (state.edit_mode?.[senderId]) delete state.edit_mode[senderId];
+      return { changed: true, result: true };
+    }, "chore: clear stale Telegram edit session");
+    await ownerMessage(env, senderId, "انتهت جلسة التعديل أو لم يعد المنشور في قائمة الانتظار. افتح المنشور وابدأ التعديل مجدداً.");
+    return true;
+  }
+
+  let field = String(mode.field || "");
+  let value = incoming;
+  let imageFileId = "";
+  if (mode.mode === "image") {
+    const photos = Array.isArray(message.photo) ? message.photo : [];
+    if (!photos.length) {
+      await ownerMessage(env, senderId, "لم أجد صورة. أرسل الغلاف كصورة، وليس كملف. لإلغاء العملية اكتب «إلغاء».");
+      return true;
+    }
+    imageFileId = String(photos[photos.length - 1]?.file_id || "");
+    if (!imageFileId) {
+      await ownerMessage(env, senderId, "تعذر قراءة الصورة. أعد إرسالها كصورة عادية.");
+      return true;
+    }
+  } else {
+    if (!field && incoming.includes("=")) {
+      const [label, ...parts] = incoming.split("=");
+      const aliases = {
+        "الاسم": "title", "اسم اللعبة": "title", "النسخة": "version", "رقم النسخة": "version",
+        "الصيغة": "format", "المنصة": "platform", "نظام التشغيل": "platform",
+        "الحجم": "size", "كلمة السر": "password", "اللغة": "language", "الحقوق": "rights",
+      };
+      field = aliases[label.trim().toLowerCase()] || "";
+      value = parts.join("=").trim();
+    }
+    const allowed = ["title", "version", "format", "platform", "size", "password", "language", "rights"];
+    if (!allowed.includes(field)) {
+      await ownerMessage(env, senderId, "لم أحدد الحقل المطلوب. اضغط «تعديل البيانات» ثم اختر الحقل من الأزرار.");
+      return true;
+    }
+    if (!value) {
+      await ownerMessage(env, senderId, "القيمة فارغة. أرسل القيمة الجديدة أو اكتب «إلغاء».");
+      return true;
+    }
+    if (field === "platform") {
+      const normalized = value.toUpperCase().replace(/\\s+/g, " ").trim();
+      const aliases = {
+        "PLAYSTATION 2": "PS2", "PLAYSTATION 3": "PS3",
+        "PLAYSTATION 4": "PS4", "PLAYSTATION 5": "PS5",
+      };
+      value = aliases[normalized] || normalized;
+      if (!["PS2", "PS3", "PS4", "PS5"].includes(value)) {
+        await ownerMessage(env, senderId, "المنصة غير معروفة. أرسل Playstation 2 أو Playstation 3 أو Playstation 4 أو Playstation 5.");
+        return true;
+      }
+    }
+  }
+
+  const saved = await mutateReviewState(env, (state) => {
+    const currentMode = state.edit_mode?.[senderId];
+    const currentPost = state.pending?.[key];
+    if (!currentPost || currentPost.status !== "pending" || !currentMode || currentMode.key !== key) {
+      return { changed: false, result: false };
+    }
+    if (mode.mode === "image") {
+      currentPost.image_file_id = imageFileId;
+      currentPost.image_url = "";
+    } else {
+      currentPost[field] = value;
+    }
+    delete state.edit_mode[senderId];
+    appendAudit(state, senderId, "post_edited", key);
+    return { changed: true, result: { post: { ...currentPost } } };
+  }, "chore: save Telegram post edit");
+
+  if (!saved) {
+    await ownerMessage(env, senderId, "تعذر حفظ التعديل لأن المنشور تغير أو انتهت جلسة التعديل. افتحه وحاول مجدداً.");
+    return true;
+  }
+  const updated = saved.post;
+  await ownerMessage(env, senderId, "✅ تم حفظ التعديل. هذه معاينة البيانات المحدّثة:");
+  if (imageFileId) {
+    await telegram(env, "sendPhoto", {
+      chat_id: senderId, photo: imageFileId,
+      caption: "🖼 تمت معاينة صورة الغلاف الجديدة.",
+    });
+  }
+  const preview = formatApprovedPost(updated);
+  if (preview.length <= 4096) {
+    await telegram(env, "sendMessage", {
+      chat_id: senderId, text: preview,
+      reply_markup: { inline_keyboard: reviewKeyboard(key, updated).inline_keyboard },
+    });
+  } else {
+    await ownerMessage(env, senderId, "تم حفظ البيانات، لكن المعاينة طويلة جداً لعرضها في رسالة واحدة.");
+  }
+  await refreshAdminQueueMessages(env);
+  return true;
+}
+
 async function receiveUpdate(request, env) {
   if (!env.TELEGRAM_WEBHOOK_SECRET ||
       request.headers.get("x-telegram-bot-api-secret-token") !== env.TELEGRAM_WEBHOOK_SECRET) {
@@ -1216,6 +1340,24 @@ async function receiveUpdate(request, env) {
 
   if (update.message && await processFastCommand(env, update.message)) {
     return json({ ok: true, processed: "command" });
+  }
+
+  // Apply post edits directly in the Worker. Do not route these replies through
+  // GitHub Actions: the edit session is already stored in GitHub state and
+  // Actions runner availability must not determine whether the bot responds.
+  if (update.message) {
+    try {
+      if (await processReviewEditMessage(env, update.message)) {
+        return json({ ok: true, processed: "post_edit" });
+      }
+    } catch (error) {
+      const senderId = String(update.message.from?.id || "");
+      if (senderId) {
+        try { await ownerMessage(env, senderId, "تعذر حفظ التعديل حالياً بسبب خطأ في التخزين. لم يتم تأكيد الحفظ؛ أعد المحاولة."); } catch {}
+      }
+      console.error("Review edit message failed:", error?.message || String(error));
+      return json({ ok: true, processed: "post_edit_error_acknowledged" });
+    }
   }
 
   if (update.message || update.callback_query) {
