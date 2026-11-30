@@ -604,8 +604,11 @@ def publish_due_scheduled(state: dict[str, Any]) -> None:
 def poll_blogger(state: dict[str, Any]) -> None:
     publish_due_scheduled(state)
     feed = feedparser.parse(FEED_URL)
-    if getattr(feed, "bozo", False) and not feed.entries:
-        raise RuntimeError("Could not read Blogger feed")
+    bozo = bool(getattr(feed, "bozo", False))
+    print(f"Blogger feed fetched: entries={len(feed.entries)} bozo={bozo}")
+    if bozo and not feed.entries:
+        detail = str(getattr(feed, "bozo_exception", "unknown feed error"))[:300]
+        raise RuntimeError(f"Could not read Blogger feed: {detail}")
     # First run establishes a baseline, preventing old Blogger articles from flooding the review chat.
     if not state.get("initialized", False):
         state["seen"] = list(dict.fromkeys(
@@ -623,6 +626,7 @@ def poll_blogger(state: dict[str, Any]) -> None:
             continue
         state["pending"][post["key"]] = post
         pending_ids.add(post["post_id"])
+        print(f"New Blogger post queued: title={post.get('title', '')[:100]!r}, platform={post.get('platform') or 'unknown'}")
         send_preview(post, state)
 
 
