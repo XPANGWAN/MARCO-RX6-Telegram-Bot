@@ -765,6 +765,11 @@
       "actor": "1399796450",
       "action": "image_change_started",
       "target": "376428aef99148a1"
+    },
+    {
+      "actor": "1399796450",
+      "action": "image_change_started",
+      "target": "376428aef99148a1"
     }
   ],
   "known_users": {
