@@ -206,16 +206,18 @@ test("review-state failures acknowledge Telegram callbacks without webhook retri
 
 test("Cloudflare cron reads Blogger directly, queues new posts, and notifies admins", async () => {
   const originalFetch = globalThis.fetch;
-  const feed = \`<?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom">
-  <entry>
-    <id>tag:blogger.com,1999:blog-1.post-123</id>
-    <title>New PS4 Game</title>
-    <category term="PS4" />
-    <link rel="alternate" href="https://marcorx6.blogspot.com/2026/11/new-game.html" />
-    <content type="html">&lt;ul&gt;&lt;li&gt;الحجم: 4GB&lt;/li&gt;&lt;li&gt;رقم النسخة: CUSA12345&lt;/li&gt;&lt;li&gt;الصيغة: PKG&lt;/li&gt;&lt;li&gt;كلمة السر: none&lt;/li&gt;&lt;/ul&gt;&lt;a href=&quot;https://example.com/cover.jpg&quot;&gt;&lt;img src=&quot;https://example.com/thumb.jpg&quot; /&gt;&lt;/a&gt;</content>
-  </entry>
-</feed>\`;
+  const feed = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<feed xmlns="http://www.w3.org/2005/Atom">',
+    '<entry>',
+    '<id>tag:blogger.com,1999:blog-1.post-123</id>',
+    '<title>New PS4 Game</title>',
+    '<category term="PS4" />',
+    '<link rel="alternate" href="https://marcorx6.blogspot.com/2026/11/new-game.html" />',
+    '<content type="html">&lt;ul&gt;&lt;li&gt;الحجم: 4GB&lt;/li&gt;&lt;li&gt;رقم النسخة: CUSA12345&lt;/li&gt;&lt;li&gt;الصيغة: PKG&lt;/li&gt;&lt;li&gt;كلمة السر: none&lt;/li&gt;&lt;/ul&gt;&lt;a href=&quot;https://example.com/cover.jpg&quot;&gt;&lt;img src=&quot;https://example.com/thumb.jpg&quot; /&gt;&lt;/a&gt;</content>',
+    '</entry>',
+    '</feed>',
+  ].join("\n");
   let currentState = {
     owner_id: "100", admins: ["200"], bot_enabled: true, initialized: true,
     seen: [], pending: {}, edit_mode: {}, queue_messages: {},
@@ -266,11 +268,13 @@ test("Cloudflare cron reads Blogger directly, queues new posts, and notifies adm
 
 test("Cloudflare cron does not duplicate a Blogger post already queued", async () => {
   const originalFetch = globalThis.fetch;
-  const feed = \`<feed xmlns="http://www.w3.org/2005/Atom"><entry>
-    <id>tag:blogger.com,1999:blog-1.post-123</id><title>Already queued</title>
-    <category term="PS4"/><link rel="alternate" href="https://example.com/post"/>
-    <content type="html">&lt;ul&gt;&lt;li&gt;الحجم: 4GB&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry></feed>\`;
+  const feed = [
+    '<feed xmlns="http://www.w3.org/2005/Atom"><entry>',
+    '<id>tag:blogger.com,1999:blog-1.post-123</id><title>Already queued</title>',
+    '<category term="PS4"/><link rel="alternate" href="https://example.com/post"/>',
+    '<content type="html">&lt;ul&gt;&lt;li&gt;الحجم: 4GB&lt;/li&gt;&lt;/ul&gt;</content>',
+    '</entry></feed>',
+  ].join("\n");
   let currentState = {
     owner_id: "100", admins: [], bot_enabled: true, initialized: true,
     seen: ["tag:blogger.com,1999:blog-1.post-123"],
