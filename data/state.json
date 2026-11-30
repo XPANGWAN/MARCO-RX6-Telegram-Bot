@@ -38,7 +38,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-1338591088809560450",
     "tag:blogger.com,1999:blog-3161574057841580756.post-9000352237631542478",
     "tag:blogger.com,1999:blog-3161574057841580756.post-2720719348561464644",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-7444955198485518829"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7444955198485518829",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1201269167268422561"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -611,6 +612,19 @@
           "message_id": 707
         }
       ]
+    },
+    "3af9361d5283f619": {
+      "key": "3af9361d5283f619",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-1201269167268422561",
+      "title": "test",
+      "platform": "PS5",
+      "article_url": "https://marcorx6.blogspot.com/2026/11/test_01002602317.html",
+      "image_url": "",
+      "format": "PKG",
+      "language": "English",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
