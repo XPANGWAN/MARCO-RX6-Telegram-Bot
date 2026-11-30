@@ -1374,12 +1374,12 @@ function extractAtomImage(markup) {
   for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
     const attrs = atomAttributes(match[0]);
     const before = html.slice(0, match.index);
-    const anchorStart = before.lastIndexOf("<a");
-    const anchorEnd = before.lastIndexOf("</a>");
+    const anchors = [...before.matchAll(/<a\b[^>]*>/gi)];
+    const lastAnchor = anchors.at(-1);
+    const anchorEnd = before.toLowerCase().lastIndexOf("</a>");
     let candidate = "";
-    if (anchorStart > anchorEnd) {
-      const opening = before.slice(anchorStart).match(/^<a\b[^>]*>/i);
-      candidate = atomAttributes(opening ? opening[0] : "").href || "";
+    if (lastAnchor && lastAnchor.index > anchorEnd) {
+      candidate = atomAttributes(lastAnchor[0]).href || "";
     }
     candidate = candidate || attrs.src || attrs["data-src"] || "";
     if (/^https?:\/\//i.test(candidate)) return candidate.replace(/\/s\d+(-c)?\//, "/s1600/");
