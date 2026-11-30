@@ -412,7 +412,7 @@
       "language": "English",
       "password": "بدون كلمة السر",
       "rights": "PSPULSE",
-      "status": "pending",
+      "status": "rejected",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -786,6 +786,11 @@
       "actor": "1399796450",
       "action": "publish_approved",
       "target": "376428aef99148a1"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_rejected",
+      "target": "71f4eb221e673875"
     }
   ],
   "known_users": {
