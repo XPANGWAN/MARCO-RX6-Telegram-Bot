@@ -594,7 +594,7 @@
       "size": "18gb",
       "format": "PKG",
       "language": "English",
-      "status": "pending",
+      "status": "rejected",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -912,6 +912,11 @@
       "actor": "1399796450",
       "action": "publish_approved",
       "target": "57769ec7659fd81d"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_rejected",
+      "target": "8de7bcaa3f5c550c"
     }
   ],
   "known_users": {
