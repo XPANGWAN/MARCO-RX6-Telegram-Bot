@@ -615,32 +615,6 @@
         }
       ]
     },
-    "de0724d13a3ddaeb": {
-      "key": "de0724d13a3ddaeb",
-      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-3818404910633389958",
-      "title": "test",
-      "platform": "",
-      "article_url": "https://marcorx6.blogspot.com/2026/11/test_01349940048.html",
-      "image_url": "",
-      "format": "PKG",
-      "language": "English",
-      "status": "pending",
-      "notification_status": "sent",
-      "notification_sent_to": [
-        "1399796450",
-        "5939816344"
-      ],
-      "review_messages": [
-        {
-          "chat_id": 1399796450,
-          "message_id": 731
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 732
-        }
-      ]
-    },
     "027f4d6ae1ac2140": {
       "key": "027f4d6ae1ac2140",
       "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-6486448810947651985",
@@ -988,6 +962,11 @@
       "actor": "1399796450",
       "action": "post_rejected",
       "target": "027f4d6ae1ac2140"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_deleted_from_queue",
+      "target": "de0724d13a3ddaeb"
     }
   ],
   "known_users": {
