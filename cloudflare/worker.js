@@ -249,10 +249,10 @@ function formatApprovedPost(post) {
       .map((field) => [field, String(post?.[field] ?? "")]),
   );
   const platformNames = {
-    PS2: "بلايستيشن 2",
-    PS3: "بلايستيشن 3",
-    PS4: "بلايستيشن 4",
-    PS5: "بلايستيشن 5",
+    PS4: "Playstation 4",
+    PS2: "Playstation 2",
+    PS5: "Playstation 5",
+    PS3: "Playstation 3",
   };
   const platform = platformNames[values.platform.trim().toUpperCase()] || values.platform;
   return (
@@ -618,7 +618,7 @@ async function processReviewCallback(env, query) {
       : [[{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]];
     const detailsMessage = await telegram(env, "sendMessage", {
       chat_id: chatId,
-      text: `📄 ${post.title || "بلا عنوان"}\nالحالة: ${statusLabel}\nالمنصة: ${post.platform || "غير محددة"}\n📢 وجهة النشر: ${post.selected_channel || post.platform || "غير محددة"} — ${channel}\nموعد النشر: ${post.scheduled_at || "غير مجدول"}\nرابط المقال: ${post.article_url || "—"}`,
+      text: `📄 ${post.title || "بلا عنوان"}\nالحالة: ${statusLabel}\nOperating System: ${{ PS4: "Playstation 4", PS2: "Playstation 2", PS5: "Playstation 5", PS3: "Playstation 3" }[String(post.platform || "").toUpperCase()] || "Not specified"}\n📢 وجهة النشر: ${post.selected_channel || post.platform || "غير محددة"} — ${channel}\nموعد النشر: ${post.scheduled_at || "غير مجدول"}\nرابط المقال: ${post.article_url || "—"}`,
     });
     const photo = post.image_file_id || post.image_url;
     let previewMessage;
@@ -1496,7 +1496,7 @@ async function pollBloggerOnWorker(env) {
       const status = missing.length ? "يحتاج استكمال بيانات" : "جاهز للمراجعة";
       await telegram(env, "sendMessage", {
         chat_id: recipient,
-        text: "منشور جديد في قائمة الانتظار\n" + String(post.title || "منشور بلا عنوان").slice(0, 180) + "\n" + status,
+        text: "منشور جديد في قائمة الانتظار\n" + String(post.title || "منشور بلا عنوان").slice(0, 180) + "\nOperating System: " + ({ PS4: "Playstation 4", PS2: "Playstation 2", PS5: "Playstation 5", PS3: "Playstation 3" }[String(post.platform || "").toUpperCase()] || "Not specified") + "\n" + status,
         reply_markup: { inline_keyboard: [[{ text: "فتح قائمة الانتظار", callback_data: "panel:queue" }]] },
       });
       await mutateReviewState(env, (current) => {
