@@ -433,9 +433,10 @@
       "password": "No password",
       "rights": "PSPULSE",
       "status": "pending",
-      "notification_status": "pending",
+      "notification_status": "sent",
       "notification_sent_to": [
-        "1399796450"
+        "1399796450",
+        "5939816344"
       ]
     },
     "376428aef99148a1": {
