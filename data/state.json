@@ -496,7 +496,7 @@
       "title": "God of War",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/11/god-of-war.html",
-      "image_url": "https://lh3.googleusercontent.com/d/10tn2K-vlg6EkufrT2h-Z7CpbwrVKCUN4",
+      "image_url": "",
       "size": "3.36GB",
       "version": "SCUS97399",
       "format": "PKG",
@@ -518,7 +518,8 @@
           "chat_id": 1399796450,
           "message_id": 669
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIComsNtcZ4pW8aVEhvYQIN6Q0xqBTsAAJtE2sbQHtxUN-5hDa-G1_FAQADAgADeQADPQQ"
     },
     "57769ec7659fd81d": {
       "key": "57769ec7659fd81d",
@@ -561,12 +562,7 @@
       ]
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "1576a45e78e8e42c",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -825,6 +821,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "1576a45e78e8e42c"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "1576a45e78e8e42c"
     }
   ],
