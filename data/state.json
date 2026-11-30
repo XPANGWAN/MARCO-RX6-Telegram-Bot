@@ -527,7 +527,7 @@
       "title": "The Punisher",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/11/the-punisher.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1pkS4D_rkizHMV_UTiZ7PFxrvzA0ieMxC",
+      "image_url": "",
       "size": "1.62GB",
       "version": "SLUS20864",
       "format": "PKG",
@@ -549,7 +549,8 @@
           "chat_id": 1399796450,
           "message_id": 692
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAICtWsNtgwn7hU93Dfmhg7Ge4jngQ_MAAJwE2sbQHtxULskk6LVM-xrAQADAgADdwADPQQ"
     },
     "5ab993669a38400a": {
       "key": "5ab993669a38400a",
@@ -583,12 +584,7 @@
       "image_file_id": "AgACAgQAAxkBAAICrGsNtfEO9WJzkyKz3wwSkTFB4AWMAAJuE2sbQHtxULh2Uz23zHkxAQADAgADeQADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "57769ec7659fd81d",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -877,6 +873,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "57769ec7659fd81d"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "57769ec7659fd81d"
     }
   ],
