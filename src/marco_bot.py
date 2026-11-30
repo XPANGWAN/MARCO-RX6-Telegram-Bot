@@ -49,10 +49,10 @@ def clean_url(value: str) -> str:
 def display_platform(platform: str) -> str:
     """Show full console names in Telegram while retaining short internal IDs."""
     names = {
-        "PS2": "بلايستيشن 2",
-        "PS3": "بلايستيشن 3",
-        "PS4": "بلايستيشن 4",
-        "PS5": "بلايستيشن 5",
+        "PS4": "Playstation 4",
+        "PS2": "Playstation 2",
+        "PS5": "Playstation 5",
+        "PS3": "Playstation 3",
     }
     value = (platform or "").strip().upper()
     return names.get(value, platform or "غير محدد")
@@ -530,7 +530,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
             }
             value = platform_aliases.get(normalized, normalized)
             if value not in CHANNELS:
-                send_user(user_id, "المنصات المدعومة للنشر هي بلايستيشن 3 أو بلايستيشن 4 أو بلايستيشن 5.")
+                send_user(user_id, "Supported publishing channels: Playstation 3, Playstation 4, and Playstation 5. Playstation 2 can be identified but has no configured publishing channel.")
                 return
         post[field] = value
     state["edit_mode"].pop(user_id, None)
