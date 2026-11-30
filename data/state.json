@@ -503,7 +503,7 @@
       "language": "English",
       "password": "MARCO RX6",
       "rights": "MARCO RX6",
-      "status": "publishing",
+      "status": "published",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -519,8 +519,7 @@
           "message_id": 669
         }
       ],
-      "image_file_id": "AgACAgQAAxkBAAIComsNtcZ4pW8aVEhvYQIN6Q0xqBTsAAJtE2sbQHtxUN-5hDa-G1_FAQADAgADeQADPQQ",
-      "publishing_at": 1796060622473
+      "image_file_id": "AgACAgQAAxkBAAIComsNtcZ4pW8aVEhvYQIN6Q0xqBTsAAJtE2sbQHtxUN-5hDa-G1_FAQADAgADeQADPQQ"
     },
     "57769ec7659fd81d": {
       "key": "57769ec7659fd81d",
