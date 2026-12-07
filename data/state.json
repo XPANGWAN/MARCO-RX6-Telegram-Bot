@@ -649,7 +649,7 @@
       "title": "BENDY AND THE INK MACHINE",
       "platform": "PS3",
       "article_url": "https://marcorx6.blogspot.com/2026/12/bendy-and-ink-machine.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1ojMZbUbdqvljaNA6LUs9XTAp4Rdxp9fr",
+      "image_url": "",
       "size": "250MB",
       "version": "SPLS13637",
       "format": "PKG",
@@ -671,7 +671,8 @@
           "chat_id": 1399796450,
           "message_id": 748
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIC7msXQY6wGwMWs921RcKRlaKfb_8nAALRFmsbhGC4UAJdVzOco6B_AQADAgADeQADPQQ"
     },
     "de2cc0017b08c6b2": {
       "key": "de2cc0017b08c6b2",
@@ -705,12 +706,7 @@
       "image_file_id": "AgACAgQAAxkBAAIC5msXQKIgDPR0tdbALQU0iJmT62ZnAALPFmsbhGC4UBX2GeOnu2yDAQADAgADeQADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "210a0567ccce2883",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -1054,6 +1050,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "210a0567ccce2883"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "210a0567ccce2883"
     }
   ],
