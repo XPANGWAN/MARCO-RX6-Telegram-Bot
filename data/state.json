@@ -669,7 +669,7 @@
       "title": "HOLLOW KNIGHT",
       "platform": "PS3",
       "article_url": "https://marcorx6.blogspot.com/2026/12/hollow-knight.html",
-      "image_url": "https://lh3.googleusercontent.com/d/11lWWjFmQLf1sthae8By1HfaP8LXCIL6b",
+      "image_url": "",
       "size": "60MB",
       "version": "SPNL13685",
       "format": "PKG",
@@ -691,15 +691,11 @@
           "chat_id": 1399796450,
           "message_id": 740
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIC5msXQKIgDPR0tdbALQU0iJmT62ZnAALPFmsbhGC4UBX2GeOnu2yDAQADAgADeQADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "de2cc0017b08c6b2",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -1028,6 +1024,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "de2cc0017b08c6b2"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "de2cc0017b08c6b2"
     }
   ],
