@@ -41,7 +41,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-7444955198485518829",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1201269167268422561",
     "tag:blogger.com,1999:blog-3161574057841580756.post-3818404910633389958",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-6486448810947651985"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-6486448810947651985",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-6289888343160121323"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -640,6 +641,23 @@
           "message_id": 728
         }
       ]
+    },
+    "210a0567ccce2883": {
+      "key": "210a0567ccce2883",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-6289888343160121323",
+      "title": "BENDY AND THE INK MACHINE",
+      "platform": "PS3",
+      "article_url": "https://marcorx6.blogspot.com/2026/12/bendy-and-ink-machine.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1ojMZbUbdqvljaNA6LUs9XTAp4Rdxp9fr",
+      "size": "250MB",
+      "version": "SPLS13637",
+      "format": "PKG",
+      "language": "English",
+      "password": "MARCO RX6",
+      "rights": "MARCO RX6",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
