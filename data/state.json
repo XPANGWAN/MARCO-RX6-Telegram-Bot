@@ -42,7 +42,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-1201269167268422561",
     "tag:blogger.com,1999:blog-3161574057841580756.post-3818404910633389958",
     "tag:blogger.com,1999:blog-3161574057841580756.post-6486448810947651985",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-6289888343160121323"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-6289888343160121323",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-4517342345225956634"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -661,6 +662,23 @@
         "1399796450",
         "5939816344"
       ]
+    },
+    "de2cc0017b08c6b2": {
+      "key": "de2cc0017b08c6b2",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-4517342345225956634",
+      "title": "HOLLOW KNIGHT",
+      "platform": "PS3",
+      "article_url": "https://marcorx6.blogspot.com/2026/12/hollow-knight.html",
+      "image_url": "https://lh3.googleusercontent.com/d/11lWWjFmQLf1sthae8By1HfaP8LXCIL6b",
+      "size": "60MB",
+      "version": "SPNL13685",
+      "format": "PKG",
+      "language": "English",
+      "password": "MARCO RX6",
+      "rights": "MARCO RX6",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
