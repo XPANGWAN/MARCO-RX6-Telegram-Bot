@@ -676,7 +676,7 @@
       "language": "English",
       "password": "MARCO RX6",
       "rights": "MARCO RX6",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -692,7 +692,8 @@
           "message_id": 740
         }
       ],
-      "image_file_id": "AgACAgQAAxkBAAIC5msXQKIgDPR0tdbALQU0iJmT62ZnAALPFmsbhGC4UBX2GeOnu2yDAQADAgADeQADPQQ"
+      "image_file_id": "AgACAgQAAxkBAAIC5msXQKIgDPR0tdbALQU0iJmT62ZnAALPFmsbhGC4UBX2GeOnu2yDAQADAgADeQADPQQ",
+      "publishing_at": 1796685991983
     }
   },
   "edit_mode": {},
@@ -1029,6 +1030,11 @@
     {
       "actor": "1399796450",
       "action": "post_edited",
+      "target": "de2cc0017b08c6b2"
+    },
+    {
+      "actor": "1399796450",
+      "action": "publish_approved",
       "target": "de2cc0017b08c6b2"
     }
   ],
