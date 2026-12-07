@@ -694,7 +694,12 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "de2cc0017b08c6b2",
+      "mode": "image"
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
@@ -1019,6 +1024,11 @@
       "actor": "1399796450",
       "action": "post_deleted_from_queue",
       "target": "de0724d13a3ddaeb"
+    },
+    {
+      "actor": "1399796450",
+      "action": "image_change_started",
+      "target": "de2cc0017b08c6b2"
     }
   ],
   "known_users": {
