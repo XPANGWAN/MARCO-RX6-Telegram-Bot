@@ -936,7 +936,7 @@
       "title": "The Callisto Protocol",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/the-callisto-protocol.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1GTmQ7Sa8A1NpZRfno5yGtFIzEGwudeqL",
+      "image_url": "",
       "size": "60.10GB",
       "version": "CUSA27372",
       "format": "PKG",
@@ -958,7 +958,8 @@
           "chat_id": 1399796450,
           "message_id": 824
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIDOmsYO6YF5pyA5ne2Ioj-7JTR_VCfAALPEmsbhGDAUDlGg6_Bfh-UAQADAgADeQADPQQ"
     },
     "09fcb2c49a23a9f7": {
       "key": "09fcb2c49a23a9f7",
@@ -992,12 +993,7 @@
       "image_file_id": "AgACAgQAAxkBAAIDMmsYO3W5dBf7TSjcz5qOqinS51vqAALOEmsbhGDAUJyyD6p1OmSyAQADAgADeQADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "9065a899eace4250",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -1446,6 +1442,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "9065a899eace4250"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "9065a899eace4250"
     }
   ],
