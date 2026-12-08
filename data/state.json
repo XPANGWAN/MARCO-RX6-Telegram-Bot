@@ -938,7 +938,7 @@
       "title": "FIFA 22",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/fifa-22.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1AT6vYr4VDnK7jScyN1tgvpauJJrCEWW5",
+      "image_url": "",
       "size": "34.8GB",
       "version": "CUSA27710",
       "format": "PKG",
@@ -960,7 +960,8 @@
           "chat_id": 1399796450,
           "message_id": 848
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIDUmsYPAgFMH5BAugcjFuXp3m7ldVNAALSEmsbhGDAUFIHLB69_VQaAQADAgADdwADPQQ"
     },
     "9065a899eace4250": {
       "key": "9065a899eace4250",
@@ -1025,12 +1026,7 @@
       "image_file_id": "AgACAgQAAxkBAAIDMmsYO3W5dBf7TSjcz5qOqinS51vqAALOEmsbhGDAUJyyD6p1OmSyAQADAgADeQADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "45d8bb7c4d02e130",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -1524,6 +1520,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "45d8bb7c4d02e130"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "45d8bb7c4d02e130"
     }
   ],
