@@ -712,7 +712,7 @@
       "title": "Mafia: Definitive Edition",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/mafia-definitive-edition.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1Hd_R3KiWh-2hIK9dhfnNzCTW4wxa39zP",
+      "image_url": "",
       "size": "34.61GB",
       "version": "CUSA18097",
       "format": "PKG",
@@ -734,15 +734,11 @@
           "chat_id": 1399796450,
           "message_id": 758
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIC-GsYLEZB98VrNw-5kZrJCA_nUhFxAAKyEmsbhGDAUNKZOnoe3DasAQADAgADdwADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "5ce3a6b54753e38f",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -1101,6 +1097,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "5ce3a6b54753e38f"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "5ce3a6b54753e38f"
     }
   ],
