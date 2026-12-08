@@ -52,7 +52,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-5442175868250720710",
     "tag:blogger.com,1999:blog-3161574057841580756.post-361865054402808548",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5224671419910764652",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-892795990584776922"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-892795990584776922",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-4644633140464766047"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -937,6 +938,23 @@
         "1399796450",
         "5939816344"
       ]
+    },
+    "09fcb2c49a23a9f7": {
+      "key": "09fcb2c49a23a9f7",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-4644633140464766047",
+      "title": "Death Stranding",
+      "platform": "PS4",
+      "article_url": "https://marcorx6.blogspot.com/2026/12/death-stranding.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1CqDU4SNtyBmU2mFU4NkI1ixW8y6azdNj",
+      "size": "45GB",
+      "version": "CUSA11260",
+      "format": "PKG",
+      "language": "العربية",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
