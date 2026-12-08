@@ -876,7 +876,7 @@
       "title": "Assassin's Creed Unity",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/assassins-creed-unity.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1dDtO2BG5ITVdX_HWOSV7dtkiYEXx2dW1",
+      "image_url": "",
       "size": "50.73GB",
       "version": "CUSA00605",
       "format": "PKG",
@@ -898,7 +898,8 @@
           "chat_id": 1399796450,
           "message_id": 840
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIDSmsYO-rb9Z5qGZWrTHRKDVFyrdaCAALREmsbhGDAUOKfdjE7vUTKAQADAgADdwADPQQ"
     },
     "84caee7b3b5304e9": {
       "key": "84caee7b3b5304e9",
@@ -1014,12 +1015,7 @@
       "image_file_id": "AgACAgQAAxkBAAIDMmsYO3W5dBf7TSjcz5qOqinS51vqAALOEmsbhGDAUJyyD6p1OmSyAQADAgADeQADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "b6cb927762e5aae1",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -1498,6 +1494,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "b6cb927762e5aae1"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "b6cb927762e5aae1"
     }
   ],
