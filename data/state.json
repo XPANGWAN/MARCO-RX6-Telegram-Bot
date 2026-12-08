@@ -1025,7 +1025,12 @@
       "image_file_id": "AgACAgQAAxkBAAIDMmsYO3W5dBf7TSjcz5qOqinS51vqAALOEmsbhGDAUJyyD6p1OmSyAQADAgADeQADPQQ"
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "45d8bb7c4d02e130",
+      "mode": "image"
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
@@ -1515,6 +1520,11 @@
       "actor": "1399796450",
       "action": "publish_approved",
       "target": "b6cb927762e5aae1"
+    },
+    {
+      "actor": "1399796450",
+      "action": "image_change_started",
+      "target": "45d8bb7c4d02e130"
     }
   ],
   "known_users": {
