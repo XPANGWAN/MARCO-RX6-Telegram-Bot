@@ -776,7 +776,7 @@
       "title": "Watch Dogs: Legion",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/watch-dogs-legion.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1Ei1XAhegIAZyiL_h9o2QgSzlHNh5cSc7",
+      "image_url": "",
       "size": "28.88GB",
       "version": "CUSA13035",
       "format": "PKG",
@@ -798,15 +798,11 @@
           "chat_id": 1399796450,
           "message_id": 778
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIDDGsYMatz1oplTAUmsvwROQABaIjvdgACuBJrG4RgwFCpDqB1ioJt2QEAAwIAA3cAAz0E"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "f027c755b352d863",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -1195,6 +1191,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "f027c755b352d863"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "f027c755b352d863"
     }
   ],
