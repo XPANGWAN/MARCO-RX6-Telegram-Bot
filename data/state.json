@@ -744,7 +744,7 @@
       "title": "Werewolf: The Apocalypse - Earthblood",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/werewolf-apocalypse-earthblood.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1cU43eES4n3PfU4fAzZhsT9BomBoQUfyy",
+      "image_url": "",
       "size": "9.53GB",
       "version": "CUSA12413",
       "format": "PKG",
@@ -766,15 +766,11 @@
           "chat_id": 1399796450,
           "message_id": 768
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIDAmsYLsabz1c8NTD9t9QJe7r5W5R7AAKzEmsbhGDAUP1FSuDcr_N-AQADAgADdwADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "b391f1b72bcc92ae",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -1148,6 +1144,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "b391f1b72bcc92ae"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "b391f1b72bcc92ae"
     }
   ],
