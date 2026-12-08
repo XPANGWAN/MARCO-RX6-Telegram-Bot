@@ -845,7 +845,7 @@
       "title": "God of War III Remastered",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/god-of-war-iii-remastered.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1wt2L38uWyT0oSNaUYLWxTZ06XuQat9Lq",
+      "image_url": "",
       "size": "36.78GB",
       "version": "CUSA01623",
       "format": "PKG",
@@ -867,7 +867,8 @@
           "chat_id": 1399796450,
           "message_id": 808
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIDKmsYO1tUJxRV9CuykYr8os9JKHS2AALNEmsbhGDAUM56yEBAk7WnAQADAgADdwADPQQ"
     },
     "b6cb927762e5aae1": {
       "key": "b6cb927762e5aae1",
@@ -970,12 +971,7 @@
       ]
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "a4df393276b81883",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -1394,6 +1390,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "a4df393276b81883"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "a4df393276b81883"
     }
   ],
