@@ -896,7 +896,7 @@
       "title": "Resident Evil 2 Remake",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/resident-evil-2-remake.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1daHyP8KGqZaHnt4Nb8HInOJhyT9LjhmN",
+      "image_url": "",
       "size": "23.5GB",
       "version": "CUSA09193",
       "format": "PKG",
@@ -918,7 +918,8 @@
           "chat_id": 1399796450,
           "message_id": 832
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIDQmsYO8YN6lLZwnZJm6vZ25hDwQgtAALQEmsbhGDAUIh61jsiu7iUAQADAgADeQADPQQ"
     },
     "45d8bb7c4d02e130": {
       "key": "45d8bb7c4d02e130",
@@ -1003,12 +1004,7 @@
       "image_file_id": "AgACAgQAAxkBAAIDMmsYO3W5dBf7TSjcz5qOqinS51vqAALOEmsbhGDAUJyyD6p1OmSyAQADAgADeQADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "84caee7b3b5304e9",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -1472,6 +1468,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "84caee7b3b5304e9"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "84caee7b3b5304e9"
     }
   ],
