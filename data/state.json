@@ -51,7 +51,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-9148818896972272376",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5442175868250720710",
     "tag:blogger.com,1999:blog-3161574057841580756.post-361865054402808548",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-5224671419910764652"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5224671419910764652",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-892795990584776922"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -916,6 +917,23 @@
         "1399796450",
         "5939816344"
       ]
+    },
+    "9065a899eace4250": {
+      "key": "9065a899eace4250",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-892795990584776922",
+      "title": "The Callisto Protocol",
+      "platform": "PS4",
+      "article_url": "https://marcorx6.blogspot.com/2026/12/the-callisto-protocol.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1GTmQ7Sa8A1NpZRfno5yGtFIzEGwudeqL",
+      "size": "60.10GB",
+      "version": "CUSA27372",
+      "format": "PKG",
+      "language": "العربية",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
