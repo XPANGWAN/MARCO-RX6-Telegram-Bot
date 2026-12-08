@@ -956,7 +956,7 @@
       "title": "Death Stranding",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/death-stranding.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1CqDU4SNtyBmU2mFU4NkI1ixW8y6azdNj",
+      "image_url": "",
       "size": "45GB",
       "version": "CUSA11260",
       "format": "PKG",
@@ -978,15 +978,11 @@
           "chat_id": 1399796450,
           "message_id": 816
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIDMmsYO3W5dBf7TSjcz5qOqinS51vqAALOEmsbhGDAUJyyD6p1OmSyAQADAgADeQADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "09fcb2c49a23a9f7",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -1420,6 +1416,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "09fcb2c49a23a9f7"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "09fcb2c49a23a9f7"
     }
   ],
