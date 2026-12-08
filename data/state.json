@@ -808,7 +808,7 @@
       "title": "Dragon Ball Z: Kakarot",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/dragon-ball-z-kakarot.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1dcW6Ov7aX6ONC63D_uCdhRRwcXjCD8cu",
+      "image_url": "",
       "size": "60.64GB",
       "version": "CUSA14835",
       "format": "PKG",
@@ -830,15 +830,11 @@
           "chat_id": 1399796450,
           "message_id": 788
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIDFmsYNEIacqM8JIc8b_LbLs2AKJ1UAAK_EmsbhGDAUCYGNgJozcxOAQADAgADdwADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "3846faf697583ab7",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -1242,6 +1238,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "3846faf697583ab7"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "3846faf697583ab7"
     }
   ],
