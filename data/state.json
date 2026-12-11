@@ -1256,7 +1256,7 @@
       "title": "Metro Exodus Gold Edition",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/metro-exodus-gold-edition.html",
-      "image_url": "https://lh3.googleusercontent.com/d/17ShtTB8KzgWnpX8sJYjhDCuj6ffdPf9M",
+      "image_url": "",
       "size": "67GB",
       "version": "CUSA11407",
       "format": "PKG",
@@ -1278,25 +1278,16 @@
           "chat_id": 1399796450,
           "message_id": 933
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIDp2scYRsev9cJ-jjCSENBe93410hiAAI9FGsbKAbpUFkaShMBhP_SAQADAgADdwADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "a9d0a983547477ac",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "field_edit_started",
-      "target": "password"
-    },
     {
       "actor": "1399796450",
       "action": "post_edited",
@@ -1790,6 +1781,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "a9d0a983547477ac"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "a9d0a983547477ac"
     }
   ],
