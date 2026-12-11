@@ -1160,7 +1160,7 @@
       "title": "lies of P",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/lies-of-p.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1LImByO7XaqQmwoHZoYym09OsNn--e1uO",
+      "image_url": "",
       "size": "31.15GB",
       "version": "CUSA36848",
       "format": "PKG",
@@ -1182,25 +1182,16 @@
           "chat_id": 1399796450,
           "message_id": 901
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIDh2scNdbV75_N3bsgzS9Vsh5hVT2fAAJGE2sbKAbhUP_30OqzyZ1QAQADAgADdwADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "b2b2f136843b4e44",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "admin_added",
-      "target": "5939816344"
-    },
     {
       "actor": "1399796450",
       "action": "post_deleted_from_queue",
@@ -1694,6 +1685,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "b2b2f136843b4e44"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "b2b2f136843b4e44"
     }
   ],
