@@ -1032,7 +1032,7 @@
       "title": "Rise of the Tomb Raider 20 Year Celebration",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/rise-of-tomb-raider-20-year-celebration.html",
-      "image_url": "https://lh3.googleusercontent.com/d/167uluYL_q3qWAAQFgJAHXIYArrzz3lk_",
+      "image_url": "",
       "size": "18GB",
       "version": "CUSA05794",
       "format": "PKG",
@@ -1054,25 +1054,16 @@
           "chat_id": 1399796450,
           "message_id": 860
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIDXmsb_TXtpsUkRpejmrJVns_Xz4ORAAKaEmsbKAbhUH-5-uOFAAEceQEAAwIAA3kAAz0E"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "15c1506e6d0d0f6e",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "bot_restarted",
-      "target": "system"
-    },
     {
       "actor": "1399796450",
       "action": "bot_paused",
@@ -1566,6 +1557,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "15c1506e6d0d0f6e"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "15c1506e6d0d0f6e"
     }
   ],
