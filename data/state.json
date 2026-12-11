@@ -1064,7 +1064,7 @@
       "title": "Sekiro: Shadows Die Twice",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/sekiro-shadows-die-twice.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1dHMDAlye8b1kteG-l1lECbTHkGDQW0n5",
+      "image_url": "",
       "size": "16GB",
       "version": "CUSA13801",
       "format": "PKG",
@@ -1086,25 +1086,16 @@
           "chat_id": 1399796450,
           "message_id": 870
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIDaGscCjOKs4xltLusRhXZaRzCfsjHAAK_EmsbKAbhUPTuReBTx2WvAQADAgADeQADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "f2de19fc6845efec",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "bot_restarted",
-      "target": "system"
-    },
     {
       "actor": "1399796450",
       "action": "bot_restarted",
@@ -1598,6 +1589,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "f2de19fc6845efec"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "f2de19fc6845efec"
     }
   ],
