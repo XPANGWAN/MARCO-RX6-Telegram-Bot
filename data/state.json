@@ -1135,7 +1135,7 @@
       "language": "العربية",
       "password": "Arabic in View",
       "rights": "GAMER4I",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -1151,7 +1151,8 @@
           "message_id": 890
         }
       ],
-      "image_file_id": "AgACAgQAAxkBAAIDe2scKoRLXuq_SioeBRpMMxQitsn1AAIOE2sbKAbhUDSI5Z34iq1hAQADAgADdwADPQQ"
+      "image_file_id": "AgACAgQAAxkBAAIDe2scKoRLXuq_SioeBRpMMxQitsn1AAIOE2sbKAbhUDSI5Z34iq1hAQADAgADdwADPQQ",
+      "publishing_at": 1797008069951
     }
   },
   "edit_mode": {},
@@ -1160,11 +1161,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "bot_resumed",
-      "target": "system"
-    },
     {
       "actor": "1399796450",
       "action": "bot_restarted",
@@ -1658,6 +1654,11 @@
     {
       "actor": "1399796450",
       "action": "post_edited",
+      "target": "5c20c50db1691006"
+    },
+    {
+      "actor": "1399796450",
+      "action": "publish_approved",
       "target": "5c20c50db1691006"
     }
   ],
