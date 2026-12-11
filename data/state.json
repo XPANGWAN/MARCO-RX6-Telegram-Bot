@@ -1128,7 +1128,7 @@
       "title": "Metal Gear Solid V: The Phantom Pain",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/metal-gear-solid-v-phantom-pain.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1xUJ9401KRlC7dKQSllj0MBr4ciuhfGWZ",
+      "image_url": "",
       "size": "28GB",
       "version": "CUSA01154",
       "format": "PKG",
@@ -1150,25 +1150,16 @@
           "chat_id": 1399796450,
           "message_id": 890
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIDe2scKoRLXuq_SioeBRpMMxQitsn1AAIOE2sbKAbhUDSI5Z34iq1hAQADAgADdwADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "5c20c50db1691006",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "bot_paused",
-      "target": "system"
-    },
     {
       "actor": "1399796450",
       "action": "bot_resumed",
@@ -1662,6 +1653,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "5c20c50db1691006"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "5c20c50db1691006"
     }
   ],
