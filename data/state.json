@@ -1121,17 +1121,17 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "e120a6db34e4ad2f",
+      "mode": "image"
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "bot_paused",
-      "target": "system"
-    },
     {
       "actor": "1399796450",
       "action": "bot_paused",
@@ -1626,6 +1626,11 @@
       "actor": "1399796450",
       "action": "publish_approved",
       "target": "f2de19fc6845efec"
+    },
+    {
+      "actor": "1399796450",
+      "action": "image_change_started",
+      "target": "e120a6db34e4ad2f"
     }
   ],
   "known_users": {
