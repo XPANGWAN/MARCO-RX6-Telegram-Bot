@@ -1192,7 +1192,7 @@
       "title": "Grand Theft Auto: Vice City - The Definitive Edition",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/grand-theft-auto-vice-city-definitive.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1QOXqrNkBWunztAR5BaabQoyk5wVzUc27",
+      "image_url": "",
       "size": "10GB",
       "version": "CUSA26616",
       "format": "PKG",
@@ -1214,25 +1214,16 @@
           "chat_id": 1399796450,
           "message_id": 911
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIDkWscVyqrfTjmRcMXXRpvYTNG66EEAAIxFGsbKAbpUA6OoHkkZwABvgEAAwIAA3cAAz0E"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "a8d17d29f3c93ef8",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "dd7e28539de9ecb0"
-    },
     {
       "actor": "1399796450",
       "action": "post_edited",
@@ -1726,6 +1717,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "a8d17d29f3c93ef8"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "a8d17d29f3c93ef8"
     }
   ],
