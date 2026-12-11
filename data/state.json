@@ -1224,7 +1224,7 @@
       "title": "Grand Theft Auto III - The Definitive Edition",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/grand-theft-auto-iii-definitive-edition.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1AVyIOXYfbWeCjtcA7sANEHVifD15I0ZA",
+      "image_url": "",
       "size": "4.72GB",
       "version": "CUSA26613",
       "format": "PKG",
@@ -1246,25 +1246,16 @@
           "chat_id": 1399796450,
           "message_id": 921
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIDm2scXaGAiKibpIJ07PkLaSwN9dMjAAI4FGsbKAbpUCwyskxYmuk9AQADAgADdwADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "7efad59abc077c16",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "field_edit_started",
-      "target": "size"
-    },
     {
       "actor": "1399796450",
       "action": "post_edited",
@@ -1758,6 +1749,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "7efad59abc077c16"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "7efad59abc077c16"
     }
   ],
