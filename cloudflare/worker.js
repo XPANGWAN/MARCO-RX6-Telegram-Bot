@@ -481,6 +481,39 @@ function postListKeyboard(posts, action = "view") {
   return { inline_keyboard: rows };
 }
 
+function queueView(state, filter = "all") {
+  const pending = Object.values(state.pending || {}).filter((post) => post.status === "pending");
+  const posts = pending.filter((post) => {
+    if (filter === "scheduled") return Boolean(post.scheduled_at);
+    if (["PS3", "PS4", "PS5"].includes(filter)) return String(post.platform || "").toUpperCase() === filter;
+    return true;
+  }).slice(0, 12);
+  const labels = { all: "كل المنشورات", PS3: "PlayStation 3", PS4: "PlayStation 4", PS5: "PlayStation 5", scheduled: "المنشورات المجدولة" };
+  const counts = {
+    all: pending.length,
+    PS3: pending.filter((post) => String(post.platform || "").toUpperCase() === "PS3").length,
+    PS4: pending.filter((post) => String(post.platform || "").toUpperCase() === "PS4").length,
+    PS5: pending.filter((post) => String(post.platform || "").toUpperCase() === "PS5").length,
+    scheduled: pending.filter((post) => Boolean(post.scheduled_at)).length,
+  };
+  const filters = [["all", "الكل"], ["PS3", "PS3"], ["PS4", "PS4"], ["PS5", "PS5"], ["scheduled", "🗓 المجدولة"]];
+  const keyboard = postListKeyboard(posts);
+  const back = keyboard.inline_keyboard.pop();
+  for (let i = 0; i < filters.length; i += 2) {
+    keyboard.inline_keyboard.push(filters.slice(i, i + 2).map(([value, label]) => ({
+      text: (filter === value ? "• " : "") + label + ` (${counts[value]})`,
+      callback_data: `panel:queue:${value}`,
+    })));
+  }
+  keyboard.inline_keyboard.push(back);
+  return {
+    text: posts.length
+      ? `📥 ${labels[filter] || labels.all} — اختر منشوراً (عرض أول 12):`
+      : `📥 ${labels[filter] || labels.all}\nلا توجد منشورات في هذا القسم حالياً.`,
+    keyboard,
+  };
+}
+
 function historyListKeyboard(posts, filter = "all", page = 0, hasOlder = false) {
   const keyboard = postListKeyboard(posts);
   const filters = [
@@ -615,23 +648,14 @@ async function refreshAdminQueueMessages(env, suppliedState = null) {
   const state = suppliedState || (await readReviewState(env)).state;
   const queueMessages = state.queue_messages && typeof state.queue_messages === "object"
     ? state.queue_messages : {};
-  const posts = Object.values(state.pending || {})
-    .filter((post) => post.status === "pending")
-    .slice(0, 12);
-  const text = posts.length
-    ? "📥 المنشورات المنتظرة — اختر منشوراً:"
-    : "لا توجد منشورات منتظرة حالياً.";
+  const filters = state.queue_filters && typeof state.queue_filters === "object" ? state.queue_filters : {};
   for (const [chatId, rawMessageId] of Object.entries(queueMessages)) {
     const messageId = Number(rawMessageId);
     if (!Number.isInteger(messageId) || messageId <= 0) continue;
+    const filter = ["all", "PS3", "PS4", "PS5", "scheduled"].includes(filters[String(chatId)]) ? filters[String(chatId)] : "all";
+    const view = queueView(state, filter);
     try {
-      await editAdminPanelMessage(
-        env,
-        chatId,
-        messageId,
-        text,
-        posts.length ? postListKeyboard(posts) : adminPanelKeyboard(state, String(state.owner_id || "") === String(chatId)),
-      );
+      await editAdminPanelMessage(env, chatId, messageId, view.text, view.keyboard);
     } catch {
       // A deleted or expired queue message must not block post processing.
     }
@@ -727,71 +751,49 @@ async function processReviewCallback(env, query) {
       return showPanel(env, chatId, refreshed.state);
     }
     if (key === "queue") {
+      const requestedFilter = ["all", "PS3", "PS4", "PS5", "scheduled"].includes(selectedField) ? selectedField : "";
+      const storedFilter = access.state.queue_filters?.[String(chatId)];
+      const filter = requestedFilter || (["all", "PS3", "PS4", "PS5", "scheduled"].includes(storedFilter) ? storedFilter : "all");
       let queueMessageId = Number(query.message.message_id);
       if (Array.isArray(query.message.photo) && query.message.photo.length) {
         // Telegram cannot edit a photo message with editMessageText.
-        // Remove this admin's paired detail/preview messages, then open a
-        // clean text queue message instead.
+        // Remove this admin's paired detail/preview messages, then open a clean text queue.
         const openedPost = Object.entries(access.state.pending || {}).find(([, post]) =>
           Array.isArray(post.review_messages) && post.review_messages.some((item) =>
-            String(item?.chat_id) === String(chatId) &&
-            Number(item?.message_id) === Number(query.message.message_id)
+            String(item?.chat_id) === String(chatId) && Number(item?.message_id) === Number(query.message.message_id)
           )
         );
         if (openedPost) {
           const [openedKey, opened] = openedPost;
           for (const item of opened.review_messages.filter((entry) => String(entry?.chat_id) === String(chatId))) {
-            try {
-              await telegram(env, "deleteMessage", {
-                chat_id: chatId,
-                message_id: Number(item.message_id),
-              });
-            } catch {
-              // Continue opening the queue even if one preview is already gone.
-            }
+            try { await telegram(env, "deleteMessage", { chat_id: chatId, message_id: Number(item.message_id) }); } catch {}
           }
           await mutateReviewState(env, (state) => {
             const current = state.pending?.[openedKey];
-            if (!current || !Array.isArray(current.review_messages)) {
-              return { changed: false, result: false };
-            }
+            if (!current || !Array.isArray(current.review_messages)) return { changed: false, result: false };
             const before = current.review_messages.length;
-            current.review_messages = current.review_messages.filter((item) =>
-              String(item?.chat_id) !== String(chatId)
-            );
+            current.review_messages = current.review_messages.filter((item) => String(item?.chat_id) !== String(chatId));
             return { changed: current.review_messages.length !== before, result: true };
           });
         } else {
-          try {
-            await telegram(env, "deleteMessage", {
-              chat_id: chatId,
-              message_id: query.message.message_id,
-            });
-          } catch {
-            // Continue by opening a fresh queue message.
-          }
+          try { await telegram(env, "deleteMessage", { chat_id: chatId, message_id: query.message.message_id }); } catch {}
         }
-        const posts = Object.values(access.state.pending || {})
-          .filter((post) => post.status === "pending")
-          .slice(0, 12);
-        const sent = await sendAdminPanelMessage(
-          env,
-          chatId,
-          posts.length ? "📥 المنشورات المنتظرة — اختر منشوراً:" : "لا توجد منشورات منتظرة حالياً.",
-          posts.length ? postListKeyboard(posts) : adminPanelKeyboard(access.state, senderId === ownerId),
-        );
+        const view = queueView(access.state, filter);
+        const sent = await sendAdminPanelMessage(env, chatId, view.text, view.keyboard);
         queueMessageId = Number(sent.message_id);
       }
       await mutateReviewState(env, (state) => {
         state.queue_messages = state.queue_messages || {};
+        state.queue_filters = state.queue_filters || {};
         state.queue_messages[String(chatId)] = queueMessageId;
+        state.queue_filters[String(chatId)] = filter;
         state.notification_messages = state.notification_messages || {};
-        if (Number(state.notification_messages[String(chatId)] || 0) === queueMessageId) {
-          delete state.notification_messages[String(chatId)];
-        }
+        if (Number(state.notification_messages[String(chatId)] || 0) === queueMessageId) delete state.notification_messages[String(chatId)];
         return { changed: true, result: true };
       });
       const refreshed = await readReviewState(env);
+      const view = queueView(refreshed.state, filter);
+      await editAdminPanelMessage(env, chatId, queueMessageId, view.text, view.keyboard);
       await refreshAdminQueueMessages(env, refreshed.state);
       return;
     }
