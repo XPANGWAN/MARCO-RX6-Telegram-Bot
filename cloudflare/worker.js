@@ -1232,10 +1232,9 @@ async function processReviewCallback(env, query) {
       reply_markup: reviewKeyboard(key, finished.post),
     });
     const preview = formatApprovedPost(finished.post);
-    await ownerMessage(env, chatId, "✅ انتهى التعديل. هذه المعاينة النهائية قبل الموافقة والنشر:");
     if (preview.length <= 4096) {
       const previewMessage = await telegram(env, "sendMessage", {
-        chat_id: chatId, text: preview,
+        chat_id: chatId, text: "📋 المعاينة النهائية قبل الموافقة والنشر:\n\n" + preview,
         reply_markup: { inline_keyboard: reviewKeyboard(key, finished.post).inline_keyboard },
       });
       await trackPostReviewMessages(env, key, [
@@ -2007,7 +2006,8 @@ async function processReviewEditMessage(env, message) {
         reply_markup: editFieldsKeyboard(key, updated),
       });
     }
-    await ownerMessage(env, senderId, batchFields ? `📝 تمت إضافة ${saved.batch_count} حقول إلى مسودة التعديل. اضغط «حفظ كل التعديلات» لاعتمادها دفعة واحدة.` : "📝 أُضيف التغيير إلى المسودة. يمكنك تعديل حقول أخرى ثم حفظها كلها مرة واحدة.");
+    // The refreshed field labels show the staged values; avoid sending a new
+    // chat message for every field and keep the edit conversation compact.
   }
   await refreshAdminQueueMessages(env);
   return true;
