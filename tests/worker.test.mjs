@@ -32,7 +32,7 @@ function makeState() {
   };
 }
 
-async function invokeMessage(state, text) {
+async function invokeMessage(state, text, extraMessageFields = {}) {
   const calls = [];
   let currentState = structuredClone(state);
   let blobSha = "state-blob-1";
@@ -69,6 +69,7 @@ async function invokeMessage(state, text) {
           chat: { id: 100, type: "private" },
           from: { id: 100, username: "owner" },
           text,
+          ...extraMessageFields,
         },
       }),
     });
@@ -297,6 +298,48 @@ test("batch field edits are validated and saved atomically in one message", asyn
   assert.equal(committed.state.pending.abc123.version, "1.02");
   const updatedPicker = result.calls.find((call) => call.method === "editMessageReplyMarkup");
   assert.ok(updatedPicker.payload.reply_markup.inline_keyboard.flat().some((button) => button.text.includes("Updated title")));
+});
+
+test("channel changes inside the editor remain drafts until the single save action", async () => {
+  const state = makeState();
+  state.edit_mode["100"] = {
+    key: "abc123", mode: "field", field: "", menu_message_id: 11,
+    draft: {}, draft_base: { title: "Test game", platform: "PS4", selected_channel: "", image_file_id: "" },
+  };
+  const staged = await invokeCallback(state, "setchannel:abc123:PS5");
+  assert.equal(staged.state.pending.abc123.selected_channel, undefined);
+  assert.equal(staged.state.edit_mode["100"].draft.selected_channel, "PS5");
+  const saved = await invokeCallback(staged.state, "editdone:abc123");
+  assert.equal(saved.state.pending.abc123.selected_channel, "PS5");
+});
+
+test("cover image changes in the editor are staged and applied only on save", async () => {
+  const state = makeState();
+  state.edit_mode["100"] = {
+    key: "abc123", mode: "field", field: "", menu_message_id: 11,
+    draft: {}, draft_base: { title: "Test game", platform: "PS4", selected_channel: "", image_file_id: "" },
+    image_pending: true,
+  };
+  const staged = await invokeMessage(state, "", { photo: [{ file_id: "new-cover-file-id" }] });
+  assert.equal(staged.state.pending.abc123.image_file_id, undefined);
+  assert.equal(staged.state.edit_mode["100"].draft.image_file_id, "new-cover-file-id");
+  assert.equal(staged.state.edit_mode["100"].image_pending, false);
+  const saved = await invokeCallback(staged.state, "editdone:abc123");
+  assert.equal(saved.state.pending.abc123.image_file_id, "new-cover-file-id");
+  assert.ok(saved.calls.some((call) => call.method === "sendPhoto" && call.payload.photo === "new-cover-file-id"));
+});
+
+test("edit save detects a concurrent change and does not overwrite it", async () => {
+  const state = makeState();
+  state.pending.abc123.title = "Changed elsewhere";
+  state.edit_mode["100"] = {
+    key: "abc123", mode: "field", field: "", menu_message_id: 11,
+    draft: { title: "My draft" }, draft_base: { title: "Test game", platform: "PS4" },
+  };
+  const result = await invokeCallback(state, "editdone:abc123");
+  assert.equal(result.state.pending.abc123.title, "Changed elsewhere");
+  assert.ok(result.state.edit_mode["100"]);
+  assert.ok(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("تغيرت أثناء التعديل")));
 });
 
 test("invalid batch edits do not partially change the pending post", async () => {
