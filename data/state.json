@@ -64,7 +64,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-7375915137839531769",
     "tag:blogger.com,1999:blog-3161574057841580756.post-7241308549295984843",
     "tag:blogger.com,1999:blog-3161574057841580756.post-851023934897899596",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-4796175371121541738"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-4796175371121541738",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7595188922180700811"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -1377,6 +1378,24 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIDymsdpyhrde302ivdE0LhbDJ4NAUfAAIZEmsb7GvwUPyBp3_ojSd_AQADAgADdwADPQQ"
+    },
+    "a0d14b2f3f5d6aca": {
+      "key": "a0d14b2f3f5d6aca",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-7595188922180700811",
+      "title": "Resident Evil 6",
+      "platform": "PS3",
+      "is_arabic_ps3": true,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/resident-evil-6.html",
+      "image_url": "https://lh3.googleusercontent.com/d/11pq4KOaqcrpXyoqADQOIAQAQxrutJRRX",
+      "size": "9.52GB",
+      "version": "BLES00795",
+      "format": "ZIP",
+      "language": "العربية",
+      "password": "RX6",
+      "rights": "SKZEZO",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
