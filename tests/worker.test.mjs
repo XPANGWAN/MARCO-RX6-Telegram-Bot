@@ -252,7 +252,7 @@ test("field edits stay in one session and refresh the field picker until final p
   assert.ok(picker);
   assert.equal(picker.payload.message_id, 11);
   assert.ok(picker.payload.reply_markup.inline_keyboard.flat().some((button) => button.text.includes("Updated game")));
-  assert.ok(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("حفظ كل التعديلات")));
+  assert.ok(picker.payload.reply_markup.inline_keyboard.flat().some((button) => button.text.includes("حفظ كل التعديلات")));
 });
 
 test("batch field edits are validated and saved atomically in one message", async () => {
@@ -285,7 +285,7 @@ test("invalid batch edits do not partially change the pending post", async () =>
 
 test("finishing a multi-field edit closes the session and presents final review", async () => {
   const state = makeState();
-  state.edit_mode["100"] = { key: "abc123", mode: "field", field: "", menu_message_id: 11, draft: {}, draft_base: { title: "Test game" } };
+  state.edit_mode["100"] = { key: "abc123", mode: "field", field: "", menu_message_id: 11, draft: {}, draft_base: { title: "Test game", platform: "PS4" } };
   const result = await invokeCallback(state, "editdone:abc123");
   assert.equal(result.state.edit_mode["100"], undefined);
   assert.equal(result.state.audit_log.at(-1).action, "post_edit_finished");
