@@ -477,10 +477,18 @@ function reviewNavigationRow(state, currentKey) {
 }
 
 function postListKeyboard(posts, action = "view") {
-  const rows = posts.map((post) => [{
-    text: `${post.status === "pending" ? "🟡" : post.status === "failed" ? "⚠️" : "📄"} ${String(post.title || "منشور بلا عنوان").slice(0,  forty())}`,
-    callback_data: `${action}:${post.key}`,
-  }]);
+  const rows = posts.map((post) => {
+    const scheduled = post.scheduled_at ? new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Africa/Casablanca", day: "2-digit", month: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    }).format(new Date(post.scheduled_at)) : "";
+    const marker = scheduled ? "🗓" : post.status === "pending" ? "🟡" : post.status === "failed" ? "⚠️" : "📄";
+    const title = String(post.title || "منشور بلا عنوان").slice(0, scheduled ? 25 : forty());
+    return [{
+      text: `${marker} ${title}${scheduled ? " · " + scheduled : ""}`,
+      callback_data: `${action}:${post.key}`,
+    }];
+  });
   rows.push([{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]);
   return { inline_keyboard: rows };
 }
