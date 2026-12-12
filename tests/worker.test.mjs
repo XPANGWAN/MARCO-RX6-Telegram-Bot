@@ -250,7 +250,7 @@ test("new plain-text bot reply deletes the previous temporary reply only", async
   assert.equal(first.state.last_bot_reply_messages["100"], 900);
   const stateWithPreviousReply = structuredClone(first.state);
   stateWithPreviousReply.last_bot_reply_messages["100"] = 899;
-  const second = await invokeCallback(stateWithPreviousReply, "delete:abc123");
+  const second = await invokeCallback(stateWithPreviousReply, "system:pause");
   assert.ok(second.calls.some((call) =>
     call.method === "deleteMessage" &&
     String(call.payload.chat_id) === "100" &&
@@ -261,7 +261,7 @@ test("new plain-text bot reply deletes the previous temporary reply only", async
   // messages or messages in the public publishing channels.
   assert.equal(second.calls.some((call) =>
     call.method === "deleteMessage" && [11, 22, 777].includes(Number(call.payload.message_id))
-  ), true); // The stale callback's own review message is separately cleaned.
+  ), false);
 });
 
 test("reject removes every saved review message and refreshes every admin queue", async () => {
