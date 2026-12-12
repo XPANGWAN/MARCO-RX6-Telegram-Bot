@@ -438,6 +438,24 @@ function postListKeyboard(posts, action = "view") {
   return { inline_keyboard: rows };
 }
 
+function historyListKeyboard(posts, filter = "all") {
+  const keyboard = postListKeyboard(posts);
+  const filters = [
+    ["all", "الكل"], ["published", "المنشورة"],
+    ["rejected", "المرفوضة"], ["failed", "الفاشلة"], ["ignored", "المتجاهلة"],
+  ];
+  const rows = filters.map(([value, label]) => ({
+    text: (filter === value ? "• " : "") + label,
+    callback_data: `panel:history:${value}`,
+  }));
+  const back = keyboard.inline_keyboard.pop();
+  for (let i = 0; i < rows.length; i += 2) {
+    keyboard.inline_keyboard.push(rows.slice(i, i + 2));
+  }
+  keyboard.inline_keyboard.push(back);
+  return keyboard;
+}
+
 function forty() { return 38; }
 
 async function showPanel(env, chatId, state) {
@@ -708,8 +726,14 @@ async function processReviewCallback(env, query) {
       return;
     }
     if (key === "history") {
-      const posts = Object.values(access.state.pending || {}).filter((post) => ["published", "rejected", "failed"].includes(post.status)).slice(-10).reverse();
-      await editAdminPanelMessage(env, chatId, query.message.message_id, posts.length ? "🗂 آخر المنشورات المعالجة:" : "لا توجد منشورات في السجل حتى الآن.", posts.length ? postListKeyboard(posts) : adminPanelKeyboard(access.state, senderId === ownerId));
+      const validFilters = ["all", "published", "rejected", "failed", "ignored"];
+      const filter = validFilters.includes(selectedField) ? selectedField : "all";
+      const allHistory = Object.values(access.state.pending || {}).filter((post) => ["published", "rejected", "failed", "ignored"].includes(post.status));
+      const filteredHistory = filter === "all" ? allHistory : allHistory.filter((post) => post.status === filter);
+      const posts = filteredHistory.slice(-10).reverse();
+      const filterLabels = { all: "كل الحالات", published: "المنشورة", rejected: "المرفوضة", failed: "الفاشلة", ignored: "المتجاهلة" };
+      const heading = `🗂 سجل المنشورات — ${filterLabels[filter]} (${filteredHistory.length})`;
+      await editAdminPanelMessage(env, chatId, query.message.message_id, heading + (posts.length ? "\nاختر منشوراً لعرض التفاصيل:" : "\nلا توجد منشورات بهذه الحالة."), historyListKeyboard(posts, filter));
       return;
     }
     if (key === "audit") {
