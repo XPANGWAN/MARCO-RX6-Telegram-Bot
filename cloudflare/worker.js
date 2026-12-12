@@ -1328,6 +1328,7 @@ async function processReviewEditMessage(env, message) {
   let field = String(mode.field || "");
   let value = incoming;
   let imageFileId = "";
+  let batchFields = null;
   if (mode.mode === "image") {
     const photos = Array.isArray(message.photo) ? message.photo : [];
     if (!photos.length) {
@@ -1340,35 +1341,81 @@ async function processReviewEditMessage(env, message) {
       return true;
     }
   } else {
-    if (!field && incoming.includes("=")) {
-      const [label, ...parts] = incoming.split("=");
-      const aliases = {
-        "الاسم": "title", "اسم اللعبة": "title", "النسخة": "version", "رقم النسخة": "version",
-        "الصيغة": "format", "المنصة": "platform", "نظام التشغيل": "platform",
-        "الحجم": "size", "كلمة السر": "password", "اللغة": "language", "الحقوق": "rights",
-      };
-      field = aliases[label.trim().toLowerCase()] || "";
-      value = parts.join("=").trim();
-    }
+    const aliases = {
+      "الاسم": "title", "اسم اللعبة": "title", "العنوان": "title",
+      "النسخة": "version", "رقم النسخة": "version",
+      "الصيغة": "format", "المنصة": "platform", "نظام التشغيل": "platform",
+      "الحجم": "size", "كلمة السر": "password", "اللغة": "language", "الحقوق": "rights",
+    };
     const allowed = ["title", "version", "format", "platform", "size", "password", "language", "rights"];
-    if (!allowed.includes(field)) {
-      await ownerMessage(env, senderId, "لم أحدد الحقل المطلوب. اضغط «تعديل البيانات» ثم اختر الحقل من الأزرار.");
-      return true;
-    }
-    if (!value) {
-      await ownerMessage(env, senderId, "القيمة فارغة. أرسل القيمة الجديدة أو اكتب «إلغاء».");
-      return true;
-    }
-    if (field === "platform") {
-      const normalized = value.toUpperCase().replace(/\\s+/g, " ").trim();
-      const aliases = {
+    const normalizePlatform = (raw) => {
+      const normalized = raw.toUpperCase().replace(/\\s+/g, " ").trim();
+      const platformAliases = {
         "PLAYSTATION 2": "PS2", "PLAYSTATION 3": "PS3",
         "PLAYSTATION 4": "PS4", "PLAYSTATION 5": "PS5",
       };
-      value = aliases[normalized] || normalized;
-      if (!["PS2", "PS3", "PS4", "PS5"].includes(value)) {
-        await ownerMessage(env, senderId, "المنصة غير معروفة. أرسل Playstation 2 أو Playstation 3 أو Playstation 4 أو Playstation 5.");
+      return platformAliases[normalized] || normalized;
+    };
+    if (!field && incoming.includes("\\n")) {
+      const parsed = {};
+      const lines = incoming.split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean);
+      if (lines.length < 2 || lines.length > allowed.length) {
+        await ownerMessage(env, senderId, "للتعديل الجماعي أرسل من سطرين إلى 8 أسطر، كل سطر بهذا الشكل: الاسم=اسم اللعبة");
         return true;
+      }
+      for (const line of lines) {
+        const separator = line.indexOf("=");
+        if (separator < 1) {
+          await ownerMessage(env, senderId, "لم أفهم أحد الأسطر. استخدم الصيغة: الحقل=القيمة. لم تُحفظ أي تغييرات.");
+          return true;
+        }
+        const label = line.slice(0, separator).trim().toLowerCase();
+        const target = aliases[label];
+        let nextValue = line.slice(separator + 1).trim();
+        if (!target || !allowed.includes(target) || Object.hasOwn(parsed, target) || !nextValue) {
+          await ownerMessage(env, senderId, "يوجد حقل غير معروف أو مكرر أو بلا قيمة. لم تُحفظ أي تغييرات. استخدم الاسم، النسخة، الصيغة، المنصة، الحجم، كلمة السر، اللغة أو الحقوق.");
+          return true;
+        }
+        if (target === "platform") {
+          nextValue = normalizePlatform(nextValue);
+          if (!["PS2", "PS3", "PS4", "PS5"].includes(nextValue)) {
+            await ownerMessage(env, senderId, "المنصة غير معروفة. لم تُحفظ أي تغييرات.");
+            return true;
+          }
+        }
+        if (nextValue.length > 500) {
+          await ownerMessage(env, senderId, "إحدى القيم طويلة جداً (الحد 500 حرف). لم تُحفظ أي تغييرات.");
+          return true;
+        }
+        parsed[target] = nextValue;
+      }
+      batchFields = parsed;
+    } else if (!field && incoming.includes("=")) {
+      const [label, ...parts] = incoming.split("=");
+      field = aliases[label.trim().toLowerCase()] || "";
+      value = parts.join("=").trim();
+    }
+    if (batchFields) {
+      // Batch values are validated completely before the single atomic state update.
+    } else {
+      if (!allowed.includes(field)) {
+        await ownerMessage(env, senderId, "لم أحدد الحقل المطلوب. اضغط «تعديل البيانات» ثم اختر الحقل من الأزرار.");
+        return true;
+      }
+      if (!value) {
+        await ownerMessage(env, senderId, "القيمة فارغة. أرسل القيمة الجديدة أو اكتب «إلغاء».");
+        return true;
+      }
+      if (value.length > 500) {
+        await ownerMessage(env, senderId, "القيمة طويلة جداً (الحد 500 حرف).");
+        return true;
+      }
+      if (field === "platform") {
+        value = normalizePlatform(value);
+        if (!["PS2", "PS3", "PS4", "PS5"].includes(value)) {
+          await ownerMessage(env, senderId, "المنصة غير معروفة. أرسل Playstation 2 أو Playstation 3 أو Playstation 4 أو Playstation 5.");
+          return true;
+        }
       }
     }
   }
@@ -1384,12 +1431,13 @@ async function processReviewEditMessage(env, message) {
       currentPost.image_url = "";
       delete state.edit_mode[senderId];
     } else {
-      currentPost[field] = value;
+      if (batchFields) Object.assign(currentPost, batchFields);
+      else currentPost[field] = value;
       // Keep the editing session open so the admin can update more fields.
       currentMode.field = "";
     }
-    appendAudit(state, senderId, "post_edited", key);
-    return { changed: true, result: { post: { ...currentPost }, mode: { ...currentMode } } };
+    appendAudit(state, senderId, batchFields ? "post_batch_edited" : "post_edited", key);
+    return { changed: true, result: { post: { ...currentPost }, mode: { ...currentMode }, batch_count: batchFields ? Object.keys(batchFields).length : 1 } };
   }, "chore: save Telegram post edit");
 
   if (!saved) {
@@ -1418,7 +1466,7 @@ async function processReviewEditMessage(env, message) {
         reply_markup: editFieldsKeyboard(key, updated),
       });
     }
-    await ownerMessage(env, senderId, "✅ تم حفظ الحقل. يمكنك اختيار حقل آخر، أو الضغط على «إنهاء ومعاينة» عندما تنتهي.");
+    await ownerMessage(env, senderId, batchFields ? `✅ تم حفظ ${saved.batch_count} حقول دفعة واحدة. يمكنك متابعة التعديل أو الضغط على «إنهاء ومعاينة».` : "✅ تم حفظ الحقل. يمكنك اختيار حقل آخر، أو الضغط على «إنهاء ومعاينة» عندما تنتهي.");
   }
   await refreshAdminQueueMessages(env);
   return true;
