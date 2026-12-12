@@ -71,7 +71,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-1554511300910724374",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5857943669618802501",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1318694882229657948",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-5768170994964190416"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5768170994964190416",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-490210799053360886"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -1608,6 +1609,24 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIEF2sdt-lspGUpOeKuinGmTxxBN08MAALhEWsbvWLwUGH_2ZOYVjFTAQADAgADdwADPQQ"
+    },
+    "9afc1791e94b8f9e": {
+      "key": "9afc1791e94b8f9e",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-490210799053360886",
+      "title": "I Am Alive Arabic",
+      "platform": "PS3",
+      "is_arabic_ps3": true,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/i-am-alive-arabic.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1cSYbsRnBKyHMkDJVEs748y0yXMz4DBIz",
+      "size": "2.05GB",
+      "version": "NPEB00476",
+      "format": "PKG",
+      "language": "العربية",
+      "password": "RX6",
+      "rights": "SKZEZO",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
