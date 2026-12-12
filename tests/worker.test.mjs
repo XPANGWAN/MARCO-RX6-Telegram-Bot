@@ -226,7 +226,7 @@ test("Cloudflare cron reads Blogger directly, queues new posts, and notifies adm
   const calls = [];
   globalThis.fetch = async (input, init = {}) => {
     const url = String(input);
-    if (url.includes("blogger.com/feeds/posts/default")) return new Response(feed, { status: 200 });
+    if (url.includes("blogspot.com/feeds/posts/default")) return new Response(feed, { status: 200 });
     if (url.includes("api.telegram.org/")) {
       const method = url.split("/").pop();
       const payload = JSON.parse(init.body || "{}");
@@ -283,7 +283,7 @@ test("Cloudflare cron does not duplicate a Blogger post already queued", async (
   const calls = [];
   globalThis.fetch = async (input, init = {}) => {
     const url = String(input);
-    if (url.includes("blogger.com/feeds/posts/default")) return new Response(feed);
+    if (url.includes("blogspot.com/feeds/posts/default")) return new Response(feed);
     if (url.includes("api.telegram.org/")) { calls.push(url); return Response.json({ ok: true, result: true }); }
     if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
       if (init.method === "PUT") {
@@ -316,7 +316,7 @@ test("Cloudflare cron recognizes Arabic PS3 Arabic Blogger labels", async () => 
   let blobSha = "state-blob-1";
   globalThis.fetch = async (input, init = {}) => {
     const url = String(input);
-    if (url.includes("blogger.com/feeds/posts/default")) return new Response(feed);
+    if (url.includes("blogspot.com/feeds/posts/default")) return new Response(feed);
     if (url.includes("api.telegram.org/")) return Response.json({ ok: true, result: { message_id: 901 } });
     if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
       if (init.method === "PUT") {
