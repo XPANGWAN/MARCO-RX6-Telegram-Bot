@@ -394,6 +394,25 @@ test("admin history supports status filters and reports matching counts", async 
   assert.ok(rejectedPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:rej1"));
 });
 
+test("admin history paginates older and newer published posts", async () => {
+  const state = makeState();
+  for (let index = 0; index < 23; index += 1) {
+    const key = `published-${index}`;
+    state.pending[key] = { key, title: `Published ${index}`, status: "published", platform: "PS4" };
+  }
+  const first = await invokeCallback(state, "panel:history:published");
+  const firstPanel = first.calls.find((call) => call.method === "editMessageText").payload;
+  const firstButtons = firstPanel.reply_markup.inline_keyboard.flat();
+  assert.ok(firstButtons.some((button) => button.callback_data === "panel:history:published-page-1"));
+  assert.ok(firstButtons.some((button) => button.callback_data === "view:published-22"));
+  const older = await invokeCallback(state, "panel:history:published-page-1");
+  const olderPanel = older.calls.find((call) => call.method === "editMessageText").payload;
+  const olderButtons = olderPanel.reply_markup.inline_keyboard.flat();
+  assert.match(olderPanel.text, /الصفحة 2/);
+  assert.ok(olderButtons.some((button) => button.callback_data === "view:published-12"));
+  assert.ok(olderButtons.some((button) => button.callback_data === "panel:history:published-page-0"));
+});
+
 test("stale reject button is cleaned up without crashing and refreshes the queue", async () => {
   const state = makeState();
   delete state.pending.abc123;
