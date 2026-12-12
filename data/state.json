@@ -1697,13 +1697,7 @@
       ]
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "77d0411dee0b1c03",
-      "mode": "field",
-      "menu_message_id": 1112
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -2216,6 +2210,14 @@
       "target": "77d0411dee0b1c03",
       "details": "",
       "timestamp": 1797114073328
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_cancelled",
+      "target": "77d0411dee0b1c03",
+      "details": "",
+      "timestamp": 1797114093361
     }
   ],
   "known_users": {
