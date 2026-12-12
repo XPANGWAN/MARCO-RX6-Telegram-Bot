@@ -362,10 +362,19 @@ async function clearAdminPanelMessages(env, chatId) {
   }
 }
 
-function appendAudit(state, actor, action, target) {
+function appendAudit(state, actor, action, target, details = "") {
   const log = Array.isArray(state.audit_log) ? state.audit_log : [];
-  log.push({ actor: String(actor), action, target: String(target || "") });
-  state.audit_log = log.slice(-100);
+  const actorId = String(actor);
+  const knownUser = Object.values(state.known_users || {}).find((user) => String(user?.id || "") === actorId);
+  log.push({
+    actor: actorId,
+    actor_name: String(knownUser?.username || knownUser?.first_name || ""),
+    action,
+    target: String(target || ""),
+    details: String(details || "").slice(0, 240),
+    timestamp: Date.now(),
+  });
+  state.audit_log = log.slice(-200);
 }
 
 function editFieldsKeyboard(key, post = {}) {
@@ -748,12 +757,28 @@ async function processReviewCallback(env, query) {
     if (key === "audit") {
       const actionNames = {
         admin_added: "إضافة مشرف", admin_removed: "إزالة مشرف",
-        post_deleted_from_queue: "حذف من قائمة الإدارة", failed_post_requeued: "إعادة للمراجعة",
-        schedule_started: "بدء جدولة النشر", post_scheduled: "تحديد موعد النشر",
-        scheduled_post_published: "نشر موعد مجدول", post_edited: "تعديل بيانات منشور",
+        post_deleted_from_queue: "حذف من قائمة الإدارة", post_removed_from_history: "حذف من السجل",
+        failed_post_requeued: "إعادة للمراجعة", schedule_started: "بدء جدولة النشر",
+        post_scheduled: "تحديد موعد النشر", scheduled_post_published: "نشر موعد مجدول",
+        post_edited: "تعديل بيانات منشور", post_published: "نشر منشور",
+        publish_result_uncertain: "نتيجة نشر غير مؤكدة", post_rejected: "رفض منشور",
+        post_channel_changed: "تغيير قناة النشر", post_edit_finished: "إنهاء تعديل",
+        post_edit_cancelled: "إلغاء تعديل", post_batch_edited: "تعديل جماعي",
+        bot_paused: "إيقاف البوت", bot_resumed: "تشغيل البوت", bot_restarted: "إعادة تشغيل البوت",
       };
-      const rows = (access.state.audit_log || []).slice(-10).reverse().map((item) => `• ${actionNames[item.action] || "نشاط إداري"} — ${item.target || "—"} (المعرّف: ${item.actor})`);
-      await editAdminPanelMessage(env, chatId, query.message.message_id, "🧾 أحدث نشاط للمشرفين\n\n" + (rows.join("\n") || "لا يوجد نشاط مسجّل حتى الآن."), adminPanelKeyboard(access.state, senderId === ownerId));
+      const formatAuditTime = (value) => {
+        const timestamp = Number(value || 0);
+        if (!Number.isFinite(timestamp) || timestamp <= 0) return "وقت غير متاح";
+        return new Intl.DateTimeFormat("ar-MA", {
+          timeZone: "Africa/Casablanca", dateStyle: "short", timeStyle: "short",
+        }).format(new Date(timestamp));
+      };
+      const rows = (access.state.audit_log || []).slice(-10).reverse().map((item) => {
+        const actor = item.actor_name ? `@${item.actor_name}` : `ID ${item.actor || "—"}`;
+        const details = item.details ? `\\n   التفاصيل: ${item.details}` : "";
+        return `• ${actionNames[item.action] || "نشاط إداري"} — ${item.target || "—"}\\n   المشرف: ${actor}\\n   الوقت: ${formatAuditTime(item.timestamp)}${details}`;
+      });
+      await editAdminPanelMessage(env, chatId, query.message.message_id, "🧾 أحدث نشاط للمشرفين (آخر 10)\\n\\n" + (rows.join("\\n\\n") || "لا يوجد نشاط مسجّل حتى الآن."), adminPanelKeyboard(access.state, senderId === ownerId));
       return;
     }
   }
