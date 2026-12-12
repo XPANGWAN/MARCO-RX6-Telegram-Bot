@@ -639,7 +639,7 @@ async function processReviewCallback(env, query) {
       return;
     }
     await editAdminPanelMessage(env, chatId, query.message.message_id,
-      `⚠️ هل تريد رفض المنشور «${String(post.title || "بلا عنوان").slice(0,120)}»؟\\nلن يتم نشره بعد الرفض.`,
+      `⚠️ هل تريد رفض المنشور «${String(post.title || "بلا عنوان").slice(0,120)}»؟\nلن يتم نشره بعد الرفض.`,
       { inline_keyboard: [
         [{ text: "نعم، رفض المنشور", callback_data: `rejectdo:${key}` }],
         [{ text: "إلغاء والعودة للمنشور", callback_data: `view:${key}` }],
@@ -700,7 +700,7 @@ async function processReviewCallback(env, query) {
         const sent = await sendAdminPanelMessage(env, chatId, "📥 جاري فتح قائمة الانتظار...");
         queueMessageId = Number(sent.message_id);
       }
-      const pageMatch = /^page-(\\d+)$/.exec(selectedField || "");
+      const pageMatch = /^page-(\d+)$/.exec(selectedField || "");
       const page = pageMatch ? Math.min(1000, Number(pageMatch[1]) || 0) : 0;
       const pendingPosts = Object.values(access.state.pending || {})
         .filter((post) => post.status === "pending").reverse();
@@ -708,7 +708,7 @@ async function processReviewCallback(env, query) {
       const start = Math.max(0, end - 10);
       const posts = pendingPosts.slice(start, end).reverse();
       const hasOlder = start > 0;
-      const heading = `📥 المنشورات المنتظرة (${pendingPosts.length}) — الصفحة ${page + 1}\\nاختر منشوراً للمراجعة:`;
+      const heading = `📥 المنشورات المنتظرة (${pendingPosts.length}) — الصفحة ${page + 1}\nاختر منشوراً للمراجعة:`;
       await editAdminPanelMessage(env, chatId, queueMessageId,
         posts.length ? heading : "✅ لا توجد منشورات تنتظر المراجعة.",
         posts.length ? pendingQueueKeyboard(posts, page, hasOlder) : adminPanelKeyboard(access.state, senderId === ownerId));
@@ -1351,7 +1351,7 @@ async function processFastCommand(env, message) {
     const sent = await sendAdminPanelMessage(
       env,
       userId,
-      posts.length ? `📥 المنشورات المنتظرة (${pendingPosts.length}) — الصفحة 1\\nاختر منشوراً للمراجعة:` : "✅ لا توجد منشورات تنتظر المراجعة.",
+      posts.length ? `📥 المنشورات المنتظرة (${pendingPosts.length}) — الصفحة 1\nاختر منشوراً للمراجعة:` : "✅ لا توجد منشورات تنتظر المراجعة.",
       posts.length ? pendingQueueKeyboard(posts, 0, hasOlder) : adminPanelKeyboard(operatingState.state, userId === String(operatingState.state.owner_id || "")),
     );
     await mutateReviewState(env, (state) => {
