@@ -198,6 +198,30 @@ test("field edits stay in one session and refresh the field picker until final p
   assert.ok(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("إنهاء ومعاينة")));
 });
 
+test("batch field edits are validated and saved atomically in one message", async () => {
+  const state = makeState();
+  state.edit_mode["100"] = { key: "abc123", mode: "field", field: "", menu_message_id: 11 };
+  const result = await invokeMessage(state, "الاسم=Updated title\\nالنسخة=1.02\\nالصيغة=PKG\\nالمنصة=Playstation 4\\nالحجم=20 GB");
+  assert.equal(result.state.pending.abc123.title, "Updated title");
+  assert.equal(result.state.pending.abc123.version, "1.02");
+  assert.equal(result.state.pending.abc123.format, "PKG");
+  assert.equal(result.state.pending.abc123.platform, "PS4");
+  assert.equal(result.state.pending.abc123.size, "20 GB");
+  assert.equal(result.state.edit_mode["100"].field, "");
+  assert.equal(result.state.audit_log.at(-1).action, "post_batch_edited");
+  assert.ok(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("5 حقول")));
+});
+
+test("invalid batch edits do not partially change the pending post", async () => {
+  const state = makeState();
+  state.edit_mode["100"] = { key: "abc123", mode: "field", field: "", menu_message_id: 11 };
+  const result = await invokeMessage(state, "الاسم=Changed title\\nحقل مجهول=value");
+  assert.equal(result.state.pending.abc123.title, "Test game");
+  assert.equal(result.state.pending.abc123.version, undefined);
+  assert.equal(result.state.audit_log.length, 0);
+  assert.ok(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("لم تُحفظ")));
+});
+
 test("finishing a multi-field edit closes the session and presents final review", async () => {
   const state = makeState();
   state.edit_mode["100"] = { key: "abc123", mode: "field", field: "", menu_message_id: 11 };
