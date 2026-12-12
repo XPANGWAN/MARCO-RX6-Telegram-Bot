@@ -438,6 +438,18 @@ function panelSummary(state) {
     `📥 بانتظار المراجعة: ${c.pending}\n⏳ قيد النشر: ${c.publishing}\n✅ منشورة: ${c.published}\n❌ مرفوضة: ${c.rejected}\n⚠️ فاشلة: ${c.failed}`;
 }
 
+function reviewNavigationRow(state, currentKey) {
+  const keys = Object.entries(state.pending || {})
+    .filter(([, post]) => post.status === "pending")
+    .map(([key]) => key);
+  const index = keys.indexOf(String(currentKey));
+  if (index < 0 || keys.length < 2) return [];
+  const row = [];
+  if (index > 0) row.push({ text: "⬅️ السابق", callback_data: `reviewprev:${currentKey}` });
+  if (index < keys.length - 1) row.push({ text: "التالي ➡️", callback_data: `reviewnext:${currentKey}` });
+  return row;
+}
+
 function postListKeyboard(posts, action = "view") {
   const rows = posts.map((post) => [{
     text: `${post.status === "pending" ? "🟡" : post.status === "failed" ? "⚠️" : "📄"} ${String(post.title || "منشور بلا عنوان").slice(0,  forty())}`,
@@ -822,6 +834,37 @@ async function processReviewCallback(env, query) {
       return;
     }
   }
+  if (action === "reviewnext" || action === "reviewprev") {
+    const pendingKeys = Object.entries(access.state.pending || {})
+      .filter(([, post]) => post.status === "pending")
+      .map(([postKey]) => postKey);
+    const currentIndex = pendingKeys.indexOf(String(key));
+    const nextIndex = currentIndex + (action === "reviewnext" ? 1 : -1);
+    const nextKey = currentIndex >= 0 ? pendingKeys[nextIndex] : "";
+    if (!nextKey) {
+      await ownerMessage(env, chatId, "لا يوجد منشور آخر في هذا الاتجاه.");
+      return;
+    }
+    const currentPost = access.state.pending?.[key];
+    const ownedMessages = (Array.isArray(currentPost?.review_messages) ? currentPost.review_messages : [])
+      .filter((item) => String(item?.chat_id) === String(chatId));
+    for (const item of ownedMessages) {
+      try {
+        await telegram(env, "deleteMessage", { chat_id: chatId, message_id: Number(item.message_id) });
+      } catch {
+        // Stale review previews must not interrupt navigation.
+      }
+    }
+    await mutateReviewState(env, (state) => {
+      const post = state.pending?.[key];
+      if (!post || !Array.isArray(post.review_messages)) return { changed: false, result: false };
+      const before = post.review_messages.length;
+      post.review_messages = post.review_messages.filter((item) => String(item?.chat_id) !== String(chatId));
+      return { changed: before !== post.review_messages.length, result: true };
+    });
+    await processReviewCallback(env, { ...query, data: `view:${nextKey}` });
+    return;
+  }
   if (!["approve", "reject", "edit", "image", "setfield", "editcancel", "editdone", "channel", "setchannel", "view", "delete", "deletehistory", "retry", "schedule"].includes(action) || (["approve","reject","edit","image","setfield","editcancel","editdone","channel","setchannel","view","delete","deletehistory","retry","schedule"].includes(action) && !key)) {
     await ownerMessage(env, chatId, "زر غير معروف.");
     return;
@@ -831,7 +874,8 @@ async function processReviewCallback(env, query) {
     if (!post) return ownerMessage(env, chatId, "هذا المنشور غير موجود.");
     const statusLabel = {pending:"بانتظار المراجعة",publishing:"قيد النشر",published:"تم النشر",rejected:"مرفوض",failed:"فشل النشر",ignored:"تم التجاهل"}[post.status] || post.status;
     const channel = targetChannel(post) || "غير محددة";
-    const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `deleteconfirm:${key}` }], [{ text: "⬅️ قائمة الانتظار", callback_data: "panel:queue" }]]
+    const navigationRow = reviewNavigationRow(access.state, key);
+    const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, ...(navigationRow.length ? [navigationRow] : []), [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `deleteconfirm:${key}` }], [{ text: "⬅️ قائمة الانتظار", callback_data: "panel:queue" }]]
       : post.status === "failed" ? [[{ text: post.publish_uncertain ? "⚠️ تحقق من القناة ثم أعد للمراجعة" : "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]]
       : [[{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]];
     const publishedUsername = String(post.published_channel || "").replace(/^@/, "");
