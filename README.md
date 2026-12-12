@@ -15,11 +15,13 @@ A dedicated Telegram publishing bot for the MARCO RX6 Blogger library. It detect
 
 1. Cloudflare Worker checks the public Blogger Atom feed every minute, independently of GitHub Actions.
 2. The first run records the existing feed entries as a baseline and does not send them for review.
-3. New posts are parsed and a short queue notification is sent privately to the owner and registered admins.
-4. Admins open the review queue to view the full post, then edit fields, replace the cover, reject, or approve it. Queue views are refreshed after processing, and opened review messages are removed after the post is processed. Only authorized owner/admin accounts can use review controls.
-5. Approval is blocked if required information, a supported platform (PS3/PS4/PS5), or a cover is missing.
-6. Approved posts are published to the channel matching the selected platform (PS3/PS4/PS5).
-7. Published and rejected Blogger post IDs are recorded to prevent normal duplicate processing.
+3. New posts are parsed and one short queue notification is sent privately to the owner and registered admins.
+4. The everyday Telegram keyboard stays compact: **Home**, **Pending posts**, and **Admin center**. The owner opens moderator management from the Admin center; it no longer occupies the home keyboard.
+5. Admins open a post from the shared queue to view its preview, then approve, reject, or open the edit options. Extra actions such as changing the cover, destination channel, or schedule remain available from the post view.
+6. The pending queue can also be opened directly with the **📥 المنشورات المنتظرة** home button. The Admin center contains queue, statistics, history, moderator activity, and owner-only controls.
+7. Approval is blocked if required information, a supported platform (PS3/PS4/PS5), or a cover is missing.
+8. Approved posts are published to the channel matching the selected platform (PS3/PS4/PS5).
+9. Published and rejected Blogger post IDs are recorded to prevent normal duplicate processing.
 
 The public caption follows the Arabic template requested for MARCO RX6. Language and rights are shown in the private review message, not in the public caption.
 
@@ -43,7 +45,8 @@ Keep the repository state file intact. It contains the owner ID, authorized admi
 - Anyone can send `/start` to register their Telegram username with the bot.
 - The owner can add a person using `/addadmin @username` after that person has started the bot, or by numeric Telegram ID: `/addadmin 123456789`.
 - The owner can remove an admin with `/removeadmin @username` or `/removeadmin 123456789`.
-- Use `/admins` to list authorized admins and `/adminhelp` for help.
+- Use the **Admin center** to manage moderators, view activity, and control the bot. The owner can also use `/admins`, `/addadmin`, and `/removeadmin`; `/adminhelp` shows help.
+- Use the **Pending posts** home button to open the review queue directly, or `/queue` as a shortcut.
 - The bot is dedicated to publishing workflows; search commands and search menus are not provided.
 - Username lookup only works after the person has opened the bot and sent `/start`. Numeric IDs do not require username lookup.
 - Admin management commands are owner-only. Review actions are available to the owner and registered admins.
