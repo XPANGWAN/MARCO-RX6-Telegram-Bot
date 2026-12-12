@@ -1386,7 +1386,7 @@
       "platform": "PS3",
       "is_arabic_ps3": true,
       "article_url": "https://marcorx6.blogspot.com/2026/12/resident-evil-6.html",
-      "image_url": "https://lh3.googleusercontent.com/d/11pq4KOaqcrpXyoqADQOIAQAQxrutJRRX",
+      "image_url": "",
       "size": "9.52GB",
       "version": "BLES00795",
       "format": "ZIP",
@@ -1408,25 +1408,16 @@
           "chat_id": 1399796450,
           "message_id": 978
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAID02sdq--3tUaXkW6HvRACyI6SOiahAALiEWsbvWLwUCNF4GfixJWCAQADAgADdwADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "a0d14b2f3f5d6aca",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "post_removed_from_history",
-      "target": "dd7e28539de9ecb0"
-    },
     {
       "actor": "1399796450",
       "action": "bot_paused",
@@ -1920,6 +1911,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "a0d14b2f3f5d6aca"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "a0d14b2f3f5d6aca"
     }
   ],
