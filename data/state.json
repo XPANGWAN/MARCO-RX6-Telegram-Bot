@@ -1298,7 +1298,7 @@
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/blog-post.html",
       "image_url": "",
-      "status": "pending",
+      "status": "rejected",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -1353,11 +1353,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "post_deleted_from_queue",
-      "target": "8444cc42539910c1"
-    },
     {
       "actor": "1399796450",
       "action": "post_rejected",
@@ -1852,6 +1847,11 @@
       "actor": "1399796450",
       "action": "publish_approved",
       "target": "4fcb4019c105e056"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_rejected",
+      "target": "6b522306f4a3f920"
     }
   ],
   "known_users": {
