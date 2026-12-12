@@ -72,7 +72,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-5857943669618802501",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1318694882229657948",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5768170994964190416",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-490210799053360886"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-490210799053360886",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-8825669866177977667"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -1641,6 +1642,24 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIENmsdvPsYXJ-dZ6VPt6zw8iKkpRB6AAL4EWsbvWLwULmC79uhRg4wAQADAgADdwADPQQ"
+    },
+    "77d0411dee0b1c03": {
+      "key": "77d0411dee0b1c03",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-8825669866177977667",
+      "title": "Resident Evil Revelations Arabic",
+      "platform": "PS3",
+      "is_arabic_ps3": true,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/resident-evil-revelations-arabic.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1UAHA4zLcrmG5Z39_rowBVQzZgYDHenFp",
+      "size": "11.9GB",
+      "version": "BLES01773",
+      "format": "ZIP",
+      "language": "العربية",
+      "password": "RX6",
+      "rights": "SKZEZO",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
