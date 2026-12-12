@@ -1759,6 +1759,14 @@
         {
           "chat_id": "1399796450",
           "message_id": 1138
+        },
+        {
+          "chat_id": 1399796450,
+          "message_id": 1150
+        },
+        {
+          "chat_id": 1399796450,
+          "message_id": 1151
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIEcGsdzLHldByGSYfKjJFrzSmFStkyAALzEWsbvWLwUG_ELkjM4Vy8AQADAgADdwADPQQ",
