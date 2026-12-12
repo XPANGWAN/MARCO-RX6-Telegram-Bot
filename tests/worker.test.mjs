@@ -256,7 +256,7 @@ test("edit field picker shows current values in a compact two-column layout and 
   const opened = await invokeCallback(state, "edit:abc123");
   const markup = opened.calls.find((call) => call.method === "editMessageReplyMarkup")?.payload.reply_markup;
   assert.ok(markup);
-  assert.equal(markup.inline_keyboard.length, 6);
+  assert.equal(markup.inline_keyboard.length, 8);
   assert.equal(markup.inline_keyboard[0].length, 2);
   assert.ok(markup.inline_keyboard.flat().some((button) => button.callback_data === "editcancel:abc123"));
   assert.ok(markup.inline_keyboard.flat().some((button) => button.callback_data === "editdone:abc123"));
