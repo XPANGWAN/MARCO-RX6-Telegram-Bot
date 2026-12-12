@@ -211,6 +211,7 @@ test("pending queue filters by platform and has a separate scheduled section", a
   const scheduledPanel = scheduled.calls.find((call) => call.method === "editMessageText").payload;
   assert.match(scheduledPanel.text, /المنشورات المجدولة/);
   assert.ok(scheduledPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:scheduled"));
+  assert.ok(scheduledPanel.reply_markup.inline_keyboard.flat().some((button) => button.text.includes("🗓") && button.text.includes("13/12")));
   assert.ok(!scheduledPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:ps3"));
   assert.equal(scheduled.state.queue_filters["100"], "scheduled");
 });
@@ -299,7 +300,7 @@ test("finishing a multi-field edit closes the session and presents final review"
 
 test("canceling field edit restores review buttons without changing the post", async () => {
   const state = makeState();
-  state.edit_mode["100"] = { key: "abc123", mode: "field", field: "title" };
+  state.edit_mode["100"] = { key: "abc123", mode: "field", field: "title", draft: { title: "Unsaved title" }, draft_base: { title: "Test game", platform: "PS4" } };
   const result = await invokeCallback(state, "editcancel:abc123");
   assert.equal(result.state.edit_mode["100"], undefined);
   assert.equal(result.state.pending.abc123.title, "Test game");
