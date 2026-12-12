@@ -849,8 +849,13 @@ test("Cloudflare cron recognizes Arabic PS3 Arabic Blogger labels", async () => 
 });
 
 
-test("quick schedule choices persist the selected delay on the existing post", async () => {
+test("quick schedule choices persist the selected delay and clear review cards in the admin chat", async () => {
   const state = makeState();
+  state.pending.abc123.review_messages = [
+    { chat_id: 100, message_id: 11 },
+    { chat_id: 100, message_id: 12 },
+    { chat_id: 200, message_id: 21 },
+  ];
   Object.assign(state.pending.abc123, {
     version: "1.00", format: "PKG", size: "12 GB", password: "none",
     article_url: "https://example.com/game", image_url: "https://example.com/cover.jpg",
@@ -869,11 +874,13 @@ test("quick schedule choices persist the selected delay on the existing post", a
   assert.ok(Date.parse(post.scheduled_at) <= Date.now() + 181 * 60_000);
   assert.equal(saved.state.edit_mode["100"], undefined);
   assert.equal(saved.state.audit_log.at(-1).action, "post_scheduled");
-  assert.ok(saved.calls.some((call) =>
-    call.method === "deleteMessage" &&
-    String(call.payload.chat_id) === "100" &&
-    Number(call.payload.message_id) === 11
-  ), "the temporary message containing the time choices should be deleted after saving");
+  const deletedInAdminChat = saved.calls
+    .filter((call) => call.method === "deleteMessage" && String(call.payload.chat_id) === "100")
+    .map((call) => Number(call.payload.message_id));
+  assert.ok(deletedInAdminChat.includes(11), "the message containing the time choices should be deleted");
+  assert.ok(deletedInAdminChat.includes(12), "the compact review/details card should also be deleted");
+  assert.deepEqual(post.review_messages, [{ chat_id: 200, message_id: 21 }],
+    "review messages in other admin chats must remain tracked");
 });
 
 test("custom schedule date is saved in Morocco timezone without losing post edits", async () => {
