@@ -334,6 +334,7 @@ test("Cloudflare cron recognizes Arabic PS3 Arabic Blogger labels", async () => 
     assert.equal(post.platform, "PS3");
     assert.equal(post.title, "لعبة بلايستيشن 3 معربة");
     assert.equal(post.size, "8GB");
+    assert.equal(post.is_arabic_ps3, true);
   } finally {
     globalThis.fetch = originalFetch;
   }
