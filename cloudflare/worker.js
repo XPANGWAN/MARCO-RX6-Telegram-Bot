@@ -508,8 +508,8 @@ function queueView(state, filter = "all") {
   keyboard.inline_keyboard.push(back);
   return {
     text: posts.length
-      ? `📥 ${labels[filter] || labels.all} — اختر منشوراً (عرض أول 12):`
-      : `📥 ${labels[filter] || labels.all}\nلا توجد منشورات في هذا القسم حالياً.`,
+      ? `📥 المنشورات المنتظرة — ${labels[filter] || labels.all} (عرض أول 12):`
+      : `📥 المنشورات المنتظرة — ${labels[filter] || labels.all}\nلا توجد منشورات في هذا القسم حالياً.`,
     keyboard,
   };
 }
