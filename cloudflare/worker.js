@@ -621,6 +621,20 @@ async function processReviewCallback(env, query) {
     return;
   }
   const [action, key, selectedField] = String(query.data || "").split(":", 3);
+  if (action === "deleteconfirm") {
+    const post = access.state.pending?.[key];
+    if (!post || !["pending", "failed"].includes(post.status)) {
+      await ownerMessage(env, chatId, "هذا المنشور لم يعد متاحاً للحذف من قائمة الإدارة.");
+      return;
+    }
+    await editAdminPanelMessage(env, chatId, query.message.message_id,
+      `⚠️ هل تريد حذف «${String(post.title || "بلا عنوان").slice(0,120)}» من قائمة الإدارة؟\\nلن يتم حذف مقال Blogger أو أي منشور منشور في القنوات.`,
+      { inline_keyboard: [
+        [{ text: "نعم، احذف من قائمة الإدارة", callback_data: `delete:${key}` }],
+        [{ text: "إلغاء والعودة", callback_data: `view:${key}` }],
+      ] });
+    return;
+  }
   if (action === "rejectconfirm") {
     const post = access.state.pending?.[key];
     if (!post || post.status !== "pending") {
@@ -817,7 +831,7 @@ async function processReviewCallback(env, query) {
     if (!post) return ownerMessage(env, chatId, "هذا المنشور غير موجود.");
     const statusLabel = {pending:"بانتظار المراجعة",publishing:"قيد النشر",published:"تم النشر",rejected:"مرفوض",failed:"فشل النشر",ignored:"تم التجاهل"}[post.status] || post.status;
     const channel = targetChannel(post) || "غير محددة";
-    const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "⬅️ قائمة الانتظار", callback_data: "panel:queue" }]]
+    const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `deleteconfirm:${key}` }], [{ text: "⬅️ قائمة الانتظار", callback_data: "panel:queue" }]]
       : post.status === "failed" ? [[{ text: post.publish_uncertain ? "⚠️ تحقق من القناة ثم أعد للمراجعة" : "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]]
       : [[{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]];
     const publishedUsername = String(post.published_channel || "").replace(/^@/, "");
