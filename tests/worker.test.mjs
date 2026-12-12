@@ -176,10 +176,37 @@ test("edit field picker shows current values in a compact two-column layout and 
   const opened = await invokeCallback(state, "edit:abc123");
   const markup = opened.calls.find((call) => call.method === "editMessageReplyMarkup")?.payload.reply_markup;
   assert.ok(markup);
-  assert.equal(markup.inline_keyboard.length, 5);
+  assert.equal(markup.inline_keyboard.length, 6);
   assert.equal(markup.inline_keyboard[0].length, 2);
   assert.ok(markup.inline_keyboard.flat().some((button) => button.callback_data === "editcancel:abc123"));
+  assert.ok(markup.inline_keyboard.flat().some((button) => button.callback_data === "editdone:abc123"));
   assert.ok(markup.inline_keyboard.flat().some((button) => button.text.includes("Test game")));
+});
+
+test("field edits stay in one session and refresh the field picker until final preview", async () => {
+  const state = makeState();
+  state.edit_mode["100"] = { key: "abc123", mode: "field", field: "title", menu_message_id: 11 };
+  const result = await invokeMessage(state, "Updated game");
+  assert.equal(result.state.pending.abc123.title, "Updated game");
+  assert.equal(result.state.edit_mode["100"].key, "abc123");
+  assert.equal(result.state.edit_mode["100"].field, "");
+  assert.equal(result.state.edit_mode["100"].menu_message_id, 11);
+  const picker = result.calls.find((call) => call.method === "editMessageReplyMarkup");
+  assert.ok(picker);
+  assert.equal(picker.payload.message_id, 11);
+  assert.ok(picker.payload.reply_markup.inline_keyboard.flat().some((button) => button.text.includes("Updated game")));
+  assert.ok(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("إنهاء ومعاينة")));
+});
+
+test("finishing a multi-field edit closes the session and presents final review", async () => {
+  const state = makeState();
+  state.edit_mode["100"] = { key: "abc123", mode: "field", field: "", menu_message_id: 11 };
+  const result = await invokeCallback(state, "editdone:abc123");
+  assert.equal(result.state.edit_mode["100"], undefined);
+  assert.equal(result.state.audit_log.at(-1).action, "post_edit_finished");
+  assert.ok(result.calls.some((call) => call.method === "editMessageReplyMarkup" &&
+    call.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "approve:abc123")));
+  assert.ok(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("المعاينة النهائية")));
 });
 
 test("canceling field edit restores review buttons without changing the post", async () => {
