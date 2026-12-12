@@ -1762,8 +1762,8 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIEcGsdzLHldByGSYfKjJFrzSmFStkyAALzEWsbvWLwUG_ELkjM4Vy8AQADAgADdwADPQQ",
-      "scheduled_at": "2026-12-12T23:38:04.500Z",
-      "updated_at": 1797115084848
+      "scheduled_at": "2026-12-12T23:42:29.015Z",
+      "updated_at": 1797115349235
     }
   },
   "edit_mode": {},
@@ -2391,6 +2391,14 @@
       "target": "78fd868db9dc96fe",
       "details": "after_60_minutes",
       "timestamp": 1797115084848
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_scheduled",
+      "target": "78fd868db9dc96fe",
+      "details": "after_60_minutes",
+      "timestamp": 1797115349235
     }
   ],
   "known_users": {
