@@ -1318,7 +1318,7 @@
       "language": "العربية",
       "password": "Arabic in View",
       "rights": "GAMER4I",
-      "status": "publishing",
+      "status": "published",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -1334,8 +1334,7 @@
           "message_id": 952
         }
       ],
-      "image_file_id": "AgACAgQAAxkBAAIDumsdiWXh--vPAAFxUEk0-dszycL1WQAC9xFrG-xr8FC15rAdE3lIkQEAAwIAA3cAAz0E",
-      "publishing_at": 1797097839824
+      "image_file_id": "AgACAgQAAxkBAAIDumsdiWXh--vPAAFxUEk0-dszycL1WQAC9xFrG-xr8FC15rAdE3lIkQEAAwIAA3cAAz0E"
     }
   },
   "edit_mode": {},
