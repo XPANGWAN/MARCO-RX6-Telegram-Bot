@@ -73,7 +73,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-1318694882229657948",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5768170994964190416",
     "tag:blogger.com,1999:blog-3161574057841580756.post-490210799053360886",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-8825669866177977667"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-8825669866177977667",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-3797004449214800732"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -1663,6 +1664,24 @@
         "1399796450",
         "5939816344"
       ]
+    },
+    "e348975413a63f28": {
+      "key": "e348975413a63f28",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-3797004449214800732",
+      "title": "Resident Evil Revelations 2 Arabic",
+      "platform": "PS3",
+      "is_arabic_ps3": true,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/resident-evil-revelations-2-arabic.html",
+      "image_url": "https://lh3.googleusercontent.com/d/10x9iLBmEzGCXe1CHj-1qaIHD0tYlULRh",
+      "size": "7.43GB",
+      "version": "BLES02040",
+      "format": "ZIP",
+      "language": "العربية",
+      "password": "RX6",
+      "rights": "SKZEZO",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
