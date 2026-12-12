@@ -68,7 +68,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-7595188922180700811",
     "tag:blogger.com,1999:blog-3161574057841580756.post-4058186117308325789",
     "tag:blogger.com,1999:blog-3161574057841580756.post-4185974294156555874",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-1554511300910724374"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1554511300910724374",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5857943669618802501"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -1509,6 +1510,24 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAID8msdsXMiwfhPHBKdUlg6hWLGxAABDQAC9BFrG71i8FByRR0U5wodOwEAAwIAA3cAAz0E"
+    },
+    "34be6e1fe418dcc4": {
+      "key": "34be6e1fe418dcc4",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-5857943669618802501",
+      "title": "Resident Evil 5 Gold Edition Arabic",
+      "platform": "PS3",
+      "is_arabic_ps3": true,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/resident-evil-5-gold-edition-arabic.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1oVDFXv-i-qJzn94WllAoQCbaCV9hTedQ",
+      "size": "11.93GB",
+      "version": "BLES00816",
+      "format": "PKG",
+      "language": "العربية",
+      "password": "RX6",
+      "rights": "SKZEZO",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
