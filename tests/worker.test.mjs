@@ -872,7 +872,11 @@ test("Cloudflare cron recognizes Arabic PS3 Arabic Blogger labels", async () => 
 
 test("scheduled posts expose reschedule and safe cancel actions", async () => {
   const state = makeState();
-  state.pending.abc123.scheduled_at = "2026-12-13T10:00:00.000Z";
+  Object.assign(state.pending.abc123, {
+    version: "1.00", format: "PKG", size: "12 GB", password: "none",
+    article_url: "https://example.com/game", image_url: "https://example.com/cover.jpg",
+    scheduled_at: "2026-12-13T10:00:00.000Z",
+  });
   const opened = await invokeCallback(state, "view:abc123");
   const preview = opened.calls.find((call) =>
     ["sendPhoto", "sendMessage"].includes(call.method) &&
