@@ -248,11 +248,13 @@ test("canceling field edit restores review buttons without changing the post", a
 test("new plain-text bot reply deletes the previous temporary reply only", async () => {
   const first = await invokeCallback(makeState(), "delete:abc123");
   assert.equal(first.state.last_bot_reply_messages["100"], 900);
-  const second = await invokeCallback(first.state, "delete:abc123");
+  const stateWithPreviousReply = structuredClone(first.state);
+  stateWithPreviousReply.last_bot_reply_messages["100"] = 899;
+  const second = await invokeCallback(stateWithPreviousReply, "delete:abc123");
   assert.ok(second.calls.some((call) =>
     call.method === "deleteMessage" &&
     String(call.payload.chat_id) === "100" &&
-    Number(call.payload.message_id) === 900
+    Number(call.payload.message_id) === 899
   ));
   assert.equal(second.state.last_bot_reply_messages["100"], 900);
   // Cleanup is scoped to the prior bot reply; it does not delete review
