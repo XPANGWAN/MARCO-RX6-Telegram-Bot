@@ -327,16 +327,23 @@ function appendAudit(state, actor, action, target) {
   state.audit_log = log.slice(-100);
 }
 
-function editFieldsKeyboard(key) {
+function editFieldsKeyboard(key, post = {}) {
   const fields = [
-    ["الاسم", "title"], ["النسخة", "version"],
-    ["الصيغة", "format"], ["المنصة", "platform"],
-    ["الحجم", "size"], ["كلمة السر", "password"],
-    ["اللغة", "language"], ["الحقوق", "rights"],
+    ["📝 الاسم", "title"], ["🔢 النسخة", "version"],
+    ["📦 الصيغة", "format"], ["🎮 المنصة", "platform"],
+    ["💾 الحجم", "size"], ["🔐 كلمة السر", "password"],
+    ["🌐 اللغة", "language"], ["©️ الحقوق", "rights"],
   ];
-  return { inline_keyboard: fields.map(([label, field]) => [{
-    text: label, callback_data: `setfield:${key}:${field}`,
-  }]) };
+  const rows = [];
+  for (let index = 0; index < fields.length; index += 2) {
+    rows.push(fields.slice(index, index + 2).map(([label, field]) => {
+      const current = String(post[field] ?? "").trim();
+      const preview = current ? current.slice(0, 18) : "غير محدد";
+      return { text: `${label}: ${preview}`, callback_data: `setfield:${key}:${field}` };
+    }));
+  }
+  rows.push([{ text: "↩️ رجوع إلى المنشور", callback_data: `editcancel:${key}` }]);
+  return { inline_keyboard: rows };
 }
 
 function reviewKeyboard(key, post) {
@@ -613,7 +620,7 @@ async function processReviewCallback(env, query) {
       return;
     }
   }
-  if (!["approve", "reject", "edit", "image", "setfield", "channel", "setchannel", "view", "delete", "deletehistory", "retry", "schedule"].includes(action) || (["approve","reject","edit","image","setfield","channel","setchannel","view","delete","deletehistory","retry","schedule"].includes(action) && !key)) {
+  if (!["approve", "reject", "edit", "image", "setfield", "editcancel", "channel", "setchannel", "view", "delete", "deletehistory", "retry", "schedule"].includes(action) || (["approve","reject","edit","image","setfield","editcancel","channel","setchannel","view","delete","deletehistory","retry","schedule"].includes(action) && !key)) {
     await ownerMessage(env, chatId, "زر غير معروف.");
     return;
   }
@@ -785,6 +792,30 @@ async function processReviewCallback(env, query) {
     return;
   }
 
+  if (action === "editcancel") {
+    const cancelled = await mutateReviewState(env, (state) => {
+      const mode = state.edit_mode?.[senderId];
+      if (!mode || mode.key !== key || mode.mode !== "field") {
+        return { changed: false, result: false };
+      }
+      delete state.edit_mode[senderId];
+      appendAudit(state, senderId, "post_edit_cancelled", key);
+      return { changed: true, result: true };
+    });
+    const currentPost = access.state.pending?.[key];
+    if (cancelled && currentPost?.status === "pending") {
+      await telegram(env, "editMessageReplyMarkup", {
+        chat_id: chatId,
+        message_id: query.message.message_id,
+        reply_markup: reviewKeyboard(key, currentPost),
+      });
+      await ownerMessage(env, chatId, "تم إلغاء التعديل. لم تتغير بيانات المنشور.");
+    } else {
+      await ownerMessage(env, chatId, "لا يوجد تعديل نشط لهذا المنشور.");
+    }
+    return;
+  }
+
   if (action === "setfield") {
     const allowedFields = ["title", "version", "format", "platform", "size", "password", "language", "rights"];
     if (!allowedFields.includes(selectedField)) {
@@ -940,7 +971,7 @@ async function processReviewCallback(env, query) {
     await telegram(env, "editMessageReplyMarkup", {
       chat_id: chatId,
       message_id: query.message.message_id,
-      reply_markup: editFieldsKeyboard(key),
+      reply_markup: editFieldsKeyboard(key, access.state.pending?.[key] || {}),
     });
   } else {
     await ownerMessage(env, chatId, "أرسل صورة الغلاف الجديدة هنا. لإلغاء العملية اكتب «إلغاء».");
