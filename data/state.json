@@ -1589,11 +1589,6 @@
   "audit_log": [
     {
       "actor": "1399796450",
-      "action": "publish_approved",
-      "target": "376428aef99148a1"
-    },
-    {
-      "actor": "1399796450",
       "action": "post_rejected",
       "target": "71f4eb221e673875"
     },
@@ -2081,6 +2076,11 @@
       "actor": "1399796450",
       "action": "publish_approved",
       "target": "34be6e1fe418dcc4"
+    },
+    {
+      "actor": "1399796450",
+      "action": "image_change_started",
+      "target": "5d86121fba4d73f1"
     },
     {
       "actor": "1399796450",
