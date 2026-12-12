@@ -869,6 +869,11 @@ test("quick schedule choices persist the selected delay on the existing post", a
   assert.ok(Date.parse(post.scheduled_at) <= Date.now() + 181 * 60_000);
   assert.equal(saved.state.edit_mode["100"], undefined);
   assert.equal(saved.state.audit_log.at(-1).action, "post_scheduled");
+  assert.ok(saved.calls.some((call) =>
+    call.method === "deleteMessage" &&
+    String(call.payload.chat_id) === "100" &&
+    Number(call.payload.message_id) === 11
+  ), "the temporary message containing the time choices should be deleted after saving");
 });
 
 test("custom schedule date is saved in Morocco timezone without losing post edits", async () => {
