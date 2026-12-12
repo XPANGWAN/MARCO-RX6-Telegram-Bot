@@ -741,7 +741,7 @@ async function processReviewCallback(env, query) {
       const posts = filteredHistory.slice(start, end).reverse();
       const hasOlder = start > 0;
       const filterLabels = { all: "كل الحالات", published: "المنشورة", rejected: "المرفوضة", failed: "الفاشلة", ignored: "المتجاهلة" };
-      const heading = `🗂 سجل المنشورات — ${filterLabels[filter]} (${filteredHistory.length})\\nالصفحة ${page + 1}`;
+      const heading = `🗂 سجل المنشورات — ${filterLabels[filter]} (${filteredHistory.length})\nالصفحة ${page + 1}`;
       await editAdminPanelMessage(env, chatId, query.message.message_id, heading + (posts.length ? "\\nاختر منشوراً لعرض التفاصيل:" : "\\nلا توجد منشورات بهذه الحالة."), historyListKeyboard(posts, filter, page, hasOlder));
       return;
     }
