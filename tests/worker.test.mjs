@@ -216,6 +216,30 @@ test("pending queue filters by platform and has a separate scheduled section", a
   assert.equal(scheduled.state.queue_filters["100"], "scheduled");
 });
 
+test("pending queue paginates and switches between newest-first and oldest-first in place", async () => {
+  const state = makeState();
+  for (let index = 1; index <= 21; index++) {
+    const key = "queue" + index;
+    state.pending[key] = {
+      key, title: "Queue item " + index, platform: "PS4", status: "pending",
+      created_at: new Date(Date.UTC(2026, 0, index)).toISOString(),
+    };
+  }
+  const first = await invokeCallback(state, "panel:queue:all");
+  const firstPanel = first.calls.find((call) => call.method === "editMessageText").payload;
+  assert.match(firstPanel.text, /صفحة 1 من 3/);
+  assert.ok(firstPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "panel:queuepage:1"));
+  const second = await invokeCallback(first.state, "panel:queuepage:1");
+  const secondPanel = second.calls.find((call) => call.method === "editMessageText").payload;
+  assert.match(secondPanel.text, /صفحة 2 من 3/);
+  assert.ok(secondPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "panel:queuesort:oldest"));
+  const oldest = await invokeCallback(second.state, "panel:queuesort:oldest");
+  const oldestPanel = oldest.calls.find((call) => call.method === "editMessageText").payload;
+  assert.match(oldestPanel.text, /صفحة 1 من 3/);
+  assert.ok(oldestPanel.reply_markup.inline_keyboard.flat().some((button) => button.text.includes("الأقدم أولاً")));
+  assert.ok(oldestPanel.reply_markup.inline_keyboard.flat().some((button) => button.text.includes("Queue item 1")));
+});
+
 test("opening a new admin navigation panel deletes the previous queue message", async () => {
   const result = await invokeMessage(makeState(), "📥 المنشورات المنتظرة");
   assert.ok(result.calls.some((call) =>
