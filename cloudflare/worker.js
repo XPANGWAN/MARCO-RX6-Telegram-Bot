@@ -336,15 +336,20 @@ async function clearAdminPanelMessages(env, chatId) {
     const saved = Array.isArray(state.admin_panel_messages[String(chatId)])
       ? state.admin_panel_messages[String(chatId)] : [];
     const queueId = Number(state.queue_messages?.[String(chatId)] || 0);
+    const notificationId = Number(state.notification_messages?.[String(chatId)] || 0);
     delete state.admin_panel_messages[String(chatId)];
     state.queue_messages = state.queue_messages || {};
     const hadQueue = Object.prototype.hasOwnProperty.call(state.queue_messages, String(chatId));
     delete state.queue_messages[String(chatId)];
+    state.notification_messages = state.notification_messages || {};
+    const hadNotification = Object.prototype.hasOwnProperty.call(state.notification_messages, String(chatId));
+    delete state.notification_messages[String(chatId)];
     const ids = [...new Set([
       ...saved.map(Number).filter((id) => Number.isInteger(id) && id > 0),
       ...(Number.isInteger(queueId) && queueId > 0 ? [queueId] : []),
+      ...(Number.isInteger(notificationId) && notificationId > 0 ? [notificationId] : []),
     ])];
-    return { changed: saved.length > 0 || hadQueue, result: ids };
+    return { changed: saved.length > 0 || hadQueue || hadNotification, result: ids };
   });
   // Telegram permits deleting bot messages in private chats only within its
   // deletion window. Ignore already-expired or already-removed messages.
@@ -482,6 +487,34 @@ async function removeProcessedReviewMessages(env, post, fallbackChatId, fallback
       // Message cleanup must never undo a completed publish/rejection.
     }
   }
+}
+
+async function sendReviewNotification(env, chatId, message, replyMarkup) {
+  const sent = await telegram(env, "sendMessage", {
+    chat_id: chatId,
+    text: message,
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+  });
+  let previousMessageId = 0;
+  try {
+    previousMessageId = await mutateReviewState(env, (state) => {
+      state.notification_messages = state.notification_messages || {};
+      const chatKey = String(chatId);
+      const previous = Number(state.notification_messages[chatKey] || 0);
+      state.notification_messages[chatKey] = Number(sent.message_id);
+      return { changed: true, result: previous };
+    }, "chore: track latest Blogger notification");
+  } catch (error) {
+    console.error("Blogger notification tracking failed:", error?.message || String(error));
+  }
+  if (previousMessageId > 0 && previousMessageId !== Number(sent.message_id)) {
+    try {
+      await telegram(env, "deleteMessage", { chat_id: chatId, message_id: previousMessageId });
+    } catch {
+      // An expired notification must not block delivery of the latest one.
+    }
+  }
+  return sent;
 }
 
 async function trackPostReviewMessages(env, postKey, messages) {
@@ -660,6 +693,10 @@ async function processReviewCallback(env, query) {
       await mutateReviewState(env, (state) => {
         state.queue_messages = state.queue_messages || {};
         state.queue_messages[String(chatId)] = queueMessageId;
+        state.notification_messages = state.notification_messages || {};
+        if (Number(state.notification_messages[String(chatId)] || 0) === queueMessageId) {
+          delete state.notification_messages[String(chatId)];
+        }
         return { changed: true, result: true };
       });
       const refreshed = await readReviewState(env);
@@ -1859,10 +1896,13 @@ async function pollBloggerOnWorker(env) {
       if (sentTo.has(recipient)) continue;
       const missing = missingPostFields(post);
       const status = missing.length ? "يحتاج استكمال بيانات" : "جاهز للمراجعة";
-      await telegram(env, "sendMessage", {
-        chat_id: recipient,
-        text: "منشور جديد في قائمة الانتظار\n" + String(post.title || "منشور بلا عنوان").slice(0, 180) + "\nOperating System: " + ({ PS4: "Playstation 4", PS2: "Playstation 2", PS5: "Playstation 5", PS3: "Playstation 3" }[String(post.platform || "").toUpperCase()] || "Not specified") + "\n" + status,
-        reply_markup: { inline_keyboard: [[{ text: "فتح قائمة الانتظار", callback_data: "panel:queue" }]] },
+      await sendReviewNotification(
+        env,
+        recipient,
+        "منشور جديد في قائمة الانتظار\n" + String(post.title || "منشور بلا عنوان").slice(0, 180) + "\nOperating System: " + ({ PS4: "Playstation 4", PS2: "Playstation 2", PS5: "Playstation 5", PS3: "Playstation 3" }[String(post.platform || "").toUpperCase()] || "Not specified") + "\n" + status,
+        { inline_keyboard: [[{ text: "فتح قائمة الانتظار", callback_data: "panel:queue" }]] },
+      );
+ [[{ text: "فتح قائمة الانتظار", callback_data: "panel:queue" }]] },
       });
       await mutateReviewState(env, (current) => {
         const saved = current.pending && current.pending[post.key];
