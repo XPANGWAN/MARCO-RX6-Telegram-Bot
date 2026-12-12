@@ -470,6 +470,31 @@ test("uncertain Telegram publish is held for manual channel verification and nev
   assert.equal(manuallyRetried.state.pending.abc123.manual_retry_after_uncertain, true);
 });
 
+test("review navigation opens the next pending post and cleans only this admin's previous preview", async () => {
+  const state = makeState();
+  state.pending.abc123.review_messages = [
+    { chat_id: 100, message_id: 11 },
+    { chat_id: 100, message_id: 12 },
+    { chat_id: 200, message_id: 22 },
+  ];
+  state.pending.next456 = {
+    key: "next456", post_id: "blogger-post-next456", title: "Next game",
+    platform: "PS4", status: "pending", image_url: "https://example.com/next.jpg",
+    review_messages: [],
+  };
+  const result = await invokeCallback(state, "reviewnext:abc123");
+  const deleted = result.calls.filter((call) => call.method === "deleteMessage")
+    .map((call) => call.payload.message_id);
+  assert.ok(deleted.includes(11));
+  assert.ok(deleted.includes(12));
+  assert.equal(deleted.includes(22), false);
+  assert.deepEqual(result.state.pending.abc123.review_messages, [
+    { chat_id: 200, message_id: 22 },
+  ]);
+  assert.ok(result.calls.some((call) => call.method === "sendPhoto" && /Next game/.test(call.payload.caption)));
+  assert.ok(result.state.pending.next456.review_messages.some((item) => item.chat_id === 100));
+});
+
 test("delete action requires explicit confirmation and preserves the post until confirmed", async () => {
   const result = await invokeCallback(makeState(), "deleteconfirm:abc123");
   assert.equal(result.state.pending.abc123.status, "pending");
