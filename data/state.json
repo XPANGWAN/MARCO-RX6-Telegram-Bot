@@ -1527,7 +1527,9 @@
       "rights": "SKZEZO",
       "status": "pending",
       "notification_status": "pending",
-      "notification_sent_to": []
+      "notification_sent_to": [
+        "1399796450"
+      ]
     }
   },
   "edit_mode": {},
