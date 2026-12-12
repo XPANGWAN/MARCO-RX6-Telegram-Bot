@@ -397,6 +397,22 @@ function editFieldsKeyboard(key, post = {}) {
   return { inline_keyboard: rows };
 }
 
+function reviewDetailsText(post, expanded = false) {
+  const statusLabel = { pending: "بانتظار المراجعة", publishing: "قيد النشر", published: "تم النشر", rejected: "مرفوض", failed: "فشل النشر", ignored: "تم التجاهل" }[post.status] || post.status || "غير معروف";
+  const platform = { PS2: "Playstation 2", PS3: "Playstation 3", PS4: "Playstation 4", PS5: "Playstation 5" }[String(post.platform || "").toUpperCase()] || "غير محددة";
+  const channel = targetChannel(post) || "غير محددة";
+  const lines = ["📄 " + String(post.title || "بلا عنوان").slice(0, 180), "الحالة: " + statusLabel, "🎮 النظام: " + platform, "📢 القناة: " + (post.selected_channel || post.platform || "غير محددة") + " — " + channel];
+  if (!expanded) { lines.push("", "اضغط «المزيد من التفاصيل» لعرض بقية بيانات المنشور."); return lines.join("\n"); }
+  const username = String(post.published_channel || "").replace(/^@/, "");
+  const publishedUrl = username && post.telegram_message_id ? "https://t.me/" + username + "/" + post.telegram_message_id : "";
+  const optional = [["النسخة",post.version],["الصيغة",post.format],["الحجم",post.size],["اللغة",post.language],["الحقوق",post.rights],["كلمة السر",post.password],["موعد النشر",post.scheduled_at || post.schedule_at],["تاريخ النشر",post.published_at ? new Date(post.published_at).toISOString() : ""],["معرّف رسالة القناة",post.telegram_message_id],["رابط منشور Telegram",publishedUrl],["رابط المقال",post.article_url]];
+  for (const [label,value] of optional) if (value !== undefined && value !== null && String(value).trim()) lines.push(label + ": " + String(value).slice(0,1000));
+  return lines.join("\n").slice(0,3900);
+}
+
+function reviewDetailsKeyboard(key, expanded = false) {
+  return { inline_keyboard: [[{ text: expanded ? "إخفاء التفاصيل ▲" : "المزيد من التفاصيل ▼", callback_data: (expanded ? "detailsless:" : "detailsmore:") + key }]] };
+}
 function reviewKeyboard(key, post) {
   const ready = missingPostFields(post).length === 0 &&
     ["PS3", "PS4", "PS5"].includes(String(post.platform || "").toUpperCase());
@@ -834,6 +850,13 @@ async function processReviewCallback(env, query) {
       return;
     }
   }
+  if (action === "detailsmore" || action === "detailsless") {
+    const post = access.state.pending?.[key];
+    if (!post) { await editAdminPanelMessage(env, chatId, query.message.message_id, "هذا المنشور لم يعد متاحاً في قائمة الإدارة.", { inline_keyboard: [] }); return; }
+    const expanded = action === "detailsmore";
+    await editAdminPanelMessage(env, chatId, query.message.message_id, reviewDetailsText(post, expanded), reviewDetailsKeyboard(key, expanded));
+    return;
+  }
   if (action === "reviewnext" || action === "reviewprev") {
     const pendingKeys = Object.entries(access.state.pending || {})
       .filter(([, post]) => post.status === "pending")
@@ -878,12 +901,10 @@ async function processReviewCallback(env, query) {
     const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, ...(navigationRow.length ? [navigationRow] : []), [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `deleteconfirm:${key}` }], [{ text: "⬅️ قائمة الانتظار", callback_data: "panel:queue" }]]
       : post.status === "failed" ? [[{ text: post.publish_uncertain ? "⚠️ تحقق من القناة ثم أعد للمراجعة" : "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]]
       : [[{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]];
-    const publishedUsername = String(post.published_channel || "").replace(/^@/, "");
-    const publishedMessageUrl = publishedUsername && post.telegram_message_id
-      ? `https://t.me/${publishedUsername}/${post.telegram_message_id}` : "";
     const detailsMessage = await telegram(env, "sendMessage", {
       chat_id: chatId,
-      text: `📄 ${post.title || "بلا عنوان"}\nالحالة: ${statusLabel}\nOperating System: ${{ PS4: "Playstation 4", PS2: "Playstation 2", PS5: "Playstation 5", PS3: "Playstation 3" }[String(post.platform || "").toUpperCase()] || "Not specified"}\n📢 وجهة النشر: ${post.selected_channel || post.platform || "غير محددة"} — ${channel}\nموعد النشر: ${post.scheduled_at || "غير مجدول"}\nتاريخ النشر: ${post.published_at ? new Date(post.published_at).toISOString() : "—"}\nمعرّف رسالة القناة: ${post.telegram_message_id || "—"}\nرابط منشور Telegram: ${publishedMessageUrl || "—"}\nرابط المقال: ${post.article_url || "—"}`,
+      text: reviewDetailsText(post),
+      reply_markup: reviewDetailsKeyboard(key),
     });
     const photo = post.image_file_id || post.image_url;
     let previewMessage;
