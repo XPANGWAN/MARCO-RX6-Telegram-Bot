@@ -730,7 +730,7 @@ async function processReviewCallback(env, query) {
     }
     if (key === "history") {
       const validFilters = ["all", "published", "rejected", "failed", "ignored"];
-      const pageMatch = /^(all|published|rejected|failed|ignored)-page-(\\d+)$/.exec(selectedField || "");
+      const pageMatch = /^(all|published|rejected|failed|ignored)-page-(\d+)$/.exec(selectedField || "");
       const requestedFilter = pageMatch ? pageMatch[1] : selectedField;
       const filter = validFilters.includes(requestedFilter) ? requestedFilter : "all";
       const page = pageMatch ? Math.min(1000, Number(pageMatch[2]) || 0) : 0;
