@@ -376,6 +376,24 @@ test("delete removes the post from state and refreshes all admin queues", async 
   );
 });
 
+test("admin history supports status filters and reports matching counts", async () => {
+  const state = makeState();
+  state.pending.pub1 = { key: "pub1", title: "Published title", status: "published", platform: "PS4" };
+  state.pending.pub2 = { key: "pub2", title: "Another published", status: "published", platform: "PS3" };
+  state.pending.rej1 = { key: "rej1", title: "Rejected title", status: "rejected", platform: "PS5" };
+  state.pending.fail1 = { key: "fail1", title: "Failed title", status: "failed", platform: "PS4" };
+  const published = await invokeCallback(state, "panel:history:published");
+  const publishedPanel = published.calls.find((call) => call.method === "editMessageText").payload;
+  assert.match(publishedPanel.text, /المنشورة \(2\)/);
+  assert.ok(publishedPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:pub1"));
+  assert.ok(!publishedPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:rej1"));
+  assert.ok(publishedPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "panel:history:failed"));
+  const rejected = await invokeCallback(state, "panel:history:rejected");
+  const rejectedPanel = rejected.calls.find((call) => call.method === "editMessageText").payload;
+  assert.match(rejectedPanel.text, /المرفوضة \(1\)/);
+  assert.ok(rejectedPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:rej1"));
+});
+
 test("stale reject button is cleaned up without crashing and refreshes the queue", async () => {
   const state = makeState();
   delete state.pending.abc123;
