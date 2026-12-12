@@ -1426,7 +1426,10 @@
       "password": "RX6",
       "rights": "SKZEZO",
       "status": "pending",
-      "review_messages": []
+      "review_messages": [],
+      "notification_sent_to": [
+        "1399796450"
+      ]
     }
   },
   "edit_mode": {},
