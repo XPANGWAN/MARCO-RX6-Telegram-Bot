@@ -408,7 +408,7 @@ function reviewKeyboard(key, post) {
   ]);
   rows.push([{ text: "🔀 تغيير القناة", callback_data: `channel:${key}` }]);
   if (ready) rows.push([{ text: "🗓 جدولة النشر", callback_data: `schedule:${key}` }]);
-  rows.push([{ text: "❌ رفض المنشور", callback_data: `reject:${key}` }]);
+  rows.push([{ text: "❌ رفض المنشور", callback_data: `rejectconfirm:${key}` }]);
   return { inline_keyboard: rows };
 }
 
@@ -621,6 +621,20 @@ async function processReviewCallback(env, query) {
     return;
   }
   const [action, key, selectedField] = String(query.data || "").split(":", 3);
+  if (action === "rejectconfirm") {
+    const post = access.state.pending?.[key];
+    if (!post || post.status !== "pending") {
+      await ownerMessage(env, chatId, "هذا المنشور لم يعد بانتظار المراجعة.");
+      return;
+    }
+    await editAdminPanelMessage(env, chatId, query.message.message_id,
+      `⚠️ هل تريد رفض المنشور «${String(post.title || "بلا عنوان").slice(0,120)}»؟\\nلن يتم نشره بعد الرفض.`,
+      { inline_keyboard: [
+        [{ text: "نعم، رفض المنشور", callback_data: `rejectdo:${key}` }],
+        [{ text: "إلغاء والعودة للمنشور", callback_data: `view:${key}` }],
+      ] });
+    return;
+  }
   if (action === "system") {
     if (senderId !== ownerId) {
       await ownerMessage(env, chatId, "⛔ التحكم في تشغيل البوت متاح للمالك فقط.");
@@ -734,7 +748,19 @@ async function processReviewCallback(env, query) {
       return;
     }
     if (key === "stats") {
-      await editAdminPanelMessage(env, chatId, query.message.message_id, panelSummary(access.state), adminPanelKeyboard(access.state, senderId === ownerId));
+      const counts = postCounts(access.state);
+      const byPlatform = ["PS3", "PS4", "PS5"].map((platform) => {
+        const total = Object.values(access.state.pending || {}).filter((post) => String(post.platform || "").toUpperCase() === platform).length;
+        return `• ${platform}: ${total}`;
+      }).join("\\n");
+      const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" });
+      const publishedToday = Object.values(access.state.pending || {}).filter((post) =>
+        post.status === "published" && post.published_at &&
+        new Date(post.published_at).toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" }) === today
+      ).length;
+      const statsText = panelSummary(access.state) +
+        `\\n\\n📅 نُشرت اليوم: ${publishedToday}\\n\\n🎮 حسب المنصة\\n${byPlatform}\\n\\n🧭 للبحث اكتب: /search اسم اللعبة`;
+      await editAdminPanelMessage(env, chatId, query.message.message_id, statsText, adminPanelKeyboard(access.state, senderId === ownerId));
       return;
     }
     if (key === "history") {
@@ -782,7 +808,7 @@ async function processReviewCallback(env, query) {
       return;
     }
   }
-  if (!["approve", "reject", "edit", "image", "setfield", "editcancel", "editdone", "channel", "setchannel", "view", "delete", "deletehistory", "retry", "schedule"].includes(action) || (["approve","reject","edit","image","setfield","editcancel","editdone","channel","setchannel","view","delete","deletehistory","retry","schedule"].includes(action) && !key)) {
+  if (!["approve", "rejectdo", "edit", "image", "setfield", "editcancel", "editdone", "channel", "setchannel", "view", "delete", "deletehistory", "retry", "schedule"].includes(action) || (["approve","rejectdo","edit","image","setfield","editcancel","editdone","channel","setchannel","view","delete","deletehistory","retry","schedule"].includes(action) && !key)) {
     await ownerMessage(env, chatId, "زر غير معروف.");
     return;
   }
@@ -1134,7 +1160,7 @@ async function processReviewCallback(env, query) {
     return;
   }
 
-  if (action === "reject") {
+  if (action === "rejectdo") {
     const result = await mutateReviewState(env, (state) => {
       const post = state.pending?.[key];
       if (!post) return { changed: false, result: { kind: "missing" } };
@@ -1203,6 +1229,7 @@ function mainReplyKeyboard(isAdmin, isOwner) {
   const keyboard = isAdmin
     ? [
         [{ text: "🏠 الرئيسية" }, { text: "📥 المنشورات المنتظرة" }],
+        [{ text: "🔎 البحث" }],
         [{ text: "⚙️ مركز الإدارة" }],
       ]
     : [
@@ -1279,6 +1306,7 @@ async function processFastCommand(env, message) {
     ["قائمة المشرفين", "/admins"], ["المشرفون", "/admins"],
     ["إدارة المشرفين", "/admins"], ["لوحة الإدارة", "/admin"], ["مركز الإدارة", "/admin"],
     ["📥 المنشورات المنتظرة", "/queue"], ["المنشورات المنتظرة", "/queue"], ["المنشورات", "/queue"],
+    ["🔎 البحث", "/search"], ["بحث", "/search"],
     ["مساعدة", "/adminhelp"], ["إلغاء", "/cancel"], ["ابدأ", "/start"], ["الرئيسية", "/start"],
     ["⚙️ لوحة الإدارة", "/admin"], ["⚙️ مركز الإدارة", "/admin"],
     ["👥 المشرفون", "/admins"], ["👥 إدارة المشرفين", "/admins"],
@@ -1355,6 +1383,31 @@ async function processFastCommand(env, message) {
       state.queue_messages[String(userId)] = Number(sent.message_id);
       return { changed: true, result: true };
     });
+    return true;
+  }
+
+  if (command === "/search") {
+    const admins = Array.isArray(operatingState.state.admins) ? operatingState.state.admins.map(String) : [];
+    if (userId !== String(operatingState.state.owner_id || "") && !admins.includes(userId)) {
+      await ownerMessage(env, userId, "⛔ البحث متاح للمشرفين المعتمدين فقط.");
+      return true;
+    }
+    const query = incoming.slice(command.length).trim().toLocaleLowerCase();
+    if (!query) {
+      await ownerMessage(env, userId, "🔎 للبحث اكتب: /search اسم اللعبة أو المنصة أو معرّف المنشور");
+      return true;
+    }
+    const matches = Object.entries(operatingState.state.pending || {})
+      .map(([key, post]) => ({ ...post, key: post.key || key }))
+      .filter((post) => [post.title, post.platform, post.key, post.post_id, post.selected_channel]
+        .some((value) => String(value || "").toLocaleLowerCase().includes(query)))
+      .sort((a, b) => Number(b.updated_at || b.created_at || 0) - Number(a.updated_at || a.created_at || 0))
+      .slice(0, 10);
+    await clearAdminPanelMessages(env, userId);
+    await sendAdminPanelMessage(env, userId,
+      matches.length ? `🔎 نتائج البحث عن «${query.slice(0,80)}» — ${matches.length} نتيجة (أقصى 10):\\nاختر منشوراً لعرض تفاصيله.`
+        : `لم أعثر على منشورات تطابق «${query.slice(0,80)}».`,
+      matches.length ? postListKeyboard(matches) : adminPanelKeyboard(operatingState.state, userId === String(operatingState.state.owner_id || "")));
     return true;
   }
 
