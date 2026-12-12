@@ -394,10 +394,10 @@ function editFieldsKeyboard(key, post = {}) {
       return { text: `${label}: ${preview}`, callback_data: `setfield:${key}:${field}` };
     }));
   }
-  const currentSchedule = post.scheduled_at
-    ? new Intl.DateTimeFormat("ar-MA", { timeZone: "Africa/Casablanca", dateStyle: "medium", timeStyle: "short" }).format(new Date(post.scheduled_at))
-    : "غير محدد";
-  rows.push([{ text: `🗓 الموعد: ${currentSchedule}`, callback_data: `schedule:${key}` }]);
+  if (post.scheduled_at) {
+    const currentSchedule = new Intl.DateTimeFormat("ar-MA", { timeZone: "Africa/Casablanca", dateStyle: "medium", timeStyle: "short" }).format(new Date(post.scheduled_at));
+    rows.push([{ text: `🗓 الموعد الحالي: ${currentSchedule}`, callback_data: `editdone:${key}` }]);
+  }
   rows.push([{ text: "💾 حفظ كل التعديلات", callback_data: `editdone:${key}` }]);
   rows.push([{ text: "↩️ إلغاء التعديلات", callback_data: `editcancel:${key}` }]);
   return { inline_keyboard: rows };
