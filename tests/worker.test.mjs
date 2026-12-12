@@ -151,6 +151,7 @@ test("compact admin keyboard keeps the home screen focused", () => {
   const end = source.indexOf("\n}\n", start) + 2;
   const keyboard = source.slice(start, end);
   assert.ok(keyboard.includes("📥 المنشورات المنتظرة"));
+  assert.ok(keyboard.includes("🔎 البحث"));
   assert.ok(keyboard.includes("⚙️ مركز الإدارة"));
   assert.equal(keyboard.includes("📋 جميع الأوامر"), false);
   assert.equal(keyboard.includes("👥 إدارة المشرفين"), false);
@@ -174,6 +175,24 @@ test("owner can open the pending queue directly from the home keyboard", async (
     call.method === "sendMessage" && String(call.payload.text).includes("المنشورات المنتظرة")
   ));
   assert.equal(result.state.queue_messages["100"], 900);
+});
+
+test("pending queue shows page navigation when more than ten posts await review", async () => {
+  const state = makeState();
+  for (let index = 2; index <= 12; index += 1) {
+    const key = "post" + index;
+    state.pending[key] = {
+      key, title: "Queued game " + index, platform: "PS4", status: "pending",
+      review_messages: [],
+    };
+  }
+  const result = await invokeCallback(state, "panel:queue");
+  const edit = result.calls.find((call) => call.method === "editMessageText");
+  assert.ok(edit);
+  assert.match(edit.payload.text, /12/);
+  assert.ok(edit.payload.reply_markup.inline_keyboard.flat().some((button) =>
+    button.callback_data === "panel:queue:page-1"
+  ));
 });
 
 test("opening the queue converts its notification into the live queue without deleting it", async () => {
