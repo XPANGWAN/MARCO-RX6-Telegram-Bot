@@ -1692,13 +1692,13 @@ async function processReviewEditMessage(env, message) {
       return true;
     }
     const utcGuess = new Date(Date.UTC(localParts[0], localParts[1]-1, localParts[2], localParts[3], localParts[4]));
-    const parts = new Intl.DateTimeFormat("en-CA", {
+    const localAtGuess = new Intl.DateTimeFormat("en-CA", {
       timeZone: "Africa/Casablanca", year: "numeric", month: "2-digit", day: "2-digit",
-      hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZoneName: "longOffset",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23",
     }).formatToParts(utcGuess);
-    const offsetLabel = parts.find((part) => part.type === "timeZoneName")?.value || "GMT";
-    const offsetMatch = /GMT([+-])(\d{2}):(\d{2})/.exec(offsetLabel);
-    const offsetMinutes = offsetMatch ? (offsetMatch[1] === "+" ? 1 : -1) * (Number(offsetMatch[2])*60 + Number(offsetMatch[3] || 0)) : 0;
+    const localValue = (type) => Number(localAtGuess.find((part) => part.type === type)?.value || 0);
+    const offsetAsUtc = Date.UTC(localValue("year"), localValue("month")-1, localValue("day"), localValue("hour"), localValue("minute"));
+    const offsetMinutes = (offsetAsUtc - utcGuess.getTime()) / 60_000;
     const scheduled = new Date(utcGuess.getTime() - offsetMinutes * 60_000);
     const verify = new Intl.DateTimeFormat("en-GB", {
       timeZone: "Africa/Casablanca", year: "numeric", month: "2-digit", day: "2-digit",
