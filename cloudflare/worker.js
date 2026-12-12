@@ -447,17 +447,6 @@ function postListKeyboard(posts, action = "view") {
   return { inline_keyboard: rows };
 }
 
-function pendingQueueKeyboard(posts, page = 0, hasOlder = false) {
-  const keyboard = postListKeyboard(posts);
-  const back = keyboard.inline_keyboard.pop();
-  const navigation = [];
-  if (page > 0) navigation.push({ text: "➡️ الأحدث", callback_data: `panel:queue:page-${page - 1}` });
-  if (hasOlder) navigation.push({ text: "⬅️ الأقدم", callback_data: `panel:queue:page-${page + 1}` });
-  if (navigation.length) keyboard.inline_keyboard.push(navigation);
-  keyboard.inline_keyboard.push(back);
-  return keyboard;
-}
-
 function historyListKeyboard(posts, filter = "all", page = 0, hasOlder = false) {
   const keyboard = postListKeyboard(posts);
   const filters = [
@@ -641,7 +630,7 @@ async function processReviewCallback(env, query) {
     await editAdminPanelMessage(env, chatId, query.message.message_id,
       `⚠️ هل تريد رفض المنشور «${String(post.title || "بلا عنوان").slice(0,120)}»؟\nلن يتم نشره بعد الرفض.`,
       { inline_keyboard: [
-        [{ text: "نعم، رفض المنشور", callback_data: `rejectdo:${key}` }],
+        [{ text: "نعم، رفض المنشور", callback_data: `reject:${key}` }],
         [{ text: "إلغاء والعودة للمنشور", callback_data: `view:${key}` }],
       ] });
     return;
@@ -692,35 +681,70 @@ async function processReviewCallback(env, query) {
     if (key === "queue") {
       let queueMessageId = Number(query.message.message_id);
       if (Array.isArray(query.message.photo) && query.message.photo.length) {
-        try {
-          await telegram(env, "deleteMessage", { chat_id: chatId, message_id: queueMessageId });
-        } catch {
-          // Continue with a clean text-based queue panel.
+        // Telegram cannot edit a photo message with editMessageText.
+        // Remove this admin's paired detail/preview messages, then open a
+        // clean text queue message instead.
+        const openedPost = Object.entries(access.state.pending || {}).find(([, post]) =>
+          Array.isArray(post.review_messages) && post.review_messages.some((item) =>
+            String(item?.chat_id) === String(chatId) &&
+            Number(item?.message_id) === Number(query.message.message_id)
+          )
+        );
+        if (openedPost) {
+          const [openedKey, opened] = openedPost;
+          for (const item of opened.review_messages.filter((entry) => String(entry?.chat_id) === String(chatId))) {
+            try {
+              await telegram(env, "deleteMessage", {
+                chat_id: chatId,
+                message_id: Number(item.message_id),
+              });
+            } catch {
+              // Continue opening the queue even if one preview is already gone.
+            }
+          }
+          await mutateReviewState(env, (state) => {
+            const current = state.pending?.[openedKey];
+            if (!current || !Array.isArray(current.review_messages)) {
+              return { changed: false, result: false };
+            }
+            const before = current.review_messages.length;
+            current.review_messages = current.review_messages.filter((item) =>
+              String(item?.chat_id) !== String(chatId)
+            );
+            return { changed: current.review_messages.length !== before, result: true };
+          });
+        } else {
+          try {
+            await telegram(env, "deleteMessage", {
+              chat_id: chatId,
+              message_id: query.message.message_id,
+            });
+          } catch {
+            // Continue by opening a fresh queue message.
+          }
         }
-        const sent = await sendAdminPanelMessage(env, chatId, "📥 جاري فتح قائمة الانتظار...");
+        const posts = Object.values(access.state.pending || {})
+          .filter((post) => post.status === "pending")
+          .slice(0, 12);
+        const sent = await sendAdminPanelMessage(
+          env,
+          chatId,
+          posts.length ? "📥 المنشورات المنتظرة — اختر منشوراً:" : "لا توجد منشورات منتظرة حالياً.",
+          posts.length ? postListKeyboard(posts) : adminPanelKeyboard(access.state, senderId === ownerId),
+        );
         queueMessageId = Number(sent.message_id);
       }
-      const pageMatch = /^page-(\d+)$/.exec(selectedField || "");
-      const page = pageMatch ? Math.min(1000, Number(pageMatch[1]) || 0) : 0;
-      const pendingPosts = Object.values(access.state.pending || {})
-        .filter((post) => post.status === "pending").reverse();
-      const end = Math.max(0, pendingPosts.length - page * 10);
-      const start = Math.max(0, end - 10);
-      const posts = pendingPosts.slice(start, end).reverse();
-      const hasOlder = start > 0;
-      const heading = `📥 المنشورات المنتظرة (${pendingPosts.length}) — الصفحة ${page + 1}\nاختر منشوراً للمراجعة:`;
-      await editAdminPanelMessage(env, chatId, queueMessageId,
-        posts.length ? heading : "✅ لا توجد منشورات تنتظر المراجعة.",
-        posts.length ? pendingQueueKeyboard(posts, page, hasOlder) : adminPanelKeyboard(access.state, senderId === ownerId));
       await mutateReviewState(env, (state) => {
         state.queue_messages = state.queue_messages || {};
         state.queue_messages[String(chatId)] = queueMessageId;
         state.notification_messages = state.notification_messages || {};
-        if (Number(state.notification_messages[String(chatId)] || 0) === Number(query.message.message_id)) {
+        if (Number(state.notification_messages[String(chatId)] || 0) === queueMessageId) {
           delete state.notification_messages[String(chatId)];
         }
         return { changed: true, result: true };
       });
+      const refreshed = await readReviewState(env);
+      await refreshAdminQueueMessages(env, refreshed.state);
       return;
     }
     if (key === "stats") {
@@ -784,7 +808,7 @@ async function processReviewCallback(env, query) {
       return;
     }
   }
-  if (!["approve", "rejectdo", "edit", "image", "setfield", "editcancel", "editdone", "channel", "setchannel", "view", "delete", "deletehistory", "retry", "schedule"].includes(action) || (["approve","rejectdo","edit","image","setfield","editcancel","editdone","channel","setchannel","view","delete","deletehistory","retry","schedule"].includes(action) && !key)) {
+  if (!["approve", "reject", "edit", "image", "setfield", "editcancel", "editdone", "channel", "setchannel", "view", "delete", "deletehistory", "retry", "schedule"].includes(action) || (["approve","reject","edit","image","setfield","editcancel","editdone","channel","setchannel","view","delete","deletehistory","retry","schedule"].includes(action) && !key)) {
     await ownerMessage(env, chatId, "زر غير معروف.");
     return;
   }
@@ -1136,7 +1160,7 @@ async function processReviewCallback(env, query) {
     return;
   }
 
-  if (action === "rejectdo") {
+  if (action === "reject") {
     const result = await mutateReviewState(env, (state) => {
       const post = state.pending?.[key];
       if (!post) return { changed: false, result: { kind: "missing" } };
@@ -1345,14 +1369,14 @@ async function processFastCommand(env, message) {
       return true;
     }
     await clearAdminPanelMessages(env, userId);
-    const pendingPosts = Object.values(operatingState.state.pending || {}).filter((post) => post.status === "pending").reverse();
-    const posts = pendingPosts.slice(-10).reverse();
-    const hasOlder = pendingPosts.length > 10;
+    const posts = Object.values(operatingState.state.pending || {})
+      .filter((post) => post.status === "pending")
+      .slice(0, 12);
     const sent = await sendAdminPanelMessage(
       env,
       userId,
-      posts.length ? `📥 المنشورات المنتظرة (${pendingPosts.length}) — الصفحة 1\nاختر منشوراً للمراجعة:` : "✅ لا توجد منشورات تنتظر المراجعة.",
-      posts.length ? pendingQueueKeyboard(posts, 0, hasOlder) : adminPanelKeyboard(operatingState.state, userId === String(operatingState.state.owner_id || "")),
+      posts.length ? "📥 المنشورات المنتظرة — اختر منشوراً:" : "✅ لا توجد منشورات تنتظر المراجعة.",
+      posts.length ? postListKeyboard(posts) : adminPanelKeyboard(operatingState.state, userId === String(operatingState.state.owner_id || "")),
     );
     await mutateReviewState(env, (state) => {
       state.queue_messages = state.queue_messages || {};
