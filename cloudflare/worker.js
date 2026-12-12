@@ -1902,8 +1902,6 @@ async function pollBloggerOnWorker(env) {
         "منشور جديد في قائمة الانتظار\n" + String(post.title || "منشور بلا عنوان").slice(0, 180) + "\nOperating System: " + ({ PS4: "Playstation 4", PS2: "Playstation 2", PS5: "Playstation 5", PS3: "Playstation 3" }[String(post.platform || "").toUpperCase()] || "Not specified") + "\n" + status,
         { inline_keyboard: [[{ text: "فتح قائمة الانتظار", callback_data: "panel:queue" }]] },
       );
- [[{ text: "فتح قائمة الانتظار", callback_data: "panel:queue" }]] },
-      });
       await mutateReviewState(env, (current) => {
         const saved = current.pending && current.pending[post.key];
         if (!saved || saved.status !== "pending") return { changed: false, result: false };
