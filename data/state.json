@@ -1485,7 +1485,7 @@
       "platform": "PS3",
       "is_arabic_ps3": true,
       "article_url": "https://marcorx6.blogspot.com/2026/12/the-elder-scrolls-v-skyrim-legendary.html",
-      "image_url": "https://lh3.googleusercontent.com/d/11y8MAMz_9cXD-o4G0pkkk-KobXvJyY73",
+      "image_url": "",
       "size": "7.11GB",
       "version": "BLUS31202",
       "format": "ZIP",
@@ -1507,25 +1507,16 @@
           "chat_id": 1399796450,
           "message_id": 1013
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAID8msdsXMiwfhPHBKdUlg6hWLGxAABDQAC9BFrG71i8FByRR0U5wodOwEAAwIAA3cAAz0E"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "0a81b5c3c838cb4d",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "field_edit_started",
-      "target": "platform"
-    },
     {
       "actor": "1399796450",
       "action": "post_edit_started",
@@ -2019,6 +2010,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "0a81b5c3c838cb4d"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "0a81b5c3c838cb4d"
     }
   ],
