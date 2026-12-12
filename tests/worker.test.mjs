@@ -469,6 +469,24 @@ test("uncertain Telegram publish is held for manual channel verification and nev
   assert.equal(manuallyRetried.state.pending.abc123.manual_retry_after_uncertain, true);
 });
 
+test("reject action asks for confirmation before changing post status", async () => {
+  const result = await invokeCallback(makeState(), "rejectconfirm:abc123");
+  assert.equal(result.state.pending.abc123.status, "pending");
+  const edit = result.calls.find((call) => call.method === "editMessageText");
+  assert.ok(edit);
+  assert.match(edit.payload.text, /هل تريد رفض المنشور/);
+  assert.ok(edit.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "rejectdo:abc123"));
+});
+
+test("search command returns matching posts without changing their status", async () => {
+  const result = await invokeMessage(makeState(), "/search Test");
+  assert.equal(result.state.pending.abc123.status, "pending");
+  const sent = result.calls.find((call) => call.method === "sendMessage");
+  assert.ok(sent);
+  assert.match(sent.payload.text, /نتائج البحث/);
+  assert.ok(sent.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:abc123"));
+});
+
 test("audit entries include timestamp and known admin identity metadata", async () => {
   const state = makeState();
   state.known_users = { owner: { id: "100", username: "owner", first_name: "Owner" } };
