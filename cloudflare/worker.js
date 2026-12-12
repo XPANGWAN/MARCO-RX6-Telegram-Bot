@@ -1020,8 +1020,9 @@ async function processReviewCallback(env, query) {
       return;
     }
 
+    let publishedMessage;
     try {
-      await telegram(env, "sendPhoto", {
+      publishedMessage = await telegram(env, "sendPhoto", {
         chat_id: destination,
         photo: claim.post.image_file_id || claim.post.image_url,
         caption: formatApprovedPost(claim.post),
@@ -1044,6 +1045,10 @@ async function processReviewCallback(env, query) {
         if (!post || post.status !== "publishing") return { changed: false, result: null };
         post.status = "published";
         delete post.publishing_at;
+        post.telegram_message_id = Number(publishedMessage?.message_id || 0) || null;
+        post.published_channel = destination;
+        post.published_at = Date.now();
+        appendAudit(state, senderId, "post_published", key);
         state.seen = Array.isArray(state.seen) ? state.seen : [];
         if (post.post_id && !state.seen.includes(post.post_id)) state.seen.push(post.post_id);
         return { changed: true, result: null };
