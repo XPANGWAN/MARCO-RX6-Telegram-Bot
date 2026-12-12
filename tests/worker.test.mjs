@@ -583,6 +583,23 @@ test("uncertain Telegram publish is held for manual channel verification and nev
   assert.equal(manuallyRetried.state.pending.abc123.manual_retry_after_uncertain, true);
 });
 
+test("pending review card keeps image and channel changes inside the edit panel", async () => {
+  const state = makeState();
+  Object.assign(state.pending.abc123, {
+    version: "1.00", format: "PKG", size: "12 GB", password: "none",
+    article_url: "https://example.com/game", image_url: "https://example.com/cover.jpg",
+  });
+  const result = await invokeCallback(state, "view:abc123");
+  const preview = result.calls.find((call) => call.method === "sendPhoto");
+  assert.ok(preview);
+  const buttons = preview.payload.reply_markup.inline_keyboard.flat();
+  assert.ok(buttons.some((button) => button.callback_data === "edit:abc123"));
+  assert.equal(buttons.some((button) => button.callback_data === "image:abc123"), false);
+  assert.equal(buttons.some((button) => button.callback_data === "channel:abc123"), false);
+  assert.ok(buttons.some((button) => button.callback_data === "schedule:abc123"));
+  assert.ok(buttons.some((button) => button.callback_data === "approve:abc123"));
+});
+
 test("review details expand and collapse in place without changing the publish preview", async () => {
   const state = makeState();
   Object.assign(state.pending.abc123, { platform: "PS3", is_arabic_ps3: true, version: "1.00", format: "PKG", size: "12 GB", password: "rx6", article_url: "https://example.com/game", image_url: "https://example.com/cover.jpg", language: "Arabic", rights: "MARCO RX6" });
