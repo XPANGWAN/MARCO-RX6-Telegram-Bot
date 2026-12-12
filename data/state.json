@@ -1290,9 +1290,10 @@
       "article_url": "https://marcorx6.blogspot.com/2026/12/blog-post.html",
       "image_url": "",
       "status": "pending",
-      "notification_status": "pending",
+      "notification_status": "sent",
       "notification_sent_to": [
-        "1399796450"
+        "1399796450",
+        "5939816344"
       ]
     }
   },
