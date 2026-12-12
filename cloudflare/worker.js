@@ -1537,7 +1537,7 @@ async function parseAtomEntry(entry) {
     .map((match) => atomAttributes(match[0]))
     .find((attrs) => attrs.rel === "alternate" && attrs.href);
   const articleUrl = cleanFeedUrl(alternate ? alternate.href : "");
-  const categoryTerms = [...entry.matchAll(/<category\\b[^>]*\\/?>/gi)]
+  const categoryTerms = [...entry.matchAll(/<category\b[^>]*\/?>/gi)]
     .map((match) => String(atomAttributes(match[0]).term || "").trim());
   const categories = categoryTerms.map((tag) => tag.toUpperCase().replace(/[^A-Z0-9]/g, ""));
   const arabicCategories = categoryTerms.join(" ").replace(/[٣۳]/g, "3").toLowerCase();
