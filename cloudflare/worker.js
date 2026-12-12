@@ -484,6 +484,36 @@ async function removeProcessedReviewMessages(env, post, fallbackChatId, fallback
   }
 }
 
+async function trackPostReviewMessages(env, postKey, messages) {
+  const items = (Array.isArray(messages) ? messages : [])
+    .filter((message) => message?.message_id && Number(message.message_id) > 0)
+    .map((message) => ({
+      chat_id: message.chat?.id ?? message.chat_id,
+      message_id: Number(message.message_id),
+    }))
+    .filter((item) => item.chat_id && Number.isInteger(item.message_id));
+  if (!items.length) return false;
+  return mutateReviewState(env, (state) => {
+    const post = state.pending?.[postKey];
+    if (!post || post.status !== "pending") {
+      return { changed: false, result: false };
+    }
+    post.review_messages = Array.isArray(post.review_messages) ? post.review_messages : [];
+    let changed = false;
+    for (const item of items) {
+      if (!post.review_messages.some((saved) =>
+        String(saved?.chat_id) === String(item.chat_id) &&
+        Number(saved?.message_id) === item.message_id
+      )) {
+        post.review_messages.push(item);
+        changed = true;
+      }
+    }
+    post.review_messages = post.review_messages.slice(-80);
+    return { changed, result: true };
+  }, "chore: track Telegram review preview messages");
+}
+
 async function refreshAdminQueueMessages(env, suppliedState = null) {
   const state = suppliedState || (await readReviewState(env)).state;
   const queueMessages = state.queue_messages && typeof state.queue_messages === "object"
@@ -682,19 +712,10 @@ async function processReviewCallback(env, query) {
     } else {
       previewMessage = await telegram(env, "sendMessage", { chat_id: chatId, text: formatApprovedPost(post), reply_markup: { inline_keyboard: rows } });
     }
-    const tracked = await mutateReviewState(env, (state) => {
-      const current = state.pending?.[key];
-      if (!current) return { changed: false, result: false };
-      current.review_messages = Array.isArray(current.review_messages) ? current.review_messages : [];
-      for (const message of [detailsMessage, previewMessage]) {
-        const item = { chat_id: chatId, message_id: Number(message.message_id) };
-        if (!current.review_messages.some((saved) =>
-          String(saved?.chat_id) === String(item.chat_id) && Number(saved?.message_id) === item.message_id
-        )) current.review_messages.push(item);
-      }
-      current.review_messages = current.review_messages.slice(-40);
-      return { changed: true, result: true };
-    });
+    const tracked = await trackPostReviewMessages(env, key, [
+      { ...detailsMessage, chat: { id: chatId } },
+      { ...previewMessage, chat: { id: chatId } },
+    ]);
     if (!tracked) {
       await removeProcessedReviewMessages(env, null, chatId, detailsMessage.message_id);
       await removeProcessedReviewMessages(env, null, chatId, previewMessage.message_id);
@@ -851,10 +872,13 @@ async function processReviewCallback(env, query) {
     const preview = formatApprovedPost(finished.post);
     await ownerMessage(env, chatId, "✅ انتهى التعديل. هذه المعاينة النهائية قبل الموافقة والنشر:");
     if (preview.length <= 4096) {
-      await telegram(env, "sendMessage", {
+      const previewMessage = await telegram(env, "sendMessage", {
         chat_id: chatId, text: preview,
         reply_markup: { inline_keyboard: reviewKeyboard(key, finished.post).inline_keyboard },
       });
+      await trackPostReviewMessages(env, key, [
+        { ...previewMessage, chat: { id: chatId } },
+      ]);
     } else {
       await ownerMessage(env, chatId, "تم حفظ البيانات، لكن المعاينة طويلة جداً لعرضها في رسالة واحدة.");
     }
@@ -1483,17 +1507,20 @@ async function processReviewEditMessage(env, message) {
   const updated = saved.post;
   if (imageFileId) {
     await ownerMessage(env, senderId, "✅ تم تحديث صورة الغلاف.");
-    await telegram(env, "sendPhoto", {
+    const imagePreview = await telegram(env, "sendPhoto", {
       chat_id: senderId, photo: imageFileId,
       caption: "🖼 تمت معاينة صورة الغلاف الجديدة.",
     });
     const preview = formatApprovedPost(updated);
+    const reviewPreviews = [{ ...imagePreview, chat: { id: senderId } }];
     if (preview.length <= 4096) {
-      await telegram(env, "sendMessage", {
+      const textPreview = await telegram(env, "sendMessage", {
         chat_id: senderId, text: preview,
         reply_markup: { inline_keyboard: reviewKeyboard(key, updated).inline_keyboard },
       });
+      reviewPreviews.push({ ...textPreview, chat: { id: senderId } });
     }
+    await trackPostReviewMessages(env, key, reviewPreviews);
   } else {
     const menuMessageId = Number(saved.mode.menu_message_id || 0);
     if (menuMessageId) {
