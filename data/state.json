@@ -1510,17 +1510,17 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "0a81b5c3c838cb4d",
+      "mode": "image"
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "post_edit_started",
-      "target": "376428aef99148a1"
-    },
     {
       "actor": "1399796450",
       "action": "field_edit_started",
@@ -2015,6 +2015,11 @@
       "actor": "1399796450",
       "action": "publish_approved",
       "target": "c0dd08997d99650d"
+    },
+    {
+      "actor": "1399796450",
+      "action": "image_change_started",
+      "target": "0a81b5c3c838cb4d"
     }
   ],
   "known_users": {
