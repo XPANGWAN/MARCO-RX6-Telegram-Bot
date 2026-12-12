@@ -1551,7 +1551,7 @@
       "platform": "PS3",
       "is_arabic_ps3": true,
       "article_url": "https://marcorx6.blogspot.com/2026/12/alien-isolation-arabic.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1iSy6cebvT3Tqd4kwHNMTZsMDUxDTOloV",
+      "image_url": "",
       "size": "8.14GB",
       "version": "BLES07809",
       "format": "ZIP",
@@ -1573,25 +1573,16 @@
           "chat_id": 1399796450,
           "message_id": 1039
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAID_msdtPdwlPaebmilBL5p4xFukjmsAAL5EWsbvWLwUNJYf3BDhwGsAQADAgADdwADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "5d86121fba4d73f1",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "post_rejected",
-      "target": "71f4eb221e673875"
-    },
     {
       "actor": "1399796450",
       "action": "post_rejected",
@@ -2085,6 +2076,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "5d86121fba4d73f1"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "5d86121fba4d73f1"
     }
   ],
