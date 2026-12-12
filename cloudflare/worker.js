@@ -736,9 +736,12 @@ async function processReviewCallback(env, query) {
     const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "⬅️ قائمة الانتظار", callback_data: "panel:queue" }]]
       : post.status === "failed" ? [[{ text: "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]]
       : [[{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]];
+    const publishedUsername = String(post.published_channel || "").replace(/^@/, "");
+    const publishedMessageUrl = publishedUsername && post.telegram_message_id
+      ? `https://t.me/${publishedUsername}/${post.telegram_message_id}` : "";
     const detailsMessage = await telegram(env, "sendMessage", {
       chat_id: chatId,
-      text: `📄 ${post.title || "بلا عنوان"}\nالحالة: ${statusLabel}\nOperating System: ${{ PS4: "Playstation 4", PS2: "Playstation 2", PS5: "Playstation 5", PS3: "Playstation 3" }[String(post.platform || "").toUpperCase()] || "Not specified"}\n📢 وجهة النشر: ${post.selected_channel || post.platform || "غير محددة"} — ${channel}\nموعد النشر: ${post.scheduled_at || "غير مجدول"}\nرابط المقال: ${post.article_url || "—"}`,
+      text: `📄 ${post.title || "بلا عنوان"}\nالحالة: ${statusLabel}\nOperating System: ${{ PS4: "Playstation 4", PS2: "Playstation 2", PS5: "Playstation 5", PS3: "Playstation 3" }[String(post.platform || "").toUpperCase()] || "Not specified"}\n📢 وجهة النشر: ${post.selected_channel || post.platform || "غير محددة"} — ${channel}\nموعد النشر: ${post.scheduled_at || "غير مجدول"}\nتاريخ النشر: ${post.published_at ? new Date(post.published_at).toISOString() : "—"}\nمعرّف رسالة القناة: ${post.telegram_message_id || "—"}\nرابط منشور Telegram: ${publishedMessageUrl || "—"}\nرابط المقال: ${post.article_url || "—"}`,
     });
     const photo = post.image_file_id || post.image_url;
     let previewMessage;
