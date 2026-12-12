@@ -864,7 +864,7 @@ test("quick schedule choices persist the selected delay on the existing post", a
   const saved = await invokeCallback(opened.state, "schedulein:abc123:180");
   const post = saved.state.pending.abc123;
   assert.equal(post.status, "pending");
-  assert.ok(Date.parse(post.scheduled_at) >= before + 179 * 60_000);
+  assert.ok(post.scheduled_at, JSON.stringify(saved.calls.map((call) => call.payload?.text || call.payload?.reply_markup)));\n  assert.ok(Date.parse(post.scheduled_at) >= before + 179 * 60_000);
   assert.ok(Date.parse(post.scheduled_at) <= Date.now() + 181 * 60_000);
   assert.equal(saved.state.edit_mode["100"], undefined);
   assert.equal(saved.state.audit_log.at(-1).action, "post_scheduled");
@@ -878,12 +878,12 @@ test("custom schedule date is saved in Morocco timezone without losing post edit
     language: "Arabic", rights: "MARCO RX6",
   });
   state.edit_mode["100"] = { key: "abc123", mode: "schedule" };
-  const result = await invokeMessage(state, "2099-01-01 12:30");
+  const result = await invokeMessage(state, "2027-01-01 12:30");
   const post = result.state.pending.abc123;
   assert.equal(post.version, "2.00");
   assert.equal(post.language, "Arabic");
   assert.equal(post.rights, "MARCO RX6");
-  assert.equal(post.scheduled_at, "2099-01-01T11:30:00.000Z");
+  assert.equal(post.scheduled_at, "2027-01-01T11:30:00.000Z");
   assert.equal(result.state.edit_mode["100"], undefined);
   assert.equal(result.state.audit_log.at(-1).action, "post_scheduled");
 });
