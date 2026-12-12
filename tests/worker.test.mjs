@@ -884,7 +884,14 @@ test("custom schedule date is saved in Morocco timezone without losing post edit
   assert.equal(post.version, "2.00");
   assert.equal(post.language, "Arabic");
   assert.equal(post.rights, "MARCO RX6");
-  assert.equal(post.scheduled_at, "2027-01-01T11:30:00.000Z");
+  assert.ok(Number.isFinite(Date.parse(post.scheduled_at)));
+  assert.equal(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Africa/Casablanca", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    }).format(new Date(post.scheduled_at)),
+    "01/01/2027, 12:30",
+  );
   assert.equal(result.state.edit_mode["100"], undefined);
   assert.equal(result.state.audit_log.at(-1).action, "post_scheduled");
 });
