@@ -360,7 +360,11 @@ function adminPanelKeyboard(state = null, isOwner = false) {
     [{ text: "📥 المنشورات المنتظرة", callback_data: "panel:queue" }],
     [{ text: "📊 الإحصائيات", callback_data: "panel:stats" }, { text: "🗂 السجل", callback_data: "panel:history" }],
     [{ text: "🧾 نشاط المشرفين", callback_data: "panel:audit" }],
-    ...(isOwner ? [[{ text: state?.bot_enabled === false ? "▶️ تشغيل البوت" : "⏸ إيقاف البوت", callback_data: state?.bot_enabled === false ? "system:resume" : "system:pause" }, { text: "🔄 إعادة تشغيل", callback_data: "system:restart" }]] : []),
+    ...(isOwner ? [
+      [{ text: "👥 إدارة المشرفين", callback_data: "cmdmenu:admins" }],
+      [{ text: "➕ إضافة مشرف", callback_data: "cmdmenu:addadmin" }, { text: "➖ حذف مشرف", callback_data: "cmdmenu:removeadmin" }],
+      [{ text: state?.bot_enabled === false ? "▶️ تشغيل البوت" : "⏸ إيقاف البوت", callback_data: state?.bot_enabled === false ? "system:resume" : "system:pause" }, { text: "🔄 إعادة تشغيل", callback_data: "system:restart" }],
+    ] : []),
   ] };
 }
 
@@ -960,16 +964,17 @@ function commandMenuKeyboard(isAdmin, isOwner, botEnabled = true) {
 }
 
 function mainReplyKeyboard(isAdmin, isOwner) {
-  const keyboard = [];
-  if (isAdmin) {
-    keyboard.push([{ text: "🏠 الرئيسية" }]);
-    keyboard.push([{ text: "⚙️ مركز الإدارة" }, ...(isOwner ? [{ text: "👥 إدارة المشرفين" }] : [])]);
-    keyboard.push([{ text: "❓ المساعدة" }]);
-  } else {
-    keyboard.push([{ text: "🏠 الرئيسية" }, { text: "❓ المساعدة" }]);
-  }
-  keyboard.push([{ text: "📋 جميع الأوامر" }]);
-  return { keyboard, resize_keyboard: true, is_persistent: true, one_time_keyboard: false, input_field_placeholder: "اختر أمراً من القائمة…" };
+  // Keep the persistent keyboard deliberately small. Owner-only tools live
+  // inside the admin center instead of occupying the everyday home screen.
+  const keyboard = isAdmin
+    ? [
+        [{ text: "🏠 الرئيسية" }, { text: "📥 المنشورات المنتظرة" }],
+        [{ text: "⚙️ مركز الإدارة" }],
+      ]
+    : [
+        [{ text: "🏠 الرئيسية" }, { text: "❓ المساعدة" }],
+      ];
+  return { keyboard, resize_keyboard: true, is_persistent: true, one_time_keyboard: false, input_field_placeholder: "اختر من القائمة…" };
 }
 
 
@@ -1039,6 +1044,7 @@ async function processFastCommand(env, message) {
     ["إضافة مشرف", "/addadmin"], ["حذف مشرف", "/removeadmin"],
     ["قائمة المشرفين", "/admins"], ["المشرفون", "/admins"],
     ["إدارة المشرفين", "/admins"], ["لوحة الإدارة", "/admin"], ["مركز الإدارة", "/admin"],
+    ["📥 المنشورات المنتظرة", "/queue"], ["المنشورات المنتظرة", "/queue"], ["المنشورات", "/queue"],
     ["مساعدة", "/adminhelp"], ["إلغاء", "/cancel"], ["ابدأ", "/start"], ["الرئيسية", "/start"],
     ["⚙️ لوحة الإدارة", "/admin"], ["⚙️ مركز الإدارة", "/admin"],
     ["👥 المشرفون", "/admins"], ["👥 إدارة المشرفين", "/admins"],
@@ -1075,7 +1081,7 @@ async function processFastCommand(env, message) {
   const user = message.from || {};
   if (!userId) return true;
   const operatingState = await readReviewState(env);
-  if (operatingState.state.bot_enabled === false && !["/admin", "/start"].includes(command)) {
+  if (operatingState.state.bot_enabled === false && !["/admin", "/queue", "/start"].includes(command)) {
     await ownerMessage(env, userId, "⏸ البوت متوقف مؤقتاً. افتح «مركز الإدارة» لاستئناف التشغيل.");
     return true;
   }
@@ -1094,6 +1100,30 @@ async function processFastCommand(env, message) {
     await ownerMessage(env, userId, helpText);
     return true;
   }
+  if (command === "/queue") {
+    const admins = Array.isArray(operatingState.state.admins) ? operatingState.state.admins.map(String) : [];
+    if (userId !== String(operatingState.state.owner_id || "") && !admins.includes(userId)) {
+      await ownerMessage(env, userId, "⛔ قائمة المنشورات متاحة للمشرفين المعتمدين فقط.");
+      return true;
+    }
+    await clearAdminPanelMessages(env, userId);
+    const posts = Object.values(operatingState.state.pending || {})
+      .filter((post) => post.status === "pending")
+      .slice(0, 12);
+    const sent = await sendAdminPanelMessage(
+      env,
+      userId,
+      posts.length ? "📥 المنشورات المنتظرة — اختر منشوراً:" : "✅ لا توجد منشورات تنتظر المراجعة.",
+      posts.length ? postListKeyboard(posts) : adminPanelKeyboard(operatingState.state, userId === String(operatingState.state.owner_id || "")),
+    );
+    await mutateReviewState(env, (state) => {
+      state.queue_messages = state.queue_messages || {};
+      state.queue_messages[String(userId)] = Number(sent.message_id);
+      return { changed: true, result: true };
+    });
+    return true;
+  }
+
   if (command === "/admin") {
     await clearAdminPanelMessages(env, userId);
     const state = await readReviewState(env);
