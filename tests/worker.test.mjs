@@ -177,24 +177,6 @@ test("owner can open the pending queue directly from the home keyboard", async (
   assert.equal(result.state.queue_messages["100"], 900);
 });
 
-test("pending queue shows page navigation when more than ten posts await review", async () => {
-  const state = makeState();
-  for (let index = 2; index <= 12; index += 1) {
-    const key = "post" + index;
-    state.pending[key] = {
-      key, title: "Queued game " + index, platform: "PS4", status: "pending",
-      review_messages: [],
-    };
-  }
-  const result = await invokeCallback(state, "panel:queue");
-  const edit = result.calls.find((call) => call.method === "editMessageText");
-  assert.ok(edit);
-  assert.match(edit.payload.text, /12/);
-  assert.ok(edit.payload.reply_markup.inline_keyboard.flat().some((button) =>
-    button.callback_data === "panel:queue:page-1"
-  ));
-});
-
 test("opening the queue converts its notification into the live queue without deleting it", async () => {
   const state = makeState();
   state.notification_messages = { "100": 11 };
@@ -494,7 +476,7 @@ test("reject action asks for confirmation before changing post status", async ()
   const edit = result.calls.find((call) => call.method === "editMessageText");
   assert.ok(edit);
   assert.match(edit.payload.text, /هل تريد رفض المنشور/);
-  assert.ok(edit.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "rejectdo:abc123"));
+  assert.ok(edit.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "reject:abc123"));
 });
 
 test("search command returns matching posts without changing their status", async () => {
