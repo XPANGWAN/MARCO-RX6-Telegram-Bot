@@ -257,7 +257,7 @@ function formatApprovedPost(post) {
   const platform = platformNames[values.platform.trim().toUpperCase()] || values.platform;
   const isArabicPs3 = values.platform.trim().toUpperCase() === "PS3" && post?.is_arabic_ps3 === true;
   const translationLine = isArabicPs3
-    ? "\\nاللعبـة مترجمـة قوائـم وحـورات لــ اللغـة العربيـة\\n"
+    ? "\nاللعبـة مترجمـة قوائـم وحـورات لــ اللغـة العربيـة\n"
     : "";
   return (
     `اسـم اللـعـبـة // ▼\n${values.title}\n\n` +
@@ -265,8 +265,8 @@ function formatApprovedPost(post) {
     `الـصـيـغـة // ⫸ ${values.format}\n\n` +
     `نـظـام التشغيل // ⫸ ${platform}\n\n` +
     `الـحـجـم // ⫸ ${values.size}\n` +
-    translationLine + "\\n" +
-    "⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯\\n\\n" +
+    translationLine + "\n" +
+    "⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯\n\n" +
     `رابـط التحميل ▼\n\n${values.article_url}\n\n` +
     `كلمة السر\n\n${values.password}\n\nRX6 / 𝘛𝘌𝘈𝘔`
   );
