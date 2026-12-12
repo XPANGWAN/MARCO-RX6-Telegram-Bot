@@ -61,6 +61,33 @@ class BloggerParserTests(unittest.TestCase):
         self.assertNotIn("Playstation 3 Arabic", message)
         self.assertNotIn("PS3 Arabic", message)
 
+    def test_arabic_ps3_uses_dedicated_template_with_dynamic_format_and_fixed_os(self):
+        entry = SimpleNamespace(
+            content=[{"value": "<ul><li>الحجم: 12.3GB</li></ul>"}], summary="",
+            links=[{"rel": "alternate", "href": "https://example.com/game"}],
+            tags=[{"term": "PS3 ARABIC"}], title="Metal Gear Solid V",
+            id="blogger-ps3-arabic-template",
+        )
+        post = parse_entry(entry)
+        message = format_post({
+            **post, "version": "BLUS31491", "format": "ISO",
+            "size": "12.3GB", "password": "RX6",
+        })
+        self.assertIn("الـصـيـغـة // ⫸ ISO", message)
+        self.assertIn("نـظـام التشغيل // ⫸ Playstation 3", message)
+        self.assertIn("اللعبـة مترجمـة قوائـم وحـورات لــ اللغـة العربيـة", message)
+        self.assertIn("https://example.com/game", message)
+        self.assertIn("كلمة السر\\n\\nRX6", message)
+
+    def test_regular_ps3_template_is_unchanged(self):
+        message = format_post({
+            "title": "Regular PS3", "version": "BLUS00001", "format": "PKG",
+            "platform": "PS3", "size": "5GB", "article_url": "https://example.com/regular",
+            "password": "none",
+        })
+        self.assertIn("نـظـام التشغيل // ⫸ Playstation 3", message)
+        self.assertNotIn("اللعبـة مترجمـة", message)
+
     def test_process_update_ignores_null_restart_payload(self):
         process_update(None, {})
         process_update("null", {})
