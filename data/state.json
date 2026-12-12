@@ -74,7 +74,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-5768170994964190416",
     "tag:blogger.com,1999:blog-3161574057841580756.post-490210799053360886",
     "tag:blogger.com,1999:blog-3161574057841580756.post-8825669866177977667",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-3797004449214800732"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-3797004449214800732",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-3104838453508486172"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -1729,6 +1730,24 @@
       "telegram_message_id": 988,
       "published_channel": "@MARCO_RX1",
       "published_at": 1797114373200
+    },
+    "78fd868db9dc96fe": {
+      "key": "78fd868db9dc96fe",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-3104838453508486172",
+      "title": "MAFIA II Arabic",
+      "platform": "PS3",
+      "is_arabic_ps3": true,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/mafia-ii-arabic.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1KIfaFZ4pQqBmM5Fjpeqr122US0y7mfwQ",
+      "size": "9.16GB",
+      "version": "BLES06743",
+      "format": "ZIP",
+      "language": "العربية",
+      "password": "RX6",
+      "rights": "SKZEZO",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
@@ -2598,6 +2617,7 @@
     "https://marcorx6.blogspot.com/2026/12/silent-hill-homecoming-arabic.html",
     "https://marcorx6.blogspot.com/2026/12/i-am-alive-arabic.html",
     "https://marcorx6.blogspot.com/2026/12/resident-evil-revelations-arabic.html",
-    "https://marcorx6.blogspot.com/2026/12/resident-evil-revelations-2-arabic.html"
+    "https://marcorx6.blogspot.com/2026/12/resident-evil-revelations-2-arabic.html",
+    "https://marcorx6.blogspot.com/2026/12/mafia-ii-arabic.html"
   ]
 }
