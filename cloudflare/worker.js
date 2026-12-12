@@ -1680,7 +1680,7 @@ async function processReviewEditMessage(env, message) {
   }
 
   if (mode.mode === "schedule") {
-    const match = /^(\\d{4})-(\\d{2})-(\\d{2})\\s+(\\d{2}):(\\d{2})$/.exec(incoming);
+    const match = /^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})$/.exec(incoming);
     if (!match) {
       await ownerMessage(env, senderId, "صيغة التاريخ غير صحيحة. أرسل YYYY-MM-DD HH:MM بتوقيت المغرب، أو اكتب «إلغاء».");
       return true;
@@ -1697,7 +1697,7 @@ async function processReviewEditMessage(env, message) {
       hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZoneName: "longOffset",
     }).formatToParts(utcGuess);
     const offsetLabel = parts.find((part) => part.type === "timeZoneName")?.value || "GMT";
-    const offsetMatch = /GMT([+-])(\\d{2}):(\\d{2})/.exec(offsetLabel);
+    const offsetMatch = /GMT([+-])(\d{2}):(\d{2})/.exec(offsetLabel);
     const offsetMinutes = offsetMatch ? (offsetMatch[1] === "+" ? 1 : -1) * (Number(offsetMatch[2])*60 + Number(offsetMatch[3])) : 0;
     const scheduled = new Date(utcGuess.getTime() - offsetMinutes * 60_000);
     const verify = new Intl.DateTimeFormat("en-GB", {
