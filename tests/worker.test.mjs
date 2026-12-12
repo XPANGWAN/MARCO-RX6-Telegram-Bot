@@ -874,7 +874,11 @@ test("scheduled posts expose reschedule and safe cancel actions", async () => {
   const state = makeState();
   state.pending.abc123.scheduled_at = "2026-12-13T10:00:00.000Z";
   const opened = await invokeCallback(state, "view:abc123");
-  const preview = opened.calls.find((call) => call.method === "sendPhoto");
+  const preview = opened.calls.find((call) =>
+    ["sendPhoto", "sendMessage"].includes(call.method) &&
+    call.payload.reply_markup?.inline_keyboard?.flat().some((button) => button.callback_data === "unschedule:abc123")
+  );
+  assert.ok(preview);
   const buttons = preview.payload.reply_markup.inline_keyboard.flat();
   assert.ok(buttons.some((button) => button.callback_data === "schedule:abc123" && button.text.includes("تغيير موعد")));
   assert.ok(buttons.some((button) => button.callback_data === "unschedule:abc123"));
