@@ -1719,7 +1719,12 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "e348975413a63f28",
+      "mode": "image"
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
@@ -2280,6 +2285,14 @@
       "target": "77d0411dee0b1c03",
       "details": "",
       "timestamp": 1797114175609
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "image_change_started",
+      "target": "e348975413a63f28",
+      "details": "",
+      "timestamp": 1797114192915
     }
   ],
   "known_users": {
