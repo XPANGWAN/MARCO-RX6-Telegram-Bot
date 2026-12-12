@@ -767,7 +767,7 @@ async function processReviewCallback(env, query) {
     const statusLabel = {pending:"بانتظار المراجعة",publishing:"قيد النشر",published:"تم النشر",rejected:"مرفوض",failed:"فشل النشر",ignored:"تم التجاهل"}[post.status] || post.status;
     const channel = targetChannel(post) || "غير محددة";
     const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "⬅️ قائمة الانتظار", callback_data: "panel:queue" }]]
-      : post.status === "failed" ? [[{ text: "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]]
+      : post.status === "failed" ? [[{ text: post.publish_uncertain ? "⚠️ تحقق من القناة ثم أعد للمراجعة" : "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]]
       : [[{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]];
     const publishedUsername = String(post.published_channel || "").replace(/^@/, "");
     const publishedMessageUrl = publishedUsername && post.telegram_message_id
@@ -855,6 +855,10 @@ async function processReviewCallback(env, query) {
       post.status = "pending";
       delete post.last_error;
       delete post.scheduled_at;
+      if (post.publish_uncertain) {
+        post.manual_retry_after_uncertain = true;
+        delete post.publish_uncertain;
+      }
       appendAudit(state, senderId, "failed_post_requeued", key);
       return { changed: true, result: true };
     });
@@ -1064,14 +1068,20 @@ async function processReviewCallback(env, query) {
         caption: formatApprovedPost(claim.post),
       });
     } catch (error) {
+      // A timeout/network error can happen after Telegram accepted the post.
+      // Keep it out of the automatic retry path until an admin checks the channel.
       await mutateReviewState(env, (state) => {
         const post = state.pending?.[key];
         if (!post || post.status !== "publishing") return { changed: false, result: null };
-        post.status = "pending";
+        post.status = "failed";
+        post.publish_uncertain = true;
+        post.last_error = String(error?.message || error).slice(0, 500);
+        post.publish_attempted_at = post.publishing_at || Date.now();
         delete post.publishing_at;
+        appendAudit(state, senderId, "publish_result_uncertain", key);
         return { changed: true, result: null };
       });
-      await ownerMessage(env, chatId, `تعذر النشر إلى ${destination}. تحقق من أن البوت مشرف في القناة ويملك صلاحية النشر ثم حاول مجدداً.`);
+      await ownerMessage(env, chatId, `تعذر تأكيد نتيجة الإرسال إلى ${destination}. قد تكون الرسالة وصلت بالفعل؛ افحص القناة أولاً، ولا تعِد المحاولة إلا بعد التأكد من عدم وجود المنشور.`);
       return;
     }
 
