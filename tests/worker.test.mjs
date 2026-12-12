@@ -787,10 +787,11 @@ test("unsupported Blogger platforms cannot be marked complete for approval", asy
   const originalFetch = globalThis.fetch;
   const feed = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>tag:blogger.com,1999:blog-1.post-ps2</id><title>PS2 title</title><category term="Playstation 2"/><link rel="alternate" href="https://example.com/ps2"/><content type="html">&lt;ul&gt;&lt;li&gt;الحجم: 4GB&lt;/li&gt;&lt;li&gt;رقم النسخة: SLUS12345&lt;/li&gt;&lt;li&gt;الصيغة: ISO&lt;/li&gt;&lt;li&gt;كلمة السر: none&lt;/li&gt;&lt;/ul&gt;&lt;img src=&quot;https://example.com/ps2.jpg&quot;/&gt;</content></entry></feed>';
   let currentState = { owner_id: "100", admins: [], bot_enabled: true, initialized: true, seen: [], pending: {}, edit_mode: {}, queue_messages: {} };
+  const telegramMessages = [];
   globalThis.fetch = async (input, init = {}) => {
     const url = String(input);
     if (url.includes("blogspot.com/feeds/posts/default")) return new Response(feed);
-    if (url.includes("api.telegram.org/")) return Response.json({ ok: true, result: { message_id: 904 } });
+    if (url.includes("api.telegram.org/")) { telegramMessages.push(JSON.parse(init.body)); return Response.json({ ok: true, result: { message_id: 904 } }); }
     if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
       if (init.method === "PUT") { currentState = JSON.parse(Buffer.from(JSON.parse(init.body).content, "base64").toString("utf8")); return Response.json({ content: { sha: "updated" } }); }
       return Response.json({ sha: "state", content: Buffer.from(JSON.stringify(currentState)).toString("base64") });
@@ -801,10 +802,9 @@ test("unsupported Blogger platforms cannot be marked complete for approval", asy
     await worker.scheduled({}, { GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
     const post = Object.values(currentState.pending)[0];
     assert.equal(post.platform, "PS2");
-    const opened = await invokeCallback(currentState, "view:" + post.key);
-    const preview = opened.calls.find((call) => call.method === "sendPhoto");
-    assert.ok(preview);
-    assert.ok(!preview.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data.startsWith("approve:")));
+    const notice = telegramMessages.find((message) => String(message.text || "").includes("PS2 title"));
+    assert.ok(notice);
+    assert.match(notice.text, /يحتاج استكمال بيانات/);
   } finally { globalThis.fetch = originalFetch; }
 });
 
