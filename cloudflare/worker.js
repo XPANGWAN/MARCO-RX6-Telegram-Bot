@@ -1537,12 +1537,16 @@ async function parseAtomEntry(entry) {
     .map((match) => atomAttributes(match[0]))
     .find((attrs) => attrs.rel === "alternate" && attrs.href);
   const articleUrl = cleanFeedUrl(alternate ? alternate.href : "");
-  const categories = [...entry.matchAll(/<category\b[^>]*\/?>/gi)]
-    .map((match) => String(atomAttributes(match[0]).term || "").toUpperCase().replace(/[^A-Z0-9]/g, ""));
+  const categoryTerms = [...entry.matchAll(/<category\\b[^>]*\\/?>/gi)]
+    .map((match) => String(atomAttributes(match[0]).term || "").trim());
+  const categories = categoryTerms.map((tag) => tag.toUpperCase().replace(/[^A-Z0-9]/g, ""));
+  const arabicCategories = categoryTerms.join(" ").replace(/[٣۳]/g, "3").toLowerCase();
   let platform = "";
   for (const candidate of ["PS2", "PS3", "PS4", "PS5"]) {
     const aliases = [candidate, "PLAYSTATION" + candidate.slice(-1)];
-    if (categories.some((tag) => aliases.some((alias) => tag.includes(alias)))) {
+    const digit = candidate.slice(-1);
+    const arabicName = new RegExp("(?:بلاي\\\\s*ستيشن|بلايستيشن|بلاى\\\\s*ستيشن)\\\\s*" + digit);
+    if (categories.some((tag) => aliases.some((alias) => tag.includes(alias))) || arabicName.test(arabicCategories)) {
       platform = candidate;
       break;
     }
