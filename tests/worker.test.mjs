@@ -469,6 +469,18 @@ test("uncertain Telegram publish is held for manual channel verification and nev
   assert.equal(manuallyRetried.state.pending.abc123.manual_retry_after_uncertain, true);
 });
 
+test("audit entries include timestamp and known admin identity metadata", async () => {
+  const state = makeState();
+  state.known_users = { owner: { id: "100", username: "owner", first_name: "Owner" } };
+  const result = await invokeCallback(state, "reject:abc123");
+  const entry = result.state.audit_log.at(-1);
+  assert.equal(entry.action, "post_rejected");
+  assert.equal(entry.actor, "100");
+  assert.equal(entry.actor_name, "owner");
+  assert.ok(Number.isFinite(entry.timestamp));
+  assert.ok(entry.timestamp > 0);
+});
+
 test("successful approval stores the published channel message reference", async () => {
   const state = makeState();
   Object.assign(state.pending.abc123, {
