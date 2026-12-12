@@ -1941,11 +1941,11 @@ function normalizeArticleIdentity(value) {
   const cleaned = cleanFeedUrl(value);
   try {
     const url = new URL(cleaned);
-    url.hostname = url.hostname.toLowerCase().replace(/^www\\./, "");
-    if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\\/+$/, "");
+    url.hostname = url.hostname.toLowerCase().replace(/^www\./, "");
+    if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\/+$/, "");
     return url.origin + url.pathname;
   } catch {
-    return cleaned.replace(/\\/+$/, "").toLowerCase();
+    return cleaned.replace(/\/+$/, "").toLowerCase();
   }
 }
 
@@ -2118,11 +2118,13 @@ async function pollBloggerOnWorker(env) {
         existingPosts.some((item) => normalizeArticleIdentity(item.article_url) === articleIdentity)
       );
       if (alreadySeen || alreadyPending || alreadySameArticle) {
-        if (!alreadySeen) current.seen.push(post.post_id);
-        if (articleIdentity && !current.seen_urls.includes(articleIdentity)) current.seen_urls.push(articleIdentity);
+        const addSeenId = !alreadySeen;
+        const addSeenUrl = Boolean(articleIdentity && !current.seen_urls.includes(articleIdentity));
+        if (addSeenId) current.seen.push(post.post_id);
+        if (addSeenUrl) current.seen_urls.push(articleIdentity);
         current.seen = current.seen.slice(-1000);
         current.seen_urls = current.seen_urls.slice(-1000);
-        return { changed: !alreadySeen || (articleIdentity && !current.seen_urls.includes(articleIdentity)), result: false };
+        return { changed: addSeenId || addSeenUrl, result: false };
       }
       current.pending[post.key] = post;
       current.seen.push(post.post_id);
