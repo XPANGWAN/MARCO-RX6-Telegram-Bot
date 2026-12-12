@@ -1738,7 +1738,7 @@
       "platform": "PS3",
       "is_arabic_ps3": true,
       "article_url": "https://marcorx6.blogspot.com/2026/12/mafia-ii-arabic.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1KIfaFZ4pQqBmM5Fjpeqr122US0y7mfwQ",
+      "image_url": "",
       "size": "9.16GB",
       "version": "BLES06743",
       "format": "ZIP",
@@ -1760,15 +1760,11 @@
           "chat_id": 1399796450,
           "message_id": 1134
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIEcGsdzLHldByGSYfKjJFrzSmFStkyAALzEWsbvWLwUG_ELkjM4Vy8AQADAgADdwADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "78fd868db9dc96fe",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -2369,6 +2365,14 @@
       "target": "78fd868db9dc96fe",
       "details": "",
       "timestamp": 1797115048663
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edited",
+      "target": "78fd868db9dc96fe",
+      "details": "",
+      "timestamp": 1797115058742
     }
   ],
   "known_users": {
