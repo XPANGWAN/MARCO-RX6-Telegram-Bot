@@ -1386,10 +1386,10 @@ async function processReviewEditMessage(env, message) {
     } else {
       currentPost[field] = value;
       // Keep the editing session open so the admin can update more fields.
-      mode.field = "";
+      currentMode.field = "";
     }
     appendAudit(state, senderId, "post_edited", key);
-    return { changed: true, result: { post: { ...currentPost }, mode: { ...mode } } };
+    return { changed: true, result: { post: { ...currentPost }, mode: { ...currentMode } } };
   }, "chore: save Telegram post edit");
 
   if (!saved) {
