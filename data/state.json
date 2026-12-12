@@ -1617,7 +1617,7 @@
       "platform": "PS3",
       "is_arabic_ps3": true,
       "article_url": "https://marcorx6.blogspot.com/2026/12/i-am-alive-arabic.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1cSYbsRnBKyHMkDJVEs748y0yXMz4DBIz",
+      "image_url": "",
       "size": "2.05GB",
       "version": "NPEB00476",
       "format": "PKG",
@@ -1639,25 +1639,16 @@
           "chat_id": 1399796450,
           "message_id": 1076
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIENmsdvPsYXJ-dZ6VPt6zw8iKkpRB6AAL4EWsbvWLwULmC79uhRg4wAQADAgADdwADPQQ"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "9afc1791e94b8f9e",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "publish_approved",
-      "target": "5ab993669a38400a"
-    },
     {
       "actor": "1399796450",
       "action": "image_change_started",
@@ -2151,6 +2142,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "9afc1791e94b8f9e"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "9afc1791e94b8f9e"
     }
   ],
