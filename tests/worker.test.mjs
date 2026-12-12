@@ -171,6 +171,16 @@ test("owner can open the pending queue directly from the home keyboard", async (
   assert.equal(result.state.queue_messages["100"], 900);
 });
 
+test("opening a new admin navigation panel deletes the previous queue message", async () => {
+  const result = await invokeMessage(makeState(), "📥 المنشورات المنتظرة");
+  assert.ok(result.calls.some((call) =>
+    call.method === "deleteMessage" &&
+    String(call.payload.chat_id) === "100" &&
+    Number(call.payload.message_id) === 5
+  ));
+  assert.equal(result.state.queue_messages["100"], 900);
+});
+
 test("edit field picker shows current values in a compact two-column layout and offers safe cancel", async () => {
   const state = makeState();
   const opened = await invokeCallback(state, "edit:abc123");
