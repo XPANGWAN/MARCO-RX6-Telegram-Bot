@@ -1700,7 +1700,7 @@
   "edit_mode": {
     "1399796450": {
       "key": "77d0411dee0b1c03",
-      "mode": "schedule"
+      "mode": "image"
     }
   },
   "initialized": true,
@@ -2231,6 +2231,14 @@
       "target": "77d0411dee0b1c03",
       "details": "",
       "timestamp": 1797114098890
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "image_change_started",
+      "target": "77d0411dee0b1c03",
+      "details": "",
+      "timestamp": 1797114129926
     }
   ],
   "known_users": {
