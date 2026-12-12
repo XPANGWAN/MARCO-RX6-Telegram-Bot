@@ -470,6 +470,16 @@ test("uncertain Telegram publish is held for manual channel verification and nev
   assert.equal(manuallyRetried.state.pending.abc123.manual_retry_after_uncertain, true);
 });
 
+test("delete action requires explicit confirmation and preserves the post until confirmed", async () => {
+  const result = await invokeCallback(makeState(), "deleteconfirm:abc123");
+  assert.equal(result.state.pending.abc123.status, "pending");
+  assert.ok(result.state.pending.abc123);
+  const edit = result.calls.find((call) => call.method === "editMessageText");
+  assert.ok(edit);
+  assert.match(edit.payload.text, /لن يتم حذف مقال Blogger/);
+  assert.ok(edit.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "delete:abc123"));
+});
+
 test("reject action asks for confirmation before changing post status", async () => {
   const result = await invokeCallback(makeState(), "rejectconfirm:abc123");
   assert.equal(result.state.pending.abc123.status, "pending");
