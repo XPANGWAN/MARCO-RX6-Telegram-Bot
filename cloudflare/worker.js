@@ -255,13 +255,18 @@ function formatApprovedPost(post) {
     PS3: "Playstation 3",
   };
   const platform = platformNames[values.platform.trim().toUpperCase()] || values.platform;
+  const isArabicPs3 = values.platform.trim().toUpperCase() === "PS3" && post?.is_arabic_ps3 === true;
+  const translationLine = isArabicPs3
+    ? "\\nاللعبـة مترجمـة قوائـم وحـورات لــ اللغـة العربيـة\\n"
+    : "";
   return (
     `اسـم اللـعـبـة // ▼\n${values.title}\n\n` +
     `رقـم الـنـسـخـة // ⫸ ${values.version}\n\n` +
     `الـصـيـغـة // ⫸ ${values.format}\n\n` +
     `نـظـام التشغيل // ⫸ ${platform}\n\n` +
-    `الـحـجـم // ⫸ ${values.size}\n\n` +
-    "⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯\n\n" +
+    `الـحـجـم // ⫸ ${values.size}\n` +
+    translationLine + "\\n" +
+    "⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯\\n\\n" +
     `رابـط التحميل ▼\n\n${values.article_url}\n\n` +
     `كلمة السر\n\n${values.password}\n\nRX6 / 𝘛𝘌𝘈𝘔`
   );
@@ -1551,12 +1556,15 @@ async function parseAtomEntry(entry) {
       break;
     }
   }
+  const normalizedCategoryText = arabicCategories.replace(/[^a-z0-9]/g, "");
+  const isArabicPs3 = platform === "PS3" &&
+    (normalizedCategoryText.includes("ps3arabic") || /معرب|مترجم|تعريب/.test(arabicCategories));
   const postId = id || articleUrl || title;
   if (!postId) return null;
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(postId));
   const key = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("").slice(0, 16);
   return {
-    key, post_id: postId, title, platform, article_url: articleUrl,
+    key, post_id: postId, title, platform, is_arabic_ps3: isArabicPs3, article_url: articleUrl,
     image_url: extractAtomImage(content), ...extractAtomFields(content),
     status: "pending", notification_status: "pending", notification_sent_to: [],
   };
