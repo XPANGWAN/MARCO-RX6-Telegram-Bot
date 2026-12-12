@@ -286,6 +286,9 @@ async function ownerMessage(env, chatId, message) {
       state.last_bot_reply_messages = state.last_bot_reply_messages || {};
       const chatKey = String(chatId);
       const previous = Number(state.last_bot_reply_messages[chatKey] || 0);
+      if (previous === Number(sent.message_id)) {
+        return { changed: false, result: previous };
+      }
       state.last_bot_reply_messages[chatKey] = Number(sent.message_id);
       return { changed: true, result: previous };
     }, "chore: track latest temporary Telegram reply");
