@@ -205,7 +205,7 @@ test("finishing a multi-field edit closes the session and presents final review"
   assert.equal(result.state.edit_mode["100"], undefined);
   assert.equal(result.state.audit_log.at(-1).action, "post_edit_finished");
   assert.ok(result.calls.some((call) => call.method === "editMessageReplyMarkup" &&
-    call.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "approve:abc123")));
+    call.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "edit:abc123")));
   assert.ok(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("المعاينة النهائية")));
 });
 
