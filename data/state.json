@@ -66,7 +66,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-851023934897899596",
     "tag:blogger.com,1999:blog-3161574057841580756.post-4796175371121541738",
     "tag:blogger.com,1999:blog-3161574057841580756.post-7595188922180700811",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-4058186117308325789"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-4058186117308325789",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-4185974294156555874"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -1443,6 +1444,24 @@
       ],
       "notification_status": "sent",
       "image_file_id": "AgACAgQAAxkBAAID2msdrY89Ab5eNuaLVvY_Kd_A-dPQAAL6EWsbvWLwUO7CQWClLgABggEAAwIAA3cAAz0E"
+    },
+    "c0dd08997d99650d": {
+      "key": "c0dd08997d99650d",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-4185974294156555874",
+      "title": "Resident Evil: Remaster HD",
+      "platform": "PS3",
+      "is_arabic_ps3": true,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/resident-evil-remaster-hd.html",
+      "image_url": "https://lh3.googleusercontent.com/d/14aSki0jL2Df-GDhHAT7QbuiM-4WaSEHj",
+      "size": "7.56GB",
+      "version": "NPEB02076",
+      "format": "PKG",
+      "language": "العربية",
+      "password": "RX6",
+      "rights": "SKZEZO",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
