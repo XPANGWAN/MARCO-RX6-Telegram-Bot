@@ -1311,7 +1311,7 @@
       "title": "Strayed Lights",
       "platform": "PS4",
       "article_url": "https://marcorx6.blogspot.com/2026/12/strayed-lights.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1weP7Ha-CWuM8FV0-aZx-DmkWF8xNWFct",
+      "image_url": "",
       "size": "5.37GB",
       "version": "CUSA39507",
       "format": "PKG",
@@ -1333,25 +1333,16 @@
           "chat_id": 1399796450,
           "message_id": 952
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIDumsdiWXh--vPAAFxUEk0-dszycL1WQAC9xFrG-xr8FC15rAdE3lIkQEAAwIAA3cAAz0E"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "4fcb4019c105e056",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "post_rejected",
-      "target": "63bf546e0c2e0373"
-    },
     {
       "actor": "1399796450",
       "action": "post_removed_from_history",
@@ -1845,6 +1836,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "4fcb4019c105e056"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "4fcb4019c105e056"
     }
   ],
