@@ -312,6 +312,8 @@ async function ownerMessage(env, chatId, message) {
 // Track only navigation/control messages. Post previews, editing prompts,
 // publishing confirmations, and search results are deliberately excluded.
 async function sendAdminPanelMessage(env, chatId, message, replyMarkup) {
+  // Replace the previous navigation/queue surface instead of stacking menus.
+  await clearAdminPanelMessages(env, chatId);
   const sent = await telegram(env, "sendMessage", {
     chat_id: chatId,
     text: message,
@@ -333,11 +335,16 @@ async function clearAdminPanelMessages(env, chatId) {
     state.admin_panel_messages = state.admin_panel_messages || {};
     const saved = Array.isArray(state.admin_panel_messages[String(chatId)])
       ? state.admin_panel_messages[String(chatId)] : [];
+    const queueId = Number(state.queue_messages?.[String(chatId)] || 0);
     delete state.admin_panel_messages[String(chatId)];
     state.queue_messages = state.queue_messages || {};
     const hadQueue = Object.prototype.hasOwnProperty.call(state.queue_messages, String(chatId));
     delete state.queue_messages[String(chatId)];
-    return { changed: saved.length > 0 || hadQueue, result: saved };
+    const ids = [...new Set([
+      ...saved.map(Number).filter((id) => Number.isInteger(id) && id > 0),
+      ...(Number.isInteger(queueId) && queueId > 0 ? [queueId] : []),
+    ])];
+    return { changed: saved.length > 0 || hadQueue, result: ids };
   });
   // Telegram permits deleting bot messages in private chats only within its
   // deletion window. Ignore already-expired or already-removed messages.
