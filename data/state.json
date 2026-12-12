@@ -1418,7 +1418,7 @@
       "platform": "PS3",
       "is_arabic_ps3": true,
       "article_url": "https://marcorx6.blogspot.com/2026/12/bioshock-infinite.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1VyO5ipx64v750kzZGTx0PSQBOOcKqjff",
+      "image_url": "",
       "size": "6.37GB",
       "version": "BLES01705",
       "format": "ZIP",
@@ -1440,25 +1440,16 @@
         "1399796450",
         "5939816344"
       ],
-      "notification_status": "sent"
+      "notification_status": "sent",
+      "image_file_id": "AgACAgQAAxkBAAID2msdrY89Ab5eNuaLVvY_Kd_A-dPQAAL6EWsbvWLwUO7CQWClLgABggEAAwIAA3cAAz0E"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "4b285eef78cebd15",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "bot_restarted",
-      "target": "system"
-    },
     {
       "actor": "1399796450",
       "action": "bot_paused",
@@ -1952,6 +1943,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "4b285eef78cebd15"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "4b285eef78cebd15"
     }
   ],
