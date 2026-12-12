@@ -470,6 +470,31 @@ test("uncertain Telegram publish is held for manual channel verification and nev
   assert.equal(manuallyRetried.state.pending.abc123.manual_retry_after_uncertain, true);
 });
 
+test("review details expand and collapse in place without changing the publish preview", async () => {
+  const state = makeState();
+  Object.assign(state.pending.abc123, { version: "1.00", format: "PKG", size: "12 GB", password: "rx6", article_url: "https://example.com/game", image_url: "https://example.com/cover.jpg", language: "Arabic", rights: "MARCO RX6" });
+  const opened = await invokeCallback(state, "view:abc123");
+  const details = opened.calls.find((call) => call.method === "sendMessage" && String(call.payload.text).includes("📄 Test game"));
+  const preview = opened.calls.find((call) => call.method === "sendPhoto");
+  assert.ok(details); assert.ok(preview);
+  assert.match(details.payload.text, /الحالة: بانتظار المراجعة/);
+  assert.doesNotMatch(details.payload.text, /كلمة السر|https:\/\/example.com\/game/);
+  assert.equal(details.payload.reply_markup.inline_keyboard.flat()[0].callback_data, "detailsmore:abc123");
+  assert.match(preview.payload.caption, /كلمة السر/);
+  const expanded = await invokeCallback(opened.state, "detailsmore:abc123", { message_id: 900 });
+  const expandedEdit = expanded.calls.find((call) => call.method === "editMessageText");
+  assert.ok(expandedEdit);
+  assert.match(expandedEdit.payload.text, /كلمة السر: rx6/);
+  assert.match(expandedEdit.payload.text, /رابط المقال: https:\/\/example.com\/game/);
+  assert.equal(expandedEdit.payload.reply_markup.inline_keyboard.flat()[0].callback_data, "detailsless:abc123");
+  assert.equal(expanded.calls.filter((call) => call.method === "sendMessage").length, 0);
+  const collapsed = await invokeCallback(expanded.state, "detailsless:abc123", { message_id: 900 });
+  const collapsedEdit = collapsed.calls.find((call) => call.method === "editMessageText");
+  assert.ok(collapsedEdit);
+  assert.doesNotMatch(collapsedEdit.payload.text, /كلمة السر|https:\/\/example.com\/game/);
+  assert.equal(collapsed.calls.filter((call) => call.method === "sendMessage").length, 0);
+});
+
 test("review navigation opens the next pending post and cleans only this admin's previous preview", async () => {
   const state = makeState();
   state.pending.abc123.review_messages = [
