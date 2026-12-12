@@ -1698,7 +1698,7 @@ async function processReviewEditMessage(env, message) {
     }).formatToParts(utcGuess);
     const offsetLabel = parts.find((part) => part.type === "timeZoneName")?.value || "GMT";
     const offsetMatch = /GMT([+-])(\d{2}):(\d{2})/.exec(offsetLabel);
-    const offsetMinutes = offsetMatch ? (offsetMatch[1] === "+" ? 1 : -1) * (Number(offsetMatch[2])*60 + Number(offsetMatch[3])) : 0;
+    const offsetMinutes = offsetMatch ? (offsetMatch[1] === "+" ? 1 : -1) * (Number(offsetMatch[2])*60 + Number(offsetMatch[3] || 0)) : 0;
     const scheduled = new Date(utcGuess.getTime() - offsetMinutes * 60_000);
     const verify = new Intl.DateTimeFormat("en-GB", {
       timeZone: "Africa/Casablanca", year: "numeric", month: "2-digit", day: "2-digit",
