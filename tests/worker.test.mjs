@@ -302,3 +302,39 @@ test("Cloudflare cron does not duplicate a Blogger post already queued", async (
     globalThis.fetch = originalFetch;
   }
 });
+
+test("Cloudflare cron recognizes Arabic PS3 Arabic Blogger labels", async () => {
+  const originalFetch = globalThis.fetch;
+  const feed = [
+    '<feed xmlns="http://www.w3.org/2005/Atom"><entry>',
+    '<id>tag:blogger.com,1999:blog-1.post-ps3-arabic</id><title>لعبة بلايستيشن 3 معربة</title>',
+    '<category term="بلايستيشن 3 معربة"/><link rel="alternate" href="https://example.com/ps3-arabic"/>',
+    '<content type="html">&lt;ul&gt;&lt;li&gt;الحجم: 8GB&lt;/li&gt;&lt;li&gt;رقم النسخة: BLUS12345&lt;/li&gt;&lt;li&gt;الصيغة: ISO&lt;/li&gt;&lt;li&gt;كلمة السر: none&lt;/li&gt;&lt;/ul&gt;&lt;img src=&quot;https://example.com/ps3.jpg&quot;/&gt;</content>',
+    '</entry></feed>',
+  ].join("\n");
+  let currentState = { owner_id: "100", admins: [], bot_enabled: true, initialized: true, seen: [], pending: {}, edit_mode: {}, queue_messages: {} };
+  let blobSha = "state-blob-1";
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.includes("blogger.com/feeds/posts/default")) return new Response(feed);
+    if (url.includes("api.telegram.org/")) return Response.json({ ok: true, result: { message_id: 901 } });
+    if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
+      if (init.method === "PUT") {
+        currentState = JSON.parse(Buffer.from(JSON.parse(init.body).content, "base64").toString("utf8"));
+        blobSha = "state-blob-2";
+        return Response.json({ content: { sha: blobSha } });
+      }
+      return Response.json({ sha: blobSha, content: Buffer.from(JSON.stringify(currentState)).toString("base64") });
+    }
+    throw new Error("Unexpected fetch URL: " + url);
+  };
+  try {
+    await worker.scheduled({}, { GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
+    const post = Object.values(currentState.pending)[0];
+    assert.equal(post.platform, "PS3");
+    assert.equal(post.title, "لعبة بلايستيشن 3 معربة");
+    assert.equal(post.size, "8GB");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
