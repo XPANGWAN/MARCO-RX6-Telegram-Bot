@@ -427,11 +427,9 @@ function reviewKeyboard(key, post) {
     ["PS3", "PS4", "PS5"].includes(String(post.platform || "").toUpperCase());
   const rows = [];
   if (ready) rows.push([{ text: "✅ موافقة ونشر", callback_data: `approve:${key}` }]);
-  rows.push([
-    { text: "✏️ تعديل البيانات", callback_data: `edit:${key}` },
-    { text: "🖼 تغيير الصورة", callback_data: `image:${key}` },
-  ]);
-  rows.push([{ text: "🔀 تغيير القناة", callback_data: `channel:${key}` }]);
+  // Keep the review card focused: cover and channel changes are available
+  // together with the other fields inside the edit panel.
+  rows.push([{ text: "✏️ تعديل البيانات والصورة والقناة", callback_data: `edit:${key}` }]);
   if (ready) {
     rows.push([{ text: post.scheduled_at ? "🗓 تغيير موعد النشر" : "🗓 جدولة النشر", callback_data: `schedule:${key}` }]);
     if (post.scheduled_at) rows.push([{ text: "↩️ إلغاء الجدولة", callback_data: `unschedule:${key}` }]);
