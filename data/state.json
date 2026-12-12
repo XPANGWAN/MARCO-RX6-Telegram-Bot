@@ -2408,7 +2408,9 @@
     ]
   },
   "queue_messages": {},
-  "notification_messages": {},
+  "notification_messages": {
+    "1399796450": 1102
+  },
   "last_bot_reply_messages": {
     "1399796450": 1100
   }
