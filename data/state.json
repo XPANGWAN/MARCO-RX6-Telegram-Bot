@@ -1697,7 +1697,13 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "77d0411dee0b1c03",
+      "mode": "field",
+      "menu_message_id": 1112
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
@@ -2202,6 +2208,14 @@
       "actor": "1399796450",
       "action": "publish_approved",
       "target": "9afc1791e94b8f9e"
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "77d0411dee0b1c03",
+      "details": "",
+      "timestamp": 1797114073328
     }
   ],
   "known_users": {
