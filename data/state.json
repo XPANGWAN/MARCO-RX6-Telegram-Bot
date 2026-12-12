@@ -1428,8 +1428,10 @@
       "status": "pending",
       "review_messages": [],
       "notification_sent_to": [
-        "1399796450"
-      ]
+        "1399796450",
+        "5939816344"
+      ],
+      "notification_status": "sent"
     }
   },
   "edit_mode": {},
