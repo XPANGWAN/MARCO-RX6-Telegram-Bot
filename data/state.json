@@ -69,7 +69,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-4058186117308325789",
     "tag:blogger.com,1999:blog-3161574057841580756.post-4185974294156555874",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1554511300910724374",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-5857943669618802501"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5857943669618802501",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1318694882229657948"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -1541,6 +1542,24 @@
           "message_id": 1027
         }
       ]
+    },
+    "5d86121fba4d73f1": {
+      "key": "5d86121fba4d73f1",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-1318694882229657948",
+      "title": "Alien: Isolation Arabic",
+      "platform": "PS3",
+      "is_arabic_ps3": true,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/alien-isolation-arabic.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1iSy6cebvT3Tqd4kwHNMTZsMDUxDTOloV",
+      "size": "8.14GB",
+      "version": "BLES07809",
+      "format": "ZIP",
+      "language": "العربية",
+      "password": "RX6",
+      "rights": "SKZEZO",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {
