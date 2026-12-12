@@ -429,7 +429,10 @@ function reviewKeyboard(key, post) {
     { text: "🖼 تغيير الصورة", callback_data: `image:${key}` },
   ]);
   rows.push([{ text: "🔀 تغيير القناة", callback_data: `channel:${key}` }]);
-  if (ready) rows.push([{ text: "🗓 جدولة النشر", callback_data: `schedule:${key}` }]);
+  if (ready) {
+    rows.push([{ text: post.scheduled_at ? "🗓 تغيير موعد النشر" : "🗓 جدولة النشر", callback_data: `schedule:${key}` }]);
+    if (post.scheduled_at) rows.push([{ text: "↩️ إلغاء الجدولة", callback_data: `unschedule:${key}` }]);
+  }
   rows.push([{ text: "❌ رفض المنشور", callback_data: `rejectconfirm:${key}` }]);
   return { inline_keyboard: rows };
 }
@@ -835,7 +838,7 @@ async function processReviewCallback(env, query) {
         admin_added: "إضافة مشرف", admin_removed: "إزالة مشرف",
         post_deleted_from_queue: "حذف من قائمة الإدارة", post_removed_from_history: "حذف من السجل",
         failed_post_requeued: "إعادة للمراجعة", schedule_started: "بدء جدولة النشر",
-        post_scheduled: "تحديد موعد النشر", scheduled_post_published: "نشر موعد مجدول",
+        post_scheduled: "تحديد موعد النشر", post_unscheduled: "إلغاء جدولة النشر", scheduled_post_published: "نشر موعد مجدول",
         post_edited: "تعديل بيانات منشور", post_published: "نشر منشور",
         publish_result_uncertain: "نتيجة نشر غير مؤكدة", post_rejected: "رفض منشور",
         post_channel_changed: "تغيير قناة النشر", post_edit_finished: "إنهاء تعديل",
@@ -896,7 +899,7 @@ async function processReviewCallback(env, query) {
     await processReviewCallback(env, { ...query, data: `view:${nextKey}` });
     return;
   }
-  if (!["approve", "reject", "edit", "image", "setfield", "editcancel", "editdone", "channel", "setchannel", "view", "delete", "deletehistory", "retry", "schedule", "schedulein", "schedulecustom"].includes(action) || (["approve","reject","edit","image","setfield","editcancel","editdone","channel","setchannel","view","delete","deletehistory","retry","schedule","schedulein","schedulecustom"].includes(action) && !key)) {
+  if (!["approve", "reject", "edit", "image", "setfield", "editcancel", "editdone", "channel", "setchannel", "view", "delete", "deletehistory", "retry", "schedule", "schedulein", "schedulecustom", "unschedule"].includes(action) || (["approve","reject","edit","image","setfield","editcancel","editdone","channel","setchannel","view","delete","deletehistory","retry","schedule","schedulein","schedulecustom","unschedule"].includes(action) && !key)) {
     await ownerMessage(env, chatId, "زر غير معروف.");
     return;
   }
@@ -1007,6 +1010,31 @@ async function processReviewCallback(env, query) {
     await ownerMessage(env, chatId, result ? "تمت إعادة المنشور إلى قائمة المراجعة. راجعه ثم وافق عليه." : "لا يوجد منشور فاشل بهذا المعرف.");
     return;
   }
+  if (action === "unschedule") {
+    const result = await mutateReviewState(env, (state) => {
+      const post = state.pending?.[key];
+      if (!post || post.status !== "pending" || !post.scheduled_at) {
+        return { changed: false, result: false };
+      }
+      delete post.scheduled_at;
+      post.updated_at = Date.now();
+      appendAudit(state, senderId, "post_unscheduled", key);
+      return { changed: true, result: { title: post.title, post: { ...post } } };
+    }, "chore: cancel scheduled Telegram post");
+    if (!result) {
+      await ownerMessage(env, chatId, "لا يوجد موعد مجدول لإلغائه لهذا المنشور.");
+      return;
+    }
+    await telegram(env, "editMessageReplyMarkup", {
+      chat_id: chatId,
+      message_id: query.message.message_id,
+      reply_markup: { inline_keyboard: reviewKeyboard(key, result.post).inline_keyboard },
+    });
+    await ownerMessage(env, chatId, `↩️ تم إلغاء جدولة «${result.title}». بقي المنشور محفوظاً في قائمة المراجعة ولن يُنشر تلقائياً حتى تحدد موعداً جديداً أو توافق على نشره.`);
+    await refreshAdminQueueMessages(env);
+    return;
+  }
+
   if (action === "schedule") {
     const post = access.state.pending?.[key];
     if (!post || post.status !== "pending" || missingPostFields(post).length) return ownerMessage(env, chatId, "أكمل بيانات المنشور أولاً قبل جدولته.");
