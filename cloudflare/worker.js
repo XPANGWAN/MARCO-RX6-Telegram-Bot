@@ -404,6 +404,10 @@ function reviewDetailsText(post, expanded = false) {
   const platform = { PS2: "Playstation 2", PS3: "Playstation 3", PS4: "Playstation 4", PS5: "Playstation 5" }[String(post.platform || "").toUpperCase()] || "غير محددة";
   const channel = targetChannel(post) || "غير محددة";
   const lines = ["📄 " + String(post.title || "بلا عنوان").slice(0, 180), "الحالة: " + statusLabel, "🎮 النظام: " + platform, "📢 القناة: " + (post.selected_channel || post.platform || "غير محددة") + " — " + channel];
+  if (String(post.platform || "").toUpperCase() === "PS3" && post.is_arabic_ps3 === true) lines.push("🌐 تصنيف المحتوى: PS3 معربة");
+  const fieldLabels = { title: "اسم اللعبة", version: "رقم النسخة", format: "الصيغة", platform: "منصة مدعومة (PS3 / PS4 / PS5)", size: "الحجم", password: "كلمة السر", article_url: "رابط المقال", image_url: "صورة الغلاف" };
+  const missing = missingPostFields(post);
+  if (missing.length) lines.push("⚠️ يحتاج استكمال: " + missing.map((field) => fieldLabels[field] || field).join("، "));
   if (!expanded) { lines.push("", "اضغط «المزيد من التفاصيل» لعرض بقية بيانات المنشور."); return lines.join("\n"); }
   const username = String(post.published_channel || "").replace(/^@/, "");
   const publishedUrl = username && post.telegram_message_id ? "https://t.me/" + username + "/" + post.telegram_message_id : "";
