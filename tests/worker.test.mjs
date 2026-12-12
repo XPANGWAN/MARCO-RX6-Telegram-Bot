@@ -194,6 +194,27 @@ test("opening the queue converts its notification into the live queue without de
   ));
 });
 
+test("pending queue filters by platform and has a separate scheduled section", async () => {
+  const state = makeState();
+  state.pending.ps3 = { key: "ps3", title: "PS3 title", platform: "PS3", status: "pending" };
+  state.pending.ps5 = { key: "ps5", title: "PS5 title", platform: "PS5", status: "pending" };
+  state.pending.scheduled = { key: "scheduled", title: "Scheduled title", platform: "PS4", status: "pending", scheduled_at: "2026-12-13T10:00:00.000Z" };
+
+  const ps3 = await invokeCallback(state, "panel:queue:PS3");
+  const ps3Panel = ps3.calls.find((call) => call.method === "editMessageText").payload;
+  assert.match(ps3Panel.text, /PlayStation 3/);
+  assert.ok(ps3Panel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:ps3"));
+  assert.ok(!ps3Panel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:ps5"));
+  assert.equal(ps3.state.queue_filters["100"], "PS3");
+
+  const scheduled = await invokeCallback(state, "panel:queue:scheduled");
+  const scheduledPanel = scheduled.calls.find((call) => call.method === "editMessageText").payload;
+  assert.match(scheduledPanel.text, /المنشورات المجدولة/);
+  assert.ok(scheduledPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:scheduled"));
+  assert.ok(!scheduledPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:ps3"));
+  assert.equal(scheduled.state.queue_filters["100"], "scheduled");
+});
+
 test("opening a new admin navigation panel deletes the previous queue message", async () => {
   const result = await invokeMessage(makeState(), "📥 المنشورات المنتظرة");
   assert.ok(result.calls.some((call) =>
