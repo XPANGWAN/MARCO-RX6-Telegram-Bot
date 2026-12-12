@@ -84,7 +84,7 @@ async function invokeMessage(state, text) {
   }
 }
 
-async function invokeCallback(state, data, message = {}) {
+async function invokeCallback(state, data, message = {}, options = {}) {
   const calls = [];
   let currentState = structuredClone(state);
   let blobSha = "state-blob-1";
@@ -96,6 +96,9 @@ async function invokeCallback(state, data, message = {}) {
     if (url.includes("api.telegram.org/")) {
       const method = url.split("/").pop();
       calls.push({ method, payload });
+      if (method === "sendPhoto" && options.sendPhotoNetworkError) {
+        throw new Error("simulated network timeout after request");
+      }
       const result = ["sendMessage", "sendPhoto"].includes(method)
         ? { message_id: method === "sendPhoto" ? 777 : 900 }
         : true;
@@ -439,6 +442,31 @@ test("returning to the queue from a photo preview opens a text queue message", a
     call.method === "editMessageText" && Number(call.payload.message_id) === 900
   ));
   assert.equal(result.state.queue_messages["100"], 900);
+});
+
+test("uncertain Telegram publish is held for manual channel verification and never auto-retried", async () => {
+  const state = makeState();
+  Object.assign(state.pending.abc123, {
+    version: "1.00", format: "PKG", size: "12 GB", password: "none",
+    article_url: "https://example.com/game", image_url: "https://example.com/cover.jpg",
+  });
+  const failed = await invokeCallback(state, "approve:abc123", {}, { sendPhotoNetworkError: true });
+  const post = failed.state.pending.abc123;
+  assert.equal(post.status, "failed");
+  assert.equal(post.publish_uncertain, true);
+  assert.ok(post.publish_attempted_at);
+  assert.equal(failed.state.audit_log.at(-1).action, "publish_result_uncertain");
+  assert.match(failed.calls.find((call) => call.method === "sendMessage" && String(call.payload.text).includes("قد تكون الرسالة وصلت بالفعل")).payload.text, /افحص القناة أولاً/);
+  const details = await invokeCallback(failed.state, "view:abc123");
+  const buttons = details.calls.flatMap((call) => call.payload.reply_markup?.inline_keyboard || []).flat();
+  assert.ok(buttons.some((button) => button.callback_data === "retry:abc123" && button.text.includes("تحقق من القناة")));
+  const second = await invokeCallback(failed.state, "approve:abc123");
+  assert.equal(second.calls.filter((call) => call.method === "sendPhoto").length, 0);
+  assert.equal(second.state.pending.abc123.status, "failed");
+  const manuallyRetried = await invokeCallback(failed.state, "retry:abc123");
+  assert.equal(manuallyRetried.state.pending.abc123.status, "pending");
+  assert.equal(manuallyRetried.state.pending.abc123.publish_uncertain, undefined);
+  assert.equal(manuallyRetried.state.pending.abc123.manual_retry_after_uncertain, true);
 });
 
 test("successful approval stores the published channel message reference", async () => {
