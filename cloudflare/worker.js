@@ -273,11 +273,37 @@ function formatApprovedPost(post) {
 }
 
 async function ownerMessage(env, chatId, message) {
-  // Preserve the user's reply keyboard; plain text responses must not hide it.
-  await telegram(env, "sendMessage", {
+  // Keep only the latest plain-text bot reply in each private admin chat.
+  // Interactive review previews and navigation panels use their own tracking
+  // and are intentionally not included here.
+  const sent = await telegram(env, "sendMessage", {
     chat_id: chatId,
     text: message,
   });
+  let previousMessageId = 0;
+  try {
+    previousMessageId = await mutateReviewState(env, (state) => {
+      state.last_bot_reply_messages = state.last_bot_reply_messages || {};
+      const chatKey = String(chatId);
+      const previous = Number(state.last_bot_reply_messages[chatKey] || 0);
+      state.last_bot_reply_messages[chatKey] = Number(sent.message_id);
+      return { changed: true, result: previous };
+    }, "chore: track latest temporary Telegram reply");
+  } catch (error) {
+    // A tracking failure must not hide a successfully delivered reply.
+    console.error("Temporary reply tracking failed:", error?.message || String(error));
+  }
+  if (previousMessageId > 0 && previousMessageId !== Number(sent.message_id)) {
+    try {
+      await telegram(env, "deleteMessage", {
+        chat_id: chatId,
+        message_id: previousMessageId,
+      });
+    } catch {
+      // Expired or already-deleted replies are harmless; never block the flow.
+    }
+  }
+  return sent;
 }
 
 // Track only navigation/control messages. Post previews, editing prompts,
