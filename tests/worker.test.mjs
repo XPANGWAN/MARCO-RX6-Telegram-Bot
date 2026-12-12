@@ -96,7 +96,9 @@ async function invokeCallback(state, data, message = {}) {
     if (url.includes("api.telegram.org/")) {
       const method = url.split("/").pop();
       calls.push({ method, payload });
-      const result = method === "sendMessage" ? { message_id: 900 } : true;
+      const result = ["sendMessage", "sendPhoto"].includes(method)
+        ? { message_id: method === "sendPhoto" ? 777 : 900 }
+        : true;
       return Response.json({ ok: true, result });
     }
     if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
@@ -400,6 +402,23 @@ test("returning to the queue from a photo preview opens a text queue message", a
     call.method === "editMessageText" && Number(call.payload.message_id) === 900
   ));
   assert.equal(result.state.queue_messages["100"], 900);
+});
+
+test("successful approval stores the published channel message reference", async () => {
+  const state = makeState();
+  Object.assign(state.pending.abc123, {
+    version: "1.00", format: "PKG", size: "12 GB", password: "none",
+    article_url: "https://example.com/game", image_url: "https://example.com/cover.jpg",
+  });
+  const result = await invokeCallback(state, "approve:abc123");
+  const post = result.state.pending.abc123;
+  assert.equal(post.status, "published");
+  assert.equal(post.telegram_message_id, 777);
+  assert.equal(post.published_channel, "@MARCO_RX3");
+  assert.ok(Number.isFinite(post.published_at));
+  assert.equal(result.state.audit_log.at(-1).action, "post_published");
+  assert.ok(result.calls.some((call) => call.method === "sendPhoto" && call.payload.chat_id === "@MARCO_RX3"));
+  assert.equal(result.calls.some((call) => call.method === "deleteMessage" && Number(call.payload.message_id) === 777), false);
 });
 
 test("history deletion removes the bot review messages without deleting the published channel post", async () => {
