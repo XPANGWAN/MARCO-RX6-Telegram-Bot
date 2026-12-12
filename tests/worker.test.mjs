@@ -864,7 +864,8 @@ test("quick schedule choices persist the selected delay on the existing post", a
   const saved = await invokeCallback(opened.state, "schedulein:abc123:180");
   const post = saved.state.pending.abc123;
   assert.equal(post.status, "pending");
-  assert.ok(post.scheduled_at, JSON.stringify(saved.calls.map((call) => call.payload?.text || call.payload?.reply_markup)));\n  assert.ok(Date.parse(post.scheduled_at) >= before + 179 * 60_000);
+  assert.ok(post.scheduled_at, JSON.stringify(saved.calls.map((call) => call.payload?.text || call.payload?.reply_markup)));
+  assert.ok(Date.parse(post.scheduled_at) >= before + 179 * 60_000);
   assert.ok(Date.parse(post.scheduled_at) <= Date.now() + 181 * 60_000);
   assert.equal(saved.state.edit_mode["100"], undefined);
   assert.equal(saved.state.audit_log.at(-1).action, "post_scheduled");
