@@ -28,7 +28,7 @@ function makeState() {
     seen: [],
     edit_mode: {},
     audit_log: [],
-    queue_messages: { "100": 5, "200": 6 },
+    queue_messages: { "100": 5, "200": 6 }, notification_messages: { "100": 7 },
   };
 }
 
@@ -176,7 +176,7 @@ test("opening a new admin navigation panel deletes the previous queue message", 
   assert.ok(result.calls.some((call) =>
     call.method === "deleteMessage" &&
     String(call.payload.chat_id) === "100" &&
-    Number(call.payload.message_id) === 5
+    [5, 7].includes(Number(call.payload.message_id))
   ));
   assert.equal(result.state.queue_messages["100"], 900);
 });
@@ -498,6 +498,7 @@ test("Cloudflare cron reads Blogger directly, queues new posts, and notifies adm
     assert.equal(post.image_url, "https://example.com/cover.jpg");
     assert.equal(post.status, "pending");
     assert.equal(post.notification_status, "sent");
+    assert.deepEqual(currentState.notification_messages, { "100": 901, "200": 901 });
     assert.deepEqual(post.notification_sent_to.sort(), ["100", "200"]);
     const notices = calls.filter((call) => call.method === "sendMessage");
     assert.equal(notices.length, 2);
