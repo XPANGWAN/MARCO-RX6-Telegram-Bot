@@ -1160,8 +1160,8 @@ async function processReviewCallback(env, query) {
       if (!post || post.status !== "pending" || !mode || mode.key !== key || mode.mode !== "field" || mode.field) {
         return { changed: false, result: null };
       }
-      const base = mode.draft_base || {};
       const editable = ["title", "version", "format", "platform", "size", "password", "language", "rights"];
+      const base = mode.draft_base || Object.fromEntries(editable.map((field) => [field, post[field] ?? ""]));
       const changedExternally = editable.some((field) => String(post[field] ?? "") !== String(base[field] ?? ""));
       if (changedExternally) return { changed: false, result: null };
       const draft = mode.draft || {};
@@ -1891,6 +1891,10 @@ async function processReviewEditMessage(env, message) {
       currentPost.image_url = "";
       delete state.edit_mode[senderId];
     } else {
+      currentMode.draft_base = currentMode.draft_base || Object.fromEntries(
+        ["title", "version", "format", "platform", "size", "password", "language", "rights"]
+          .map((name) => [name, currentPost[name] ?? ""])
+      );
       currentMode.draft = currentMode.draft || {};
       if (batchFields) Object.assign(currentMode.draft, batchFields);
       else currentMode.draft[field] = value;
