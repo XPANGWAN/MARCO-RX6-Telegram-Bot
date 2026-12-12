@@ -366,6 +366,20 @@ test("finishing a multi-field edit closes the session and presents final review"
   ));
 });
 
+test("repeated save taps cannot apply or preview the same edit twice", async () => {
+  const state = makeState();
+  state.edit_mode["100"] = {
+    key: "abc123", mode: "field", field: "", menu_message_id: 11,
+    draft: { title: "Saved once" }, draft_base: { title: "Test game", platform: "PS4" },
+  };
+  const first = await invokeCallback(state, "editdone:abc123");
+  const auditCount = first.state.audit_log.length;
+  const second = await invokeCallback(first.state, "editdone:abc123");
+  assert.equal(second.state.pending.abc123.title, "Saved once");
+  assert.equal(second.state.audit_log.length, auditCount);
+  assert.equal(second.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("المعاينة النهائية")), false);
+});
+
 test("canceling field edit restores review buttons without changing the post", async () => {
   const state = makeState();
   state.edit_mode["100"] = { key: "abc123", mode: "field", field: "title", draft: { title: "Unsaved title" }, draft_base: { title: "Test game", platform: "PS4" } };
