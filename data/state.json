@@ -1651,7 +1651,7 @@
       "platform": "PS3",
       "is_arabic_ps3": true,
       "article_url": "https://marcorx6.blogspot.com/2026/12/resident-evil-revelations-arabic.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1UAHA4zLcrmG5Z39_rowBVQzZgYDHenFp",
+      "image_url": "",
       "size": "11.9GB",
       "version": "BLES01773",
       "format": "ZIP",
@@ -1673,7 +1673,8 @@
           "chat_id": 1399796450,
           "message_id": 1112
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIEXmsdySZ5dYgG98nOOyc4th3Dt54UAALgEWsbvWLwUCJGbnIsrtTDAQADAgADdwADPQQ"
     },
     "e348975413a63f28": {
       "key": "e348975413a63f28",
@@ -1697,12 +1698,7 @@
       ]
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "77d0411dee0b1c03",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -2239,6 +2235,14 @@
       "target": "77d0411dee0b1c03",
       "details": "",
       "timestamp": 1797114129926
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edited",
+      "target": "77d0411dee0b1c03",
+      "details": "",
+      "timestamp": 1797114151631
     }
   ],
   "known_users": {
