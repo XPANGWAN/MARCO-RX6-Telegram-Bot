@@ -67,7 +67,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-4796175371121541738",
     "tag:blogger.com,1999:blog-3161574057841580756.post-7595188922180700811",
     "tag:blogger.com,1999:blog-3161574057841580756.post-4058186117308325789",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-4185974294156555874"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-4185974294156555874",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1554511300910724374"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -1475,6 +1476,24 @@
           "message_id": 1002
         }
       ]
+    },
+    "0a81b5c3c838cb4d": {
+      "key": "0a81b5c3c838cb4d",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-1554511300910724374",
+      "title": "The Elder Scrolls V: Skyrim – Legendary Edition",
+      "platform": "PS3",
+      "is_arabic_ps3": true,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/the-elder-scrolls-v-skyrim-legendary.html",
+      "image_url": "https://lh3.googleusercontent.com/d/11y8MAMz_9cXD-o4G0pkkk-KobXvJyY73",
+      "size": "7.11GB",
+      "version": "BLUS31202",
+      "format": "ZIP",
+      "language": "ZIP",
+      "password": "RX6",
+      "rights": "SKZEZO",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
