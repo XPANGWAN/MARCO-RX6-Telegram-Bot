@@ -394,7 +394,11 @@ function editFieldsKeyboard(key, post = {}) {
       return { text: `${label}: ${preview}`, callback_data: `setfield:${key}:${field}` };
     }));
   }
-  rows.push([{ text: "✅ إنهاء ومعاينة", callback_data: `editdone:${key}` }]);
+  const currentSchedule = post.scheduled_at
+    ? new Intl.DateTimeFormat("ar-MA", { timeZone: "Africa/Casablanca", dateStyle: "medium", timeStyle: "short" }).format(new Date(post.scheduled_at))
+    : "غير محدد";
+  rows.push([{ text: `🗓 الموعد: ${currentSchedule}`, callback_data: `schedule:${key}` }]);
+  rows.push([{ text: "💾 حفظ كل التعديلات", callback_data: `editdone:${key}` }]);
   rows.push([{ text: "↩️ إلغاء التعديلات", callback_data: `editcancel:${key}` }]);
   return { inline_keyboard: rows };
 }
@@ -411,7 +415,8 @@ function reviewDetailsText(post, expanded = false) {
   if (!expanded) { lines.push("", "اضغط «المزيد من التفاصيل» لعرض بقية بيانات المنشور."); return lines.join("\n"); }
   const username = String(post.published_channel || "").replace(/^@/, "");
   const publishedUrl = username && post.telegram_message_id ? "https://t.me/" + username + "/" + post.telegram_message_id : "";
-  const optional = [["النسخة",post.version],["الصيغة",post.format],["الحجم",post.size],["اللغة",post.language],["الحقوق",post.rights],["كلمة السر",post.password],["موعد النشر",post.scheduled_at || post.schedule_at],["تاريخ النشر",post.published_at ? new Date(post.published_at).toISOString() : ""],["معرّف رسالة القناة",post.telegram_message_id],["رابط منشور Telegram",publishedUrl],["رابط المقال",post.article_url]];
+  const scheduledLabel = post.scheduled_at ? new Intl.DateTimeFormat("ar-MA", { timeZone: "Africa/Casablanca", dateStyle: "medium", timeStyle: "short" }).format(new Date(post.scheduled_at)) + " (توقيت المغرب)" : "";
+  const optional = [["النسخة",post.version],["الصيغة",post.format],["الحجم",post.size],["اللغة",post.language],["الحقوق",post.rights],["كلمة السر",post.password],["موعد النشر",scheduledLabel || post.schedule_at],["تاريخ النشر",post.published_at ? new Date(post.published_at).toISOString() : ""],["معرّف رسالة القناة",post.telegram_message_id],["رابط منشور Telegram",publishedUrl],["رابط المقال",post.article_url]];
   for (const [label,value] of optional) if (value !== undefined && value !== null && String(value).trim()) lines.push(label + ": " + String(value).slice(0,1000));
   return lines.join("\n").slice(0,3900);
 }
@@ -1048,12 +1053,15 @@ async function processReviewCallback(env, query) {
       chat_id: chatId, message_id: query.message.message_id,
       reply_markup: { inline_keyboard: [
         [{ text: "بعد ساعة", callback_data: `schedulein:${key}:60` }, { text: "بعد 3 ساعات", callback_data: `schedulein:${key}:180` }],
-        [{ text: "بعد 6 ساعات", callback_data: `schedulein:${key}:360` }, { text: "بعد 12 ساعة", callback_data: `schedulein:${key}:720` }],
+        [{ text: "بعد 6 ساعات", callback_data: `schedulein:${key}:360` }],
         [{ text: "غداً (بعد 24 ساعة)", callback_data: `schedulein:${key}:1440` }],
         [{ text: "✍️ تحديد تاريخ ووقت", callback_data: `schedulecustom:${key}` }],
       ] },
     });
-    await ownerMessage(env, chatId, "اختر موعداً جاهزاً، أو حدد التاريخ والوقت بنفسك. جميع المواعيد بتوقيت المغرب، وسيُحفظ الموعد مع تعديلات المنشور.");
+    const currentSchedule = post.scheduled_at
+      ? new Intl.DateTimeFormat("ar-MA", { timeZone: "Africa/Casablanca", dateStyle: "medium", timeStyle: "short" }).format(new Date(post.scheduled_at))
+      : "لا يوجد موعد حالي";
+    await ownerMessage(env, chatId, `الموعد الحالي: ${currentSchedule} (توقيت المغرب). اختر موعداً جديداً أو حدد التاريخ والوقت بنفسك.`);
     return;
   }
   if (action === "schedulecustom") {
@@ -1156,12 +1164,19 @@ async function processReviewCallback(env, query) {
       if (!post || post.status !== "pending" || !mode || mode.key !== key || mode.mode !== "field" || mode.field) {
         return { changed: false, result: null };
       }
+      const base = mode.draft_base || {};
+      const editable = ["title", "version", "format", "platform", "size", "password", "language", "rights"];
+      const changedExternally = editable.some((field) => String(post[field] ?? "") !== String(base[field] ?? ""));
+      if (changedExternally) return { changed: false, result: null };
+      const draft = mode.draft || {};
+      for (const field of editable) if (Object.hasOwn(draft, field)) post[field] = draft[field];
+      post.updated_at = Date.now();
       delete state.edit_mode[senderId];
       appendAudit(state, senderId, "post_edit_finished", key);
       return { changed: true, result: { post: { ...post } } };
     });
     if (!finished) {
-      await ownerMessage(env, chatId, "اختر حقلاً وأكمل قيمته أولاً، أو أعد فتح تعديل المنشور.");
+      await ownerMessage(env, chatId, "لم يتم الحفظ لأن بيانات المنشور تغيرت أثناء التعديل. أعد فتح لوحة التعديل لتجنب الكتابة فوق تحديث أحدث.");
       return;
     }
     await telegram(env, "editMessageReplyMarkup", {
@@ -1201,7 +1216,7 @@ async function processReviewCallback(env, query) {
         message_id: query.message.message_id,
         reply_markup: reviewKeyboard(key, currentPost),
       });
-      await ownerMessage(env, chatId, "تم إلغاء التعديل. لم تتغير بيانات المنشور.");
+      await ownerMessage(env, chatId, "تم إلغاء التعديلات المعلّقة. بقيت بيانات المنشور الأصلية كما هي.");
     } else {
       await ownerMessage(env, chatId, "لا يوجد تعديل نشط لهذا المنشور.");
     }
@@ -1364,7 +1379,15 @@ async function processReviewCallback(env, query) {
       return { changed: false, result: { kind: "missing" } };
     }
     state.edit_mode = state.edit_mode || {};
-    state.edit_mode[senderId] = { key, mode: action === "edit" ? "field" : "image", ...(action === "edit" ? { menu_message_id: query.message.message_id } : {}) };
+    state.edit_mode[senderId] = {
+      key,
+      mode: action === "edit" ? "field" : "image",
+      ...(action === "edit" ? {
+        menu_message_id: query.message.message_id,
+        draft: {},
+        draft_base: Object.fromEntries(["title", "version", "format", "platform", "size", "password", "language", "rights"].map((field) => [field, post[field] ?? ""])),
+      } : {}),
+    };
     appendAudit(state, senderId, action === "edit" ? "post_edit_started" : "image_change_started", key);
     return { changed: true, result: { kind: "ready" } };
   });
@@ -1872,13 +1895,14 @@ async function processReviewEditMessage(env, message) {
       currentPost.image_url = "";
       delete state.edit_mode[senderId];
     } else {
-      if (batchFields) Object.assign(currentPost, batchFields);
-      else currentPost[field] = value;
-      // Keep the editing session open so the admin can update more fields.
+      currentMode.draft = currentMode.draft || {};
+      if (batchFields) Object.assign(currentMode.draft, batchFields);
+      else currentMode.draft[field] = value;
       currentMode.field = "";
     }
-    appendAudit(state, senderId, batchFields ? "post_batch_edited" : "post_edited", key);
-    return { changed: true, result: { post: { ...currentPost }, mode: { ...currentMode }, batch_count: batchFields ? Object.keys(batchFields).length : 1 } };
+    appendAudit(state, senderId, batchFields ? "post_batch_edit_staged" : "post_edit_staged", key);
+    const previewPost = mode.mode === "image" ? { ...currentPost } : { ...currentPost, ...(currentMode.draft || {}) };
+    return { changed: true, result: { post: previewPost, mode: { ...currentMode }, batch_count: batchFields ? Object.keys(batchFields).length : 1 } };
   }, "chore: save Telegram post edit");
 
   if (!saved) {
@@ -1927,7 +1951,7 @@ async function processReviewEditMessage(env, message) {
         reply_markup: editFieldsKeyboard(key, updated),
       });
     }
-    await ownerMessage(env, senderId, batchFields ? `✅ تم حفظ ${saved.batch_count} حقول دفعة واحدة. يمكنك متابعة التعديل أو الضغط على «إنهاء ومعاينة».` : "✅ تم حفظ الحقل. يمكنك اختيار حقل آخر، أو الضغط على «إنهاء ومعاينة» عندما تنتهي.");
+    await ownerMessage(env, senderId, batchFields ? `📝 تمت إضافة ${saved.batch_count} حقول إلى مسودة التعديل. اضغط «حفظ كل التعديلات» لاعتمادها دفعة واحدة.` : "📝 أُضيف التغيير إلى المسودة. يمكنك تعديل حقول أخرى ثم حفظها كلها مرة واحدة.");
   }
   await refreshAdminQueueMessages(env);
   return true;
