@@ -239,9 +239,12 @@ test("edit field picker shows current values in a compact two-column layout and 
 
 test("field edits stay in one session and refresh the field picker until final preview", async () => {
   const state = makeState();
-  state.edit_mode["100"] = { key: "abc123", mode: "field", field: "title", menu_message_id: 11 };
+  state.edit_mode["100"] = { key: "abc123", mode: "field", field: "title", menu_message_id: 11, draft: {}, draft_base: { title: "Test game" } };
   const result = await invokeMessage(state, "Updated game");
-  assert.equal(result.state.pending.abc123.title, "Updated game");
+  assert.equal(result.state.pending.abc123.title, "Test game");
+  assert.equal(result.state.edit_mode["100"].draft.title, "Updated game");
+  const committed = await invokeCallback(result.state, "editdone:abc123");
+  assert.equal(committed.state.pending.abc123.title, "Updated game");
   assert.equal(result.state.edit_mode["100"].key, "abc123");
   assert.equal(result.state.edit_mode["100"].field, "");
   assert.equal(result.state.edit_mode["100"].menu_message_id, 11);
@@ -254,15 +257,19 @@ test("field edits stay in one session and refresh the field picker until final p
 
 test("batch field edits are validated and saved atomically in one message", async () => {
   const state = makeState();
-  state.edit_mode["100"] = { key: "abc123", mode: "field", field: "", menu_message_id: 11 };
+  state.edit_mode["100"] = { key: "abc123", mode: "field", field: "", menu_message_id: 11, draft: {}, draft_base: { title: "Test game", platform: "PS4" } };
   const result = await invokeMessage(state, "الاسم=Updated title\nالنسخة=1.02\nالصيغة=PKG\nالمنصة=Playstation 4\nالحجم=20 GB");
-  assert.equal(result.state.pending.abc123.title, "Updated title");
-  assert.equal(result.state.pending.abc123.version, "1.02");
-  assert.equal(result.state.pending.abc123.format, "PKG");
-  assert.equal(result.state.pending.abc123.platform, "PS4");
-  assert.equal(result.state.pending.abc123.size, "20 GB");
+  assert.equal(result.state.pending.abc123.title, "Test game");
+  assert.equal(result.state.edit_mode["100"].draft.title, "Updated title");
+  assert.equal(result.state.edit_mode["100"].draft.version, "1.02");
+  assert.equal(result.state.edit_mode["100"].draft.format, "PKG");
+  assert.equal(result.state.edit_mode["100"].draft.platform, "PS4");
+  assert.equal(result.state.edit_mode["100"].draft.size, "20 GB");
   assert.equal(result.state.edit_mode["100"].field, "");
-  assert.equal(result.state.audit_log.at(-1).action, "post_batch_edited");
+  assert.equal(result.state.audit_log.at(-1).action, "post_batch_edit_staged");
+  const committed = await invokeCallback(result.state, "editdone:abc123");
+  assert.equal(committed.state.pending.abc123.title, "Updated title");
+  assert.equal(committed.state.pending.abc123.version, "1.02");
   assert.ok(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("5 حقول")));
 });
 
@@ -278,7 +285,7 @@ test("invalid batch edits do not partially change the pending post", async () =>
 
 test("finishing a multi-field edit closes the session and presents final review", async () => {
   const state = makeState();
-  state.edit_mode["100"] = { key: "abc123", mode: "field", field: "", menu_message_id: 11 };
+  state.edit_mode["100"] = { key: "abc123", mode: "field", field: "", menu_message_id: 11, draft: {}, draft_base: { title: "Test game" } };
   const result = await invokeCallback(state, "editdone:abc123");
   assert.equal(result.state.edit_mode["100"], undefined);
   assert.equal(result.state.audit_log.at(-1).action, "post_edit_finished");
