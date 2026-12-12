@@ -44,7 +44,7 @@ async function invokeMessage(state, text) {
     if (url.includes("api.telegram.org/")) {
       const method = url.split("/").pop();
       calls.push({ method, payload });
-      const result = method === "sendMessage" ? { message_id: 900 } : true;
+      const result = ["sendMessage", "sendPhoto"].includes(method) ? { message_id: 900 } : true;
       return Response.json({ ok: true, result });
     }
     if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
@@ -241,6 +241,9 @@ test("finishing a multi-field edit closes the session and presents final review"
   assert.ok(result.calls.some((call) => call.method === "editMessageReplyMarkup" &&
     call.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "edit:abc123")));
   assert.ok(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("المعاينة النهائية")));
+  assert.ok(result.state.pending.abc123.review_messages.some((item) =>
+    String(item.chat_id) === "100" && Number(item.message_id) === 900
+  ));
 });
 
 test("canceling field edit restores review buttons without changing the post", async () => {
@@ -253,6 +256,59 @@ test("canceling field edit restores review buttons without changing the post", a
   const restored = result.calls.find((call) => call.method === "editMessageReplyMarkup");
   assert.ok(restored);
   assert.ok(restored.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "edit:abc123"));
+});
+
+test("replacement cover and final text preview are tracked for later cleanup", async () => {
+  const state = makeState();
+  state.edit_mode["100"] = { key: "abc123", mode: "image" };
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  let currentState = structuredClone(state);
+  let blobSha = "state-blob-1";
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    const payload = init.body ? JSON.parse(init.body) : {};
+    if (url.includes("api.telegram.org/")) {
+      const method = url.split("/").pop();
+      calls.push({ method, payload });
+      return Response.json({ ok: true, result: ["sendMessage", "sendPhoto"].includes(method) ? { message_id: method === "sendPhoto" ? 901 : 902 } : true });
+    }
+    if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
+      if (init.method === "PUT") {
+        currentState = JSON.parse(Buffer.from(payload.content, "base64").toString("utf8"));
+        blobSha = "state-blob-updated";
+        return Response.json({ content: { sha: blobSha } });
+      }
+      return Response.json({ sha: blobSha, content: Buffer.from(JSON.stringify(currentState)).toString("base64") });
+    }
+    throw new Error("Unexpected fetch URL: " + url);
+  };
+  try {
+    const request = new Request("https://worker.example/telegram", {
+      method: "POST",
+      headers: { "x-telegram-bot-api-secret-token": "webhook-secret" },
+      body: JSON.stringify({
+        message: {
+          chat: { id: 100, type: "private" },
+          from: { id: 100 },
+          photo: [{ file_id: "small" }, { file_id: "cover-file-id" }],
+        },
+      }),
+    });
+    const response = await worker.fetch(request, {
+      TELEGRAM_BOT_TOKEN: "bot-token",
+      TELEGRAM_WEBHOOK_SECRET: "webhook-secret",
+      GITHUB_TOKEN: "github-token",
+    });
+    assert.equal(response.status, 200);
+    assert.equal(currentState.pending.abc123.image_file_id, "cover-file-id");
+    assert.deepEqual(
+      currentState.pending.abc123.review_messages.map((item) => [String(item.chat_id), Number(item.message_id)]).sort(),
+      [["100", 901], ["100", 902]],
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("new plain-text bot reply deletes the previous temporary reply only", async () => {
