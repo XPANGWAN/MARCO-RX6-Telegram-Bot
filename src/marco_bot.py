@@ -113,6 +113,11 @@ def parse_entry(entry: Any) -> dict[str, Any]:
         article_url = getattr(entry, "link", "")
     tags = [str(x.get("term", "")).strip() for x in getattr(entry, "tags", [])]
     platform = detect_platform(tags)
+    normalized_tags = " ".join(tags).replace("٣", "3").replace("۳", "3").lower()
+    is_arabic_ps3 = platform == "PS3" and (
+        "ps3arabic" in re.sub(r"[^a-z0-9]", "", normalized_tags)
+        or bool(re.search(r"(?:معرب|مترجم|تعريب)", normalized_tags))
+    )
     fields = extract_fields(content)
     title = html.unescape(getattr(entry, "title", "")).strip()
     image_url = extract_image(content)
@@ -123,6 +128,7 @@ def parse_entry(entry: Any) -> dict[str, Any]:
         "post_id": post_id,
         "title": title,
         "platform": platform,
+        "is_arabic_ps3": is_arabic_ps3,
         "article_url": clean_url(article_url),
         "image_url": image_url,
         **fields,
@@ -138,14 +144,17 @@ def missing_fields(post: dict[str, Any]) -> list[str]:
 
 
 def format_post(post: dict[str, Any]) -> str:
-    # Keep the preview and published caption identical to the owner's requested template.
+    # The redesigned template is exclusive to Arabic PS3 posts.
     values = {k: str(post.get(k, "")) for k in ("title", "version", "format", "platform", "size", "article_url", "password")}
+    is_arabic_ps3 = str(post.get("platform", "")).strip().upper() == "PS3" and bool(post.get("is_arabic_ps3"))
+    translation_line = "\nاللعبـة مترجمـة قوائـم وحـورات لــ اللغـة العربيـة\n" if is_arabic_ps3 else ""
     return (
         f"اسـم اللـعـبـة // ▼\n{values['title']}\n\n"
         f"رقـم الـنـسـخـة // ⫸ {values['version']}\n\n"
         f"الـصـيـغـة // ⫸ {values['format']}\n\n"
         f"نـظـام التشغيل // ⫸ {display_platform(values['platform'])}\n\n"
-        f"الـحـجـم // ⫸ {values['size']}\n\n"
+        f"الـحـجـم // ⫸ {values['size']}\n"
+        f"{translation_line}\n"
         "⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯\n\n"
         f"رابـط التحميل ▼\n\n{values['article_url']}\n\n"
         f"كلمة السر\n\n{values['password']}\n\nRX6 / 𝘛𝘌𝘈𝘔"
