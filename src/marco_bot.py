@@ -87,6 +87,20 @@ def extract_image(markup: str) -> str:
     return ""
 
 
+
+def detect_platform(tags: list[str]) -> str:
+    """Recognize Latin and Arabic Blogger labels, including PS3 Arabic."""
+    normalized = [re.sub(r"[^A-Z0-9]", "", tag.upper()) for tag in tags]
+    raw = " ".join(tags).replace("٣", "3").replace("۳", "3").lower()
+    for candidate in ("PS2", "PS3", "PS4", "PS5"):
+        aliases = (candidate, "PLAYSTATION" + candidate[-1])
+        if any(alias in tag for tag in normalized for alias in aliases):
+            return candidate
+        digit = candidate[-1]
+        if re.search(rf"(?:بلاي\s*ستيشن|بلايستيشن|بلاى\s*ستيشن)\s*{digit}", raw):
+            return candidate
+    return ""
+
 def parse_entry(entry: Any) -> dict[str, Any]:
     content = ""
     if getattr(entry, "content", None):
@@ -97,13 +111,8 @@ def parse_entry(entry: Any) -> dict[str, Any]:
     article_url = next((x.get("href", "") for x in links if x.get("rel") == "alternate"), "")
     if not article_url:
         article_url = getattr(entry, "link", "")
-    tags = [re.sub(r"[^A-Z0-9]", "", str(x.get("term", "")).upper()) for x in getattr(entry, "tags", [])]
-    platform = ""
-    for candidate in ("PS2", "PS3", "PS4", "PS5"):
-        aliases = (candidate, "PLAYSTATION" + candidate[-1])
-        if any(any(alias in tag for alias in aliases) for tag in tags):
-            platform = candidate
-            break
+    tags = [str(x.get("term", "")).strip() for x in getattr(entry, "tags", [])]
+    platform = detect_platform(tags)
     fields = extract_fields(content)
     title = html.unescape(getattr(entry, "title", "")).strip()
     image_url = extract_image(content)
