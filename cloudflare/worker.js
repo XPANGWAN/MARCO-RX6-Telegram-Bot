@@ -1545,7 +1545,7 @@ async function parseAtomEntry(entry) {
   for (const candidate of ["PS2", "PS3", "PS4", "PS5"]) {
     const aliases = [candidate, "PLAYSTATION" + candidate.slice(-1)];
     const digit = candidate.slice(-1);
-    const arabicName = new RegExp("(?:بلاي\\\\s*ستيشن|بلايستيشن|بلاى\\\\s*ستيشن)\\\\s*" + digit);
+    const arabicName = new RegExp("(?:بلاي\\s*ستيشن|بلايستيشن|بلاى\\s*ستيشن)\\s*" + digit);
     if (categories.some((tag) => aliases.some((alias) => tag.includes(alias))) || arabicName.test(arabicCategories)) {
       platform = candidate;
       break;
