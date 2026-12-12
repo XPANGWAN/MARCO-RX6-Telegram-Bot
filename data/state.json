@@ -1658,7 +1658,7 @@
       "language": "العربية",
       "password": "RX6",
       "rights": "SKZEZO",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -1682,7 +1682,8 @@
           "message_id": 1121
         }
       ],
-      "image_file_id": "AgACAgQAAxkBAAIEXmsdySZ5dYgG98nOOyc4th3Dt54UAALgEWsbvWLwUCJGbnIsrtTDAQADAgADdwADPQQ"
+      "image_file_id": "AgACAgQAAxkBAAIEXmsdySZ5dYgG98nOOyc4th3Dt54UAALgEWsbvWLwUCJGbnIsrtTDAQADAgADdwADPQQ",
+      "publishing_at": 1797114173463
     },
     "e348975413a63f28": {
       "key": "e348975413a63f28",
@@ -2251,6 +2252,14 @@
       "target": "77d0411dee0b1c03",
       "details": "",
       "timestamp": 1797114151631
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "publish_approved",
+      "target": "77d0411dee0b1c03",
+      "details": "",
+      "timestamp": 1797114173463
     }
   ],
   "known_users": {
