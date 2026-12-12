@@ -171,6 +171,23 @@ test("owner can open the pending queue directly from the home keyboard", async (
   assert.equal(result.state.queue_messages["100"], 900);
 });
 
+test("opening the queue converts its notification into the live queue without deleting it", async () => {
+  const state = makeState();
+  state.notification_messages = { "100": 11 };
+  const result = await invokeCallback(state, "panel:queue");
+  assert.equal(result.state.queue_messages["100"], 11);
+  assert.equal(result.state.notification_messages["100"], undefined);
+  assert.equal(result.calls.some((call) =>
+    call.method === "deleteMessage" &&
+    String(call.payload.chat_id) === "100" &&
+    Number(call.payload.message_id) === 11
+  ), false);
+  assert.ok(result.calls.some((call) =>
+    call.method === "editMessageText" &&
+    Number(call.payload.message_id) === 11
+  ));
+});
+
 test("opening a new admin navigation panel deletes the previous queue message", async () => {
   const result = await invokeMessage(makeState(), "📥 المنشورات المنتظرة");
   assert.ok(result.calls.some((call) =>
