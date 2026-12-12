@@ -1054,17 +1054,19 @@ async function processReviewCallback(env, query) {
       return { changed: true, result: { title: current.title, scheduled_at: current.scheduled_at } };
     }, "chore: save scheduled Telegram post");
     if (!saved) return ownerMessage(env, chatId, "لم يتم حفظ الموعد لأن المنشور تغير. أعد فتحه وحاول مجدداً.");
-    // The message that carried the quick time choices is temporary UI.
-    // Remove it after the schedule is safely persisted so the admin can move
-    // straight on to another post without leaving stale selection messages.
-    try {
-      await telegram(env, "deleteMessage", {
-        chat_id: chatId,
-        message_id: Number(query.message.message_id),
-      });
-    } catch {
-      // A stale/already-removed selector must not affect the saved schedule.
-    }
+    // Once the schedule is persisted, clear every review card for this post
+    // in the current admin chat (including the compact details card). The post
+    // itself remains pending in storage and can be reopened from the queue.
+    const beforeCleanup = await readReviewState(env);
+    const scheduledPost = beforeCleanup.state.pending?.[key];
+    await removeProcessedReviewMessages(env, scheduledPost, chatId, query.message?.message_id);
+    await mutateReviewState(env, (state) => {
+      const current = state.pending?.[key];
+      if (!current || !Array.isArray(current.review_messages)) return { changed: false, result: true };
+      const before = current.review_messages.length;
+      current.review_messages = current.review_messages.filter((item) => String(item?.chat_id) !== String(chatId));
+      return { changed: before !== current.review_messages.length, result: true };
+    }, "chore: clear scheduled post review cards");
     const localTime = new Intl.DateTimeFormat("ar-MA", { timeZone: "Africa/Casablanca", dateStyle: "medium", timeStyle: "short" }).format(new Date(saved.scheduled_at));
     await ownerMessage(env, chatId, `🗓 تم حفظ موعد «${saved.title}» بنجاح.\nالموعد: ${localTime} (توقيت المغرب).\nستبقى بيانات المنشور محفوظة وسيتم نشره تلقائياً عند حلول الموعد.`);
     const refreshed = await readReviewState(env);
