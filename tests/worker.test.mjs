@@ -239,7 +239,7 @@ test("edit field picker shows current values in a compact two-column layout and 
 
 test("field edits stay in one session and refresh the field picker until final preview", async () => {
   const state = makeState();
-  state.edit_mode["100"] = { key: "abc123", mode: "field", field: "title", menu_message_id: 11, draft: {}, draft_base: { title: "Test game" } };
+  state.edit_mode["100"] = { key: "abc123", mode: "field", field: "title", menu_message_id: 11, draft: {}, draft_base: { title: "Test game", platform: "PS4" } };
   const result = await invokeMessage(state, "Updated game");
   assert.equal(result.state.pending.abc123.title, "Test game");
   assert.equal(result.state.edit_mode["100"].draft.title, "Updated game");
@@ -252,7 +252,7 @@ test("field edits stay in one session and refresh the field picker until final p
   assert.ok(picker);
   assert.equal(picker.payload.message_id, 11);
   assert.ok(picker.payload.reply_markup.inline_keyboard.flat().some((button) => button.text.includes("Updated game")));
-  assert.ok(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("إنهاء ومعاينة")));
+  assert.ok(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("حفظ كل التعديلات")));
 });
 
 test("batch field edits are validated and saved atomically in one message", async () => {
