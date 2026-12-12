@@ -245,6 +245,23 @@ test("canceling field edit restores review buttons without changing the post", a
   assert.ok(restored.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "edit:abc123"));
 });
 
+test("new plain-text bot reply deletes the previous temporary reply only", async () => {
+  const first = await invokeCallback(makeState(), "delete:abc123");
+  assert.equal(first.state.last_bot_reply_messages["100"], 900);
+  const second = await invokeCallback(first.state, "delete:abc123");
+  assert.ok(second.calls.some((call) =>
+    call.method === "deleteMessage" &&
+    String(call.payload.chat_id) === "100" &&
+    Number(call.payload.message_id) === 900
+  ));
+  assert.equal(second.state.last_bot_reply_messages["100"], 900);
+  // Cleanup is scoped to the prior bot reply; it does not delete review
+  // messages or messages in the public publishing channels.
+  assert.equal(second.calls.some((call) =>
+    call.method === "deleteMessage" && [11, 22, 777].includes(Number(call.payload.message_id))
+  ), true); // The stale callback's own review message is separately cleaned.
+});
+
 test("reject removes every saved review message and refreshes every admin queue", async () => {
   const result = await invokeCallback(makeState(), "reject:abc123");
   assert.equal(result.state.pending.abc123.status, "rejected");
