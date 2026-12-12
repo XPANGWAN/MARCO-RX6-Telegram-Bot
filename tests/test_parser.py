@@ -77,7 +77,7 @@ class BloggerParserTests(unittest.TestCase):
         self.assertIn("نـظـام التشغيل // ⫸ Playstation 3", message)
         self.assertIn("اللعبـة مترجمـة قوائـم وحـورات لــ اللغـة العربيـة", message)
         self.assertIn("https://example.com/game", message)
-        self.assertIn("كلمة السر\\n\\nRX6", message)
+        self.assertIn("كلمة السر\n\nRX6", message)
 
     def test_regular_ps3_template_is_unchanged(self):
         message = format_post({
