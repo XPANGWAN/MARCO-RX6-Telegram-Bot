@@ -171,6 +171,29 @@ test("owner can open the pending queue directly from the home keyboard", async (
   assert.equal(result.state.queue_messages["100"], 900);
 });
 
+test("edit field picker shows current values in a compact two-column layout and offers safe cancel", async () => {
+  const state = makeState();
+  const opened = await invokeCallback(state, "edit:abc123");
+  const markup = opened.calls.find((call) => call.method === "editMessageReplyMarkup")?.payload.reply_markup;
+  assert.ok(markup);
+  assert.equal(markup.inline_keyboard.length, 5);
+  assert.equal(markup.inline_keyboard[0].length, 2);
+  assert.ok(markup.inline_keyboard.flat().some((button) => button.callback_data === "editcancel:abc123"));
+  assert.ok(markup.inline_keyboard.flat().some((button) => button.text.includes("Test game")));
+});
+
+test("canceling field edit restores review buttons without changing the post", async () => {
+  const state = makeState();
+  state.edit_mode["100"] = { key: "abc123", mode: "field", field: "title" };
+  const result = await invokeCallback(state, "editcancel:abc123");
+  assert.equal(result.state.edit_mode["100"], undefined);
+  assert.equal(result.state.pending.abc123.title, "Test game");
+  assert.equal(result.state.audit_log.at(-1).action, "post_edit_cancelled");
+  const restored = result.calls.find((call) => call.method === "editMessageReplyMarkup");
+  assert.ok(restored);
+  assert.ok(restored.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "approve:abc123"));
+});
+
 test("reject removes every saved review message and refreshes every admin queue", async () => {
   const result = await invokeCallback(makeState(), "reject:abc123");
   assert.equal(result.state.pending.abc123.status, "rejected");
