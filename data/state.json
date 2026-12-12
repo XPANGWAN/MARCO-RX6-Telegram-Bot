@@ -1519,7 +1519,7 @@
       "platform": "PS3",
       "is_arabic_ps3": true,
       "article_url": "https://marcorx6.blogspot.com/2026/12/resident-evil-5-gold-edition-arabic.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1oVDFXv-i-qJzn94WllAoQCbaCV9hTedQ",
+      "image_url": "",
       "size": "11.93GB",
       "version": "BLES00816",
       "format": "PKG",
@@ -1541,7 +1541,8 @@
           "chat_id": 1399796450,
           "message_id": 1027
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAID_2sdtQRlvLxTf2G0niSpr1G4oUg5AALjEWsbvWLwUItps-BjZ3HmAQADAgADdwADPQQ"
     },
     "5d86121fba4d73f1": {
       "key": "5d86121fba4d73f1",
@@ -1565,22 +1566,12 @@
       ]
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "34be6e1fe418dcc4",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "376428aef99148a1"
-    },
     {
       "actor": "1399796450",
       "action": "image_change_started",
@@ -2074,6 +2065,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "34be6e1fe418dcc4"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "34be6e1fe418dcc4"
     }
   ],
