@@ -1426,7 +1426,16 @@
       "password": "RX6",
       "rights": "SKZEZO",
       "status": "pending",
-      "review_messages": [],
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 991
+        },
+        {
+          "chat_id": 1399796450,
+          "message_id": 992
+        }
+      ],
       "notification_sent_to": [
         "1399796450",
         "5939816344"
