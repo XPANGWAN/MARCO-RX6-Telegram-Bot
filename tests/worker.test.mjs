@@ -151,6 +151,18 @@ test("compact admin keyboard keeps the home screen focused", () => {
   assert.equal(keyboard.includes("👥 إدارة المشرفين"), false);
 });
 
+test("secondary command menu keeps owner controls inside the admin center", () => {
+  const start = source.indexOf("function commandMenuKeyboard(");
+  const end = source.indexOf("\n}\n", start) + 2;
+  const keyboard = source.slice(start, end);
+  assert.ok(keyboard.includes("⚙️ مركز الإدارة"));
+  assert.ok(keyboard.includes("cmdmenu:help"));
+  assert.equal(keyboard.includes("system:pause"), false);
+  assert.equal(keyboard.includes("cmdmenu:admins"), false);
+  assert.equal(keyboard.includes("cmdmenu:addadmin"), false);
+  assert.equal(keyboard.includes("cmdmenu:removeadmin"), false);
+});
+
 test("owner can open the pending queue directly from the home keyboard", async () => {
   const result = await invokeMessage(makeState(), "📥 المنشورات المنتظرة");
   assert.ok(result.calls.some((call) =>
