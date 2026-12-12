@@ -1453,7 +1453,7 @@
       "platform": "PS3",
       "is_arabic_ps3": true,
       "article_url": "https://marcorx6.blogspot.com/2026/12/resident-evil-remaster-hd.html",
-      "image_url": "https://lh3.googleusercontent.com/d/14aSki0jL2Df-GDhHAT7QbuiM-4WaSEHj",
+      "image_url": "",
       "size": "7.56GB",
       "version": "NPEB02076",
       "format": "PKG",
@@ -1475,7 +1475,8 @@
           "chat_id": 1399796450,
           "message_id": 1002
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAID7msdsWuyCmn5BlyamCCHbaIWHY7dAAL1EWsbvWLwUJKubkIH-Ac8AQADAgADdwADPQQ"
     },
     "0a81b5c3c838cb4d": {
       "key": "0a81b5c3c838cb4d",
@@ -1499,22 +1500,12 @@
       ]
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "c0dd08997d99650d",
-      "mode": "image"
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "bot_restarted",
-      "target": "system"
-    },
     {
       "actor": "1399796450",
       "action": "bot_restarted",
@@ -2008,6 +1999,11 @@
     {
       "actor": "1399796450",
       "action": "image_change_started",
+      "target": "c0dd08997d99650d"
+    },
+    {
+      "actor": "1399796450",
+      "action": "post_edited",
       "target": "c0dd08997d99650d"
     }
   ],
