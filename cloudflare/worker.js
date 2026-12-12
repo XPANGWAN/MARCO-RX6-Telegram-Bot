@@ -493,13 +493,23 @@ function postListKeyboard(posts, action = "view") {
   return { inline_keyboard: rows };
 }
 
-function queueView(state, filter = "all") {
+function queueView(state, filter = "all", page = 0, sort = "newest") {
   const pending = Object.values(state.pending || {}).filter((post) => post.status === "pending");
-  const posts = pending.filter((post) => {
+  const filtered = pending.filter((post) => {
     if (filter === "scheduled") return Boolean(post.scheduled_at);
     if (["PS3", "PS4", "PS5"].includes(filter)) return String(post.platform || "").toUpperCase() === filter;
     return true;
-  }).slice(0, 12);
+  });
+  const timestamp = (post) => {
+    const value = post.created_at || post.published_at || post.updated_at || post.timestamp || 0;
+    const parsed = typeof value === "number" ? value : Date.parse(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+  };
+  filtered.sort((a, b) => sort === "oldest" ? timestamp(a) - timestamp(b) : timestamp(b) - timestamp(a));
+  const pageSize = 10;
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(Math.max(0, Number(page) || 0), pageCount - 1);
+  const posts = filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
   const labels = { all: "كل المنشورات", PS3: "PlayStation 3", PS4: "PlayStation 4", PS5: "PlayStation 5", scheduled: "المنشورات المجدولة" };
   const counts = {
     all: pending.length,
@@ -517,10 +527,18 @@ function queueView(state, filter = "all") {
       callback_data: `panel:queue:${value}`,
     })));
   }
+  keyboard.inline_keyboard.push([{ text: sort === "oldest" ? "↕️ الأقدم أولاً" : "↕️ الأحدث أولاً", callback_data: `panel:queuesort:${sort === "oldest" ? "newest" : "oldest"}` }]);
+  if (pageCount > 1) {
+    const navigation = [];
+    if (currentPage > 0) navigation.push({ text: "➡️ السابق", callback_data: `panel:queuepage:${currentPage - 1}` });
+    navigation.push({ text: `صفحة ${currentPage + 1}/${pageCount}`, callback_data: `panel:queuepage:${currentPage}` });
+    if (currentPage < pageCount - 1) navigation.push({ text: "التالي ⬅️", callback_data: `panel:queuepage:${currentPage + 1}` });
+    keyboard.inline_keyboard.push(navigation);
+  }
   keyboard.inline_keyboard.push(back);
   return {
     text: posts.length
-      ? `📥 المنشورات المنتظرة — ${labels[filter] || labels.all} (عرض أول 12):`
+      ? `📥 المنشورات المنتظرة — ${labels[filter] || labels.all} (صفحة ${currentPage + 1} من ${pageCount}):`
       : `📥 المنشورات المنتظرة — ${labels[filter] || labels.all}\nلا توجد منشورات في هذا القسم حالياً.`,
     keyboard,
   };
@@ -658,14 +676,17 @@ async function trackPostReviewMessages(env, postKey, messages) {
 
 async function refreshAdminQueueMessages(env, suppliedState = null) {
   const state = suppliedState || (await readReviewState(env)).state;
-  const queueMessages = state.queue_messages && typeof state.queue_messages === "object"
-    ? state.queue_messages : {};
+  const queueMessages = state.queue_messages && typeof state.queue_messages === "object" ? state.queue_messages : {};
   const filters = state.queue_filters && typeof state.queue_filters === "object" ? state.queue_filters : {};
+  const pages = state.queue_pages && typeof state.queue_pages === "object" ? state.queue_pages : {};
+  const sorts = state.queue_sorts && typeof state.queue_sorts === "object" ? state.queue_sorts : {};
   for (const [chatId, rawMessageId] of Object.entries(queueMessages)) {
     const messageId = Number(rawMessageId);
     if (!Number.isInteger(messageId) || messageId <= 0) continue;
     const filter = ["all", "PS3", "PS4", "PS5", "scheduled"].includes(filters[String(chatId)]) ? filters[String(chatId)] : "all";
-    const view = queueView(state, filter);
+    const page = Math.max(0, Number(pages[String(chatId)] || 0));
+    const sort = sorts[String(chatId)] === "oldest" ? "oldest" : "newest";
+    const view = queueView(state, filter, page, sort);
     try {
       await editAdminPanelMessage(env, chatId, messageId, view.text, view.keyboard);
     } catch {
@@ -757,6 +778,25 @@ async function processReviewCallback(env, query) {
     return;
   }
   if (action === "panel") {
+    if (key === "queuepage" || key === "queuesort") {
+      const filter = ["all", "PS3", "PS4", "PS5", "scheduled"].includes(access.state.queue_filters?.[String(chatId)])
+        ? access.state.queue_filters[String(chatId)] : "all";
+      const page = key === "queuepage" ? Math.max(0, Number(selectedField) || 0) : 0;
+      const sort = key === "queuesort" && selectedField === "oldest" ? "oldest"
+        : key === "queuesort" ? "newest"
+        : access.state.queue_sorts?.[String(chatId)] === "oldest" ? "oldest" : "newest";
+      await mutateReviewState(env, (state) => {
+        state.queue_pages = state.queue_pages || {};
+        state.queue_sorts = state.queue_sorts || {};
+        state.queue_pages[String(chatId)] = page;
+        state.queue_sorts[String(chatId)] = sort;
+        return { changed: true, result: true };
+      });
+      const refreshed = await readReviewState(env);
+      const view = queueView(refreshed.state, filter, page, sort);
+      await editAdminPanelMessage(env, chatId, Number(query.message.message_id), view.text, view.keyboard);
+      return;
+    }
     if (key === "home") {
       await clearAdminPanelMessages(env, chatId);
       const refreshed = await readReviewState(env);
@@ -790,7 +830,7 @@ async function processReviewCallback(env, query) {
         } else {
           try { await telegram(env, "deleteMessage", { chat_id: chatId, message_id: query.message.message_id }); } catch {}
         }
-        const view = queueView(access.state, filter);
+        const view = queueView(access.state, filter, 0, "newest");
         const sent = await sendAdminPanelMessage(env, chatId, view.text, view.keyboard);
         queueMessageId = Number(sent.message_id);
       }
@@ -799,12 +839,16 @@ async function processReviewCallback(env, query) {
         state.queue_filters = state.queue_filters || {};
         state.queue_messages[String(chatId)] = queueMessageId;
         state.queue_filters[String(chatId)] = filter;
+        state.queue_pages = state.queue_pages || {};
+        state.queue_sorts = state.queue_sorts || {};
+        state.queue_pages[String(chatId)] = 0;
+        state.queue_sorts[String(chatId)] = "newest";
         state.notification_messages = state.notification_messages || {};
         if (Number(state.notification_messages[String(chatId)] || 0) === queueMessageId) delete state.notification_messages[String(chatId)];
         return { changed: true, result: true };
       });
       const refreshed = await readReviewState(env);
-      const view = queueView(refreshed.state, filter);
+      const view = queueView(refreshed.state, filter, 0, "newest");
       await editAdminPanelMessage(env, chatId, queueMessageId, view.text, view.keyboard);
       await refreshAdminQueueMessages(env, refreshed.state);
       return;
@@ -1567,13 +1611,17 @@ async function processFastCommand(env, message) {
       return true;
     }
     await clearAdminPanelMessages(env, userId);
-    const queue = queueView(operatingState.state, "all");
+    const queue = queueView(operatingState.state, "all", 0, "newest");
     const sent = await sendAdminPanelMessage(env, userId, queue.text, queue.keyboard);
     await mutateReviewState(env, (state) => {
       state.queue_messages = state.queue_messages || {};
       state.queue_filters = state.queue_filters || {};
       state.queue_messages[String(userId)] = Number(sent.message_id);
       state.queue_filters[String(userId)] = "all";
+      state.queue_pages = state.queue_pages || {};
+      state.queue_sorts = state.queue_sorts || {};
+      state.queue_pages[String(userId)] = 0;
+      state.queue_sorts[String(userId)] = "newest";
       return { changed: true, result: true };
     });
     return true;
