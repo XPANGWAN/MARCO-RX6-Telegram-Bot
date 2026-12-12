@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 
-from src.marco_bot import extract_fields, extract_image, missing_fields, parse_entry, process_update, target_channel
+from src.marco_bot import extract_fields, extract_image, format_post, missing_fields, parse_entry, process_update, target_channel
 
 
 class BloggerParserTests(unittest.TestCase):
@@ -31,6 +31,35 @@ class BloggerParserTests(unittest.TestCase):
             tags=[{"term": "PS3 ARABIC"}], title="PS3 Arabic game", id="blogger-ps3-latin",
         )
         self.assertEqual(parse_entry(entry)["platform"], "PS3")
+
+    def test_operating_system_label_uses_full_console_name_for_all_platforms(self):
+        base = {
+            "title": "Test game", "version": "1.00", "format": "PKG",
+            "size": "10GB", "article_url": "https://example.com/game",
+            "password": "none",
+        }
+        expected = {
+            "PS3": "Playstation 3",
+            "PS4": "Playstation 4",
+            "PS5": "Playstation 5",
+        }
+        for platform, console_name in expected.items():
+            with self.subTest(platform=platform):
+                message = format_post({**base, "platform": platform})
+                self.assertIn(f"نـظـام التشغيل // ⫸ {console_name}", message)
+
+    def test_arabic_ps3_game_keeps_playstation_3_operating_system_label(self):
+        entry = SimpleNamespace(
+            content=[{"value": "<ul><li>الحجم: 8GB</li></ul>"}], summary="",
+            links=[{"rel": "alternate", "href": "https://example.com/ps3-arabic"}],
+            tags=[{"term": "بلايستيشن 3 معربة"}], title="لعبة بلايستيشن 3 معربة",
+            id="blogger-ps3-arabic-os",
+        )
+        post = parse_entry(entry)
+        message = format_post({**post, "version": "BLUS12345", "format": "ISO", "password": "none"})
+        self.assertIn("نـظـام التشغيل // ⫸ Playstation 3", message)
+        self.assertNotIn("Playstation 3 Arabic", message)
+        self.assertNotIn("PS3 Arabic", message)
 
     def test_process_update_ignores_null_restart_payload(self):
         process_update(None, {})
