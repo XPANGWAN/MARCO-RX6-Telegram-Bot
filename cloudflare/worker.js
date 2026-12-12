@@ -342,7 +342,8 @@ function editFieldsKeyboard(key, post = {}) {
       return { text: `${label}: ${preview}`, callback_data: `setfield:${key}:${field}` };
     }));
   }
-  rows.push([{ text: "↩️ رجوع إلى المنشور", callback_data: `editcancel:${key}` }]);
+  rows.push([{ text: "✅ إنهاء ومعاينة", callback_data: `editdone:${key}` }]);
+  rows.push([{ text: "↩️ إلغاء التعديلات", callback_data: `editcancel:${key}` }]);
   return { inline_keyboard: rows };
 }
 
@@ -620,7 +621,7 @@ async function processReviewCallback(env, query) {
       return;
     }
   }
-  if (!["approve", "reject", "edit", "image", "setfield", "editcancel", "channel", "setchannel", "view", "delete", "deletehistory", "retry", "schedule"].includes(action) || (["approve","reject","edit","image","setfield","editcancel","channel","setchannel","view","delete","deletehistory","retry","schedule"].includes(action) && !key)) {
+  if (!["approve", "reject", "edit", "image", "setfield", "editcancel", "editdone", "channel", "setchannel", "view", "delete", "deletehistory", "retry", "schedule"].includes(action) || (["approve","reject","edit","image","setfield","editcancel","editdone","channel","setchannel","view","delete","deletehistory","retry","schedule"].includes(action) && !key)) {
     await ownerMessage(env, chatId, "زر غير معروف.");
     return;
   }
@@ -789,6 +790,38 @@ async function processReviewCallback(env, query) {
     await ownerMessage(env, chatId, result.kind === "saved"
       ? `📢 وجهة النشر الجديدة: ${selectedField} — ${CHANNELS[selectedField]}\n✅ تم حفظها لهذا المنشور وحده. سيتم النشر إليها عند الموافقة.`
       : "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
+    return;
+  }
+
+  if (action === "editdone") {
+    const finished = await mutateReviewState(env, (state) => {
+      const mode = state.edit_mode?.[senderId];
+      const post = state.pending?.[key];
+      if (!post || post.status !== "pending" || !mode || mode.key !== key || mode.mode !== "field" || mode.field) {
+        return { changed: false, result: null };
+      }
+      delete state.edit_mode[senderId];
+      appendAudit(state, senderId, "post_edit_finished", key);
+      return { changed: true, result: { post: { ...post } } };
+    });
+    if (!finished) {
+      await ownerMessage(env, chatId, "اختر حقلاً وأكمل قيمته أولاً، أو أعد فتح تعديل المنشور.");
+      return;
+    }
+    await telegram(env, "editMessageReplyMarkup", {
+      chat_id: chatId, message_id: query.message.message_id,
+      reply_markup: reviewKeyboard(key, finished.post),
+    });
+    const preview = formatApprovedPost(finished.post);
+    await ownerMessage(env, chatId, "✅ انتهى التعديل. هذه المعاينة النهائية قبل الموافقة والنشر:");
+    if (preview.length <= 4096) {
+      await telegram(env, "sendMessage", {
+        chat_id: chatId, text: preview,
+        reply_markup: { inline_keyboard: reviewKeyboard(key, finished.post).inline_keyboard },
+      });
+    } else {
+      await ownerMessage(env, chatId, "تم حفظ البيانات، لكن المعاينة طويلة جداً لعرضها في رسالة واحدة.");
+    }
     return;
   }
 
@@ -961,7 +994,7 @@ async function processReviewCallback(env, query) {
       return { changed: false, result: { kind: "missing" } };
     }
     state.edit_mode = state.edit_mode || {};
-    state.edit_mode[senderId] = { key, mode: action === "edit" ? "field" : "image" };
+    state.edit_mode[senderId] = { key, mode: action === "edit" ? "field" : "image", ...(action === "edit" ? { menu_message_id: query.message.message_id } : {}) };
     appendAudit(state, senderId, action === "edit" ? "post_edit_started" : "image_change_started", key);
     return { changed: true, result: { kind: "ready" } };
   });
@@ -1349,12 +1382,14 @@ async function processReviewEditMessage(env, message) {
     if (mode.mode === "image") {
       currentPost.image_file_id = imageFileId;
       currentPost.image_url = "";
+      delete state.edit_mode[senderId];
     } else {
       currentPost[field] = value;
+      // Keep the editing session open so the admin can update more fields.
+      mode.field = "";
     }
-    delete state.edit_mode[senderId];
     appendAudit(state, senderId, "post_edited", key);
-    return { changed: true, result: { post: { ...currentPost } } };
+    return { changed: true, result: { post: { ...currentPost }, mode: { ...mode } } };
   }, "chore: save Telegram post edit");
 
   if (!saved) {
@@ -1362,21 +1397,28 @@ async function processReviewEditMessage(env, message) {
     return true;
   }
   const updated = saved.post;
-  await ownerMessage(env, senderId, "✅ تم حفظ التعديل. هذه معاينة البيانات المحدّثة:");
   if (imageFileId) {
+    await ownerMessage(env, senderId, "✅ تم تحديث صورة الغلاف.");
     await telegram(env, "sendPhoto", {
       chat_id: senderId, photo: imageFileId,
       caption: "🖼 تمت معاينة صورة الغلاف الجديدة.",
     });
-  }
-  const preview = formatApprovedPost(updated);
-  if (preview.length <= 4096) {
-    await telegram(env, "sendMessage", {
-      chat_id: senderId, text: preview,
-      reply_markup: { inline_keyboard: reviewKeyboard(key, updated).inline_keyboard },
-    });
+    const preview = formatApprovedPost(updated);
+    if (preview.length <= 4096) {
+      await telegram(env, "sendMessage", {
+        chat_id: senderId, text: preview,
+        reply_markup: { inline_keyboard: reviewKeyboard(key, updated).inline_keyboard },
+      });
+    }
   } else {
-    await ownerMessage(env, senderId, "تم حفظ البيانات، لكن المعاينة طويلة جداً لعرضها في رسالة واحدة.");
+    const menuMessageId = Number(saved.mode.menu_message_id || 0);
+    if (menuMessageId) {
+      await telegram(env, "editMessageReplyMarkup", {
+        chat_id: senderId, message_id: menuMessageId,
+        reply_markup: editFieldsKeyboard(key, updated),
+      });
+    }
+    await ownerMessage(env, senderId, "✅ تم حفظ الحقل. يمكنك اختيار حقل آخر، أو الضغط على «إنهاء ومعاينة» عندما تنتهي.");
   }
   await refreshAdminQueueMessages(env);
   return true;
