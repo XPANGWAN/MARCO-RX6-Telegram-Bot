@@ -1014,7 +1014,50 @@ async function processReviewCallback(env, query) {
       appendAudit(state, senderId, "schedule_started", key);
       return { changed: true, result: true };
     });
-    await ownerMessage(env, chatId, "أرسل موعد النشر بتوقيت المغرب بهذا الشكل: YYYY-MM-DD HH:MM\nمثال: 2026-12-01 18:30\nلإلغاء العملية اكتب «إلغاء»");
+    await telegram(env, "editMessageReplyMarkup", {
+      chat_id: chatId, message_id: query.message.message_id,
+      reply_markup: { inline_keyboard: [
+        [{ text: "بعد ساعة", callback_data: `schedulein:${key}:60` }, { text: "بعد 3 ساعات", callback_data: `schedulein:${key}:180` }],
+        [{ text: "بعد 6 ساعات", callback_data: `schedulein:${key}:360` }, { text: "بعد 12 ساعة", callback_data: `schedulein:${key}:720` }],
+        [{ text: "غداً (بعد 24 ساعة)", callback_data: `schedulein:${key}:1440` }],
+        [{ text: "✍️ تحديد تاريخ ووقت", callback_data: `schedulecustom:${key}` }],
+      ] },
+    });
+    await ownerMessage(env, chatId, "اختر موعداً جاهزاً، أو حدد التاريخ والوقت بنفسك. جميع المواعيد بتوقيت المغرب، وسيُحفظ الموعد مع تعديلات المنشور.");
+    return;
+  }
+  if (action === "schedulecustom") {
+    const post = access.state.pending?.[key];
+    if (!post || post.status !== "pending") return ownerMessage(env, chatId, "هذا المنشور لم يعد متاحاً للجدولة.");
+    await mutateReviewState(env, (state) => {
+      state.edit_mode = state.edit_mode || {};
+      state.edit_mode[senderId] = { key, mode: "schedule" };
+      return { changed: true, result: true };
+    });
+    await ownerMessage(env, chatId, "أرسل التاريخ والوقت بتوقيت المغرب بهذا الشكل: YYYY-MM-DD HH:MM\nمثال: 2026-12-13 18:30\nأو اكتب «إلغاء» للرجوع.");
+    return;
+  }
+  if (action === "schedulein") {
+    const minutes = Number(selectedField);
+    const post = access.state.pending?.[key];
+    if (!post || post.status !== "pending" || missingPostFields(post).length || ![60,180,360,720,1440].includes(minutes)) {
+      return ownerMessage(env, chatId, "تعذر اعتماد الموعد. افتح المنشور وحاول جدولة النشر مجدداً.");
+    }
+    const scheduledAt = Date.now() + minutes * 60_000;
+    const saved = await mutateReviewState(env, (state) => {
+      const current = state.pending?.[key];
+      if (!current || current.status !== "pending" || missingPostFields(current).length) return { changed: false, result: false };
+      current.scheduled_at = new Date(scheduledAt).toISOString();
+      current.updated_at = Date.now();
+      delete state.edit_mode?.[senderId];
+      appendAudit(state, senderId, "post_scheduled", key, `after_${minutes}_minutes`);
+      return { changed: true, result: { title: current.title, scheduled_at: current.scheduled_at } };
+    }, "chore: save scheduled Telegram post");
+    if (!saved) return ownerMessage(env, chatId, "لم يتم حفظ الموعد لأن المنشور تغير. أعد فتحه وحاول مجدداً.");
+    const localTime = new Intl.DateTimeFormat("ar-MA", { timeZone: "Africa/Casablanca", dateStyle: "medium", timeStyle: "short" }).format(new Date(saved.scheduled_at));
+    await ownerMessage(env, chatId, `🗓 تم حفظ موعد «${saved.title}» بنجاح.\nالموعد: ${localTime} (توقيت المغرب).\nستبقى بيانات المنشور محفوظة وسيتم نشره تلقائياً عند حلول الموعد.`);
+    const refreshed = await readReviewState(env);
+    await refreshAdminQueueMessages(env, refreshed.state);
     return;
   }
 
@@ -1636,6 +1679,55 @@ async function processReviewEditMessage(env, message) {
     return true;
   }
 
+  if (mode.mode === "schedule") {
+    const match = /^(\\d{4})-(\\d{2})-(\\d{2})\\s+(\\d{2}):(\\d{2})$/.exec(incoming);
+    if (!match) {
+      await ownerMessage(env, senderId, "صيغة التاريخ غير صحيحة. أرسل YYYY-MM-DD HH:MM بتوقيت المغرب، أو اكتب «إلغاء».");
+      return true;
+    }
+    const [, year, month, day, hour, minute] = match;
+    const localParts = [Number(year), Number(month), Number(day), Number(hour), Number(minute)];
+    if (localParts[1] < 1 || localParts[1] > 12 || localParts[2] < 1 || localParts[2] > 31 || localParts[3] > 23 || localParts[4] > 59) {
+      await ownerMessage(env, senderId, "التاريخ أو الوقت غير صالح. أعد الإرسال بتوقيت المغرب.");
+      return true;
+    }
+    const utcGuess = new Date(Date.UTC(localParts[0], localParts[1]-1, localParts[2], localParts[3], localParts[4]));
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Casablanca", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZoneName: "longOffset",
+    }).formatToParts(utcGuess);
+    const offsetLabel = parts.find((part) => part.type === "timeZoneName")?.value || "GMT";
+    const offsetMatch = /GMT([+-])(\\d{2}):(\\d{2})/.exec(offsetLabel);
+    const offsetMinutes = offsetMatch ? (offsetMatch[1] === "+" ? 1 : -1) * (Number(offsetMatch[2])*60 + Number(offsetMatch[3])) : 0;
+    const scheduled = new Date(utcGuess.getTime() - offsetMinutes * 60_000);
+    const verify = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Africa/Casablanca", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    }).format(scheduled);
+    const expected = `${day}/${month}/${year}, ${hour}:${minute}`;
+    if (verify !== expected || scheduled.getTime() <= Date.now()) {
+      await ownerMessage(env, senderId, "الموعد غير صالح أو ليس في المستقبل بتوقيت المغرب. أرسل موعداً آخر.");
+      return true;
+    }
+    const saved = await mutateReviewState(env, (state) => {
+      const current = state.pending?.[key];
+      if (!current || current.status !== "pending" || missingPostFields(current).length) return { changed: false, result: false };
+      current.scheduled_at = scheduled.toISOString();
+      current.updated_at = Date.now();
+      delete state.edit_mode?.[senderId];
+      appendAudit(state, senderId, "post_scheduled", key, "custom_datetime");
+      return { changed: true, result: { title: current.title, scheduled_at: current.scheduled_at } };
+    }, "chore: save scheduled Telegram post");
+    if (!saved) {
+      await ownerMessage(env, senderId, "لم يتم حفظ الموعد لأن المنشور تغير أو بياناته ناقصة. افتحه وحاول مجدداً.");
+      return true;
+    }
+    const localTime = new Intl.DateTimeFormat("ar-MA", { timeZone: "Africa/Casablanca", dateStyle: "medium", timeStyle: "short" }).format(new Date(saved.scheduled_at));
+    await ownerMessage(env, senderId, `🗓 تم حفظ موعد «${saved.title}» بنجاح: ${localTime} بتوقيت المغرب. جميع تعديلات المنشور محفوظة.`);
+    await refreshAdminQueueMessages(env);
+    return true;
+  }
+
   let field = String(mode.field || "");
   let value = incoming;
   let imageFileId = "";
@@ -1757,21 +1849,38 @@ async function processReviewEditMessage(env, message) {
   }
   const updated = saved.post;
   if (imageFileId) {
-    await ownerMessage(env, senderId, "✅ تم تحديث صورة الغلاف.");
-    const imagePreview = await telegram(env, "sendPhoto", {
-      chat_id: senderId, photo: imageFileId,
-      caption: "🖼 تمت معاينة صورة الغلاف الجديدة.",
-    });
-    const preview = formatApprovedPost(updated);
-    const reviewPreviews = [{ ...imagePreview, chat: { id: senderId } }];
-    if (preview.length <= 4096) {
-      const textPreview = await telegram(env, "sendMessage", {
-        chat_id: senderId, text: preview,
-        reply_markup: { inline_keyboard: reviewKeyboard(key, updated).inline_keyboard },
-      });
-      reviewPreviews.push({ ...textPreview, chat: { id: senderId } });
+    // Replace this admin's old review surface before showing the new cover.
+    const oldMessages = (Array.isArray(post.review_messages) ? post.review_messages : [])
+      .filter((item) => String(item?.chat_id) === String(senderId));
+    for (const item of oldMessages) {
+      try {
+        await telegram(env, "deleteMessage", { chat_id: senderId, message_id: Number(item.message_id) });
+      } catch {
+        // An already removed preview must not block the replacement.
+      }
     }
-    await trackPostReviewMessages(env, key, reviewPreviews);
+    await mutateReviewState(env, (state) => {
+      const current = state.pending?.[key];
+      if (!current || !Array.isArray(current.review_messages)) return { changed: false, result: false };
+      const before = current.review_messages.length;
+      current.review_messages = current.review_messages.filter((item) => String(item?.chat_id) !== String(senderId));
+      return { changed: before !== current.review_messages.length, result: true };
+    }, "chore: replace Telegram review preview after image update");
+    const detailsMessage = await telegram(env, "sendMessage", {
+      chat_id: senderId, text: reviewDetailsText(updated),
+      reply_markup: reviewDetailsKeyboard(key),
+    });
+    const caption = formatApprovedPost(updated);
+    if (caption.length > 1024) throw new Error("Review caption exceeds Telegram's 1024-character photo caption limit.");
+    const imagePreview = await telegram(env, "sendPhoto", {
+      chat_id: senderId, photo: imageFileId, caption,
+      reply_markup: { inline_keyboard: reviewKeyboard(key, updated).inline_keyboard },
+    });
+    await trackPostReviewMessages(env, key, [
+      { ...detailsMessage, chat: { id: senderId } },
+      { ...imagePreview, chat: { id: senderId } },
+    ]);
+    await ownerMessage(env, senderId, "✅ تم استبدال صورة الغلاف القديمة. تم تحديث المعاينة نفسها دون إنشاء نسخة إضافية.");
   } else {
     const menuMessageId = Number(saved.mode.menu_message_id || 0);
     if (menuMessageId) {
