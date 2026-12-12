@@ -239,6 +239,8 @@ async function mutateReviewState(env, mutator, commitMessage = "chore: process T
 function missingPostFields(post) {
   const required = ["title", "version", "format", "platform", "size", "password", "article_url"];
   const missing = required.filter((field) => !String(post?.[field] ?? "").trim());
+  const platform = String(post?.platform || "").trim().toUpperCase();
+  if (platform && !["PS3", "PS4", "PS5"].includes(platform) && !missing.includes("platform")) missing.push("platform");
   if (!post?.image_url && !post?.image_file_id) missing.push("image_url");
   return missing;
 }
@@ -1935,6 +1937,18 @@ function cleanFeedUrl(value) {
   }
 }
 
+function normalizeArticleIdentity(value) {
+  const cleaned = cleanFeedUrl(value);
+  try {
+    const url = new URL(cleaned);
+    url.hostname = url.hostname.toLowerCase().replace(/^www\\./, "");
+    if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\\/+$/, "");
+    return url.origin + url.pathname;
+  } catch {
+    return cleaned.replace(/\\/+$/, "").toLowerCase();
+  }
+}
+
 function plainHtml(value) {
   return decodeFeedText(value)
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
@@ -2000,21 +2014,25 @@ async function parseAtomEntry(entry) {
   const articleUrl = cleanFeedUrl(alternate ? alternate.href : "");
   const categoryTerms = [...entry.matchAll(/<category\b[^>]*\/?>/gi)]
     .map((match) => String(atomAttributes(match[0]).term || "").trim());
-  const categories = categoryTerms.map((tag) => tag.toUpperCase().replace(/[^A-Z0-9]/g, ""));
-  const arabicCategories = categoryTerms.join(" ").replace(/[٣۳]/g, "3").toLowerCase();
+  const normalizeDigits = (value) => String(value || "").replace(/[٠-٩۰-۹]/g, (digit) => {
+    const code = digit.codePointAt(0);
+    return String(code >= 0x06f0 ? code - 0x06f0 : code - 0x0660);
+  });
+  const normalizedCategories = categoryTerms.map((tag) => normalizeDigits(tag).toLowerCase());
+  const compactCategories = normalizedCategories.map((tag) => tag.replace(/[^a-z0-9]/g, ""));
+  const categoryText = normalizedCategories.join(" ");
   let platform = "";
   for (const candidate of ["PS2", "PS3", "PS4", "PS5"]) {
-    const aliases = [candidate, "PLAYSTATION" + candidate.slice(-1)];
     const digit = candidate.slice(-1);
+    const aliases = [candidate.toLowerCase(), "playstation" + digit];
     const arabicName = new RegExp("(?:بلاي\\s*ستيشن|بلايستيشن|بلاى\\s*ستيشن)\\s*" + digit);
-    if (categories.some((tag) => aliases.some((alias) => tag.includes(alias))) || arabicName.test(arabicCategories)) {
+    if (compactCategories.some((tag) => aliases.some((alias) => tag.includes(alias))) || arabicName.test(categoryText)) {
       platform = candidate;
       break;
     }
   }
-  const normalizedCategoryText = arabicCategories.replace(/[^a-z0-9]/g, "");
-  const isArabicPs3 = platform === "PS3" &&
-    (normalizedCategoryText.includes("ps3arabic") || /معرب|مترجم|تعريب/.test(arabicCategories));
+  const arabicSignals = normalizeDigits([title, categoryText, plainHtml(content)].join(" ")).toLowerCase();
+  const isArabicPs3 = platform === "PS3" && /معرب|مترجم|تعريب|عربي|arabic|translated|translation/.test(arabicSignals);
   const postId = id || articleUrl || title;
   if (!postId) return null;
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(postId));
@@ -2057,9 +2075,16 @@ async function pollBloggerOnWorker(env) {
   if (!rawEntries.length && !/<feed\b/i.test(xml)) throw new Error("Blogger returned an unreadable Atom feed.");
 
   if (!state.initialized) {
-    const baseline = rawEntries.map((raw) => atomTag(raw, "id")).filter(Boolean);
+    const baselinePosts = [];
+    for (const raw of rawEntries) {
+      const parsedPost = await parseAtomEntry(raw);
+      if (parsedPost) baselinePosts.push(parsedPost);
+    }
+    const baseline = baselinePosts.map((post) => post.post_id).filter(Boolean);
+    const baselineUrls = baselinePosts.map((post) => normalizeArticleIdentity(post.article_url)).filter(Boolean);
     await mutateReviewState(env, (current) => {
       current.seen = [...new Set([...(current.seen || []), ...baseline])].slice(-1000);
+      current.seen_urls = [...new Set([...(current.seen_urls || []), ...baselineUrls])].slice(-1000);
       current.initialized = true;
       return { changed: true, result: true };
     }, "chore: initialize Cloudflare Blogger feed baseline");
@@ -2082,13 +2107,28 @@ async function pollBloggerOnWorker(env) {
   for (const post of parsed.reverse()) {
     const inserted = await mutateReviewState(env, (current) => {
       current.seen = Array.isArray(current.seen) ? current.seen : [];
+      current.seen_urls = Array.isArray(current.seen_urls) ? current.seen_urls : [];
       current.pending = current.pending && typeof current.pending === "object" ? current.pending : {};
+      const articleIdentity = normalizeArticleIdentity(post.article_url);
       const alreadySeen = current.seen.includes(post.post_id);
-      const alreadyPending = Object.values(current.pending).some((item) => item && item.post_id === post.post_id);
-      if (alreadySeen || alreadyPending) return { changed: false, result: false };
+      const existingPosts = Object.values(current.pending).filter(Boolean);
+      const alreadyPending = existingPosts.some((item) => item.post_id === post.post_id);
+      const alreadySameArticle = articleIdentity && (
+        current.seen_urls.includes(articleIdentity) ||
+        existingPosts.some((item) => normalizeArticleIdentity(item.article_url) === articleIdentity)
+      );
+      if (alreadySeen || alreadyPending || alreadySameArticle) {
+        if (!alreadySeen) current.seen.push(post.post_id);
+        if (articleIdentity && !current.seen_urls.includes(articleIdentity)) current.seen_urls.push(articleIdentity);
+        current.seen = current.seen.slice(-1000);
+        current.seen_urls = current.seen_urls.slice(-1000);
+        return { changed: !alreadySeen || (articleIdentity && !current.seen_urls.includes(articleIdentity)), result: false };
+      }
       current.pending[post.key] = post;
       current.seen.push(post.post_id);
+      if (articleIdentity) current.seen_urls.push(articleIdentity);
       current.seen = current.seen.slice(-1000);
+      current.seen_urls = [...new Set(current.seen_urls)].slice(-1000);
       return { changed: true, result: true };
     }, "chore: queue new Blogger post for review");
     if (inserted) discovered += 1;
