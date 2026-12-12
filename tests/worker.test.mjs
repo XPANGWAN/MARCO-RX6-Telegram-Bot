@@ -32,6 +32,58 @@ function makeState() {
   };
 }
 
+async function invokeMessage(state, text) {
+  const calls = [];
+  let currentState = structuredClone(state);
+  let blobSha = "state-blob-1";
+  let writeNumber = 1;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    const payload = init.body ? JSON.parse(init.body) : {};
+    if (url.includes("api.telegram.org/")) {
+      const method = url.split("/").pop();
+      calls.push({ method, payload });
+      const result = method === "sendMessage" ? { message_id: 900 } : true;
+      return Response.json({ ok: true, result });
+    }
+    if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
+      if (init.method === "PUT") {
+        currentState = JSON.parse(Buffer.from(payload.content, "base64").toString("utf8"));
+        blobSha = "state-blob-" + (++writeNumber);
+        return Response.json({ content: { sha: blobSha } });
+      }
+      return Response.json({
+        sha: blobSha,
+        content: Buffer.from(JSON.stringify(currentState), "utf8").toString("base64"),
+      });
+    }
+    throw new Error("Unexpected fetch URL: " + url);
+  };
+  try {
+    const request = new Request("https://worker.example/telegram", {
+      method: "POST",
+      headers: { "x-telegram-bot-api-secret-token": "webhook-secret" },
+      body: JSON.stringify({
+        message: {
+          chat: { id: 100, type: "private" },
+          from: { id: 100, username: "owner" },
+          text,
+        },
+      }),
+    });
+    const response = await worker.fetch(request, {
+      TELEGRAM_BOT_TOKEN: "bot-token",
+      TELEGRAM_WEBHOOK_SECRET: "webhook-secret",
+      GITHUB_TOKEN: "github-token",
+    });
+    assert.equal(response.status, 200);
+    return { state: currentState, calls };
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+}
+
 async function invokeCallback(state, data, message = {}) {
   const calls = [];
   let currentState = structuredClone(state);
@@ -88,6 +140,24 @@ async function invokeCallback(state, data, message = {}) {
     globalThis.fetch = originalFetch;
   }
 }
+
+test("compact admin keyboard keeps the home screen focused", () => {
+  const start = source.indexOf("function mainReplyKeyboard(");
+  const end = source.indexOf("\n}\n", start) + 2;
+  const keyboard = source.slice(start, end);
+  assert.ok(keyboard.includes("📥 المنشورات المنتظرة"));
+  assert.ok(keyboard.includes("⚙️ مركز الإدارة"));
+  assert.equal(keyboard.includes("📋 جميع الأوامر"), false);
+  assert.equal(keyboard.includes("👥 إدارة المشرفين"), false);
+});
+
+test("owner can open the pending queue directly from the home keyboard", async () => {
+  const result = await invokeMessage(makeState(), "📥 المنشورات المنتظرة");
+  assert.ok(result.calls.some((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("المنشورات المنتظرة")
+  ));
+  assert.equal(result.state.queue_messages["100"], 900);
+});
 
 test("reject removes every saved review message and refreshes every admin queue", async () => {
   const result = await invokeCallback(makeState(), "reject:abc123");
