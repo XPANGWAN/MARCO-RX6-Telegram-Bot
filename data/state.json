@@ -65,7 +65,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-7241308549295984843",
     "tag:blogger.com,1999:blog-3161574057841580756.post-851023934897899596",
     "tag:blogger.com,1999:blog-3161574057841580756.post-4796175371121541738",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-7595188922180700811"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7595188922180700811",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-4058186117308325789"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -1425,7 +1426,7 @@
       "language": "العربية",
       "password": "RX6",
       "rights": "SKZEZO",
-      "status": "publishing",
+      "status": "published",
       "review_messages": [
         {
           "chat_id": 1399796450,
@@ -1441,8 +1442,7 @@
         "5939816344"
       ],
       "notification_status": "sent",
-      "image_file_id": "AgACAgQAAxkBAAID2msdrY89Ab5eNuaLVvY_Kd_A-dPQAAL6EWsbvWLwUO7CQWClLgABggEAAwIAA3cAAz0E",
-      "publishing_at": 1797107135490
+      "image_file_id": "AgACAgQAAxkBAAID2msdrY89Ab5eNuaLVvY_Kd_A-dPQAAL6EWsbvWLwUO7CQWClLgABggEAAwIAA3cAAz0E"
     }
   },
   "edit_mode": {},
