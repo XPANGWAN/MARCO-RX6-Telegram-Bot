@@ -870,6 +870,25 @@ test("Cloudflare cron recognizes Arabic PS3 Arabic Blogger labels", async () => 
 });
 
 
+test("scheduled posts expose reschedule and safe cancel actions", async () => {
+  const state = makeState();
+  state.pending.abc123.scheduled_at = "2026-12-13T10:00:00.000Z";
+  const opened = await invokeCallback(state, "view:abc123");
+  const preview = opened.calls.find((call) => call.method === "sendPhoto");
+  const buttons = preview.payload.reply_markup.inline_keyboard.flat();
+  assert.ok(buttons.some((button) => button.callback_data === "schedule:abc123" && button.text.includes("تغيير موعد")));
+  assert.ok(buttons.some((button) => button.callback_data === "unschedule:abc123"));
+
+  const cancelled = await invokeCallback(state, "unschedule:abc123");
+  assert.equal(cancelled.state.pending.abc123.status, "pending");
+  assert.equal(cancelled.state.pending.abc123.scheduled_at, undefined);
+  assert.equal(cancelled.state.pending.abc123.title, "Test game");
+  assert.equal(cancelled.state.audit_log.at(-1).action, "post_unscheduled");
+  assert.ok(cancelled.calls.some((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("تم إلغاء جدولة")
+  ));
+});
+
 test("quick schedule choices persist the selected delay and clear review cards in the admin chat", async () => {
   const state = makeState();
   state.pending.abc123.review_messages = [
