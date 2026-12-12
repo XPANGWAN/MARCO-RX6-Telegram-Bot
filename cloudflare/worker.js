@@ -1356,9 +1356,9 @@ async function processReviewEditMessage(env, message) {
       };
       return platformAliases[normalized] || normalized;
     };
-    if (!field && incoming.includes("\\n")) {
+    if (!field && incoming.includes("\n")) {
       const parsed = {};
-      const lines = incoming.split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean);
+      const lines = incoming.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
       if (lines.length < 2 || lines.length > allowed.length) {
         await ownerMessage(env, senderId, "للتعديل الجماعي أرسل من سطرين إلى 8 أسطر، كل سطر بهذا الشكل: الاسم=اسم اللعبة");
         return true;
