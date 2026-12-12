@@ -191,7 +191,7 @@ test("canceling field edit restores review buttons without changing the post", a
   assert.equal(result.state.audit_log.at(-1).action, "post_edit_cancelled");
   const restored = result.calls.find((call) => call.method === "editMessageReplyMarkup");
   assert.ok(restored);
-  assert.ok(restored.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "approve:abc123"));
+  assert.ok(restored.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "edit:abc123"));
 });
 
 test("reject removes every saved review message and refreshes every admin queue", async () => {
