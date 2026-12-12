@@ -295,7 +295,8 @@ test("batch field edits are validated and saved atomically in one message", asyn
   const committed = await invokeCallback(result.state, "editdone:abc123");
   assert.equal(committed.state.pending.abc123.title, "Updated title");
   assert.equal(committed.state.pending.abc123.version, "1.02");
-  assert.ok(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("5 حقول")));
+  const updatedPicker = result.calls.find((call) => call.method === "editMessageReplyMarkup");
+  assert.ok(updatedPicker.payload.reply_markup.inline_keyboard.flat().some((button) => button.text.includes("Updated title")));
 });
 
 test("invalid batch edits do not partially change the pending post", async () => {
