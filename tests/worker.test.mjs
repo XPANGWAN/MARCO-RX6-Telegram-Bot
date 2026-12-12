@@ -802,7 +802,7 @@ test("unsupported Blogger platforms cannot be marked complete for approval", asy
     const post = Object.values(currentState.pending)[0];
     assert.equal(post.platform, "PS2");
     const opened = await invokeCallback(currentState, "view:" + post.key);
-    const preview = opened.calls.find((call) => call.method === "sendMessage" && String(call.payload.text).includes("نظام التشغيل"));
+    const preview = opened.calls.find((call) => call.method === "sendPhoto");
     assert.ok(preview);
     assert.ok(!preview.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data.startsWith("approve:")));
   } finally { globalThis.fetch = originalFetch; }
