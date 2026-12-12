@@ -737,6 +737,77 @@ test("Cloudflare cron does not duplicate a Blogger post already queued", async (
   }
 });
 
+test("Blogger marks Arabic PS3 from the title even with the ordinary Playstation 3 label", async () => {
+  const originalFetch = globalThis.fetch;
+  const feed = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>tag:blogger.com,1999:blog-1.post-ps3-title-ar</id><title>لعبة بلايستيشن 3 معربة</title><category term="Playstation 3"/><link rel="alternate" href="https://example.com/ps3-title-ar"/><content type="html">&lt;ul&gt;&lt;li&gt;الحجم: 8GB&lt;/li&gt;&lt;li&gt;رقم النسخة: BLUS12345&lt;/li&gt;&lt;li&gt;الصيغة: ISO&lt;/li&gt;&lt;li&gt;كلمة السر: none&lt;/li&gt;&lt;/ul&gt;&lt;img src=&quot;https://example.com/ps3.jpg&quot;/&gt;</content></entry></feed>';
+  let currentState = { owner_id: "100", admins: [], bot_enabled: true, initialized: true, seen: [], pending: {}, edit_mode: {}, queue_messages: {} };
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.includes("blogspot.com/feeds/posts/default")) return new Response(feed);
+    if (url.includes("api.telegram.org/")) return Response.json({ ok: true, result: { message_id: 902 } });
+    if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
+      if (init.method === "PUT") { currentState = JSON.parse(Buffer.from(JSON.parse(init.body).content, "base64").toString("utf8")); return Response.json({ content: { sha: "updated" } }); }
+      return Response.json({ sha: "state", content: Buffer.from(JSON.stringify(currentState)).toString("base64") });
+    }
+    throw new Error("Unexpected fetch URL: " + url);
+  };
+  try {
+    await worker.scheduled({}, { GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
+    const post = Object.values(currentState.pending)[0];
+    assert.equal(post.platform, "PS3");
+    assert.equal(post.is_arabic_ps3, true);
+    assert.ok(currentState.seen_urls.includes("https://example.com/ps3-title-ar"));
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("Blogger duplicate detection uses the canonical article URL even when the post ID changes", async () => {
+  const originalFetch = globalThis.fetch;
+  const feed = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>tag:blogger.com,1999:blog-1.post-new-id</id><title>Same article, changed ID</title><category term="PS4"/><link rel="alternate" href="https://example.com/game/?utm_source=blogger#top"/><content type="html">&lt;ul&gt;&lt;li&gt;الحجم: 4GB&lt;/li&gt;&lt;/ul&gt;</content></entry></feed>';
+  let currentState = { owner_id: "100", admins: [], bot_enabled: true, initialized: true, seen: [], seen_urls: ["https://example.com/game"], pending: { old: { key: "old", post_id: "old-blogger-id", article_url: "https://www.example.com/game/", title: "Original", status: "pending", notification_status: "sent" } }, edit_mode: {}, queue_messages: {} };
+  const telegramCalls = [];
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.includes("blogspot.com/feeds/posts/default")) return new Response(feed);
+    if (url.includes("api.telegram.org/")) { telegramCalls.push(url); return Response.json({ ok: true, result: { message_id: 903 } }); }
+    if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
+      if (init.method === "PUT") { currentState = JSON.parse(Buffer.from(JSON.parse(init.body).content, "base64").toString("utf8")); return Response.json({ content: { sha: "updated" } }); }
+      return Response.json({ sha: "state", content: Buffer.from(JSON.stringify(currentState)).toString("base64") });
+    }
+    throw new Error("Unexpected fetch URL: " + url);
+  };
+  try {
+    await worker.scheduled({}, { GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
+    assert.equal(Object.keys(currentState.pending).length, 1);
+    assert.ok(currentState.seen.includes("tag:blogger.com,1999:blog-1.post-new-id"));
+    assert.equal(telegramCalls.length, 0);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("unsupported Blogger platforms cannot be marked complete for approval", async () => {
+  const originalFetch = globalThis.fetch;
+  const feed = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>tag:blogger.com,1999:blog-1.post-ps2</id><title>PS2 title</title><category term="Playstation 2"/><link rel="alternate" href="https://example.com/ps2"/><content type="html">&lt;ul&gt;&lt;li&gt;الحجم: 4GB&lt;/li&gt;&lt;li&gt;رقم النسخة: SLUS12345&lt;/li&gt;&lt;li&gt;الصيغة: ISO&lt;/li&gt;&lt;li&gt;كلمة السر: none&lt;/li&gt;&lt;/ul&gt;&lt;img src=&quot;https://example.com/ps2.jpg&quot;/&gt;</content></entry></feed>';
+  let currentState = { owner_id: "100", admins: [], bot_enabled: true, initialized: true, seen: [], pending: {}, edit_mode: {}, queue_messages: {} };
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.includes("blogspot.com/feeds/posts/default")) return new Response(feed);
+    if (url.includes("api.telegram.org/")) return Response.json({ ok: true, result: { message_id: 904 } });
+    if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
+      if (init.method === "PUT") { currentState = JSON.parse(Buffer.from(JSON.parse(init.body).content, "base64").toString("utf8")); return Response.json({ content: { sha: "updated" } }); }
+      return Response.json({ sha: "state", content: Buffer.from(JSON.stringify(currentState)).toString("base64") });
+    }
+    throw new Error("Unexpected fetch URL: " + url);
+  };
+  try {
+    await worker.scheduled({}, { GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
+    const post = Object.values(currentState.pending)[0];
+    assert.equal(post.platform, "PS2");
+    const opened = await invokeCallback(currentState, "view:" + post.key);
+    const preview = opened.calls.find((call) => call.method === "sendMessage" && String(call.payload.text).includes("نظام التشغيل"));
+    assert.ok(preview);
+    assert.ok(!preview.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data.startsWith("approve:")));
+  } finally { globalThis.fetch = originalFetch; }
+});
+
 test("Cloudflare cron recognizes Arabic PS3 Arabic Blogger labels", async () => {
   const originalFetch = globalThis.fetch;
   const feed = [
