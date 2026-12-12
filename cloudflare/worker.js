@@ -1512,18 +1512,13 @@ async function processFastCommand(env, message) {
       return true;
     }
     await clearAdminPanelMessages(env, userId);
-    const posts = Object.values(operatingState.state.pending || {})
-      .filter((post) => post.status === "pending")
-      .slice(0, 12);
-    const sent = await sendAdminPanelMessage(
-      env,
-      userId,
-      posts.length ? "📥 المنشورات المنتظرة — اختر منشوراً:" : "✅ لا توجد منشورات تنتظر المراجعة.",
-      posts.length ? postListKeyboard(posts) : adminPanelKeyboard(operatingState.state, userId === String(operatingState.state.owner_id || "")),
-    );
+    const queue = queueView(operatingState.state, "all");
+    const sent = await sendAdminPanelMessage(env, userId, queue.text, queue.keyboard);
     await mutateReviewState(env, (state) => {
       state.queue_messages = state.queue_messages || {};
+      state.queue_filters = state.queue_filters || {};
       state.queue_messages[String(userId)] = Number(sent.message_id);
+      state.queue_filters[String(userId)] = "all";
       return { changed: true, result: true };
     });
     return true;
