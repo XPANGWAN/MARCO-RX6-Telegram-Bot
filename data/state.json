@@ -1697,7 +1697,12 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "77d0411dee0b1c03",
+      "mode": "schedule"
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
@@ -2218,6 +2223,14 @@
       "target": "77d0411dee0b1c03",
       "details": "",
       "timestamp": 1797114093361
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "77d0411dee0b1c03",
+      "details": "",
+      "timestamp": 1797114098890
     }
   ],
   "known_users": {
