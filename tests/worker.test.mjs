@@ -304,7 +304,7 @@ test("replacement cover and final text preview are tracked for later cleanup", a
     assert.equal(currentState.pending.abc123.image_file_id, "cover-file-id");
     assert.deepEqual(
       currentState.pending.abc123.review_messages.map((item) => [String(item.chat_id), Number(item.message_id)]).sort(),
-      [["100", 901], ["100", 902]],
+      [["100", 11], ["100", 901], ["100", 902], ["200", 22]],
     );
   } finally {
     globalThis.fetch = originalFetch;
