@@ -1764,7 +1764,12 @@
       "image_file_id": "AgACAgQAAxkBAAIEcGsdzLHldByGSYfKjJFrzSmFStkyAALzEWsbvWLwUG_ELkjM4Vy8AQADAgADdwADPQQ"
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "78fd868db9dc96fe",
+      "mode": "schedule"
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
@@ -2373,6 +2378,14 @@
       "target": "78fd868db9dc96fe",
       "details": "",
       "timestamp": 1797115058742
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "78fd868db9dc96fe",
+      "details": "",
+      "timestamp": 1797115074478
     }
   ],
   "known_users": {
