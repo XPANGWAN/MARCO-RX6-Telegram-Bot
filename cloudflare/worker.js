@@ -237,7 +237,7 @@ async function readReviewState(env) {
   if (response.status === 404) {
     return {
       sha: null,
-      state: { offset: 0, seen: [], pending: {}, edit_mode: {}, initialized: false },
+      state: validateReviewState({ offset: 0, seen: [], pending: {}, edit_mode: {}, initialized: false }),
     };
   }
   if (!response.ok) throw new Error(`GitHub state read failed (HTTP ${response.status})`);
@@ -256,6 +256,7 @@ async function mutateReviewState(env, mutator, commitMessage = "chore: process T
     const current = await readReviewState(env);
     const outcome = mutator(current.state);
     if (!outcome.changed) return outcome.result;
+    validateReviewState(current.state);
     const body = {
       message: commitMessage,
       content: encodeBase64Utf8(JSON.stringify(current.state, null, 2) + "\n"),
