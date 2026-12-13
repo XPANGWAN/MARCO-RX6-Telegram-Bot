@@ -394,10 +394,14 @@ function editFieldsKeyboard(key, post = {}) {
       return { text: `${label}: ${preview}`, callback_data: `setfield:${key}:${field}` };
     }));
   }
-  rows.push([{ text: `📢 القناة: ${post.selected_channel || post.platform || "تلقائي"}`, callback_data: `channel:${key}` }]);
-  rows.push([{ text: "🖼 تغيير صورة الغلاف", callback_data: `image:${key}` }]);
-  rows.push([{ text: "💾 حفظ كل التعديلات", callback_data: `editdone:${key}` }]);
-  rows.push([{ text: "↩️ إلغاء التعديلات", callback_data: `editcancel:${key}` }]);
+  rows.push([
+    { text: `📢 القناة: ${post.selected_channel || post.platform || "تلقائي"}`, callback_data: `channel:${key}` },
+    { text: "🖼 الصورة", callback_data: `image:${key}` },
+  ]);
+  rows.push([
+    { text: "💾 حفظ", callback_data: `editdone:${key}` },
+    { text: "↩️ إلغاء", callback_data: `editcancel:${key}` },
+  ]);
   return { inline_keyboard: rows };
 }
 
