@@ -660,30 +660,36 @@ test("pending review card keeps image and channel changes inside the edit panel"
   assert.ok(buttons.some((button) => button.callback_data === "approve:abc123"));
 });
 
-test("review details expand and collapse in place without changing the publish preview", async () => {
+test("review opens as one preview and shows the extra details only on request", async () => {
   const state = makeState();
   Object.assign(state.pending.abc123, { platform: "PS3", is_arabic_ps3: true, version: "1.00", format: "PKG", size: "12 GB", password: "rx6", article_url: "https://example.com/game", image_url: "https://example.com/cover.jpg", language: "Arabic", rights: "MARCO RX6" });
   const opened = await invokeCallback(state, "view:abc123");
-  const details = opened.calls.find((call) => call.method === "sendMessage" && String(call.payload.text).includes("📄 Test game"));
   const preview = opened.calls.find((call) => call.method === "sendPhoto");
-  assert.ok(details); assert.ok(preview);
-  assert.match(details.payload.text, /الحالة: بانتظار المراجعة/);
-  assert.match(details.payload.text, /تصنيف المحتوى: PS3 معربة/);
-  assert.doesNotMatch(details.payload.text, /كلمة السر|https:\/\/example.com\/game/);
-  assert.equal(details.payload.reply_markup.inline_keyboard.flat()[0].callback_data, "detailsmore:abc123");
+  assert.ok(preview);
+  assert.equal(opened.calls.filter((call) => call.method === "sendMessage").length, 0,
+    "opening a review should not create a second details message");
   assert.match(preview.payload.caption, /كلمة السر/);
-  const expanded = await invokeCallback(opened.state, "detailsmore:abc123", { message_id: 900 });
-  const expandedEdit = expanded.calls.find((call) => call.method === "editMessageText");
-  assert.ok(expandedEdit);
-  assert.match(expandedEdit.payload.text, /كلمة السر: rx6/);
-  assert.match(expandedEdit.payload.text, /رابط المقال: https:\/\/example.com\/game/);
-  assert.equal(expandedEdit.payload.reply_markup.inline_keyboard.flat()[0].callback_data, "detailsless:abc123");
-  assert.equal(expanded.calls.filter((call) => call.method === "sendMessage").length, 0);
+  const buttons = preview.payload.reply_markup.inline_keyboard.flat();
+  assert.ok(buttons.some((button) => button.callback_data === "detailsmore:abc123"));
+  const expanded = await invokeCallback(opened.state, "detailsmore:abc123", { message_id: 777 });
+  const expandedMessage = expanded.calls.find((call) => call.method === "sendMessage" && String(call.payload.text).includes("📄 Test game"));
+  assert.ok(expandedMessage);
+  assert.match(expandedMessage.payload.text, /الحالة: بانتظار المراجعة/);
+  assert.match(expandedMessage.payload.text, /تصنيف المحتوى: PS3 معربة/);
+  assert.match(expandedMessage.payload.text, /كلمة السر: rx6/);
+  assert.match(expandedMessage.payload.text, /رابط المقال: https:\/\/example.com\/game/);
+  assert.equal(expandedMessage.payload.reply_markup.inline_keyboard.flat()[0].callback_data, "detailsless:abc123");
+  assert.deepEqual(expanded.state.pending.abc123.review_messages, [
+    { chat_id: 100, message_id: 11 },
+    { chat_id: 200, message_id: 22 },
+    { chat_id: 100, message_id: 777 },
+    { chat_id: 100, message_id: 900 },
+  ]);
   const collapsed = await invokeCallback(expanded.state, "detailsless:abc123", { message_id: 900 });
-  const collapsedEdit = collapsed.calls.find((call) => call.method === "editMessageText");
-  assert.ok(collapsedEdit);
-  assert.doesNotMatch(collapsedEdit.payload.text, /كلمة السر|https:\/\/example.com\/game/);
-  assert.equal(collapsed.calls.filter((call) => call.method === "sendMessage").length, 0);
+  assert.ok(collapsed.calls.some((call) => call.method === "deleteMessage" && Number(call.payload.message_id) === 900));
+  assert.ok(collapsed.state.pending.abc123.review_messages.some((item) => Number(item.message_id) === 777),
+    "the main preview remains tracked after hiding its extra details");
+  assert.equal(collapsed.state.pending.abc123.review_messages.some((item) => Number(item.message_id) === 900), false);
 });
 
 test("review navigation opens the next pending post and cleans only this admin's previous preview", async () => {
