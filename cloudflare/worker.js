@@ -654,6 +654,7 @@ async function trackPostReviewMessages(env, postKey, messages) {
     .map((message) => ({
       chat_id: message.chat?.id ?? message.chat_id,
       message_id: Number(message.message_id),
+      ...(message.kind ? { kind: String(message.kind) } : {}),
     }))
     .filter((item) => item.chat_id && Number.isInteger(item.message_id));
   if (!items.length) return false;
@@ -920,12 +921,13 @@ async function processReviewCallback(env, query) {
   if (action === "detailsmore") {
     const post = access.state.pending?.[key];
     if (!post) { await ownerMessage(env, chatId, "هذا المنشور لم يعد متاحاً في قائمة الإدارة."); return; }
+    if ((post.review_messages || []).some((item) => item.kind === "details" && String(item.chat_id) === String(chatId))) return;
     const details = await telegram(env, "sendMessage", {
       chat_id: chatId,
       text: reviewDetailsText(post, true),
       reply_markup: reviewDetailsKeyboard(key, true),
     });
-    await trackPostReviewMessages(env, key, [{ ...details, chat: { id: chatId } }]);
+    await trackPostReviewMessages(env, key, [{ ...details, chat: { id: chatId }, kind: "details" }]);
     return;
   }
   if (action === "detailsless") {
