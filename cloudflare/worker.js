@@ -1737,49 +1737,17 @@ async function processFastCommand(env, message) {
     return true;
   }
 
-  if (command === "/start" && homeButtonTap) {
-    // A home-keyboard tap is a silent navigation action: remove its text and
-    // the previous temporary bot reply, while leaving the persistent keyboard.
-    if (message.message_id) {
-      try {
-        await telegram(env, "deleteMessage", {
-          chat_id: message.chat.id,
-          message_id: message.message_id,
-        });
-      } catch {
-        // The user's tap may already be unavailable for deletion.
-      }
-    }
+  if (command === "/start" && homeButtonTap && message.message_id) {
+    // Remove only the reply-keyboard tap text. The normal /start flow below
+    // sends a fresh home message with the persistent keyboard attached.
     try {
-      await clearAdminPanelMessages(env, userId);
+      await telegram(env, "deleteMessage", {
+        chat_id: message.chat.id,
+        message_id: message.message_id,
+      });
     } catch {
-      // Navigation cleanup must never block the bot's other commands.
+      // The user's tap may already be unavailable for deletion.
     }
-    let previousReplyId = 0;
-    try {
-      previousReplyId = await mutateReviewState(env, (state) => {
-        state.last_bot_reply_messages = state.last_bot_reply_messages || {};
-        const previous = Number(state.last_bot_reply_messages[userId] || 0);
-        if (Object.prototype.hasOwnProperty.call(state.last_bot_reply_messages, userId)) {
-          delete state.last_bot_reply_messages[userId];
-          return { changed: true, result: previous };
-        }
-        return { changed: false, result: previous };
-      }, "chore: clear temporary reply when returning home");
-    } catch {
-      // A GitHub state outage must not break ordinary bot navigation.
-    }
-    if (previousReplyId > 0) {
-      try {
-        await telegram(env, "deleteMessage", {
-          chat_id: message.chat.id,
-          message_id: previousReplyId,
-        });
-      } catch {
-        // An expired temporary reply is harmless.
-      }
-    }
-    return true;
   }
 
   const helpText =
