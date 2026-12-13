@@ -1942,7 +1942,7 @@
       "image_url": "",
       "format": "PKG",
       "language": "English",
-      "status": "pending",
+      "status": "rejected",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -2781,6 +2781,14 @@
       "target": "47fbbe1c3bec6d44",
       "details": "",
       "timestamp": 1797201802693
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_rejected",
+      "target": "47fbbe1c3bec6d44",
+      "details": "",
+      "timestamp": 1797201811751
     }
   ],
   "known_users": {
