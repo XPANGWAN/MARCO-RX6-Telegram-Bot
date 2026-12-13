@@ -1766,7 +1766,12 @@
       "updated_at": 1797115349235
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "78fd868db9dc96fe",
+      "mode": "schedule"
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
@@ -2399,6 +2404,14 @@
       "target": "78fd868db9dc96fe",
       "details": "after_60_minutes",
       "timestamp": 1797115349235
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "78fd868db9dc96fe",
+      "details": "",
+      "timestamp": 1797122003091
     }
   ],
   "known_users": {
