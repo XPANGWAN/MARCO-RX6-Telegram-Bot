@@ -188,35 +188,6 @@ test("admin center leaves the pending queue on the persistent home keyboard", ()
   const home = source.slice(homeStart, homeEnd);
   assert.ok(home.includes("📥 المنشورات المنتظرة"));
 });
-test("secondary command menu keeps owner controls inside the admin center", () => {
-  const start = source.indexOf("function commandMenuKeyboard(");
-  const end = source.indexOf("\n}\n", start) + 2;
-  const keyboard = source.slice(start, end);
-  assert.ok(keyboard.includes("⚙️ مركز الإدارة"));
-  assert.ok(keyboard.includes("cmdmenu:help"));
-  assert.equal(keyboard.includes("system:pause"), false);
-  assert.equal(keyboard.includes("cmdmenu:admins"), false);
-  assert.equal(keyboard.includes("cmdmenu:addadmin"), false);
-  assert.equal(keyboard.includes("cmdmenu:removeadmin"), false);
-});
-
-test("reopening the command menu replaces the previous temporary reply", async () => {
-  const state = makeState();
-  state.last_bot_reply_messages = { "100": 899 };
-  const result = await invokeMessage(state, "📋 جميع الأوامر");
-  assert.equal(result.state.last_bot_reply_messages["100"], 900);
-  assert.ok(result.calls.some((call) =>
-    call.method === "deleteMessage" &&
-    String(call.payload.chat_id) === "100" &&
-    Number(call.payload.message_id) === 899
-  ));
-  const menu = result.calls.find((call) =>
-    call.method === "sendMessage" && String(call.payload.text).includes("قائمة الأوامر")
-  );
-  assert.ok(menu);
-  assert.ok(menu.payload.reply_markup.inline_keyboard.length > 0);
-});
-
 test("restarting the bot conversation replaces the previous welcome reply", async () => {
   const state = makeState();
   state.last_bot_reply_messages = { "100": 899 };
@@ -514,24 +485,20 @@ test("replacement cover and final text preview are tracked for later cleanup", a
   }
 });
 
-test("home reply keyboard remains persistent and cannot be hidden from the menu", async () => {
+test("home reply keyboard remains persistent and the duplicate command menu is removed", async () => {
   const sourceStart = source.indexOf("function mainReplyKeyboard(");
   const sourceEnd = source.indexOf("\n}\n", sourceStart) + 2;
   const keyboardSource = source.slice(sourceStart, sourceEnd);
   assert.ok(keyboardSource.includes("is_persistent: true"));
   assert.ok(keyboardSource.includes("one_time_keyboard: false"));
   assert.ok(keyboardSource.includes("resize_keyboard: true"));
+  assert.equal(source.includes("function commandMenuKeyboard("), false);
+  assert.equal(source.includes("📋 جميع الأوامر"), false);
+  assert.equal(source.includes("قائمة الأوامر"), false);
+  assert.ok(source.includes("cmdmenu:addadmin"));
+  assert.ok(source.includes("cmdmenu:removeadmin"));
 
-  const menuStart = source.indexOf("function commandMenuKeyboard(");
-  const menuEnd = source.indexOf("\n}\n", menuStart) + 2;
-  const menuSource = source.slice(menuStart, menuEnd);
-  assert.equal(menuSource.includes("cmdmenu:hide"), false);
-  assert.equal(menuSource.includes("cmdmenu:show"), false);
-  assert.equal(menuSource.includes("إخفاء لوحة الأزرار"), false);
-  assert.equal(menuSource.includes("إظهار لوحة الأزرار"), false);
-
-  const state = makeState();
-  const result = await invokeMessage(state, "/start");
+  const result = await invokeMessage(makeState(), "/start");
   const welcome = result.calls.find((call) =>
     call.method === "sendMessage" && String(call.payload.text).includes("مرحباً بك في مساعد إدارة")
   );
