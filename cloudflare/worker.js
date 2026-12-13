@@ -570,6 +570,22 @@ function historyListKeyboard(posts, filter = "all", page = 0, hasOlder = false) 
   keyboard.inline_keyboard.push(back);
   return keyboard;
 }
+function historyPanelView(state, filter = "all", page = 0) {
+  const validFilters = ["all", "published", "rejected", "failed", "ignored"];
+  if (!validFilters.includes(filter)) filter = "all";
+  const allHistory = Object.values(state.pending || {}).filter((post) => ["published", "rejected", "failed", "ignored"].includes(post.status));
+  const filteredHistory = filter === "all" ? allHistory : allHistory.filter((post) => post.status === filter);
+  const pageCount = Math.max(1, Math.ceil(filteredHistory.length / 10));
+  const currentPage = Math.min(Math.max(0, Number(page) || 0), pageCount - 1);
+  const end = Math.max(0, filteredHistory.length - currentPage * 10);
+  const start = Math.max(0, end - 10);
+  const posts = filteredHistory.slice(start, end).reverse();
+  const hasOlder = start > 0;
+  const filterLabels = { all: "كل الحالات", published: "المنشورة", rejected: "المرفوضة", failed: "الفاشلة", ignored: "المتجاهلة" };
+  const heading = "🗂 سجل المنشورات — " + filterLabels[filter] + " (" + filteredHistory.length + ")\\nالصفحة " + (currentPage + 1);
+  return { text: heading + (posts.length ? "\\nاختر منشوراً لعرض التفاصيل:" : "\\nلا توجد منشورات بهذه الحالة."), keyboard: historyListKeyboard(posts, filter, currentPage, hasOlder), filter, page: currentPage };
+}
+
 function forty() { return 38; }
 
 async function showPanel(env, chatId, state) {
@@ -875,20 +891,12 @@ async function processReviewCallback(env, query) {
       return;
     }
     if (key === "history") {
-      const validFilters = ["all", "published", "rejected", "failed", "ignored"];
-      const pageMatch = /^(all|published|rejected|failed|ignored)-page-(\d+)$/.exec(selectedField || "");
+      const pageMatch = /^(all|published|rejected|failed|ignored)-page-(\\d+)$/.exec(selectedField || "");
       const requestedFilter = pageMatch ? pageMatch[1] : selectedField;
-      const filter = validFilters.includes(requestedFilter) ? requestedFilter : "all";
+      const filter = ["all", "published", "rejected", "failed", "ignored"].includes(requestedFilter) ? requestedFilter : "all";
       const page = pageMatch ? Math.min(1000, Number(pageMatch[2]) || 0) : 0;
-      const allHistory = Object.values(access.state.pending || {}).filter((post) => ["published", "rejected", "failed", "ignored"].includes(post.status));
-      const filteredHistory = filter === "all" ? allHistory : allHistory.filter((post) => post.status === filter);
-      const end = Math.max(0, filteredHistory.length - page * 10);
-      const start = Math.max(0, end - 10);
-      const posts = filteredHistory.slice(start, end).reverse();
-      const hasOlder = start > 0;
-      const filterLabels = { all: "كل الحالات", published: "المنشورة", rejected: "المرفوضة", failed: "الفاشلة", ignored: "المتجاهلة" };
-      const heading = `🗂 سجل المنشورات — ${filterLabels[filter]} (${filteredHistory.length})\nالصفحة ${page + 1}`;
-      await editAdminPanelMessage(env, chatId, query.message.message_id, heading + (posts.length ? "\nاختر منشوراً لعرض التفاصيل:" : "\nلا توجد منشورات بهذه الحالة."), historyListKeyboard(posts, filter, page, hasOlder));
+      const view = historyPanelView(access.state, filter, page);
+      await editAdminPanelMessage(env, chatId, query.message.message_id, view.text, view.keyboard);
       return;
     }
     if (key === "audit") {
