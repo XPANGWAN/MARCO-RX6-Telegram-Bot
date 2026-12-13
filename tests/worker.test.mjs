@@ -231,7 +231,7 @@ test("restarting the bot conversation replaces the previous welcome reply", asyn
   ), false);
 });
 
-test("home keyboard tap silently deletes its label and previous temporary reply", async () => {
+test("home keyboard tap replaces the old welcome and keeps the reply keyboard", async () => {
   const state = makeState();
   state.known_users = { owner: { id: "100", username: "owner" } };
   state.last_bot_reply_messages = { "100": 899 };
@@ -239,11 +239,15 @@ test("home keyboard tap silently deletes its label and previous temporary reply"
   const deletedIds = result.calls
     .filter((call) => call.method === "deleteMessage" && String(call.payload.chat_id) === "100")
     .map((call) => Number(call.payload.message_id));
-  assert.ok(deletedIds.includes(123), "the reply-keyboard tap text should be deleted");
-  assert.ok(deletedIds.includes(899), "the previous temporary bot reply should be deleted");
-  assert.equal(result.calls.some((call) => call.method === "sendMessage"), false, "home navigation must not send a new message");
-  assert.equal(result.calls.some((call) => call.method === "sendPhoto"), false);
-  assert.equal(result.state.last_bot_reply_messages["100"], undefined);
+  assert.ok(deletedIds.includes(123), "the keyboard tap text should be deleted");
+  assert.ok(deletedIds.includes(899), "the old welcome/reply should be deleted");
+  const homeReply = result.calls.find((call) =>
+    call.method === "sendMessage" && call.payload.text === "🏠 القائمة الرئيسية."
+  );
+  assert.ok(homeReply, "a fresh home message should be sent");
+  assert.ok(Array.isArray(homeReply.payload.reply_markup.keyboard), "the reply keyboard should be attached");
+  assert.equal(homeReply.payload.reply_markup.is_persistent, true);
+  assert.equal(result.state.last_bot_reply_messages["100"], homeReply.payload.message_id);
 });
 test("natural Arabic requests open the queue and admin center in private chat", async () => {
   const queue = await invokeMessage(makeState(), "افتح قائمة المنشورات المنتظرة");
