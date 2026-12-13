@@ -1584,11 +1584,9 @@ async function processFastCommand(env, message) {
     const admins = Array.isArray(current.state.admins) ? current.state.admins.map(String) : [];
     const isOwner = menuUserId === ownerId;
     const isAdmin = isOwner || admins.includes(menuUserId);
-    await telegram(env, "sendMessage", {
-      chat_id: menuUserId,
-      text: "📋 قائمة الأوامر\nاختر الإجراء الذي تريده من الأزرار التالية:",
-      reply_markup: commandMenuKeyboard(isAdmin),
-    });
+    await ownerMessage(env, menuUserId,
+      "📋 قائمة الأوامر\\nاختر الإجراء الذي تريده من الأزرار التالية:",
+      commandMenuKeyboard(isAdmin));
     return true;
   }
   const arabicCommands = [
@@ -1792,8 +1790,13 @@ async function processFastCommand(env, message) {
   });
 
   for (const item of outcome.messages || []) {
-    if (typeof item === "string") await ownerMessage(env, userId, item);
-    else await telegram(env, "sendMessage", { chat_id: item.chatId, text: item.text, ...(item.reply_markup ? { reply_markup: item.reply_markup } : {}) });
+    if (typeof item === "string") {
+      await ownerMessage(env, userId, item);
+    } else if (String(item.chatId) === userId) {
+      await ownerMessage(env, item.chatId, item.text, item.reply_markup);
+    } else {
+      await telegram(env, "sendMessage", { chat_id: item.chatId, text: item.text, ...(item.reply_markup ? { reply_markup: item.reply_markup } : {}) });
+    }
   }
   return true;
 }
