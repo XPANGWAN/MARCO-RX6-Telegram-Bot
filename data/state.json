@@ -1889,7 +1889,7 @@
       "language": "English",
       "password": "لا يوجد",
       "rights": "Yasir Aliraqi",
-      "status": "pending",
+      "status": "rejected",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -2715,6 +2715,14 @@
       "target": "9d242e9c83e21faf",
       "details": "",
       "timestamp": 1797199295905
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_rejected",
+      "target": "9d242e9c83e21faf",
+      "details": "",
+      "timestamp": 1797199475756
     }
   ],
   "known_users": {
