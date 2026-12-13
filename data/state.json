@@ -1745,7 +1745,7 @@
       "language": "العربية",
       "password": "RX6",
       "rights": "SKZEZO",
-      "status": "pending",
+      "status": "published",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -1753,8 +1753,8 @@
       ],
       "review_messages": [],
       "image_file_id": "AgACAgQAAxkBAAIEcGsdzLHldByGSYfKjJFrzSmFStkyAALzEWsbvWLwUG_ELkjM4Vy8AQADAgADdwADPQQ",
-      "scheduled_at": "2026-12-13T01:33:28.111Z",
-      "updated_at": 1797122008431
+      "updated_at": 1797122008431,
+      "published_at": "2026-12-13T01:35:38.611471+00:00"
     }
   },
   "edit_mode": {},
@@ -1763,101 +1763,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "post_edited",
-      "target": "57769ec7659fd81d"
-    },
-    {
-      "actor": "1399796450",
-      "action": "publish_approved",
-      "target": "57769ec7659fd81d"
-    },
-    {
-      "actor": "1399796450",
-      "action": "post_rejected",
-      "target": "8de7bcaa3f5c550c"
-    },
-    {
-      "actor": "1399796450",
-      "action": "post_deleted_from_queue",
-      "target": "0aa091a1c9b707d5"
-    },
-    {
-      "actor": "1399796450",
-      "action": "post_deleted_from_queue",
-      "target": "3af9361d5283f619"
-    },
-    {
-      "actor": "1399796450",
-      "action": "post_rejected",
-      "target": "027f4d6ae1ac2140"
-    },
-    {
-      "actor": "1399796450",
-      "action": "post_deleted_from_queue",
-      "target": "de0724d13a3ddaeb"
-    },
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "de2cc0017b08c6b2"
-    },
-    {
-      "actor": "1399796450",
-      "action": "post_edited",
-      "target": "de2cc0017b08c6b2"
-    },
-    {
-      "actor": "1399796450",
-      "action": "publish_approved",
-      "target": "de2cc0017b08c6b2"
-    },
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "210a0567ccce2883"
-    },
-    {
-      "actor": "1399796450",
-      "action": "post_edited",
-      "target": "210a0567ccce2883"
-    },
-    {
-      "actor": "1399796450",
-      "action": "publish_approved",
-      "target": "210a0567ccce2883"
-    },
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "5ce3a6b54753e38f"
-    },
-    {
-      "actor": "1399796450",
-      "action": "post_edited",
-      "target": "5ce3a6b54753e38f"
-    },
-    {
-      "actor": "1399796450",
-      "action": "publish_approved",
-      "target": "5ce3a6b54753e38f"
-    },
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "b391f1b72bcc92ae"
-    },
-    {
-      "actor": "1399796450",
-      "action": "post_edited",
-      "target": "b391f1b72bcc92ae"
-    },
-    {
-      "actor": "1399796450",
-      "action": "publish_approved",
-      "target": "b391f1b72bcc92ae"
-    },
     {
       "actor": "1399796450",
       "action": "image_change_started",
@@ -2406,6 +2311,11 @@
       "target": "78fd868db9dc96fe",
       "details": "after_60_minutes",
       "timestamp": 1797122008431
+    },
+    {
+      "actor": "scheduler",
+      "action": "scheduled_post_published",
+      "target": "78fd868db9dc96fe"
     }
   ],
   "known_users": {
