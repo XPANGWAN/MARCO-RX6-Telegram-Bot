@@ -974,7 +974,7 @@ async function processReviewCallback(env, query) {
     await processReviewCallback(env, { ...query, data: `view:${nextKey}` });
     return;
   }
-  if (!["approve", "reject", "edit", "image", "setfield", "editcancel", "editdone", "channel", "setchannel", "view", "delete", "deletehistory", "retry", "schedule", "schedulein", "schedulecustom", "schedulecancel", "unschedule"].includes(action) || (["approve","reject","edit","image","setfield","editcancel","editdone","channel","setchannel","view","delete","deletehistory","retry","schedule","schedulein","schedulecustom","unschedule"].includes(action) && !key)) {
+  if (!["approve", "reject", "edit", "image", "setfield", "editcancel", "editdone", "channel", "setchannel", "view", "delete", "deletehistory", "retry", "schedule", "schedulein", "schedulecustom", "schedulecancel", "unschedule"].includes(action) || (["approve","reject","edit","image","setfield","editcancel","editdone","channel","setchannel","view","delete","deletehistory","retry","schedule","schedulein","schedulecustom","schedulecancel","unschedule"].includes(action) && !key)) {
     await ownerMessage(env, chatId, "زر غير معروف.");
     return;
   }
