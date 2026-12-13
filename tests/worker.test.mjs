@@ -1146,6 +1146,10 @@ test("custom schedule date is saved in Morocco timezone without losing post edit
     article_url: "https://example.com/game", image_url: "https://example.com/cover.jpg",
     language: "Arabic", rights: "MARCO RX6",
   });
+  state.pending.abc123.review_messages = [
+    { chat_id: 100, message_id: 31 },
+    { chat_id: 200, message_id: 41 },
+  ];
   state.edit_mode["100"] = { key: "abc123", mode: "schedule" };
   const result = await invokeMessage(state, "2027-01-01 12:30");
   const post = result.state.pending.abc123;
@@ -1162,4 +1166,8 @@ test("custom schedule date is saved in Morocco timezone without losing post edit
   );
   assert.equal(result.state.edit_mode["100"], undefined);
   assert.equal(result.state.audit_log.at(-1).action, "post_scheduled");
+  assert.ok(result.calls.some((call) => call.method === "deleteMessage" && Number(call.payload.message_id) === 31),
+    "custom scheduling removes this admin's old review card");
+  assert.deepEqual(post.review_messages, [{ chat_id: 200, message_id: 41 }],
+    "review cards belonging to other admins remain tracked");
 });
