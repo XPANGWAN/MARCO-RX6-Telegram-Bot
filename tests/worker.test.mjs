@@ -4,9 +4,17 @@ import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../cloudflare/worker.js", import.meta.url), "utf8");
 assert.doesNotMatch(source, /\\\\n/, "Telegram message strings must use real newline escapes, not literal \\n text");
-const { default: worker } = await import(
+const { default: worker, TelegramBloggerPoller } = await import(
   "data:text/javascript;base64," + Buffer.from(source, "utf8").toString("base64")
 );
+
+async function runTelegramBloggerPoll(env) {
+  const poller = new TelegramBloggerPoller({ storage: {
+    put: async () => {},
+    setAlarm: async () => {},
+  } }, env);
+  await poller.alarm();
+}
 
 function makeState() {
   return {
@@ -976,7 +984,7 @@ test("review-state failures acknowledge Telegram callbacks without webhook retri
   }
 });
 
-test("Cloudflare cron reads Blogger directly, queues new posts, and notifies admins", async () => {
+test("30-second Durable Object poller reads Blogger, queues new posts, and notifies admins", async () => {
   const originalFetch = globalThis.fetch;
   const feed = [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -1017,7 +1025,7 @@ test("Cloudflare cron reads Blogger directly, queues new posts, and notifies adm
     throw new Error("Unexpected fetch URL: " + url);
   };
   try {
-    await worker.scheduled({ scheduledTime: 1795219200000 }, {
+    await runTelegramBloggerPoll({
       GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token",
     });
     assert.equal(Object.keys(currentState.pending).length, 1);
@@ -1039,7 +1047,7 @@ test("Cloudflare cron reads Blogger directly, queues new posts, and notifies adm
   }
 });
 
-test("Cloudflare cron does not duplicate a Blogger post already queued", async () => {
+test("30-second poller does not duplicate a Blogger post already queued", async () => {
   const originalFetch = globalThis.fetch;
   const feed = [
     '<feed xmlns="http://www.w3.org/2005/Atom"><entry>',
@@ -1068,7 +1076,7 @@ test("Cloudflare cron does not duplicate a Blogger post already queued", async (
     throw new Error("Unexpected fetch URL: " + url);
   };
   try {
-    await worker.scheduled({}, { GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
+    await runTelegramBloggerPoll({ GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
     assert.equal(Object.keys(currentState.pending).length, 1);
     assert.equal(calls.length, 0);
   } finally {
@@ -1091,7 +1099,7 @@ test("Blogger marks Arabic PS3 from the title even with the ordinary Playstation
     throw new Error("Unexpected fetch URL: " + url);
   };
   try {
-    await worker.scheduled({}, { GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
+    await runTelegramBloggerPoll({ GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
     const post = Object.values(currentState.pending)[0];
     assert.equal(post.platform, "PS3");
     assert.equal(post.is_arabic_ps3, true);
@@ -1115,7 +1123,7 @@ test("Blogger duplicate detection uses the canonical article URL even when the p
     throw new Error("Unexpected fetch URL: " + url);
   };
   try {
-    await worker.scheduled({}, { GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
+    await runTelegramBloggerPoll({ GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
     assert.equal(Object.keys(currentState.pending).length, 1);
     assert.ok(currentState.seen.includes("tag:blogger.com,1999:blog-1.post-new-id"));
     assert.equal(telegramCalls.length, 0);
@@ -1138,7 +1146,7 @@ test("unsupported Blogger platforms cannot be marked complete for approval", asy
     throw new Error("Unexpected fetch URL: " + url);
   };
   try {
-    await worker.scheduled({}, { GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
+    await runTelegramBloggerPoll({ GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
     const post = Object.values(currentState.pending)[0];
     assert.equal(post.platform, "PS2");
     const notice = telegramMessages.find((message) => String(message.text || "").includes("PS2 title"));
@@ -1173,7 +1181,7 @@ test("Cloudflare cron recognizes Arabic PS3 Arabic Blogger labels", async () => 
     throw new Error("Unexpected fetch URL: " + url);
   };
   try {
-    await worker.scheduled({}, { GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
+    await runTelegramBloggerPoll({ GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
     const post = Object.values(currentState.pending)[0];
     assert.equal(post.platform, "PS3");
     assert.equal(post.title, "لعبة بلايستيشن 3 معربة");
