@@ -2381,7 +2381,10 @@ function isGroupGameSearchRequest(message) {
   if (!["group", "supergroup"].includes(message.chat?.type) || message.from?.is_bot) return false;
   const text = String(message.text || "").trim();
   if (!text || text.startsWith("/") || text.length > 180) return false;
-  return /(هل|واش|عندكم|عندك|موجود|موجودة|موجوده|كاينة|كاينه|يوجد|توجد|ابحث|بحث عن|قلب على|بغيت|متوفر|available|do you have|is there|search for|find me)/i.test(text);
+  const questionLike = /(هل|واش|عندكم|عندك|موجود|موجودة|موجوده|كاينة|كاينه|يوجد|توجد|ابحث|بحث عن|قلب على|بغيت|متوفر|available|do you have|is there|search for|find me)/i.test(text);
+  const normalized = normalizeGameSearchText(text);
+  const knownStandaloneGame = /^(?:uncharted|انشارتد|انشارتيد|gta|grand theft auto|جي تي اي|جيتي اي|جيتئي|جيتاي)$/i.test(normalized);
+  return questionLike || knownStandaloneGame;
 }
 
 async function sendBloggerGameSearch(env, chatId, rawQuery, groupMessageId = null) {
