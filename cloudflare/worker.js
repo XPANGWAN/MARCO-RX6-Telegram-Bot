@@ -2382,10 +2382,14 @@ async function searchBloggerGames(env, rawQuery) {
 function isGroupGameSearchRequest(message) {
   if (!["group", "supergroup"].includes(message.chat?.type) || message.from?.is_bot) return false;
   const text = String(message.text || message.caption || "").trim();
-  if (!text || text.startsWith("/") || text.length > 500) return false;
+  if (!text || text.length > 500) return false;
+  // Explicit /search commands are supported in groups as well as private chats.
+  if (/^\\/search(?:@\\w+)?(?:\\s|$)/i.test(text)) return true;
+  if (text.startsWith("/")) return false;
   const questionLike = /(هل|واش|عندكم|عندك|موجود|موجودة|موجوده|كاينة|كاينه|يوجد|توجد|ابحث|بحث عن|قلب على|بغيت|متوفر|available|do you have|is there|search for|find me)/i.test(text);
   const normalized = normalizeGameSearchText(text);
-  const knownGameMention = /(?:^|\\s)(?:uncharted|انشارتد|انشارتيد|gta|grand theft auto|جي تي اي|جيتي اي|جيتئي|جيتاي)(?:$|\\s)/i.test(normalized);
+  const knownGameMention = ["uncharted", "انشارتد", "انشارتيد", "gta", "grand theft auto",
+    "جي تي اي", "جيتي اي", "جيتئي", "جيتاي"].some((alias) => normalized.includes(alias));
   return questionLike || knownGameMention;
 }
 
