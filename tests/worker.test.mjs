@@ -430,7 +430,7 @@ test("canceling field edit restores review buttons without changing the post", a
   assert.ok(restored.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "edit:abc123"));
 });
 
-test("replacement cover and final text preview are tracked for later cleanup", async () => {
+test("replacement cover preview is tracked as a single review message", async () => {
   const state = makeState();
   state.edit_mode["100"] = { key: "abc123", mode: "image" };
   const originalFetch = globalThis.fetch;
@@ -476,7 +476,7 @@ test("replacement cover and final text preview are tracked for later cleanup", a
     assert.equal(currentState.pending.abc123.image_file_id, "cover-file-id");
     assert.deepEqual(
       currentState.pending.abc123.review_messages.map((item) => [String(item.chat_id), Number(item.message_id)]).sort(),
-      [["100", 901], ["100", 902], ["200", 22]],
+      [["100", 901], ["200", 22]],
     );
     assert.ok(calls.some((call) => call.method === "deleteMessage" && Number(call.payload.message_id) === 11));
     assert.ok(calls.some((call) => call.method === "sendPhoto" && call.payload.caption.includes("Test game")));
