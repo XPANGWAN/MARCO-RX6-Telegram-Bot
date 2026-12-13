@@ -1930,7 +1930,26 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "9d242e9c83e21faf",
+      "mode": "field",
+      "menu_message_id": 1370,
+      "draft": {},
+      "draft_base": {
+        "title": "Grand Theft Auto IV : The Complete Edition",
+        "version": "pc port",
+        "format": "RAR",
+        "platform": "PS4",
+        "size": "21.21GB",
+        "password": "لا يوجد",
+        "language": "English",
+        "rights": "Yasir Aliraqi",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
@@ -2681,6 +2700,14 @@
       "target": "db5852cb9baf8a8d",
       "details": "",
       "timestamp": 1797199148904
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "9d242e9c83e21faf",
+      "details": "",
+      "timestamp": 1797199274401
     }
   ],
   "known_users": {
