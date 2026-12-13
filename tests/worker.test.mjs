@@ -158,6 +158,16 @@ test("compact admin keyboard keeps the home screen focused", () => {
   assert.equal(keyboard.includes("👥 إدارة المشرفين"), false);
 });
 
+test("admin center avoids a duplicate moderator-management entry", () => {
+  const start = source.indexOf("function adminPanelKeyboard(");
+  const end = source.indexOf(String.fromCharCode(10) + "}" + String.fromCharCode(10), start) + 2;
+  const keyboard = source.slice(start, end);
+  assert.equal(keyboard.includes("cmdmenu:admins"), false);
+  assert.ok(keyboard.includes("cmdmenu:addadmin"));
+  assert.ok(keyboard.includes("cmdmenu:removeadmin"));
+  assert.ok(keyboard.includes("system:pause"));
+  assert.ok(keyboard.includes("system:restart"));
+});
 test("secondary command menu keeps owner controls inside the admin center", () => {
   const start = source.indexOf("function commandMenuKeyboard(");
   const end = source.indexOf("\n}\n", start) + 2;
