@@ -730,7 +730,12 @@ def main() -> int:
             print("No Telegram update payload; continuing with the scheduled Blogger and publishing cycle.")
     elif os.getenv("SKIP_TELEGRAM_POLLING", "") != "1":
         poll_updates(state)
-    poll_blogger(state)
+    if os.getenv("SKIP_BLOGGER_POLLING", "") == "1":
+        # Cloudflare Durable Object alarm owns fast Blogger discovery (30s).
+        # Keep the GitHub schedule for due Telegram post publishing only.
+        publish_due_scheduled(state)
+    else:
+        poll_blogger(state)
     save_state(state)
     return 0
 
