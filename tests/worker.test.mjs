@@ -56,6 +56,9 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
         : true;
       return Response.json({ ok: true, result });
     }
+    if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/dispatches")) {
+      return new Response(null, { status: 204 });
+    }
     if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
       if (init.method === "PUT") {
         currentState = JSON.parse(Buffer.from(payload.content, "base64").toString("utf8"));
