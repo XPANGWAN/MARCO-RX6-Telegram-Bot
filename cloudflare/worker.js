@@ -449,7 +449,6 @@ function adminPanelKeyboard(state = null, isOwner = false) {
     [{ text: "📊 الإحصائيات", callback_data: "panel:stats" }, { text: "🗂 السجل", callback_data: "panel:history" }],
     [{ text: "🧾 نشاط المشرفين", callback_data: "panel:audit" }],
     ...(isOwner ? [
-      [{ text: "👥 إدارة المشرفين", callback_data: "cmdmenu:admins" }],
       [{ text: "➕ إضافة مشرف", callback_data: "cmdmenu:addadmin" }, { text: "➖ حذف مشرف", callback_data: "cmdmenu:removeadmin" }],
       [{ text: state?.bot_enabled === false ? "▶️ تشغيل البوت" : "⏸ إيقاف البوت", callback_data: state?.bot_enabled === false ? "system:resume" : "system:pause" }, { text: "🔄 إعادة تشغيل", callback_data: "system:restart" }],
     ] : []),
