@@ -2,6 +2,8 @@
 
 A dedicated Telegram publishing bot for the MARCO RX6 Blogger library. It detects new Blogger posts, extracts game details and cover images, notifies the owner and authorized admins, and opens full previews from a shared review queue. It publishes only after an explicit approval..
 
+- The private-chat home keyboard is persistent (`is_persistent: true`) and stays visible below the message field; users cannot accidentally dismiss it from the admin menu.
+
 ## Production publishing
 
 - Approved PS3 posts are published to `@MARCO_RX1`.
