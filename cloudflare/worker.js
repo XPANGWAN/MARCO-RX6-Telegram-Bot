@@ -1109,7 +1109,7 @@ async function processReviewCallback(env, query) {
     if (!post || post.status !== "pending" || missingPostFields(post).length) return ownerMessage(env, chatId, "أكمل بيانات المنشور أولاً قبل جدولته.");
     await mutateReviewState(env, (state) => {
       state.edit_mode = state.edit_mode || {};
-      state.edit_mode[senderId] = { key, mode: "schedule" };
+      state.edit_mode[senderId] = { key, mode: "schedule", menu_message_id: Number(query.message?.message_id || 0) };
       appendAudit(state, senderId, "schedule_started", key);
       return { changed: true, result: true };
     });
@@ -1132,7 +1132,7 @@ async function processReviewCallback(env, query) {
     if (!post || post.status !== "pending") return ownerMessage(env, chatId, "هذا المنشور لم يعد متاحاً للجدولة.");
     await mutateReviewState(env, (state) => {
       state.edit_mode = state.edit_mode || {};
-      state.edit_mode[senderId] = { key, mode: "schedule" };
+      state.edit_mode[senderId] = { key, mode: "schedule", menu_message_id: Number(query.message?.message_id || 0) };
       return { changed: true, result: true };
     });
     await ownerMessage(env, chatId, "أرسل التاريخ والوقت بتوقيت المغرب بهذا الشكل: YYYY-MM-DD HH:MM\nمثال: 2026-12-13 18:30\nأو اكتب «إلغاء» للرجوع.");
@@ -1749,12 +1749,23 @@ async function processReviewEditMessage(env, message) {
 
   const incoming = String(message.text || "").trim();
   if (incoming === "/cancel" || incoming === "إلغاء") {
-    await mutateReviewState(env, (state) => {
-      if (!state.edit_mode?.[senderId]) return { changed: false, result: false };
+    const cancelled = await mutateReviewState(env, (state) => {
+      const active = state.edit_mode?.[senderId];
+      if (!active) return { changed: false, result: null };
       delete state.edit_mode[senderId];
-      return { changed: true, result: true };
+      const post = state.pending?.[active.key];
+      return { changed: true, result: { mode: { ...active }, post: post ? { ...post } : null } };
     }, "chore: cancel Telegram post edit");
-    await ownerMessage(env, senderId, "تم إلغاء العملية.");
+    if (cancelled?.mode?.mode === "schedule" && cancelled.post?.status === "pending" && cancelled.mode.menu_message_id) {
+      try {
+        await telegram(env, "editMessageReplyMarkup", {
+          chat_id: senderId,
+          message_id: Number(cancelled.mode.menu_message_id),
+          reply_markup: reviewKeyboard(cancelled.mode.key, cancelled.post),
+        });
+      } catch {}
+    }
+    await ownerMessage(env, senderId, cancelled ? "تم إلغاء العملية. لم يتغير موعد النشر السابق." : "لا توجد عملية نشطة لإلغائها.");
     return true;
   }
 
