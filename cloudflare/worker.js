@@ -659,7 +659,7 @@ async function trackPostReviewMessages(env, postKey, messages) {
   if (!items.length) return false;
   return mutateReviewState(env, (state) => {
     const post = state.pending?.[postKey];
-    if (!post || post.status !== "pending") {
+    if (!post) {
       return { changed: false, result: false };
     }
     post.review_messages = Array.isArray(post.review_messages) ? post.review_messages : [];
@@ -917,11 +917,28 @@ async function processReviewCallback(env, query) {
       return;
     }
   }
-  if (action === "detailsmore" || action === "detailsless") {
+  if (action === "detailsmore") {
     const post = access.state.pending?.[key];
-    if (!post) { await editAdminPanelMessage(env, chatId, query.message.message_id, "هذا المنشور لم يعد متاحاً في قائمة الإدارة.", { inline_keyboard: [] }); return; }
-    const expanded = action === "detailsmore";
-    await editAdminPanelMessage(env, chatId, query.message.message_id, reviewDetailsText(post, expanded), reviewDetailsKeyboard(key, expanded));
+    if (!post) { await ownerMessage(env, chatId, "هذا المنشور لم يعد متاحاً في قائمة الإدارة."); return; }
+    const details = await telegram(env, "sendMessage", {
+      chat_id: chatId,
+      text: reviewDetailsText(post, true),
+      reply_markup: reviewDetailsKeyboard(key, true),
+    });
+    await trackPostReviewMessages(env, key, [{ ...details, chat: { id: chatId } }]);
+    return;
+  }
+  if (action === "detailsless") {
+    try { await telegram(env, "deleteMessage", { chat_id: chatId, message_id: Number(query.message.message_id) }); } catch {}
+    await mutateReviewState(env, (state) => {
+      const post = state.pending?.[key];
+      if (!post || !Array.isArray(post.review_messages)) return { changed: false, result: false };
+      const before = post.review_messages.length;
+      post.review_messages = post.review_messages.filter((item) =>
+        String(item?.chat_id) !== String(chatId) || Number(item?.message_id) !== Number(query.message.message_id)
+      );
+      return { changed: before !== post.review_messages.length, result: true };
+    });
     return;
   }
   if (action === "reviewnext" || action === "reviewprev") {
@@ -968,11 +985,7 @@ async function processReviewCallback(env, query) {
     const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, ...(navigationRow.length ? [navigationRow] : []), [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `deleteconfirm:${key}` }], [{ text: "⬅️ قائمة الانتظار", callback_data: "panel:queue" }]]
       : post.status === "failed" ? [[{ text: post.publish_uncertain ? "⚠️ تحقق من القناة ثم أعد للمراجعة" : "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]]
       : [[{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]];
-    const detailsMessage = await telegram(env, "sendMessage", {
-      chat_id: chatId,
-      text: reviewDetailsText(post),
-      reply_markup: reviewDetailsKeyboard(key),
-    });
+    rows.push(reviewDetailsKeyboard(key).inline_keyboard[0]);
     const photo = post.image_file_id || post.image_url;
     let previewMessage;
     if (photo) {
@@ -983,11 +996,9 @@ async function processReviewCallback(env, query) {
       previewMessage = await telegram(env, "sendMessage", { chat_id: chatId, text: formatApprovedPost(post), reply_markup: { inline_keyboard: rows } });
     }
     const tracked = await trackPostReviewMessages(env, key, [
-      { ...detailsMessage, chat: { id: chatId } },
       { ...previewMessage, chat: { id: chatId } },
     ]);
     if (!tracked) {
-      await removeProcessedReviewMessages(env, null, chatId, detailsMessage.message_id);
       await removeProcessedReviewMessages(env, null, chatId, previewMessage.message_id);
       await ownerMessage(env, chatId, "تمت معالجة هذا المنشور قبل فتح تفاصيله. حدّث قائمة الانتظار.");
     }
@@ -1949,18 +1960,14 @@ async function processReviewEditMessage(env, message) {
       current.review_messages = current.review_messages.filter((item) => String(item?.chat_id) !== String(senderId));
       return { changed: before !== current.review_messages.length, result: true };
     }, "chore: replace Telegram review preview after image update");
-    const detailsMessage = await telegram(env, "sendMessage", {
-      chat_id: senderId, text: reviewDetailsText(updated),
-      reply_markup: reviewDetailsKeyboard(key),
-    });
     const caption = formatApprovedPost(updated);
     if (caption.length > 1024) throw new Error("Review caption exceeds Telegram's 1024-character photo caption limit.");
+    const imageRows = [...reviewKeyboard(key, updated).inline_keyboard, reviewDetailsKeyboard(key).inline_keyboard[0]];
     const imagePreview = await telegram(env, "sendPhoto", {
       chat_id: senderId, photo: imageFileId, caption,
-      reply_markup: { inline_keyboard: reviewKeyboard(key, updated).inline_keyboard },
+      reply_markup: { inline_keyboard: imageRows },
     });
     await trackPostReviewMessages(env, key, [
-      { ...detailsMessage, chat: { id: senderId } },
       { ...imagePreview, chat: { id: senderId } },
     ]);
     await ownerMessage(env, senderId, "✅ تم استبدال صورة الغلاف القديمة. تم تحديث المعاينة نفسها دون إنشاء نسخة إضافية.");
