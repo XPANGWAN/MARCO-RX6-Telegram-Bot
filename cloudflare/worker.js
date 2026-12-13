@@ -723,7 +723,7 @@ async function processReviewCallback(env, query) {
       return;
     }
     await editAdminPanelMessage(env, chatId, query.message.message_id,
-      `⚠️ هل تريد حذف «${String(post.title || "بلا عنوان").slice(0,120)}» من قائمة الإدارة؟\\nلن يتم حذف مقال Blogger أو أي منشور منشور في القنوات.`,
+      `⚠️ هل تريد حذف «${String(post.title || "بلا عنوان").slice(0,120)}» من قائمة الإدارة؟\nلن يتم حذف مقال Blogger أو أي منشور منشور في القنوات.`,
       { inline_keyboard: [
         [{ text: "نعم، احذف من قائمة الإدارة", callback_data: `delete:${key}` }],
         [{ text: "إلغاء والعودة", callback_data: `view:${key}` }],
@@ -862,14 +862,14 @@ async function processReviewCallback(env, query) {
       const byPlatform = ["PS3", "PS4", "PS5"].map((platform) => {
         const total = Object.values(access.state.pending || {}).filter((post) => String(post.platform || "").toUpperCase() === platform).length;
         return `• ${platform}: ${total}`;
-      }).join("\\n");
+      }).join("\n");
       const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" });
       const publishedToday = Object.values(access.state.pending || {}).filter((post) =>
         post.status === "published" && post.published_at &&
         new Date(post.published_at).toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" }) === today
       ).length;
       const statsText = panelSummary(access.state) +
-        `\\n\\n📅 نُشرت اليوم: ${publishedToday}\\n\\n🎮 حسب المنصة\\n${byPlatform}\\n\\n🧭 للبحث اكتب: /search اسم اللعبة`;
+        `\n\n📅 نُشرت اليوم: ${publishedToday}\n\n🎮 حسب المنصة\n${byPlatform}\n\n🧭 للبحث اكتب: /search اسم اللعبة`;
       await editAdminPanelMessage(env, chatId, query.message.message_id, statsText, adminPanelKeyboard(access.state, senderId === ownerId));
       return;
     }
@@ -887,7 +887,7 @@ async function processReviewCallback(env, query) {
       const hasOlder = start > 0;
       const filterLabels = { all: "كل الحالات", published: "المنشورة", rejected: "المرفوضة", failed: "الفاشلة", ignored: "المتجاهلة" };
       const heading = `🗂 سجل المنشورات — ${filterLabels[filter]} (${filteredHistory.length})\nالصفحة ${page + 1}`;
-      await editAdminPanelMessage(env, chatId, query.message.message_id, heading + (posts.length ? "\\nاختر منشوراً لعرض التفاصيل:" : "\\nلا توجد منشورات بهذه الحالة."), historyListKeyboard(posts, filter, page, hasOlder));
+      await editAdminPanelMessage(env, chatId, query.message.message_id, heading + (posts.length ? "\nاختر منشوراً لعرض التفاصيل:" : "\nلا توجد منشورات بهذه الحالة."), historyListKeyboard(posts, filter, page, hasOlder));
       return;
     }
     if (key === "audit") {
@@ -911,10 +911,10 @@ async function processReviewCallback(env, query) {
       };
       const rows = (access.state.audit_log || []).slice(-10).reverse().map((item) => {
         const actor = item.actor_name ? `@${item.actor_name}` : `ID ${item.actor || "—"}`;
-        const details = item.details ? `\\n   التفاصيل: ${item.details}` : "";
-        return `• ${actionNames[item.action] || "نشاط إداري"} — ${item.target || "—"}\\n   المشرف: ${actor}\\n   الوقت: ${formatAuditTime(item.timestamp)}${details}`;
+        const details = item.details ? `\n   التفاصيل: ${item.details}` : "";
+        return `• ${actionNames[item.action] || "نشاط إداري"} — ${item.target || "—"}\n   المشرف: ${actor}\n   الوقت: ${formatAuditTime(item.timestamp)}${details}`;
       });
-      await editAdminPanelMessage(env, chatId, query.message.message_id, "🧾 أحدث نشاط للمشرفين (آخر 10)\\n\\n" + (rows.join("\\n\\n") || "لا يوجد نشاط مسجّل حتى الآن."), adminPanelKeyboard(access.state, senderId === ownerId));
+      await editAdminPanelMessage(env, chatId, query.message.message_id, "🧾 أحدث نشاط للمشرفين (آخر 10)\n\n" + (rows.join("\n\n") || "لا يوجد نشاط مسجّل حتى الآن."), adminPanelKeyboard(access.state, senderId === ownerId));
       return;
     }
   }
@@ -1686,7 +1686,7 @@ async function processFastCommand(env, message) {
       .slice(0, 10);
     await clearAdminPanelMessages(env, userId);
     await sendAdminPanelMessage(env, userId,
-      matches.length ? `🔎 نتائج البحث عن «${query.slice(0,80)}» — ${matches.length} نتيجة (أقصى 10):\\nاختر منشوراً لعرض تفاصيله.`
+      matches.length ? `🔎 نتائج البحث عن «${query.slice(0,80)}» — ${matches.length} نتيجة (أقصى 10):\nاختر منشوراً لعرض تفاصيله.`
         : `لم أعثر على منشورات تطابق «${query.slice(0,80)}».`,
       matches.length ? postListKeyboard(matches) : adminPanelKeyboard(operatingState.state, userId === String(operatingState.state.owner_id || "")));
     return true;
@@ -1905,7 +1905,7 @@ async function processReviewEditMessage(env, message) {
     };
     const allowed = ["title", "version", "format", "platform", "size", "password", "language", "rights"];
     const normalizePlatform = (raw) => {
-      const normalized = raw.toUpperCase().replace(/\\s+/g, " ").trim();
+      const normalized = raw.toUpperCase().replace(/\s+/g, " ").trim();
       const platformAliases = {
         "PLAYSTATION 2": "PS2", "PLAYSTATION 3": "PS3",
         "PLAYSTATION 4": "PS4", "PLAYSTATION 5": "PS5",
