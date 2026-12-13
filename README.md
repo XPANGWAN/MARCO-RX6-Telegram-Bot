@@ -1,6 +1,6 @@
 # MARCO RX6 Telegram Bot
 
-A dedicated Telegram publishing bot for the MARCO RX6 Blogger library. It detects new Blogger posts, extracts game details and cover images, notifies the owner and authorized admins, and opens full previews from a shared review queue. It publishes only after an explicit approval. It does not provide game or website search.
+A dedicated Telegram publishing bot for the MARCO RX6 Blogger library. It detects new Blogger posts, extracts game details and cover images, notifies the owner and authorized admins, and opens full previews from a shared review queue. It publishes only after an explicit approval..
 
 ## Production publishing
 
