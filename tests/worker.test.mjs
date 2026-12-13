@@ -231,6 +231,30 @@ test("restarting the bot conversation replaces the previous welcome reply", asyn
   ), false);
 });
 
+test("home keyboard tap removes its sent label and shows only a compact home reply", async () => {
+  const state = makeState();
+  state.known_users = { owner: { id: "100", username: "owner" } };
+  state.last_bot_reply_messages = { "100": 899 };
+  const result = await invokeMessage(state, "🏠 الرئيسية", { message_id: 123 });
+
+  assert.ok(result.calls.some((call) =>
+    call.method === "deleteMessage" &&
+    String(call.payload.chat_id) === "100" &&
+    Number(call.payload.message_id) === 123
+  ));
+  const homeReply = result.calls.find((call) =>
+    call.method === "sendMessage" && call.payload.text === "🏠 القائمة الرئيسية."
+  );
+  assert.ok(homeReply, "known users should receive a compact home confirmation");
+  assert.ok(Array.isArray(homeReply.payload.reply_markup.keyboard));
+  assert.ok(result.calls.some((call) =>
+    call.method === "deleteMessage" && Number(call.payload.message_id) === 899
+  ), "the previous temporary bot reply should be replaced");
+  assert.equal(result.calls.some((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("مرحباً بك في مساعد إدارة")
+  ), false);
+});
+
 test("natural Arabic requests open the queue and admin center in private chat", async () => {
   const queue = await invokeMessage(makeState(), "افتح قائمة المنشورات المنتظرة");
   assert.ok(queue.calls.some((call) =>
