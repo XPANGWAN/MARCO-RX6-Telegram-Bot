@@ -867,6 +867,26 @@ test("reject action asks for confirmation before changing post status", async ()
   assert.ok(edit.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "reject:abc123"));
 });
 
+test("reject and delete confirmations edit photo preview captions", async () => {
+  const photoMessage = { photo: [{ file_id: "review-photo" }] };
+
+  const reject = await invokeCallback(makeState(), "rejectconfirm:abc123", photoMessage);
+  assert.equal(reject.state.pending.abc123.status, "pending");
+  const rejectCaption = reject.calls.find((call) => call.method === "editMessageCaption");
+  assert.ok(rejectCaption, "reject confirmation must edit the photo caption");
+  assert.match(rejectCaption.payload.caption, /هل تريد رفض المنشور/);
+  assert.ok(rejectCaption.payload.reply_markup.inline_keyboard.flat()
+    .some((button) => button.callback_data === "reject:abc123"));
+
+  const remove = await invokeCallback(makeState(), "deleteconfirm:abc123", photoMessage);
+  assert.equal(remove.state.pending.abc123.status, "pending");
+  const deleteCaption = remove.calls.find((call) => call.method === "editMessageCaption");
+  assert.ok(deleteCaption, "delete confirmation must edit the photo caption");
+  assert.match(deleteCaption.payload.caption, /هل تريد حذف/);
+  assert.ok(deleteCaption.payload.reply_markup.inline_keyboard.flat()
+    .some((button) => button.callback_data === "delete:abc123"));
+});
+
 test("audit entries include timestamp and known admin identity metadata", async () => {
   const state = makeState();
   state.known_users = { owner: { id: "100", username: "owner", first_name: "Owner" } };
