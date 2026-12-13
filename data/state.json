@@ -1859,7 +1859,7 @@
       "image_url": "",
       "format": "PKG",
       "language": "English",
-      "status": "pending",
+      "status": "rejected",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -2496,6 +2496,14 @@
       "target": "c525d30aa6eb54b8",
       "details": "Manually recovered stuck review item after owner confirmation",
       "timestamp": 1797142897859
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_rejected",
+      "target": "9f53307f151b989b",
+      "details": "",
+      "timestamp": 1797146087739
     }
   ],
   "known_users": {
