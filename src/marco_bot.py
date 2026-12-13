@@ -283,17 +283,48 @@ def send_preview(post: dict[str, Any], state: dict[str, Any]) -> None:
 
 
 
+def validate_state(state: Any) -> dict[str, Any]:
+    """Reject damaged state instead of silently replacing important bot data."""
+    if not isinstance(state, dict):
+        raise RuntimeError("Bot state is not a JSON object; refusing to overwrite it.")
+    defaults: dict[str, Any] = {
+        "offset": 0, "seen": [], "pending": {}, "edit_mode": {},
+        "initialized": False, "admins": [], "audit_log": [],
+        "known_users": {}, "bot_enabled": True,
+    }
+    for field, default in defaults.items():
+        state.setdefault(field, default)
+    expected = {
+        "seen": list, "admins": list, "audit_log": list,
+        "pending": dict, "edit_mode": dict, "known_users": dict,
+    }
+    for field, expected_type in expected.items():
+        if not isinstance(state.get(field), expected_type):
+            raise RuntimeError(
+                f"Bot state field '{field}' is damaged; refusing to overwrite saved data."
+            )
+    for key, post in state["pending"].items():
+        if not isinstance(post, dict):
+            raise RuntimeError(
+                f"Bot state post '{key}' is damaged; refusing to overwrite saved data."
+            )
+    if not isinstance(state.get("offset", 0), int) or isinstance(state.get("offset", 0), bool):
+        raise RuntimeError("Bot state offset is invalid; refusing to overwrite saved data.")
+    return state
+
+
 def load_state() -> dict[str, Any]:
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     if not STATE_PATH.exists():
         state = {"offset": 0, "seen": [], "pending": {}, "edit_mode": {}, "initialized": False}
     else:
-        state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
-    state.setdefault("admins", [])
-    state.setdefault("audit_log", [])
-    state.setdefault("edit_mode", {})
-    state.setdefault("known_users", {})
-    state.setdefault("bot_enabled", True)
+        try:
+            state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise RuntimeError(
+                "Bot state file cannot be read; it was left untouched. Restore it from GitHub file history before retrying."
+            ) from exc
+    state = validate_state(state)
     # Keep the owner ID already stored in the repository. A stale or mistyped
     # OWNER_TELEGRAM_ID secret must not silently lock the real owner out.
     if not str(state.get("owner_id") or "").strip() and OWNER_ID:
@@ -302,7 +333,12 @@ def load_state() -> dict[str, Any]:
 
 
 def save_state(state: dict[str, Any]) -> None:
-    STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    validate_state(state)
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = STATE_PATH.with_name(STATE_PATH.name + ".tmp")
+    payload = json.dumps(state, ensure_ascii=False, indent=2) + "\n"
+    temporary_path.write_text(payload, encoding="utf-8")
+    os.replace(temporary_path, STATE_PATH)
 
 
 def handle_callback(update: dict[str, Any], state: dict[str, Any], callback_answered: bool = False) -> None:
@@ -585,10 +621,15 @@ def publish_due_scheduled(state: dict[str, Any]) -> None:
             continue
         try:
             due = datetime.fromisoformat(str(post["scheduled_at"]))
-        except ValueError:
+            if due.tzinfo is None:
+                due = due.replace(tzinfo=ZoneInfo("Africa/Casablanca"))
+        except (TypeError, ValueError):
             post["status"] = "failed"
             post["last_error"] = "invalid_schedule"
+            post.pop("scheduled_at", None)
             audit(state, "scheduler", "schedule_invalid", key)
+            for recipient in admin_ids(state):
+                send_user(recipient, f"⚠️ موعد نشر «{post.get('title', key)}» غير صالح. أُوقف النشر التلقائي لهذا المنشور؛ راجعه من السجل.")
             continue
         if due > now:
             continue
@@ -602,16 +643,30 @@ def publish_due_scheduled(state: dict[str, Any]) -> None:
                 send_user(recipient, f"⚠️ تعذّر نشر «{post.get('title', key)}» في موعده. راجع بيانات المنشور والمنصة المختارة.")
             continue
         try:
-            api("sendPhoto", {"chat_id": channel, "photo": post.get("image_file_id") or post.get("image_url"), "caption": format_post(post)})
-        except RuntimeError:
+            published_message = api("sendPhoto", {
+                "chat_id": channel,
+                "photo": post.get("image_file_id") or post.get("image_url"),
+                "caption": format_post(post),
+            })
+        except RuntimeError as exc:
+            # A timeout may happen after Telegram accepted the message. Require
+            # a human channel check before any retry to avoid duplicate posts.
             post["status"] = "failed"
-            post["last_error"] = "telegram_publish_failed"
-            audit(state, "scheduler", "scheduled_publish_failed", key)
+            post["publish_uncertain"] = True
+            post["publish_attempted_at"] = now.isoformat()
+            post["last_error"] = str(exc)[:500]
+            post.pop("scheduled_at", None)
+            audit(state, "scheduler", "scheduled_publish_result_uncertain", key)
             for recipient in admin_ids(state):
-                send_user(recipient, f"⚠️ فشل نشر «{post.get('title', key)}» في موعده. يمكنك إعادته إلى المراجعة من مركز الإدارة.")
+                send_user(recipient, f"⚠️ تعذر تأكيد نتيجة نشر «{post.get('title', key)}». افحص القناة أولاً قبل إعادة المحاولة.")
             continue
         post["status"] = "published"
         post["published_at"] = now.isoformat()
+        post["published_channel"] = channel
+        if isinstance(published_message, dict) and published_message.get("message_id"):
+            post["telegram_message_id"] = int(published_message["message_id"])
+        post.pop("publish_uncertain", None)
+        post.pop("last_error", None)
         post.pop("scheduled_at", None)
         if post.get("post_id") and post["post_id"] not in state.setdefault("seen", []):
             state["seen"].append(post["post_id"])
