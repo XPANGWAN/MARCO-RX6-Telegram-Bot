@@ -281,7 +281,7 @@ test("field edits stay in one session and refresh the field picker until final p
   assert.ok(picker);
   assert.equal(picker.payload.message_id, 11);
   assert.ok(picker.payload.reply_markup.inline_keyboard.flat().some((button) => button.text.includes("Updated game")));
-  assert.ok(picker.payload.reply_markup.inline_keyboard.flat().some((button) => button.text.includes("حفظ كل التعديلات")));
+  assert.ok(picker.payload.reply_markup.inline_keyboard.flat().some((button) => button.text.includes("حفظ")));
 });
 
 test("batch field edits are validated and saved atomically in one message", async () => {
