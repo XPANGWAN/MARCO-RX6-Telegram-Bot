@@ -47,13 +47,15 @@ Keep the repository state file intact. It contains the owner ID, authorized admi
 - The owner can remove an admin with `/removeadmin @username` or `/removeadmin 123456789`.
 - Use the **Admin center** to manage moderators, view activity, and control the bot. The owner can also use `/admins`, `/addadmin`, and `/removeadmin`; `/adminhelp` shows help.
 - Use the **Pending posts** home button to open the review queue directly, or `/queue` as a shortcut.
-- The bot is dedicated to publishing workflows; search commands and search menus are not provided.
+- Game search uses the public Blogger Atom feed. In a private chat, use **🔎 البحث**, then reply with a game name, or send `/search game name`. In a group, members can ask naturally (for example, `هل توجد لعبة Uncharted؟` or `هل عندكم GTA؟`); the bot searches Blogger and replies with matching post titles and direct article links. Arabic and English aliases for Uncharted and GTA are supported. Search results never come from the private moderation queue and do not change post statuses.
 - Username lookup only works after the person has opened the bot and sent `/start`. Numeric IDs do not require username lookup.
 - Admin management commands are owner-only. Review actions are available to the owner and registered admins.
 
 ## Cloudflare Telegram webhook
 
-The webhook receiver lives in `cloudflare/worker.js`. It acknowledges Telegram callbacks and processes review-button actions directly, avoiding a GitHub Actions wait for those button presses. Ordinary messages (including edit values and replacement cover photos) are forwarded to GitHub Actions through `repository_dispatch`. Blogger polling runs directly in the Worker every minute, so new post discovery does not depend on an Actions runner.
+The webhook receiver lives in `cloudflare/worker.js`. It acknowledges Telegram callbacks and processes review-button actions directly, avoiding a GitHub Actions wait for those button presses. Ordinary messages (including edit values and replacement cover photos) are forwarded to GitHub Actions through `repository_dispatch`. Group game-search questions and private search requests are handled directly by the Worker against the public Blogger Atom feed. Blogger polling runs directly in the Worker every minute, so new post discovery does not depend on an Actions runner.
+
+For natural-language group search, add the bot to the group and disable its group privacy mode in BotFather (`/setprivacy` → select the bot → `Disable`). Otherwise Telegram may only deliver commands, mentions, and replies to the bot, not ordinary group questions.
 
 ### Worker secrets
 
