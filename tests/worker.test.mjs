@@ -519,7 +519,7 @@ test("home reply keyboard remains persistent and the duplicate command menu is r
 });
 
 test("new plain-text bot reply deletes the previous temporary reply only", async () => {
-  const first = await invokeCallback(makeState(), "delete:abc123");
+  const first = await invokeCallback(makeState(), "system:pause");
   assert.equal(first.state.last_bot_reply_messages["100"], 900);
   const stateWithPreviousReply = structuredClone(first.state);
   stateWithPreviousReply.last_bot_reply_messages["100"] = 899;
@@ -578,7 +578,7 @@ test("admin history supports status filters and reports matching counts", async 
   const published = await invokeCallback(state, "panel:history:published");
   const publishedPanel = published.calls.find((call) => call.method === "editMessageText").payload;
   assert.match(publishedPanel.text, /المنشورة \(2\)/);
-  assert.ok(publishedPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:pub1"));
+  assert.ok(publishedPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:pub1:published-page-0"));
   assert.ok(!publishedPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:rej1"));
   assert.ok(publishedPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "panel:history:failed"));
   const rejected = await invokeCallback(state, "panel:history:rejected");
@@ -615,7 +615,7 @@ test("admin history paginates older and newer published posts", async () => {
   const firstPanel = first.calls.find((call) => call.method === "editMessageText").payload;
   const firstButtons = firstPanel.reply_markup.inline_keyboard.flat();
   assert.ok(firstButtons.some((button) => button.callback_data === "panel:history:published-page-1"));
-  assert.ok(firstButtons.some((button) => button.callback_data === "view:published-22"));
+  assert.ok(firstButtons.some((button) => button.callback_data === "view:published-22:all-page-0"));
   const older = await invokeCallback(state, "panel:history:published-page-1");
   const olderPanel = older.calls.find((call) => call.method === "editMessageText").payload;
   const olderButtons = olderPanel.reply_markup.inline_keyboard.flat();
@@ -806,7 +806,7 @@ test("history deletion removes the bot review messages without deleting the publ
   const state = makeState();
   state.pending.abc123.status = "published";
   state.pending.abc123.telegram_message_id = 777;
-  const result = await invokeCallback(state, "deletehistory:abc123");
+  const result = await invokeCallback(state, "deletehistory:abc123:all-page-0", { message_id: 99 });
   assert.equal(Object.hasOwn(result.state.pending, "abc123"), false);
   assert.equal(result.state.audit_log.at(-1).action, "post_removed_from_history");
   const deleted = result.calls.filter((call) => call.method === "deleteMessage");
