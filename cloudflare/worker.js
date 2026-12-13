@@ -1617,10 +1617,15 @@ async function processFastCommand(env, message) {
     await ownerMessage(env, userId, "تمت إعادة لوحة الأزرار.", mainReplyKeyboard(isAdmin, isOwner));
     return true;
   }
-  const command = incoming.split(/\s+/, 1)[0].toLowerCase().split("@", 1)[0];
-  if (!command.startsWith("/")) return false;
   const user = message.from || {};
   if (!userId) return true;
+  const command = incoming.split(/\s+/, 1)[0].toLowerCase().split("@", 1)[0];
+  if (message.reply_to_message?.text &&
+      String(message.reply_to_message.text).startsWith("🔎 اكتب اسم اللعبة التي تبحث عنها")) {
+    await sendBloggerGameSearch(env, userId, incoming);
+    return true;
+  }
+  if (!command.startsWith("/")) return false;
   const operatingState = await readReviewState(env);
   if (operatingState.state.bot_enabled === false && !["/admin", "/queue", "/start"].includes(command)) {
     await ownerMessage(env, userId, "⏸ البوت متوقف مؤقتاً. افتح «مركز الإدارة» لاستئناف التشغيل.");
@@ -1665,27 +1670,13 @@ async function processFastCommand(env, message) {
   }
 
   if (command === "/search") {
-    const admins = Array.isArray(operatingState.state.admins) ? operatingState.state.admins.map(String) : [];
-    if (userId !== String(operatingState.state.owner_id || "") && !admins.includes(userId)) {
-      await ownerMessage(env, userId, "⛔ البحث متاح للمشرفين المعتمدين فقط.");
-      return true;
-    }
-    const query = incoming.slice(command.length).trim().toLocaleLowerCase();
+    const query = incoming.slice(command.length).trim();
     if (!query) {
       await clearAdminPanelMessages(env, userId);
-      await ownerMessage(env, userId, "🔎 للبحث اكتب: /search اسم اللعبة أو المنصة أو معرّف المنشور");
+      await sendBloggerGameSearch(env, userId, "");
       return true;
     }
-    const matches = Object.entries(operatingState.state.pending || {})
-      .map(([key, post]) => ({ ...post, key: post.key || key }))
-      .filter((post) => [post.title, post.platform, post.key, post.post_id, post.selected_channel]
-        .some((value) => String(value || "").toLocaleLowerCase().includes(query)))
-      .sort((a, b) => Number(b.updated_at || b.created_at || 0) - Number(a.updated_at || a.created_at || 0))
-      .slice(0, 10);
-    await sendAdminPanelMessage(env, userId,
-      matches.length ? `🔎 نتائج البحث عن «${query.slice(0,80)}» — ${matches.length} نتيجة (أقصى 10):\nاختر منشوراً لعرض تفاصيله.`
-        : `لم أعثر على منشورات تطابق «${query.slice(0,80)}».`,
-      matches.length ? postListKeyboard(matches) : adminPanelKeyboard(operatingState.state, userId === String(operatingState.state.owner_id || "")));
+    await sendBloggerGameSearch(env, userId, query);
     return true;
   }
 
@@ -2081,6 +2072,28 @@ async function receiveUpdate(request, env) {
   if (update.message && await processFastCommand(env, update.message)) {
     return json({ ok: true, processed: "command" });
   }
+  if (update.message && isGroupGameSearchRequest(update.message)) {
+    try {
+      await sendBloggerGameSearch(
+        env,
+        update.message.chat.id,
+        String(update.message.text || ""),
+        update.message.message_id,
+      );
+      return json({ ok: true, processed: "blogger_game_search" });
+    } catch (error) {
+      console.error("Group Blogger game search failed:", error?.message || String(error));
+      try {
+        await telegram(env, "sendMessage", {
+          chat_id: update.message.chat.id,
+          text: "تعذر البحث في مدونة MARCO RX6 الآن. حاول مرة أخرى بعد قليل.",
+          reply_to_message_id: update.message.message_id,
+          allow_sending_without_reply: true,
+        });
+      } catch {}
+      return json({ ok: true, processed: "blogger_game_search_error" });
+    }
+  }
 
 
   if (update.message || update.callback_query) {
@@ -2279,6 +2292,130 @@ function extractAtomImage(markup) {
     if (/^https?:\/\//i.test(candidate)) return candidate.replace(/\/s\d+(-c)?\//, "/s1600/");
   }
   return "";
+}
+
+function normalizeGameSearchText(value) {
+  return String(value || "").toLocaleLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/[ًٌٍَُِّْـ]/g, "")
+    .replace(/[^a-z0-9\u0600-\u06ff]+/g, " ")
+    .trim().replace(/\s+/g, " ");
+}
+
+function extractGameSearchQueries(value) {
+  const normalized = normalizeGameSearchText(value);
+  const queries = [];
+  if (/(?:uncharted|انشارتد|انشارتيد)/i.test(normalized)) queries.push("uncharted");
+  if (/(?:\bgta\b|grand theft auto|جي تي اي|جيتي اي|جيتئي|جيتاي)/i.test(normalized)) queries.push("gta");
+  if (queries.length) return [...new Set(queries)];
+  const cleaned = normalized
+    .replace(/\b(?:is there|do you have|available|search|find|game|games|please)\b/g, " ")
+    .replace(/(?:هل يوجد|هل توجد|هل موجود|واش كاين|واش كاينة|عندكم|عندك|موجود|موجوده|كاينه|ابحث عن|بحث عن|دور على|قلب على|بغيت|اريد|أريد|لعبه|لعبة|العاب|ألعاب|في المدونه|في المدونة|في الموقع|متوفر|متوفره)/g, " ")
+    .replace(/\b(?:او|أو|و)\b/g, " ")
+    .trim().replace(/\s+/g, " ");
+  return cleaned ? [cleaned] : [];
+}
+
+function gamePostMatchesQuery(post, query) {
+  const title = normalizeGameSearchText([
+    post.title, post.platform, post.description, post.version, post.language,
+  ].join(" "));
+  const normalized = normalizeGameSearchText(query);
+  if (!normalized) return false;
+  if (normalized === "uncharted") return /uncharted|انشارتد|انشارتيد/.test(title);
+  if (normalized === "gta") return /\bgta\b|grand theft auto|جي تي اي|جيتي اي|جيتئي|جيتاي/.test(title);
+  const tokens = normalized.split(" ").filter(Boolean);
+  return title.includes(normalized) || (tokens.length > 1 && tokens.every((token) => title.includes(token)));
+}
+
+async function fetchBloggerSearchEntries(env, query, maxResults) {
+  const feedUrl = String(env.BLOGGER_FEED_URL ||
+    "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=25").trim();
+  const url = new URL(feedUrl);
+  url.searchParams.set("alt", "atom");
+  url.searchParams.set("max-results", String(maxResults));
+  if (query) url.searchParams.set("q", query);
+  else url.searchParams.delete("q");
+  const response = await fetch(url.toString(), {
+    headers: { accept: "application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8" },
+  });
+  if (!response.ok) throw new Error("Blogger search failed (HTTP " + response.status + ").");
+  const xml = await response.text();
+  if (!/<feed\b/i.test(xml)) throw new Error("Blogger returned an unreadable search feed.");
+  const posts = [];
+  for (const entry of atomEntries(xml)) {
+    const post = await parseAtomEntry(entry);
+    if (post) posts.push(post);
+  }
+  return posts;
+}
+
+async function searchBloggerGames(env, rawQuery) {
+  const queries = extractGameSearchQueries(rawQuery);
+  if (!queries.length) return [];
+  const matches = new Map();
+  for (const query of queries.slice(0, 4)) {
+    const searched = await fetchBloggerSearchEntries(env, query, 50);
+    for (const post of searched) {
+      if (gamePostMatchesQuery(post, query)) {
+        matches.set(post.post_id || post.article_url || post.title, post);
+      }
+    }
+  }
+  if (!matches.size) {
+    const recent = await fetchBloggerSearchEntries(env, "", 100);
+    for (const query of queries.slice(0, 4)) {
+      for (const post of recent) {
+        if (gamePostMatchesQuery(post, query)) {
+          matches.set(post.post_id || post.article_url || post.title, post);
+        }
+      }
+    }
+  }
+  return [...matches.values()].filter((post) => post.article_url)
+    .slice(0, 5);
+}
+
+function isGroupGameSearchRequest(message) {
+  if (!["group", "supergroup"].includes(message.chat?.type) || message.from?.is_bot) return false;
+  const text = String(message.text || "").trim();
+  if (!text || text.startsWith("/") || text.length > 180) return false;
+  return /(هل|واش|عندكم|عندك|موجود|موجودة|موجوده|كاينة|كاينه|يوجد|توجد|ابحث|بحث عن|قلب على|بغيت|متوفر|available|do you have|is there|search for|find me)/i.test(text);
+}
+
+async function sendBloggerGameSearch(env, chatId, rawQuery, groupMessageId = null) {
+  const queries = extractGameSearchQueries(rawQuery);
+  if (!queries.length) {
+    const text = "🔎 اكتب اسم اللعبة التي تبحث عنها، وسأبحث في مدونة MARCO RX6.";
+    if (groupMessageId) {
+      return telegram(env, "sendMessage", {
+        chat_id: chatId, text, reply_to_message_id: groupMessageId,
+        allow_sending_without_reply: true,
+      });
+    }
+    return ownerMessage(env, chatId, text, { force_reply: true, input_field_placeholder: "اسم اللعبة..." });
+  }
+  const posts = await searchBloggerGames(env, rawQuery);
+  const queryLabel = queries.join(" / ");
+  let text;
+  if (posts.length) {
+    text = "🔎 نتائج البحث في مدونة MARCO RX6 عن «" + queryLabel + "»:\n\n" +
+      posts.map((post, index) =>
+        (index + 1) + ". " + String(post.title || "لعبة بدون عنوان").slice(0, 160) +
+        (post.platform ? "\n🎮 " + post.platform : "") +
+        "\n🔗 " + post.article_url
+      ).join("\n\n");
+  } else {
+    text = "لم أعثر على لعبة مطابقة لـ «" + queryLabel + "» في منشورات مدونة MARCO RX6 حالياً.";
+  }
+  if (groupMessageId) {
+    return telegram(env, "sendMessage", {
+      chat_id: chatId, text, reply_to_message_id: groupMessageId,
+      allow_sending_without_reply: true, disable_web_page_preview: true,
+    });
+  }
+  return ownerMessage(env, chatId, text, { disable_web_page_preview: true });
 }
 
 async function parseAtomEntry(entry) {
