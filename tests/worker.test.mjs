@@ -683,8 +683,11 @@ test("review opens as one preview and shows the extra details only on request", 
     { chat_id: 100, message_id: 11 },
     { chat_id: 200, message_id: 22 },
     { chat_id: 100, message_id: 777 },
-    { chat_id: 100, message_id: 900 },
+    { chat_id: 100, message_id: 900, kind: "details" },
   ]);
+  const duplicate = await invokeCallback(expanded.state, "detailsmore:abc123", { message_id: 777 });
+  assert.equal(duplicate.calls.filter((call) => call.method === "sendMessage").length, 0,
+    "repeated taps must not stack duplicate expanded details");
   const collapsed = await invokeCallback(expanded.state, "detailsless:abc123", { message_id: 900 });
   assert.ok(collapsed.calls.some((call) => call.method === "deleteMessage" && Number(call.payload.message_id) === 900));
   assert.ok(collapsed.state.pending.abc123.review_messages.some((item) => Number(item.message_id) === 777),
