@@ -605,6 +605,23 @@ test("history details and deletion stay in the same filtered page panel", async 
   assert.equal(deleted.calls.some((call) => call.method === "deleteMessage" && Number(call.payload.message_id) === 11), false);
 });
 
+test("failed-history retry and delete return to the filtered history panel", async () => {
+  const state = makeState();
+  state.pending.failed1 = { key: "failed1", title: "Failed item", status: "failed", platform: "PS4", review_messages: [] };
+  const detail = await invokeCallback(state, "view:failed1:failed-page-0");
+  const buttons = detail.calls.find((call) => call.method === "editMessageText").payload.reply_markup.inline_keyboard.flat();
+  assert.ok(buttons.some((button) => button.callback_data === "retry:failed1:failed-page-0"));
+  assert.ok(buttons.some((button) => button.callback_data === "delete:failed1:failed-page-0"));
+  const retried = await invokeCallback(detail.state, "retry:failed1:failed-page-0");
+  assert.equal(retried.state.pending.failed1.status, "pending");
+  assert.ok(retried.calls.some((call) => call.method === "editMessageText" && Number(call.payload.message_id) === 11 && /فاشلة \(0\)/.test(call.payload.text)));
+  assert.ok(retried.calls.some((call) => call.method === "answerCallbackQuery" && String(call.payload.text).includes("أُعيد المنشور")));
+  const deleted = await invokeCallback(state, "delete:failed1:failed-page-0");
+  assert.equal(Object.hasOwn(deleted.state.pending, "failed1"), false);
+  assert.ok(deleted.calls.some((call) => call.method === "editMessageText" && Number(call.payload.message_id) === 11));
+  assert.equal(deleted.calls.some((call) => call.method === "deleteMessage" && Number(call.payload.message_id) === 11), false);
+});
+
 test("admin history paginates older and newer published posts", async () => {
   const state = makeState();
   for (let index = 0; index < 23; index += 1) {
