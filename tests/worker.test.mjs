@@ -1294,3 +1294,24 @@ test("custom schedule date is saved in Morocco timezone without losing post edit
   assert.deepEqual(post.review_messages, [{ chat_id: 200, message_id: 41 }],
     "review cards belonging to other admins remain tracked");
 });
+
+
+test("home reply-keyboard tap silently deletes its text and previous temporary reply", async () => {
+  const state = makeState();
+  state.known_users = { owner: { id: "100", username: "owner" } };
+  state.last_bot_reply_messages = { "100": 899 };
+  const result = await invokeMessage(state, "🏠 الرئيسية", { message_id: 123 });
+  const deletedIds = result.calls
+    .filter((call) => call.method === "deleteMessage" && String(call.payload.chat_id) === "100")
+    .map((call) => Number(call.payload.message_id));
+  assert.ok(deletedIds.includes(123), "the reply-keyboard tap text should be deleted");
+  assert.ok(deletedIds.includes(899), "the previous temporary bot reply should be deleted");
+  assert.equal(result.calls.some((call) => call.method === "sendMessage"), false,
+    "home navigation must not send any new message");
+  assert.equal(result.calls.some((call) => call.method === "sendPhoto"), false);
+  assert.equal(result.state.last_bot_reply_messages["100"], undefined);
+  const keyboardStart = source.indexOf("function mainReplyKeyboard(");
+  const keyboardEnd = source.indexOf("\\n}\\n", keyboardStart) + 2;
+  const keyboard = source.slice(keyboardStart, keyboardEnd);
+  assert.ok(keyboard.includes("is_persistent: true"), "the persistent reply keyboard remains enabled");
+});
