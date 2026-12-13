@@ -84,7 +84,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-4968905413339106619",
     "tag:blogger.com,1999:blog-3161574057841580756.post-8175557010271195395",
     "tag:blogger.com,1999:blog-3161574057841580756.post-7277953032653783798",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-5399938170217676299"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5399938170217676299",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-6534424059070383228"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -1980,6 +1981,20 @@
           "message_id": 1387
         }
       ]
+    },
+    "8ef6a2f994d563dd": {
+      "key": "8ef6a2f994d563dd",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-6534424059070383228",
+      "title": "teat",
+      "platform": "PS5",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/teat.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1M__QslXISJUur8N2CnU0nTslo6FmBbZj",
+      "format": "PKG",
+      "language": "English",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
@@ -3105,7 +3120,8 @@
     "https://marcorx6.blogspot.com/2026/12/grand-theft-auto-iv-complete-edition.html",
     "https://marcorx6.blogspot.com/2026/12/test_01052496573.html",
     "https://marcorx6.blogspot.com/2026/12/test_01398097365.html",
-    "https://marcorx6.blogspot.com/2026/12/test_01257129549.html"
+    "https://marcorx6.blogspot.com/2026/12/test_01257129549.html",
+    "https://marcorx6.blogspot.com/2026/12/teat.html"
   ],
   "queue_filters": {
     "1399796450": "all"
