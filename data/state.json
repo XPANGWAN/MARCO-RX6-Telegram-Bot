@@ -1928,27 +1928,22 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "9d242e9c83e21faf",
+      "key": "db5852cb9baf8a8d",
       "mode": "field",
-      "menu_message_id": 1354,
-      "draft": {
-        "image_file_id": "AgACAgQAAxkBAAIFTGsfDliJDrERgwOX--uO3IsTed0CAALiEGsbJ175UDKLgkWrXxU5AQADAgADdwADPQQ",
-        "image_url": ""
-      },
+      "menu_message_id": 1366,
+      "draft": {},
       "draft_base": {
-        "title": "Grand Theft Auto IV : The Complete Edition",
-        "version": "pc port",
-        "format": "RAR",
-        "platform": "PS4",
-        "size": "21.21GB",
-        "password": "لا يوجد",
+        "title": "test",
+        "version": "",
+        "format": "PKG",
+        "platform": "PS5",
+        "size": "",
+        "password": "",
         "language": "English",
-        "rights": "Yasir Aliraqi",
+        "rights": "",
         "selected_channel": "",
         "image_file_id": ""
-      },
-      "image_pending": false,
-      "field": ""
+      }
     }
   },
   "initialized": true,
@@ -2661,6 +2656,14 @@
       "target": "9d242e9c83e21faf",
       "details": "",
       "timestamp": 1797198021129
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "db5852cb9baf8a8d",
+      "details": "",
+      "timestamp": 1797198852749
     }
   ],
   "known_users": {
