@@ -1768,9 +1768,10 @@
       "format": "PKG",
       "language": "English",
       "status": "pending",
-      "notification_status": "pending",
+      "notification_status": "sent",
       "notification_sent_to": [
-        "1399796450"
+        "1399796450",
+        "5939816344"
       ]
     }
   },
