@@ -221,6 +221,7 @@ class AdminManagementTests(unittest.TestCase):
     def test_scheduled_publish_accepts_legacy_naive_morocco_datetime(self):
         from src.marco_bot import publish_due_scheduled
         from datetime import datetime, timedelta
+        from zoneinfo import ZoneInfo
         due = (datetime.now(ZoneInfo("Africa/Casablanca")) - timedelta(minutes=2)).replace(tzinfo=None).isoformat()
         post = {
             "key": "scheduled-naive", "post_id": "blogger-naive",
