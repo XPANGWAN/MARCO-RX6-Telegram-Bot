@@ -1300,3 +1300,24 @@ test("custom schedule date is saved in Morocco timezone without losing post edit
   assert.equal(result.state.edit_mode["100"], undefined);
   assert.equal(result.state.audit_log.at(-1).action, "post_scheduled");
 });
+
+test("group search supports addressed bot commands and caption-only requests", async () => {
+  const feed = `<?xml version="1.0"?><feed>
+    <entry><id>blog-post-gta-addressed</id><title>Grand Theft Auto V</title>
+      <link rel="alternate" href="https://marcorx6.blogspot.com/2026/12/gta-v-addressed.html"/>
+      <category term="Playstation 4"/>
+    </entry></feed>`;
+  const result = await invokeMessage(
+    makeState(),
+    "/search@MarcoRX6Bot GTA",
+    { chat: { id: -100123, type: "supergroup" }, message_id: 81 },
+    { bloggerFeed: feed },
+  );
+  const reply = result.calls.find((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("Grand Theft Auto V")
+  );
+  assert.ok(reply);
+  assert.equal(reply.payload.chat_id, -100123);
+  assert.equal(reply.payload.reply_to_message_id, 81);
+  assert.ok(result.calls.some((call) => call.method === "sendChatAction"));
+});
