@@ -1105,8 +1105,7 @@ async function processReviewCallback(env, query) {
       chat_id: chatId, message_id: query.message.message_id,
       reply_markup: { inline_keyboard: [
         [{ text: "بعد ساعة", callback_data: `schedulein:${key}:60` }, { text: "بعد 3 ساعات", callback_data: `schedulein:${key}:180` }],
-        [{ text: "بعد 6 ساعات", callback_data: `schedulein:${key}:360` }],
-        [{ text: "غداً (بعد 24 ساعة)", callback_data: `schedulein:${key}:1440` }],
+        [{ text: "بعد 6 ساعات", callback_data: `schedulein:${key}:360` }, { text: "غداً (24 ساعة)", callback_data: `schedulein:${key}:1440` }],
         [{ text: "✍️ تحديد تاريخ ووقت", callback_data: `schedulecustom:${key}` }],
       ] },
     });
