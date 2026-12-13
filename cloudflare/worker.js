@@ -2077,7 +2077,7 @@ async function receiveUpdate(request, env) {
     console.log("Group Blogger search received:", JSON.stringify({
       chat_type: message.chat?.type,
       has_text: Boolean(rawText),
-      command: /^\/search(?:@[a-z0-9_]+)?(?:\\s|$)/i.test(rawText),
+      command: /^\/search(?:@[a-z0-9_]+)?(?:\s|$)/i.test(rawText),
       message_id: message.message_id,
     }));
     try {
