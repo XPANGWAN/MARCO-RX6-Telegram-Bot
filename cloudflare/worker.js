@@ -985,12 +985,13 @@ async function processReviewCallback(env, query) {
     const statusLabel = {pending:"بانتظار المراجعة",publishing:"قيد النشر",published:"تم النشر",rejected:"مرفوض",failed:"فشل النشر",ignored:"تم التجاهل"}[post.status] || post.status;
     const channel = targetChannel(post) || "غير محددة";
     const navigationRow = reviewNavigationRow(access.state, key);
-      : post.status === "failed" ? [[{ text: post.publish_uncertain ? "⚠️ تحقق من القناة ثم أعد للمراجعة" : "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "🗑 حذف من السجل فقط", callback_data: "deletehistory:" + key + ":" + (selectedField || "all-page-0") }]]
-      : [[{ text: "🗑 حذف من السجل فقط", callback_data: "deletehistory:" + key + ":" + (selectedField || "all-page-0") }]];
-if (post.status === "pending") rows.push(reviewDetailsKeyboard(key).inline_keyboard[0]);
+    const historyContext = selectedField && /^(all|published|rejected|failed|ignored)-page-\d+$/.test(selectedField)
+      ? selectedField : "all-page-0";
+    const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, ...(navigationRow.length ? [navigationRow] : []), [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `deleteconfirm:${key}` }], [{ text: "⬅️ قائمة الانتظار", callback_data: "panel:queue" }]]
+      : post.status === "failed" ? [[{ text: post.publish_uncertain ? "⚠️ تحقق من القناة ثم أعد للمراجعة" : "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "🗑 حذف من السجل فقط", callback_data: "deletehistory:" + key + ":" + historyContext }]]
+      : [[{ text: "🗑 حذف من السجل فقط", callback_data: "deletehistory:" + key + ":" + historyContext }]];
+    if (post.status === "pending") rows.push(reviewDetailsKeyboard(key).inline_keyboard[0]);
     if (post.status !== "pending") {
-      const historyContext = selectedField && /^(all|published|rejected|failed|ignored)-page-\\d+$/.test(selectedField)
-        ? selectedField : "all-page-0";
       rows.push([{ text: "⬅️ العودة إلى السجل", callback_data: `panel:history:${historyContext}` }]);
       await editAdminPanelMessage(env, chatId, query.message.message_id, reviewDetailsText(post, true), { inline_keyboard: rows });
       return;
