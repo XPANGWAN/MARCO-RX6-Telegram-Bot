@@ -1264,41 +1264,44 @@ async function processReviewCallback(env, query) {
       reply_markup: reviewKeyboard(key, finished.post),
     });
     const preview = formatApprovedPost(finished.post);
-    if (finished.image_changed) {
-      const oldMessages = (Array.isArray(finished.post.review_messages) ? finished.post.review_messages : [])
-        .filter((item) => String(item?.chat_id) === String(chatId));
-      for (const item of oldMessages) {
-        try { await telegram(env, "deleteMessage", { chat_id: chatId, message_id: Number(item.message_id) }); } catch {}
-      }
-      await mutateReviewState(env, (state) => {
-        const current = state.pending?.[key];
-        if (!current || !Array.isArray(current.review_messages)) return { changed: false, result: false };
-        const before = current.review_messages.length;
-        current.review_messages = current.review_messages.filter((item) => String(item?.chat_id) !== String(chatId));
-        return { changed: before !== current.review_messages.length, result: true };
+    // Replace every old review card in this admin chat with one fresh preview.
+    // Keep other admins' cards untouched and remove their old tracking entries.
+    const oldMessages = (Array.isArray(finished.post.review_messages) ? finished.post.review_messages : [])
+      .filter((item) => String(item?.chat_id) === String(chatId));
+    for (const item of oldMessages) {
+      try { await telegram(env, "deleteMessage", { chat_id: chatId, message_id: Number(item.message_id) }); } catch {}
+    }
+    await mutateReviewState(env, (state) => {
+      const current = state.pending?.[key];
+      if (!current || !Array.isArray(current.review_messages)) return { changed: false, result: false };
+      const before = current.review_messages.length;
+      current.review_messages = current.review_messages.filter((item) => String(item?.chat_id) !== String(chatId));
+      return { changed: before !== current.review_messages.length, result: true };
+    });
+    const reviewRows = [
+      ...reviewKeyboard(key, finished.post).inline_keyboard,
+      reviewDetailsKeyboard(key).inline_keyboard[0],
+    ];
+    const photo = finished.post.image_file_id || finished.post.image_url;
+    let previewMessage;
+    if (photo) {
+      if (preview.length > 1024) throw new Error("Review caption exceeds Telegram's 1024-character photo caption limit.");
+      previewMessage = await telegram(env, "sendPhoto", {
+        chat_id: chatId, photo, caption: preview,
+        reply_markup: { inline_keyboard: reviewRows },
       });
-      const detailsMessage = await telegram(env, "sendMessage", {
-        chat_id: chatId, text: reviewDetailsText(finished.post), reply_markup: reviewDetailsKeyboard(key),
-      });
-      const imagePreview = await telegram(env, "sendPhoto", {
-        chat_id: chatId, photo: finished.post.image_file_id, caption: preview.slice(0, 1024),
-        reply_markup: { inline_keyboard: reviewKeyboard(key, finished.post).inline_keyboard },
-      });
-      await trackPostReviewMessages(env, key, [
-        { ...detailsMessage, chat: { id: chatId } },
-        { ...imagePreview, chat: { id: chatId } },
-      ]);
     } else if (preview.length <= 4096) {
-      const previewMessage = await telegram(env, "sendMessage", {
+      previewMessage = await telegram(env, "sendMessage", {
         chat_id: chatId, text: "📋 المعاينة النهائية قبل الموافقة والنشر:\n\n" + preview,
-        reply_markup: { inline_keyboard: reviewKeyboard(key, finished.post).inline_keyboard },
+        reply_markup: { inline_keyboard: reviewRows },
       });
-      await trackPostReviewMessages(env, key, [
-        { ...previewMessage, chat: { id: chatId } },
-      ]);
     } else {
       await ownerMessage(env, chatId, "تم حفظ البيانات، لكن المعاينة طويلة جداً لعرضها في رسالة واحدة.");
+      return;
     }
+    await trackPostReviewMessages(env, key, [
+      { ...previewMessage, chat: { id: chatId } },
+    ]);
     return;
   }
 
