@@ -746,6 +746,44 @@ test("reject action asks for confirmation before changing post status", async ()
   assert.ok(edit.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "reject:abc123"));
 });
 
+test("search prompt clears stale navigation panels before asking for a query", async () => {
+  const state = makeState();
+  state.admin_panel_messages = { "100": [31] };
+  state.queue_messages = { "100": 32 };
+  const result = await invokeMessage(state, "/search");
+  assert.ok(result.calls.some((call) =>
+    call.method === "deleteMessage" &&
+    String(call.payload.chat_id) === "100" &&
+    Number(call.payload.message_id) === 31
+  ));
+  assert.ok(result.calls.some((call) =>
+    call.method === "deleteMessage" &&
+    String(call.payload.chat_id) === "100" &&
+    Number(call.payload.message_id) === 32
+  ));
+  assert.equal(result.state.admin_panel_messages["100"], undefined);
+  assert.equal(result.state.queue_messages["100"], undefined);
+  assert.ok(result.calls.some((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("للبحث اكتب")
+  ));
+});
+
+test("returning to admin home replaces the current navigation panel once", async () => {
+  const state = makeState();
+  state.admin_panel_messages = { "100": [31] };
+  const result = await invokeCallback(state, "panel:home");
+  const deleted = result.calls.filter((call) =>
+    call.method === "deleteMessage" &&
+    String(call.payload.chat_id) === "100" &&
+    Number(call.payload.message_id) === 31
+  );
+  assert.equal(deleted.length, 1);
+  assert.ok(result.calls.some((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("مركز إدارة MARCO RX6")
+  ));
+  assert.ok(result.state.admin_panel_messages["100"].includes(900));
+});
+
 test("search command returns matching posts without changing their status", async () => {
   const result = await invokeMessage(makeState(), "/search Test");
   assert.equal(result.state.pending.abc123.status, "pending");
