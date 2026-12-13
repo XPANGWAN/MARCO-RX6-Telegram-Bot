@@ -1685,6 +1685,7 @@ async function processCommandMenuCallback(env, query) {
 async function processFastCommand(env, message) {
   if (message.chat?.type !== "private") return false;
   let incoming = String(message.text || "").trim();
+  const homeButtonTap = incoming === "🏠 الرئيسية" || incoming === "الرئيسية";
   const arabicCommands = [
     ["إضافة مشرف", "/addadmin"], ["حذف مشرف", "/removeadmin"],
     ["قائمة المشرفين", "/admins"], ["المشرفون", "/admins"],
@@ -1746,6 +1747,19 @@ async function processFastCommand(env, message) {
     "إلغاء — إلغاء العملية الحالية\n" +
     "تنبيه: أدوات الإدارة متاحة للمالك والمشرفين المعتمدين فقط.";
 
+  if (command === "/start" && homeButtonTap && message.message_id) {
+    // Reply keyboards send their label as a chat message; remove that tap text
+    // so returning home does not add another visible line to the conversation.
+    try {
+      await telegram(env, "deleteMessage", {
+        chat_id: message.chat.id,
+        message_id: message.message_id,
+      });
+    } catch {
+      // Deletion can fail for old or otherwise non-deletable messages.
+    }
+  }
+
   if (["/adminhelp", "/help"].includes(command)) {
     await ownerMessage(env, userId, helpText);
     return true;
@@ -1791,6 +1805,8 @@ async function processFastCommand(env, message) {
     state.edit_mode = state.edit_mode || {};
     state.audit_log = Array.isArray(state.audit_log) ? state.audit_log : [];
     state.known_users = state.known_users || {};
+    const wasKnownUser = Object.values(state.known_users)
+      .some((profile) => String(profile?.id || "") === userId);
     const username = String(user.username || "").trim().replace(/^@/, "").toLowerCase();
     if (username) {
       for (const [key, value] of Object.entries(state.known_users)) {
@@ -1810,9 +1826,11 @@ async function processFastCommand(env, message) {
       const isOwner = userId === ownerId;
       return { changed: true, result: { messages: [{
         chatId: userId,
-        text: "مرحباً بك في مساعد إدارة MARCO RX6!\n\n" +
-          "تم تسجيل حسابك بنجاح. استخدم الأزرار أسفل الشاشة للوصول إلى الأوامر المتاحة لك.\n" +
-          (isAdmin ? "لديك صلاحيات الإدارة المعتمدة." : "إذا أراد مالك البوت تعيينك مشرفاً، يمكنه إضافتك باستخدام @username الخاص بك."),
+        text: (homeButtonTap && wasKnownUser)
+          ? "🏠 القائمة الرئيسية."
+          : "مرحباً بك في مساعد إدارة MARCO RX6!\n\n" +
+            "تم تسجيل حسابك بنجاح. استخدم الأزرار أسفل الشاشة للوصول إلى الأوامر المتاحة لك.\n" +
+            (isAdmin ? "لديك صلاحيات الإدارة المعتمدة." : "إذا أراد مالك البوت تعيينك مشرفاً، يمكنه إضافتك باستخدام @username الخاص بك."),
         reply_markup: mainReplyKeyboard(isAdmin, isOwner),
       }] } };
     }
