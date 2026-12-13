@@ -1110,6 +1110,30 @@ test("quick schedule choices persist the selected delay and clear review cards i
     "review messages in other admin chats must remain tracked");
 });
 
+test("cancelling custom schedule restores the post controls and preserves its previous date", async () => {
+  const state = makeState();
+  Object.assign(state.pending.abc123, {
+    version: "1.00", format: "PKG", size: "12 GB", password: "none",
+    scheduled_at: "2027-01-02T10:00:00.000Z",
+  });
+  const opened = await invokeCallback(state, "schedule:abc123");
+  assert.equal(opened.state.edit_mode["100"].menu_message_id, 11);
+  const custom = await invokeCallback(opened.state, "schedulecustom:abc123");
+  assert.equal(custom.state.edit_mode["100"].mode, "schedule");
+  assert.equal(custom.state.edit_mode["100"].menu_message_id, 11);
+  const cancelled = await invokeMessage(custom.state, "إلغاء");
+  assert.equal(cancelled.state.edit_mode["100"], undefined);
+  assert.equal(cancelled.state.pending.abc123.scheduled_at, "2027-01-02T10:00:00.000Z");
+  const restored = cancelled.calls.find((call) =>
+    call.method === "editMessageReplyMarkup" && Number(call.payload.message_id) === 11
+  );
+  assert.ok(restored, "the original preview should regain its normal controls");
+  assert.ok(restored.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "schedule:abc123"));
+  assert.ok(cancelled.calls.some((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("لم يتغير موعد النشر السابق")
+  ));
+});
+
 test("custom schedule date is saved in Morocco timezone without losing post edits", async () => {
   const state = makeState();
   Object.assign(state.pending.abc123, {
@@ -1134,4 +1158,3 @@ test("custom schedule date is saved in Morocco timezone without losing post edit
   assert.equal(result.state.edit_mode["100"], undefined);
   assert.equal(result.state.audit_log.at(-1).action, "post_scheduled");
 });
-
