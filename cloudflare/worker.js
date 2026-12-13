@@ -2217,10 +2217,19 @@ async function processReviewEditMessage(env, message) {
   } else {
     const menuMessageId = Number(saved.mode.menu_message_id || 0);
     if (menuMessageId) {
-      await telegram(env, "editMessageReplyMarkup", {
-        chat_id: senderId, message_id: menuMessageId,
-        reply_markup: editFieldsKeyboard(key, updated),
-      });
+      try {
+        await telegram(env, "editMessageReplyMarkup", {
+          chat_id: senderId, message_id: menuMessageId,
+          reply_markup: editFieldsKeyboard(key, updated),
+        });
+      } catch (menuRefreshError) {
+        // The draft was already committed to GitHub state above. A stale or
+        // expired Telegram menu must never be reported as a storage failure.
+        console.error("Post edit saved but field menu refresh failed:", menuRefreshError?.message || String(menuRefreshError));
+        try {
+          await ownerMessage(env, senderId, "تم حفظ التعديل بنجاح، لكن تعذر تحديث أزرار القائمة. افتح المنشور مجدداً لمتابعة التعديلات.");
+        } catch {}
+      }
     }
     // The refreshed field labels show the staged values; avoid sending a new
     // chat message for every field and keep the edit conversation compact.
