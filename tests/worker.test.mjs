@@ -161,9 +161,8 @@ test("compact admin keyboard keeps the home screen focused", () => {
   const end = source.indexOf("\n}\n", start) + 2;
   const keyboard = source.slice(start, end);
   assert.ok(keyboard.includes("📥 المنشورات المنتظرة"));
-  assert.ok(keyboard.includes("🔎 البحث"));
   assert.ok(keyboard.includes("⚙️ مركز الإدارة"));
-  assert.ok(keyboard.includes('[{ text: "🔎 البحث" }, { text: "⚙️ مركز الإدارة" }]'));
+  assert.equal(keyboard.includes("بحث"), false);
   assert.equal(keyboard.includes("📋 جميع الأوامر"), false);
   assert.equal(keyboard.includes("👥 إدارة المشرفين"), false);
 });
