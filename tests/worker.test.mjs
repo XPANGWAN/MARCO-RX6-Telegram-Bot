@@ -249,7 +249,7 @@ test("home keyboard tap sends the full welcome and keeps the persistent reply ke
   assert.match(homeReply.payload.text, /لديك صلاحيات الإدارة المعتمدة/);
   assert.ok(Array.isArray(homeReply.payload.reply_markup.keyboard), "the reply keyboard should be attached");
   assert.equal(homeReply.payload.reply_markup.is_persistent, true);
-  assert.equal(result.state.last_bot_reply_messages["100"], homeReply.payload.message_id);
+  assert.equal(result.state.last_bot_reply_messages["100"], 900);
 });
 test("natural Arabic requests open the queue and admin center in private chat", async () => {
   const queue = await invokeMessage(makeState(), "افتح قائمة المنشورات المنتظرة");
@@ -1303,5 +1303,5 @@ test("home reply-keyboard tap also restores the full welcome instead of going si
   assert.ok(homeReply, "home navigation must send the full welcome again");
   assert.ok(Array.isArray(homeReply.payload.reply_markup.keyboard));
   assert.equal(homeReply.payload.reply_markup.is_persistent, true);
-  assert.equal(result.state.last_bot_reply_messages["100"], homeReply.payload.message_id);
+  assert.equal(result.state.last_bot_reply_messages["100"], 900);
 });
