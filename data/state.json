@@ -1842,7 +1842,26 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "c525d30aa6eb54b8",
+      "mode": "field",
+      "menu_message_id": 1319,
+      "draft": {},
+      "draft_base": {
+        "title": "test",
+        "version": "",
+        "format": "PKG",
+        "platform": "PS4",
+        "size": "",
+        "password": "",
+        "language": "English",
+        "rights": "",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
@@ -2425,6 +2444,14 @@
       "target": "c525d30aa6eb54b8",
       "details": "",
       "timestamp": 1797142517860
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "c525d30aa6eb54b8",
+      "details": "",
+      "timestamp": 1797142596048
     }
   ],
   "known_users": {
