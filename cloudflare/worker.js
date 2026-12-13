@@ -802,7 +802,6 @@ async function processReviewCallback(env, query) {
       return;
     }
     if (key === "home") {
-      await clearAdminPanelMessages(env, chatId);
       const refreshed = await readReviewState(env);
       return showPanel(env, chatId, refreshed.state);
     }
@@ -1673,6 +1672,7 @@ async function processFastCommand(env, message) {
     }
     const query = incoming.slice(command.length).trim().toLocaleLowerCase();
     if (!query) {
+      await clearAdminPanelMessages(env, userId);
       await ownerMessage(env, userId, "🔎 للبحث اكتب: /search اسم اللعبة أو المنصة أو معرّف المنشور");
       return true;
     }
@@ -1682,7 +1682,6 @@ async function processFastCommand(env, message) {
         .some((value) => String(value || "").toLocaleLowerCase().includes(query)))
       .sort((a, b) => Number(b.updated_at || b.created_at || 0) - Number(a.updated_at || a.created_at || 0))
       .slice(0, 10);
-    await clearAdminPanelMessages(env, userId);
     await sendAdminPanelMessage(env, userId,
       matches.length ? `🔎 نتائج البحث عن «${query.slice(0,80)}» — ${matches.length} نتيجة (أقصى 10):\nاختر منشوراً لعرض تفاصيله.`
         : `لم أعثر على منشورات تطابق «${query.slice(0,80)}».`,
@@ -1691,7 +1690,6 @@ async function processFastCommand(env, message) {
   }
 
   if (command === "/admin") {
-    await clearAdminPanelMessages(env, userId);
     const state = await readReviewState(env);
     const admins = Array.isArray(state.state.admins) ? state.state.admins.map(String) : [];
     if (userId !== String(state.state.owner_id || "") && !admins.includes(userId)) {
