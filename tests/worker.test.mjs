@@ -44,7 +44,10 @@ async function invokeMessage(state, text, extraMessageFields = {}) {
     if (url.includes("api.telegram.org/")) {
       const method = url.split("/").pop();
       calls.push({ method, payload });
-      const result = ["sendMessage", "sendPhoto"].includes(method) ? { message_id: 900 } : true;
+      const previousReplyId = Number(currentState.last_bot_reply_messages?.["100"] || 0);
+      const result = ["sendMessage", "sendPhoto"].includes(method)
+        ? { message_id: Math.max(900, previousReplyId + 1) }
+        : true;
       return Response.json({ ok: true, result });
     }
     if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
