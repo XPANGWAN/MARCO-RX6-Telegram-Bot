@@ -2069,6 +2069,29 @@ async function receiveUpdate(request, env) {
     return json({ ok: true, ignored: true });
   }
 
+  // Small group diagnostics: prove whether Telegram updates reach this Worker.
+  // These commands are intentionally handled before search and private handlers.
+  if (update.message && ["group", "supergroup"].includes(update.message.chat?.type)) {
+    const diagnosticText = groupSearchText(update.message);
+    const diagnostic = diagnosticText.match(/^\/(ping|chatid)(?:@[a-z0-9_]+)?(?:\s|$)/i);
+    if (diagnostic && !update.message.from?.is_bot) {
+      const reply = diagnostic[1].toLowerCase() === "chatid"
+        ? "🆔 Chat ID: " + String(update.message.chat.id)
+        : "✅ وصلت رسالتك إلى بوت MARCO RX6 والمجموعة متصلة.";
+      try {
+        await telegram(env, "sendMessage", {
+          chat_id: update.message.chat.id,
+          text: reply,
+          reply_to_message_id: update.message.message_id,
+          allow_sending_without_reply: true,
+        });
+      } catch (error) {
+        console.error("Group diagnostic reply failed:", error?.message || String(error));
+      }
+      return json({ ok: true, processed: "group_diagnostic" });
+    }
+  }
+
   // Route group search before every other message handler. This path is
   // deliberately independent of private admin commands and GitHub dispatch.
   if (update.message && isGroupGameSearchRequest(update.message)) {
