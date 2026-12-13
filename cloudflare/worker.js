@@ -1519,8 +1519,7 @@ function mainReplyKeyboard(isAdmin, isOwner) {
   const keyboard = isAdmin
     ? [
         [{ text: "🏠 الرئيسية" }, { text: "📥 المنشورات المنتظرة" }],
-        [{ text: "🔎 البحث" }],
-        [{ text: "⚙️ مركز الإدارة" }],
+        [{ text: "🔎 البحث" }, { text: "⚙️ مركز الإدارة" }],
       ]
     : [
         [{ text: "🏠 الرئيسية" }, { text: "❓ المساعدة" }],
