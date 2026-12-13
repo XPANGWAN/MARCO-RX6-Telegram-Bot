@@ -1882,7 +1882,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/grand-theft-auto-iv-complete-edition.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1qjO2I3-7e_UO8JitONtdsCGzxzUONyTc",
+      "image_url": "",
       "size": "21.21GB",
       "version": "pc port",
       "format": "RAR",
@@ -1904,7 +1904,9 @@
           "chat_id": 1399796450,
           "message_id": 1370
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIFTGsfDliJDrERgwOX--uO3IsTed0CAALiEGsbJ175UDKLgkWrXxU5AQADAgADdwADPQQ",
+      "updated_at": 1797199295905
     },
     "db5852cb9baf8a8d": {
       "key": "db5852cb9baf8a8d",
@@ -1930,31 +1932,7 @@
       ]
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "9d242e9c83e21faf",
-      "mode": "field",
-      "menu_message_id": 1370,
-      "draft": {
-        "image_file_id": "AgACAgQAAxkBAAIFTGsfDliJDrERgwOX--uO3IsTed0CAALiEGsbJ175UDKLgkWrXxU5AQADAgADdwADPQQ",
-        "image_url": ""
-      },
-      "draft_base": {
-        "title": "Grand Theft Auto IV : The Complete Edition",
-        "version": "pc port",
-        "format": "RAR",
-        "platform": "PS4",
-        "size": "21.21GB",
-        "password": "لا يوجد",
-        "language": "English",
-        "rights": "Yasir Aliraqi",
-        "selected_channel": "",
-        "image_file_id": ""
-      },
-      "image_pending": false,
-      "field": ""
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -2729,6 +2707,14 @@
       "target": "9d242e9c83e21faf",
       "details": "",
       "timestamp": 1797199288842
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_finished",
+      "target": "9d242e9c83e21faf",
+      "details": "",
+      "timestamp": 1797199295905
     }
   ],
   "known_users": {
