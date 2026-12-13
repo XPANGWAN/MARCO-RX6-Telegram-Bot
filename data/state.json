@@ -1919,7 +1919,9 @@
         "rights": "Yasir Aliraqi",
         "selected_channel": "",
         "image_file_id": ""
-      }
+      },
+      "image_pending": true,
+      "field": ""
     }
   },
   "initialized": true,
@@ -2568,6 +2570,14 @@
       "target": "9d242e9c83e21faf",
       "details": "",
       "timestamp": 1797197386447
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "image_change_started",
+      "target": "9d242e9c83e21faf",
+      "details": "",
+      "timestamp": 1797197391235
     }
   ],
   "known_users": {
