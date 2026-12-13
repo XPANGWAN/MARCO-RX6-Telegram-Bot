@@ -2384,7 +2384,7 @@ function isGroupGameSearchRequest(message) {
   const text = String(message.text || message.caption || "").trim();
   if (!text || text.length > 500) return false;
   // Explicit /search commands are supported in groups as well as private chats.
-  if (/^\\/search(?:@\\w+)?(?:\\s|$)/i.test(text)) return true;
+  if (text.toLowerCase().startsWith("/search ") || text.toLowerCase() === "/search" || /^\/search@\w+(?:\s|$)/i.test(text)) return true;
   if (text.startsWith("/")) return false;
   const questionLike = /(هل|واش|عندكم|عندك|موجود|موجودة|موجوده|كاينة|كاينه|يوجد|توجد|ابحث|بحث عن|قلب على|بغيت|متوفر|available|do you have|is there|search for|find me)/i.test(text);
   const normalized = normalizeGameSearchText(text);
