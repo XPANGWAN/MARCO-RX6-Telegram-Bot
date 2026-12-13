@@ -1058,8 +1058,8 @@ async function processReviewCallback(env, query) {
       return { changed: true, result: { kind: "deleted", status } };
     });
     if (result.kind === "deleted") {
-      const historyContext = selectedField && /^(all|published|rejected|failed|ignored)-page-\d+$/.test(selectedField)
-        ? selectedField : "all-page-0";
+    const historyContext = selectedField && /^(all|published|rejected|failed|ignored)-page-\d+$/.test(selectedField)
+      ? selectedField : "all-page-0";
       const [filter, pageValue] = historyContext.split("-page-");
       const page = Math.max(0, Number(pageValue) || 0);
       const refreshed = await readReviewState(env);
