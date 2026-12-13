@@ -1798,21 +1798,7 @@
         "1399796450",
         "5939816344"
       ],
-      "review_messages": [
-        {
-          "chat_id": 1399796450,
-          "message_id": 1311
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 1319
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 1320,
-          "kind": "details"
-        }
-      ],
+      "review_messages": [],
       "version": "Cusa",
       "updated_at": 1797142613369
     },
