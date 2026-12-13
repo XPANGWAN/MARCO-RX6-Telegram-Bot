@@ -1507,7 +1507,6 @@ function commandMenuKeyboard(isAdmin) {
     ...(isAdmin ? [
       [{ text: "⚙️ مركز الإدارة", callback_data: "cmdmenu:admin" }],
     ] : []),
-    [{ text: "🙈 إخفاء لوحة الأزرار", callback_data: "cmdmenu:hide" }, { text: "👁 إظهار لوحة الأزرار", callback_data: "cmdmenu:show" }],
   ];
   return { inline_keyboard: rows };
 }
@@ -1545,14 +1544,6 @@ async function processCommandMenuCallback(env, query) {
   }
   if (["admins", "addadmin", "removeadmin"].includes(action) && !isOwner) {
     await ownerMessage(env, chatId, "⛔ هذا الأمر متاح للمالك فقط.");
-    return true;
-  }
-  if (action === "hide") {
-    await ownerMessage(env, chatId, "تم إخفاء لوحة الأزرار. استخدم «إظهار اللوحة» لإعادتها.", { remove_keyboard: true });
-    return true;
-  }
-  if (action === "show") {
-    await ownerMessage(env, chatId, "تمت إعادة لوحة الأزرار.", mainReplyKeyboard(isAdmin, isOwner));
     return true;
   }
   const prompts = {
@@ -1600,21 +1591,6 @@ async function processFastCommand(env, message) {
   const arabicMatch = arabicCommands.find(([label]) => incoming === label || incoming.startsWith(label + " "));
   if (arabicMatch) incoming = arabicMatch[1] + incoming.slice(arabicMatch[0].length);
   const userId = String(message.from?.id || "");
-  if (["إخفاء اللوحة", "اخفاء اللوحة"].includes(incoming)) {
-    if (!userId) return true;
-    await ownerMessage(env, userId, "تم إخفاء لوحة الأزرار. لإعادتها اكتب: إظهار اللوحة", { remove_keyboard: true });
-    return true;
-  }
-  if (["إظهار اللوحة", "اظهار اللوحة", "إرجاع اللوحة", "ارجاع اللوحة"].includes(incoming)) {
-    if (!userId) return true;
-    const current = await readReviewState(env);
-    const ownerId = String(current.state.owner_id || "");
-    const admins = Array.isArray(current.state.admins) ? current.state.admins.map(String) : [];
-    const isOwner = userId === ownerId;
-    const isAdmin = isOwner || admins.includes(userId);
-    await ownerMessage(env, userId, "تمت إعادة لوحة الأزرار.", mainReplyKeyboard(isAdmin, isOwner));
-    return true;
-  }
   const user = message.from || {};
   if (!userId) return true;
   const command = incoming.split(/\s+/, 1)[0].toLowerCase().split("@", 1)[0];
