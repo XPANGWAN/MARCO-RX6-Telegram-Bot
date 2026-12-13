@@ -5,3 +5,11 @@ workers_dev = true
 
 [triggers]
 crons = ["* * * * *"]
+
+[[durable_objects.bindings]]
+name = "POLLERS"
+class_name = "TelegramBloggerPoller"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TelegramBloggerPoller"]
