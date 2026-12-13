@@ -1859,7 +1859,8 @@
         "rights": "",
         "selected_channel": "",
         "image_file_id": ""
-      }
+      },
+      "field": "version"
     }
   },
   "initialized": true,
@@ -2452,6 +2453,14 @@
       "target": "c525d30aa6eb54b8",
       "details": "",
       "timestamp": 1797142596048
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "field_edit_started",
+      "target": "version",
+      "details": "",
+      "timestamp": 1797142602602
     }
   ],
   "known_users": {
