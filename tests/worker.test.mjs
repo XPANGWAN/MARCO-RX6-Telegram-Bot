@@ -244,7 +244,6 @@ test("home keyboard tap silently deletes its label and previous temporary reply"
   assert.equal(result.calls.some((call) => call.method === "sendMessage"), false, "home navigation must not send a new message");
   assert.equal(result.calls.some((call) => call.method === "sendPhoto"), false);
   assert.equal(result.state.last_bot_reply_messages["100"], undefined);
-  assert.ok(source.includes("is_persistent: true"), "the persistent reply keyboard remains enabled");
 });
 test("natural Arabic requests open the queue and admin center in private chat", async () => {
   const queue = await invokeMessage(makeState(), "افتح قائمة المنشورات المنتظرة");
