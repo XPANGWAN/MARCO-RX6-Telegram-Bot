@@ -1088,8 +1088,8 @@ test("quick schedule choices persist the selected delay and clear review cards i
   assert.equal(opened.state.edit_mode["100"].mode, "schedule");
   const scheduleRows = opened.calls.find((call) => call.method === "editMessageReplyMarkup")
     .payload.reply_markup.inline_keyboard;
-  assert.equal(scheduleRows.length, 3);
-  assert.deepEqual(scheduleRows.map((row) => row.length), [2, 2, 1]);
+  assert.equal(scheduleRows.length, 4);
+  assert.deepEqual(scheduleRows.map((row) => row.length), [2, 2, 1, 1]);
   const scheduleButtons = scheduleRows.flat();
   assert.ok(scheduleButtons.some((button) => button.callback_data === "schedulein:abc123:180"));
   const before = Date.now();
