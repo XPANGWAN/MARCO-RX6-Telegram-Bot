@@ -505,14 +505,14 @@ test("replacement cover and final text preview are tracked for later cleanup", a
 
 test("home reply keyboard remains persistent and cannot be hidden from the menu", async () => {
   const sourceStart = source.indexOf("function mainReplyKeyboard(");
-  const sourceEnd = source.indexOf("\\n}\\n", sourceStart) + 2;
+  const sourceEnd = source.indexOf("\n}\n", sourceStart) + 2;
   const keyboardSource = source.slice(sourceStart, sourceEnd);
   assert.ok(keyboardSource.includes("is_persistent: true"));
   assert.ok(keyboardSource.includes("one_time_keyboard: false"));
   assert.ok(keyboardSource.includes("resize_keyboard: true"));
 
   const menuStart = source.indexOf("function commandMenuKeyboard(");
-  const menuEnd = source.indexOf("\\n}\\n", menuStart) + 2;
+  const menuEnd = source.indexOf("\n}\n", menuStart) + 2;
   const menuSource = source.slice(menuStart, menuEnd);
   assert.equal(menuSource.includes("cmdmenu:hide"), false);
   assert.equal(menuSource.includes("cmdmenu:show"), false);
