@@ -480,7 +480,7 @@ function reviewNavigationRow(state, currentKey) {
   return row;
 }
 
-function postListKeyboard(posts, action = "view") {
+function postListKeyboard(posts, action = "view", context = "") {
   const rows = posts.map((post) => {
     const scheduled = post.scheduled_at ? new Intl.DateTimeFormat("en-GB", {
       timeZone: "Africa/Casablanca", day: "2-digit", month: "2-digit",
@@ -490,7 +490,7 @@ function postListKeyboard(posts, action = "view") {
     const title = String(post.title || "منشور بلا عنوان").slice(0, scheduled ? 25 : forty());
     return [{
       text: `${marker} ${title}${scheduled ? " · " + scheduled : ""}`,
-      callback_data: `${action}:${post.key}`,
+      callback_data: `${action}:${post.key}${context ? ":" + context : ""}`,
     }];
   });
   rows.push([{ text: "⬅️ مركز الإدارة", callback_data: "panel:home" }]);
@@ -549,7 +549,8 @@ function queueView(state, filter = "all", page = 0, sort = "newest") {
 }
 
 function historyListKeyboard(posts, filter = "all", page = 0, hasOlder = false) {
-  const keyboard = postListKeyboard(posts);
+  const context = `${filter}-page-${page}`;
+  const keyboard = postListKeyboard(posts, "view", context);
   const filters = [
     ["all", "الكل"], ["published", "المنشورة"],
     ["rejected", "المرفوضة"], ["failed", "الفاشلة"], ["ignored", "المتجاهلة"],
@@ -988,6 +989,13 @@ async function processReviewCallback(env, query) {
       : post.status === "failed" ? [[{ text: post.publish_uncertain ? "⚠️ تحقق من القناة ثم أعد للمراجعة" : "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]]
       : [[{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]];
     rows.push(reviewDetailsKeyboard(key).inline_keyboard[0]);
+    if (post.status !== "pending") {
+      const historyContext = selectedField && /^(all|published|rejected|failed|ignored)-page-\\d+$/.test(selectedField)
+        ? selectedField : "all-page-0";
+      rows.push([{ text: "⬅️ العودة إلى السجل", callback_data: `panel:history:${historyContext}` }]);
+      await editAdminPanelMessage(env, chatId, query.message.message_id, reviewDetailsText(post, true), { inline_keyboard: rows });
+      return;
+    }
     const photo = post.image_file_id || post.image_url;
     let previewMessage;
     if (photo) {
