@@ -996,7 +996,7 @@ async function processReviewCallback(env, query) {
     const historyContext = selectedField && /^(all|published|rejected|failed|ignored)-page-\d+$/.test(selectedField)
       ? selectedField : "all-page-0";
     const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, ...(navigationRow.length ? [navigationRow] : []), [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `deleteconfirm:${key}` }], [{ text: "⬅️ قائمة الانتظار", callback_data: "panel:queue" }]]
-      : post.status === "failed" ? [[{ text: post.publish_uncertain ? "⚠️ تحقق من القناة ثم أعد للمراجعة" : "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "🗑 حذف من السجل فقط", callback_data: "deletehistory:" + key + ":" + historyContext }]]
+      : post.status === "failed" ? [[{ text: post.publish_uncertain ? "⚠️ تحقق من القناة ثم أعد للمراجعة" : "🔄 إعادة للمراجعة", callback_data: "retry:" + key + ":" + historyContext }, { text: "🗑 حذف من قائمة الإدارة", callback_data: "delete:" + key + ":" + historyContext }], [{ text: "🗑 حذف من السجل فقط", callback_data: "deletehistory:" + key + ":" + historyContext }]]
       : [[{ text: "🗑 حذف من السجل فقط", callback_data: "deletehistory:" + key + ":" + historyContext }]];
     if (post.status === "pending") rows.push(reviewDetailsKeyboard(key).inline_keyboard[0]);
     if (post.status !== "pending") {
@@ -1037,12 +1037,24 @@ async function processReviewCallback(env, query) {
       return { changed: true, result: { kind: "deleted", post: snapshot } };
     });
     if (result.kind === "deleted") {
-      await removeProcessedReviewMessages(env, result.post, chatId, query.message?.message_id);
+      const historyContext = selectedField && /^(all|published|rejected|failed|ignored)-page-\d+$/.test(selectedField) ? selectedField : "";
+      if (historyContext) {
+        const oldReviewMessages = (Array.isArray(result.post?.review_messages) ? result.post.review_messages : [])
+          .filter((item) => String(item?.chat_id) !== String(chatId) || Number(item?.message_id) !== Number(query.message?.message_id));
+        await removeProcessedReviewMessages(env, { review_messages: oldReviewMessages }, null, 0);
+      } else {
+        await removeProcessedReviewMessages(env, result.post, chatId, query.message?.message_id);
+      }
       const refreshed = await readReviewState(env);
       await refreshAdminQueueMessages(env, refreshed.state);
+      if (historyContext) {
+        const [filter, pageValue] = historyContext.split("-page-");
+        const view = historyPanelView(refreshed.state, filter, Number(pageValue) || 0);
+        await editAdminPanelMessage(env, chatId, query.message.message_id, view.text, view.keyboard);
+      }
       await telegram(env, "answerCallbackQuery", {
         callback_query_id: query.id,
-        text: "حُذف من قائمة الإدارة فقط؛ مقال Blogger لم يُحذف.",
+        text: historyContext ? "حُذف المنشور من قائمة الإدارة." : "حُذف من قائمة الإدارة فقط؛ مقال Blogger لم يُحذف.",
       });
     } else {
       await removeProcessedReviewMessages(env, null, chatId, query.message?.message_id);
@@ -1070,22 +1082,11 @@ async function processReviewCallback(env, query) {
       const oldReviewMessages = (Array.isArray(result.post?.review_messages) ? result.post.review_messages : [])
         .filter((item) => String(item?.chat_id) !== String(chatId) || Number(item?.message_id) !== Number(query.message?.message_id));
       await removeProcessedReviewMessages(env, { review_messages: oldReviewMessages }, null, 0);
-    const historyContext = selectedField && /^(all|published|rejected|failed|ignored)-page-\d+$/.test(selectedField)
-      ? selectedField : "all-page-0";
+      const historyContext = selectedField && /^(all|published|rejected|failed|ignored)-page-\d+$/.test(selectedField) ? selectedField : "all-page-0";
       const [filter, pageValue] = historyContext.split("-page-");
-      const page = Math.max(0, Number(pageValue) || 0);
       const refreshed = await readReviewState(env);
-      const allHistory = Object.values(refreshed.state.pending || {}).filter((post) => ["published", "rejected", "failed", "ignored"].includes(post.status));
-      const filteredHistory = filter === "all" ? allHistory : allHistory.filter((post) => post.status === filter);
-      const end = Math.max(0, filteredHistory.length - page * 10);
-      const start = Math.max(0, end - 10);
-      const posts = filteredHistory.slice(start, end).reverse();
-      const hasOlder = start > 0;
-      const filterLabels = { all: "كل الحالات", published: "المنشورة", rejected: "المرفوضة", failed: "الفاشلة", ignored: "المتجاهلة" };
-      const heading = "🗂 سجل المنشورات — " + (filterLabels[filter] || filterLabels.all) + "\nالصفحة " + (page + 1);
-      await editAdminPanelMessage(env, chatId, query.message.message_id,
-        heading + (posts.length ? "\nاختر منشوراً لعرض التفاصيل:" : "\nلا توجد منشورات بهذه الحالة."),
-        historyListKeyboard(posts, filter, page, hasOlder));
+      const view = historyPanelView(refreshed.state, filter, Number(pageValue) || 0);
+      await editAdminPanelMessage(env, chatId, query.message.message_id, view.text, view.keyboard);
     } else {
       await ownerMessage(env, chatId, result.status
         ? "لا يمكن حذف هذا المنشور من السجل؛ حالته الحالية: " + result.status
@@ -1110,6 +1111,12 @@ async function processReviewCallback(env, query) {
     if (result) {
       const refreshed = await readReviewState(env);
       await refreshAdminQueueMessages(env, refreshed.state);
+      const historyContext = selectedField && /^(all|published|rejected|failed|ignored)-page-\d+$/.test(selectedField) ? selectedField : "";
+      if (historyContext) {
+        const [filter, pageValue] = historyContext.split("-page-");
+        const view = historyPanelView(refreshed.state, filter, Number(pageValue) || 0);
+        await editAdminPanelMessage(env, chatId, query.message.message_id, view.text, view.keyboard);
+      }
     }
     await telegram(env, "answerCallbackQuery", { callback_query_id: query.id, text: result ? "أُعيد المنشور إلى قائمة المراجعة." : "لا يوجد منشور فاشل بهذا المعرف." });
     return;
