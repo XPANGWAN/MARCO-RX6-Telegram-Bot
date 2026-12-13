@@ -1592,7 +1592,6 @@ async function processFastCommand(env, message) {
       await ownerMessage(env, userId, "⛔ قائمة المنشورات متاحة للمشرفين المعتمدين فقط.");
       return true;
     }
-    await clearAdminPanelMessages(env, userId);
     const queue = queueView(operatingState.state, "all", 0, "newest");
     const sent = await sendAdminPanelMessage(env, userId, queue.text, queue.keyboard);
     await mutateReviewState(env, (state) => {
