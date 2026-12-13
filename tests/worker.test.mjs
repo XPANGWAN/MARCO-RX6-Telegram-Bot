@@ -579,7 +579,7 @@ test("admin history supports status filters and reports matching counts", async 
   const publishedPanel = published.calls.find((call) => call.method === "editMessageText").payload;
   assert.match(publishedPanel.text, /المنشورة \(2\)/);
   assert.ok(publishedPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:pub1:published-page-0"));
-  assert.ok(!publishedPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:rej1"));
+  assert.ok(!publishedPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:rej1:rejected-page-0"));
   assert.ok(publishedPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "panel:history:failed"));
   const rejected = await invokeCallback(state, "panel:history:rejected");
   const rejectedPanel = rejected.calls.find((call) => call.method === "editMessageText").payload;
@@ -590,18 +590,18 @@ test("admin history supports status filters and reports matching counts", async 
 test("history details and deletion stay in the same filtered page panel", async () => {
   const state = makeState();
   state.pending.pub1 = { key: "pub1", title: "Published title", status: "published", platform: "PS4", article_url: "https://example.com/post" };
-  const detail = await invokeCallback(state, "view:pub1:published-page-1");
+  const detail = await invokeCallback(state, "view:pub1:published-page-0");
   const detailPanel = detail.calls.find((call) => call.method === "editMessageText" && Number(call.payload.message_id) === 11);
   assert.ok(detailPanel, "history row opens details by editing the existing list message");
   assert.match(detailPanel.payload.text, /Published title/);
   const detailButtons = detailPanel.payload.reply_markup.inline_keyboard.flat();
   assert.ok(detailButtons.some((button) => button.callback_data === "panel:history:published-page-1"));
-  assert.ok(detailButtons.some((button) => button.callback_data === "deletehistory:pub1:published-page-1"));
+  assert.ok(detailButtons.some((button) => button.callback_data === "deletehistory:pub1:published-page-0"));
   const deleted = await invokeCallback(detail.state, "deletehistory:pub1:published-page-1");
   assert.equal(Object.hasOwn(deleted.state.pending, "pub1"), false);
   const restoredList = deleted.calls.find((call) => call.method === "editMessageText" && Number(call.payload.message_id) === 11);
   assert.ok(restoredList, "deleting history returns to the list in the same message");
-  assert.match(restoredList.payload.text, /السجل/);
+  assert.match(restoredList.payload.text, /سجل المنشورات/);
   assert.equal(deleted.calls.some((call) => call.method === "deleteMessage" && Number(call.payload.message_id) === 11), false);
 });
 
@@ -615,7 +615,7 @@ test("admin history paginates older and newer published posts", async () => {
   const firstPanel = first.calls.find((call) => call.method === "editMessageText").payload;
   const firstButtons = firstPanel.reply_markup.inline_keyboard.flat();
   assert.ok(firstButtons.some((button) => button.callback_data === "panel:history:published-page-1"));
-  assert.ok(firstButtons.some((button) => button.callback_data === "view:published-22:all-page-0"));
+  assert.ok(firstButtons.some((button) => button.callback_data === "view:published-22:published-page-0"));
   const older = await invokeCallback(state, "panel:history:published-page-1");
   const olderPanel = older.calls.find((call) => call.method === "editMessageText").payload;
   const olderButtons = olderPanel.reply_markup.inline_keyboard.flat();
