@@ -583,7 +583,7 @@ function historyPanelView(state, filter = "all", page = 0) {
   const hasOlder = start > 0;
   const filterLabels = { all: "كل الحالات", published: "المنشورة", rejected: "المرفوضة", failed: "الفاشلة", ignored: "المتجاهلة" };
   const heading = "🗂 سجل المنشورات — " + filterLabels[filter] + " (" + filteredHistory.length + ")\nالصفحة " + (currentPage + 1);
-  return { text: heading + (posts.length ? "\nاختر منشوراً لعرض التفاصيل:" : "\\nلا توجد منشورات بهذه الحالة."), keyboard: historyListKeyboard(posts, filter, currentPage, hasOlder), filter, page: currentPage };
+  return { text: heading + (posts.length ? "\nاختر منشوراً لعرض التفاصيل:" : "\nلا توجد منشورات بهذه الحالة."), keyboard: historyListKeyboard(posts, filter, currentPage, hasOlder), filter, page: currentPage };
 }
 
 function forty() { return 38; }
