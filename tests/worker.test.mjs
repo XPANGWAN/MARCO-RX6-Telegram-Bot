@@ -33,7 +33,7 @@ function makeState() {
   };
 }
 
-async function invokeMessage(state, text, extraMessageFields = {}) {
+async function invokeMessage(state, text, extraMessageFields = {}, options = {}) {
   const calls = [];
   let currentState = structuredClone(state);
   let blobSha = "state-blob-1";
@@ -42,6 +42,11 @@ async function invokeMessage(state, text, extraMessageFields = {}) {
   globalThis.fetch = async (input, init = {}) => {
     const url = String(input);
     const payload = init.body ? JSON.parse(init.body) : {};
+    if (url.includes("marcorx6.blogspot.com/feeds/posts/default")) {
+      return new Response(options.bloggerFeed || "<feed></feed>", {
+        headers: { "content-type": "application/atom+xml" },
+      });
+    }
     if (url.includes("api.telegram.org/")) {
       const method = url.split("/").pop();
       calls.push({ method, payload });
@@ -782,6 +787,52 @@ test("returning to admin home replaces the current navigation panel once", async
     call.method === "sendMessage" && String(call.payload.text).includes("مركز إدارة MARCO RX6")
   ));
   assert.ok(result.state.admin_panel_messages["100"].includes(900));
+});
+
+test("search keyboard prompts for a Blogger game name", async () => {
+  const result = await invokeMessage(makeState(), "🔎 البحث");
+  const prompt = result.calls.find((call) =>
+    call.method === "sendMessage" &&
+    String(call.payload.text).includes("اكتب اسم اللعبة")
+  );
+  assert.ok(prompt);
+  assert.equal(prompt.payload.reply_markup.force_reply, true);
+});
+
+test("private search command returns matching Blogger posts instead of pending queue entries", async () => {
+  const feed = `<?xml version="1.0"?><feed>
+    <entry><id>blog-post-gta</id><title>Grand Theft Auto V</title>
+      <link rel="alternate" href="https://marcorx6.blogspot.com/2026/12/gta-v.html"/>
+      <category term="Playstation 4"/>
+    </entry></feed>`;
+  const result = await invokeMessage(makeState(), "/search GTA", {}, { bloggerFeed: feed });
+  const reply = result.calls.find((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("Grand Theft Auto V")
+  );
+  assert.ok(reply);
+  assert.match(reply.payload.text, /https:\/\/marcorx6\.blogspot\.com\/2026\/12\/gta-v\.html/);
+  assert.equal(result.state.pending.abc123.status, "pending");
+});
+
+test("group game question searches Blogger and replies with the real article link", async () => {
+  const feed = `<?xml version="1.0"?><feed>
+    <entry><id>blog-post-uncharted</id><title>Uncharted 4: A Thief's End</title>
+      <link rel="alternate" href="https://marcorx6.blogspot.com/2026/12/uncharted-4.html"/>
+      <category term="Playstation 4"/>
+    </entry></feed>`;
+  const result = await invokeMessage(
+    makeState(),
+    "هل توجد لعبة انشارتد؟",
+    { chat: { id: -100123, type: "supergroup" }, message_id: 77 },
+    { bloggerFeed: feed },
+  );
+  const reply = result.calls.find((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("Uncharted 4")
+  );
+  assert.ok(reply);
+  assert.equal(reply.payload.chat_id, -100123);
+  assert.equal(reply.payload.reply_to_message_id, 77);
+  assert.match(reply.payload.text, /https:\/\/marcorx6\.blogspot\.com\/2026\/12\/uncharted-4\.html/);
 });
 
 test("search command returns matching posts without changing their status", async () => {
