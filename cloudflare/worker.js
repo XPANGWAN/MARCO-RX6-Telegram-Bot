@@ -444,8 +444,9 @@ function reviewKeyboard(key, post) {
 
 
 function adminPanelKeyboard(state = null, isOwner = false) {
+  // The pending queue already has a permanent home-screen button; keep this
+  // panel focused on statistics, history, activity, and owner controls.
   return { inline_keyboard: [
-    [{ text: "📥 المنشورات المنتظرة", callback_data: "panel:queue" }],
     [{ text: "📊 الإحصائيات", callback_data: "panel:stats" }, { text: "🗂 السجل", callback_data: "panel:history" }],
     [{ text: "🧾 نشاط المشرفين", callback_data: "panel:audit" }],
     ...(isOwner ? [
