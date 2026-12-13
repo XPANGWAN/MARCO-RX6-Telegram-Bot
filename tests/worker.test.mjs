@@ -1090,6 +1090,8 @@ test("quick schedule choices persist the selected delay and clear review cards i
     .payload.reply_markup.inline_keyboard;
   assert.equal(scheduleRows.length, 4);
   assert.deepEqual(scheduleRows.map((row) => row.length), [2, 2, 1, 1]);
+  assert.ok(opened.calls.some((call) => call.method === "answerCallbackQuery" && String(call.payload.text).includes("الموعد الحالي")));
+  assert.equal(opened.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("الموعد الحالي")), false);
   const scheduleButtons = scheduleRows.flat();
   assert.ok(scheduleButtons.some((button) => button.callback_data === "schedulein:abc123:180"));
   const before = Date.now();
@@ -1097,6 +1099,8 @@ test("quick schedule choices persist the selected delay and clear review cards i
   const post = saved.state.pending.abc123;
   assert.equal(post.status, "pending");
   assert.ok(post.scheduled_at, JSON.stringify(saved.calls.map((call) => call.payload?.text || call.payload?.reply_markup)));
+  assert.ok(saved.calls.some((call) => call.method === "answerCallbackQuery" && String(call.payload.text).includes("تمت جدولة")));
+  assert.equal(saved.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("تم حفظ موعد")), false);
   assert.ok(Date.parse(post.scheduled_at) >= before + 179 * 60_000);
   assert.ok(Date.parse(post.scheduled_at) <= Date.now() + 181 * 60_000);
   assert.equal(saved.state.edit_mode["100"], undefined);
@@ -1130,8 +1134,9 @@ test("cancelling custom schedule restores the post controls and preserves its pr
   assert.ok(restored, "the original preview should regain its normal controls");
   assert.ok(restored.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "schedule:abc123"));
   assert.ok(cancelled.calls.some((call) =>
-    call.method === "sendMessage" && String(call.payload.text).includes("لم يتغير موعد النشر السابق")
+    call.method === "answerCallbackQuery" && String(call.payload.text).includes("لم يتغير الموعد السابق")
   ));
+  assert.equal(cancelled.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("لم يتغير موعد النشر السابق")), false);
 });
 
 test("custom schedule date is saved in Morocco timezone without losing post edits", async () => {
