@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../cloudflare/worker.js", import.meta.url), "utf8");
+assert.doesNotMatch(source, /\\\\n/, "Telegram message strings must use real newline escapes, not literal \\n text");
 const { default: worker } = await import(
   "data:text/javascript;base64," + Buffer.from(source, "utf8").toString("base64")
 );
@@ -301,7 +302,7 @@ test("field edits stay in one session and refresh the field picker until final p
 test("batch field edits are validated and saved atomically in one message", async () => {
   const state = makeState();
   state.edit_mode["100"] = { key: "abc123", mode: "field", field: "", menu_message_id: 11, draft: {}, draft_base: { title: "Test game", platform: "PS4" } };
-  const result = await invokeMessage(state, "الاسم=Updated title\nالنسخة=1.02\nالصيغة=PKG\nالمنصة=Playstation 4\nالحجم=20 GB");
+  const result = await invokeMessage(state, "الاسم=Updated title\nالنسخة=1.02\nالصيغة=PKG\nالمنصة=Playstation    4\nالحجم=20 GB");
   assert.equal(result.state.pending.abc123.title, "Test game");
   assert.equal(result.state.edit_mode["100"].draft.title, "Updated title");
   assert.equal(result.state.edit_mode["100"].draft.version, "1.02");
