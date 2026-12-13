@@ -1119,6 +1119,7 @@ async function processReviewCallback(env, query) {
         [{ text: "بعد ساعة", callback_data: `schedulein:${key}:60` }, { text: "بعد 3 ساعات", callback_data: `schedulein:${key}:180` }],
         [{ text: "بعد 6 ساعات", callback_data: `schedulein:${key}:360` }, { text: "غداً (24 ساعة)", callback_data: `schedulein:${key}:1440` }],
         [{ text: "✍️ تحديد تاريخ ووقت", callback_data: `schedulecustom:${key}` }],
+        [{ text: "↩️ رجوع", callback_data: `schedulecancel:${key}` }],
       ] },
     });
     const currentSchedule = post.scheduled_at
