@@ -1751,24 +1751,7 @@
         "1399796450",
         "5939816344"
       ],
-      "review_messages": [
-        {
-          "chat_id": "1399796450",
-          "message_id": 1137
-        },
-        {
-          "chat_id": "1399796450",
-          "message_id": 1138
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 1150
-        },
-        {
-          "chat_id": 1399796450,
-          "message_id": 1151
-        }
-      ],
+      "review_messages": [],
       "image_file_id": "AgACAgQAAxkBAAIEcGsdzLHldByGSYfKjJFrzSmFStkyAALzEWsbvWLwUG_ELkjM4Vy8AQADAgADdwADPQQ",
       "scheduled_at": "2026-12-12T23:42:29.015Z",
       "updated_at": 1797115349235
