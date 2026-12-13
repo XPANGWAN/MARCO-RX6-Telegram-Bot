@@ -177,6 +177,17 @@ test("admin center avoids a duplicate moderator-management entry", () => {
   assert.ok(keyboard.includes("system:pause"));
   assert.ok(keyboard.includes("system:restart"));
 });
+
+test("admin center leaves the pending queue on the persistent home keyboard", () => {
+  const start = source.indexOf("function adminPanelKeyboard(");
+  const end = source.indexOf("\n}\n", start) + 2;
+  const panel = source.slice(start, end);
+  assert.equal(panel.includes("panel:queue"), false);
+  const homeStart = source.indexOf("function mainReplyKeyboard(");
+  const homeEnd = source.indexOf("\n}\n", homeStart) + 2;
+  const home = source.slice(homeStart, homeEnd);
+  assert.ok(home.includes("📥 المنشورات المنتظرة"));
+});
 test("secondary command menu keeps owner controls inside the admin center", () => {
   const start = source.indexOf("function commandMenuKeyboard(");
   const end = source.indexOf("\n}\n", start) + 2;
