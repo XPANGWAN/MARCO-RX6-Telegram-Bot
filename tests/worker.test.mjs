@@ -231,30 +231,21 @@ test("restarting the bot conversation replaces the previous welcome reply", asyn
   ), false);
 });
 
-test("home keyboard tap removes its sent label and shows only a compact home reply", async () => {
+test("home keyboard tap silently deletes its label and previous temporary reply", async () => {
   const state = makeState();
   state.known_users = { owner: { id: "100", username: "owner" } };
   state.last_bot_reply_messages = { "100": 899 };
   const result = await invokeMessage(state, "🏠 الرئيسية", { message_id: 123 });
-
-  assert.ok(result.calls.some((call) =>
-    call.method === "deleteMessage" &&
-    String(call.payload.chat_id) === "100" &&
-    Number(call.payload.message_id) === 123
-  ));
-  const homeReply = result.calls.find((call) =>
-    call.method === "sendMessage" && call.payload.text === "🏠 القائمة الرئيسية."
-  );
-  assert.ok(homeReply, "known users should receive a compact home confirmation");
-  assert.ok(Array.isArray(homeReply.payload.reply_markup.keyboard));
-  assert.ok(result.calls.some((call) =>
-    call.method === "deleteMessage" && Number(call.payload.message_id) === 899
-  ), "the previous temporary bot reply should be replaced");
-  assert.equal(result.calls.some((call) =>
-    call.method === "sendMessage" && String(call.payload.text).includes("مرحباً بك في مساعد إدارة")
-  ), false);
+  const deletedIds = result.calls
+    .filter((call) => call.method === "deleteMessage" && String(call.payload.chat_id) === "100")
+    .map((call) => Number(call.payload.message_id));
+  assert.ok(deletedIds.includes(123), "the reply-keyboard tap text should be deleted");
+  assert.ok(deletedIds.includes(899), "the previous temporary bot reply should be deleted");
+  assert.equal(result.calls.some((call) => call.method === "sendMessage"), false, "home navigation must not send a new message");
+  assert.equal(result.calls.some((call) => call.method === "sendPhoto"), false);
+  assert.equal(result.state.last_bot_reply_messages["100"], undefined);
+  assert.ok(source.includes("is_persistent: true"), "the persistent reply keyboard remains enabled");
 });
-
 test("natural Arabic requests open the queue and admin center in private chat", async () => {
   const queue = await invokeMessage(makeState(), "افتح قائمة المنشورات المنتظرة");
   assert.ok(queue.calls.some((call) =>
