@@ -398,7 +398,16 @@ test("finishing a multi-field edit closes the session and presents final review"
   assert.equal(result.state.audit_log.at(-1).action, "post_edit_finished");
   assert.ok(result.calls.some((call) => call.method === "editMessageReplyMarkup" &&
     call.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "edit:abc123")));
-  assert.ok(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("المعاينة النهائية")));
+  const preview = result.calls.find((call) =>
+    ["sendMessage", "sendPhoto"].includes(call.method) &&
+    (String(call.payload.text || call.payload.caption || "").includes("Test game"))
+  );
+  assert.ok(preview, "the saved edit should produce one updated review preview");
+  assert.ok(result.calls.some((call) => call.method === "deleteMessage" && Number(call.payload.message_id) === 11),
+    "the previous review card should be removed instead of left beside the new preview");
+  assert.ok(preview.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "detailsmore:abc123"),
+    "the compact preview should expose details on demand");
+  assert.equal(result.state.pending.abc123.review_messages.filter((item) => String(item.chat_id) === "100").length, 1);
   assert.ok(result.state.pending.abc123.review_messages.some((item) =>
     String(item.chat_id) === "100" && Number(item.message_id) === 900
   ));
@@ -1125,5 +1134,4 @@ test("custom schedule date is saved in Morocco timezone without losing post edit
   assert.equal(result.state.edit_mode["100"], undefined);
   assert.equal(result.state.audit_log.at(-1).action, "post_scheduled");
 });
-
 
