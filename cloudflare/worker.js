@@ -171,21 +171,34 @@ function targetChannel(post) {
 }
 
 async function githubStateRequest(env, method, body) {
-  const response = await fetch(
-    `https://api.github.com/repos/${GITHUB_REPO}/contents/${STATE_PATH}`,
-    {
+  const url = "https://api.github.com/repos/" + GITHUB_REPO + "/contents/" + STATE_PATH;
+  const maxAttempts = method === "GET" ? 4 : 1;
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    const response = await fetch(url, {
       method,
       headers: {
         "accept": "application/vnd.github+json",
-        "authorization": `Bearer ${env.GITHUB_TOKEN}`,
+        "authorization": "Bearer " + env.GITHUB_TOKEN,
         "content-type": "application/json",
         "x-github-api-version": "2022-11-28",
         "user-agent": "MARCO-RX6-Telegram-Worker",
+        "cache-control": "no-cache",
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
-    },
-  );
-  return response;
+    });
+    const errorBody = response.ok ? "" : await response.clone().text().catch(() => "");
+    const limited = response.status === 429 ||
+      (response.status === 403 && /rate limit|secondary rate|abuse detection/i.test(errorBody));
+    const retryable = limited || response.status >= 500 || response.status === 408;
+    if (!retryable || attempt === maxAttempts - 1) return response;
+    let delay = Math.min(3000, 350 * (2 ** attempt));
+    const retryAfter = Number(response.headers.get("retry-after") || 0);
+    const resetAt = Number(response.headers.get("x-ratelimit-reset") || 0);
+    if (retryAfter > 0) delay = Math.min(5000, retryAfter * 1000);
+    else if (limited && resetAt > Date.now() / 1000) delay = Math.min(5000, (resetAt - Date.now() / 1000) * 1000);
+    await new Promise(resolve => setTimeout(resolve, delay));
+  }
+  throw new Error("GitHub state request exhausted retry attempts.");
 }
 
 function decodeBase64Utf8(value) {
@@ -240,7 +253,12 @@ async function readReviewState(env) {
       state: validateReviewState({ offset: 0, seen: [], pending: {}, edit_mode: {}, initialized: false }),
     };
   }
-  if (!response.ok) throw new Error(`GitHub state read failed (HTTP ${response.status})`);
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    const remaining = response.headers.get("x-ratelimit-remaining") || "unknown";
+    const reset = response.headers.get("x-ratelimit-reset") || "";
+    throw new Error(`GitHub state read failed (HTTP ${response.status}, remaining=${remaining}, reset=${reset}): ${detail.slice(0, 500)}`);
+  }
   const file = await response.json();
   let parsed;
   try {
@@ -2274,7 +2292,7 @@ async function receiveUpdate(request, env) {
       if (senderId) {
         try { await ownerMessage(env, senderId, "تعذر حفظ التعديل حالياً بسبب خطأ في التخزين. لم يتم تأكيد الحفظ؛ أعد المحاولة."); } catch {}
       }
-      console.error("Review edit message failed:", error?.message || String(error));
+      console.error("Review edit message failed:", JSON.stringify({ message: error?.message || String(error), stack: error?.stack || "", timestamp: new Date().toISOString() }));
       return json({ ok: true, processed: "post_edit_error_acknowledged" });
     }
   }
