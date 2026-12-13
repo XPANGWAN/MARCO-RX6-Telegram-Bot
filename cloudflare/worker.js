@@ -1519,7 +1519,7 @@ function mainReplyKeyboard(isAdmin, isOwner) {
   const keyboard = isAdmin
     ? [
         [{ text: "🏠 الرئيسية" }, { text: "📥 المنشورات المنتظرة" }],
-        [{ text: "🔎 البحث" }, { text: "⚙️ مركز الإدارة" }],
+        [{ text: "⚙️ مركز الإدارة" }],
       ]
     : [
         [{ text: "🏠 الرئيسية" }, { text: "❓ المساعدة" }],
@@ -1593,7 +1593,6 @@ async function processFastCommand(env, message) {
     ["قائمة المشرفين", "/admins"], ["المشرفون", "/admins"],
     ["إدارة المشرفين", "/admins"], ["لوحة الإدارة", "/admin"], ["مركز الإدارة", "/admin"],
     ["📥 المنشورات المنتظرة", "/queue"], ["المنشورات المنتظرة", "/queue"], ["المنشورات", "/queue"],
-    ["🔎 البحث", "/search"], ["بحث", "/search"],
     ["مساعدة", "/adminhelp"], ["إلغاء", "/cancel"], ["ابدأ", "/start"], ["الرئيسية", "/start"],
     ["⚙️ لوحة الإدارة", "/admin"], ["⚙️ مركز الإدارة", "/admin"],
     ["👥 المشرفون", "/admins"], ["👥 إدارة المشرفين", "/admins"],
@@ -1620,11 +1619,6 @@ async function processFastCommand(env, message) {
   const user = message.from || {};
   if (!userId) return true;
   const command = incoming.split(/\s+/, 1)[0].toLowerCase().split("@", 1)[0];
-  if (message.reply_to_message?.text &&
-      String(message.reply_to_message.text).startsWith("🔎 اكتب اسم اللعبة التي تبحث عنها")) {
-    await sendBloggerGameSearch(env, userId, incoming);
-    return true;
-  }
   if (!command.startsWith("/")) return false;
   const operatingState = await readReviewState(env);
   if (operatingState.state.bot_enabled === false && !["/admin", "/queue", "/start"].includes(command)) {
@@ -1669,16 +1663,6 @@ async function processFastCommand(env, message) {
     return true;
   }
 
-  if (command === "/search") {
-    const query = incoming.slice(command.length).trim();
-    if (!query) {
-      await clearAdminPanelMessages(env, userId);
-      await sendBloggerGameSearch(env, userId, "");
-      return true;
-    }
-    await sendBloggerGameSearch(env, userId, query);
-    return true;
-  }
 
   if (command === "/admin") {
     const state = await readReviewState(env);
@@ -2069,64 +2053,6 @@ async function receiveUpdate(request, env) {
     return json({ ok: true, ignored: true });
   }
 
-  // Small group diagnostics: prove whether Telegram updates reach this Worker.
-  // These commands are intentionally handled before search and private handlers.
-  if (update.message && ["group", "supergroup"].includes(update.message.chat?.type)) {
-    const diagnosticText = groupSearchText(update.message);
-    const diagnostic = diagnosticText.match(/^\/(ping|chatid)(?:@[a-z0-9_]+)?(?:\s|$)/i);
-    if (diagnostic && !update.message.from?.is_bot) {
-      const reply = diagnostic[1].toLowerCase() === "chatid"
-        ? "🆔 Chat ID: " + String(update.message.chat.id)
-        : "✅ وصلت رسالتك إلى بوت MARCO RX6 والمجموعة متصلة.";
-      try {
-        await telegram(env, "sendMessage", {
-          chat_id: update.message.chat.id,
-          text: reply,
-          reply_to_message_id: update.message.message_id,
-          allow_sending_without_reply: true,
-        });
-      } catch (error) {
-        console.error("Group diagnostic reply failed:", error?.message || String(error));
-      }
-      return json({ ok: true, processed: "group_diagnostic" });
-    }
-  }
-
-  // Route group search before every other message handler. This path is
-  // deliberately independent of private admin commands and GitHub dispatch.
-  if (update.message && isGroupGameSearchRequest(update.message)) {
-    const message = update.message;
-    const rawText = groupSearchText(message);
-    console.log("Group Blogger search received:", JSON.stringify({
-      chat_type: message.chat?.type,
-      has_text: Boolean(rawText),
-      command: /^\/search(?:@[a-z0-9_]+)?(?:\s|$)/i.test(rawText),
-      message_id: message.message_id,
-    }));
-    try {
-      await sendBloggerGameSearch(
-        env,
-        message.chat.id,
-        cleanGroupSearchQuery(rawText),
-        message.message_id,
-      );
-      return json({ ok: true, processed: "blogger_game_search" });
-    } catch (error) {
-      console.error("Group Blogger game search failed:", error?.message || String(error));
-      try {
-        await telegram(env, "sendMessage", {
-          chat_id: message.chat.id,
-          text: "⚠️ وصلني طلب البحث، لكن تعذر جلب نتائج Blogger الآن. أعد المحاولة بعد قليل.",
-          reply_to_message_id: message.message_id,
-          allow_sending_without_reply: true,
-        });
-      } catch (fallbackError) {
-        console.error("Group Blogger search fallback reply failed:", fallbackError?.message || String(fallbackError));
-      }
-      return json({ ok: true, processed: "blogger_game_search_error" });
-    }
-  }
-
   if (update.message && await processFastCommand(env, update.message)) {
     return json({ ok: true, processed: "command" });
   }
@@ -2328,169 +2254,6 @@ function extractAtomImage(markup) {
     if (/^https?:\/\//i.test(candidate)) return candidate.replace(/\/s\d+(-c)?\//, "/s1600/");
   }
   return "";
-}
-
-function normalizeGameSearchText(value) {
-  return String(value || "").toLocaleLowerCase()
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
-    .replace(/[ًٌٍَُِّْـ]/g, "")
-    .replace(/[^a-z0-9\u0600-\u06ff]+/g, " ")
-    .trim().replace(/\s+/g, " ");
-}
-
-function extractGameSearchQueries(value) {
-  const normalized = normalizeGameSearchText(value);
-  const queries = [];
-  if (/(?:uncharted|انشارتد|انشارتيد)/i.test(normalized)) queries.push("uncharted");
-  if (/(?:\bgta\b|grand theft auto|جي تي اي|جيتي اي|جيتئي|جيتاي)/i.test(normalized)) queries.push("gta");
-  if (queries.length) return [...new Set(queries)];
-  const cleaned = normalized
-    .replace(/\b(?:is there|do you have|available|search|find|game|games|please)\b/g, " ")
-    .replace(/(?:هل يوجد|هل توجد|هل موجود|واش كاين|واش كاينة|عندكم|عندك|موجود|موجوده|كاينه|ابحث عن|بحث عن|دور على|قلب على|بغيت|اريد|أريد|لعبه|لعبة|العاب|ألعاب|في المدونه|في المدونة|في الموقع|متوفر|متوفره)/g, " ")
-    .replace(/\b(?:او|أو|و)\b/g, " ")
-    .trim().replace(/\s+/g, " ");
-  return cleaned ? [cleaned] : [];
-}
-
-function gamePostMatchesQuery(post, query) {
-  const title = normalizeGameSearchText([
-    post.title, post.platform, post.description, post.version, post.language,
-  ].join(" "));
-  const normalized = normalizeGameSearchText(query);
-  if (!normalized) return false;
-  if (normalized === "uncharted") return /uncharted|انشارتد|انشارتيد/.test(title);
-  if (normalized === "gta") return /\bgta\b|grand theft auto|جي تي اي|جيتي اي|جيتئي|جيتاي/.test(title);
-  const tokens = normalized.split(" ").filter(Boolean);
-  return title.includes(normalized) || (tokens.length > 1 && tokens.every((token) => title.includes(token)));
-}
-
-async function fetchBloggerSearchEntries(env, query, maxResults) {
-  const feedUrl = String(env.BLOGGER_FEED_URL ||
-    "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=25").trim();
-  const url = new URL(feedUrl);
-  url.searchParams.set("alt", "atom");
-  url.searchParams.set("max-results", String(maxResults));
-  if (query) url.searchParams.set("q", query);
-  else url.searchParams.delete("q");
-  const response = await fetch(url.toString(), {
-    headers: { accept: "application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8" },
-  });
-  if (!response.ok) throw new Error("Blogger search failed (HTTP " + response.status + ").");
-  const xml = await response.text();
-  if (!/<feed\b/i.test(xml)) throw new Error("Blogger returned an unreadable search feed.");
-  const posts = [];
-  for (const entry of atomEntries(xml)) {
-    const post = await parseAtomEntry(entry);
-    if (post) posts.push(post);
-  }
-  return posts;
-}
-
-async function searchBloggerGames(env, rawQuery) {
-  const queries = extractGameSearchQueries(rawQuery);
-  if (!queries.length) return [];
-  const matches = new Map();
-  for (const query of queries.slice(0, 4)) {
-    const searched = await fetchBloggerSearchEntries(env, query, 50);
-    for (const post of searched) {
-      if (gamePostMatchesQuery(post, query)) {
-        matches.set(post.post_id || post.article_url || post.title, post);
-      }
-    }
-  }
-  if (!matches.size) {
-    const recent = await fetchBloggerSearchEntries(env, "", 100);
-    for (const query of queries.slice(0, 4)) {
-      for (const post of recent) {
-        if (gamePostMatchesQuery(post, query)) {
-          matches.set(post.post_id || post.article_url || post.title, post);
-        }
-      }
-    }
-  }
-  return [...matches.values()].filter((post) => post.article_url)
-    .slice(0, 5);
-}
-
-function groupSearchText(message) {
-  return String(message?.text || message?.caption || "").trim();
-}
-
-function isGroupGameSearchRequest(message) {
-  if (!["group", "supergroup"].includes(message.chat?.type) || message.from?.is_bot) return false;
-  const text = groupSearchText(message);
-  if (!text || text.length > 500) return false;
-
-  // Accept /search, /search@BotName, and commands followed by any whitespace.
-  if (/^\/search(?:@[a-z0-9_]+)?(?:\s|$)/i.test(text)) return true;
-  if (text.startsWith("/")) return false;
-
-  // Telegram may attach the bot mention as an entity even when the visible
-  // text contains no explicit question wording.
-  const entities = Array.isArray(message.entities) ? message.entities
-    : (Array.isArray(message.caption_entities) ? message.caption_entities : []);
-  const mentionsBot = entities.some((entity) => entity?.type === "mention" || entity?.type === "text_mention");
-  const questionLike = /(هل|واش|عندكم|عندك|موجود|موجودة|موجوده|كاينة|كاينه|يوجد|توجد|ابحث|بحث|قلب|بغيت|متوفر|available|do you have|is there|search|find me)/i.test(text);
-  const normalized = normalizeGameSearchText(text);
-  const knownGameMention = ["uncharted", "انشارتد", "انشارتيد", "gta", "grand theft auto",
-    "جي تي اي", "جيتي اي", "جيتئي", "جيتاي"].some((alias) => normalized.includes(alias));
-  return questionLike || knownGameMention || mentionsBot;
-}
-
-function cleanGroupSearchQuery(value) {
-  return String(value || "")
-    .replace(/^\/search(?:@[a-z0-9_]+)?\s*/i, "")
-    .replace(/^@[a-z0-9_]+\s*/i, "")
-    .replace(/[؟?!،,.؛:]+$/g, "")
-    .trim();
-}
-
-async function sendBloggerGameSearch(env, chatId, rawQuery, groupMessageId = null) {
-  const queries = extractGameSearchQueries(rawQuery);
-  if (!queries.length) {
-    const text = "🔎 اكتب اسم اللعبة التي تبحث عنها، وسأبحث في مدونة MARCO RX6.";
-    if (groupMessageId) {
-      return telegram(env, "sendMessage", {
-        chat_id: chatId, text, reply_to_message_id: groupMessageId,
-        allow_sending_without_reply: true,
-      });
-    }
-    return ownerMessage(env, chatId, text, { force_reply: true, input_field_placeholder: "اسم اللعبة..." });
-  }
-  // Show activity immediately so group members know the request reached the bot.
-  if (groupMessageId) {
-    try { await telegram(env, "sendChatAction", { chat_id: chatId, action: "typing" }); }
-    catch (error) { console.error("Group search typing action failed:", error?.message || String(error)); }
-  }
-  const posts = await searchBloggerGames(env, cleanGroupSearchQuery(rawQuery));
-  const queryLabel = queries.join(" / ");
-  let text;
-  if (posts.length) {
-    text = "🔎 نتائج البحث في مدونة MARCO RX6 عن «" + queryLabel + "»:\n\n" +
-      posts.map((post, index) =>
-        (index + 1) + ". " + String(post.title || "لعبة بدون عنوان").slice(0, 160) +
-        (post.platform ? "\n🎮 " + post.platform : "") +
-        "\n🔗 " + post.article_url
-      ).join("\n\n");
-  } else {
-    text = "لم أعثر على لعبة مطابقة لـ «" + queryLabel + "» في منشورات مدونة MARCO RX6 حالياً.";
-  }
-  if (groupMessageId) {
-    const payload = {
-      chat_id: chatId, text, reply_to_message_id: groupMessageId,
-      allow_sending_without_reply: true, disable_web_page_preview: true,
-    };
-    try {
-      return await telegram(env, "sendMessage", payload);
-    } catch (replyError) {
-      // If Telegram rejects only the reply linkage, still deliver the search result.
-      console.error("Group search reply-mode send failed; retrying without reply:", replyError?.message || String(replyError));
-      const { reply_to_message_id, allow_sending_without_reply, ...plainPayload } = payload;
-      return telegram(env, "sendMessage", plainPayload);
-    }
-  }
-  return ownerMessage(env, chatId, text);
 }
 
 async function parseAtomEntry(entry) {
