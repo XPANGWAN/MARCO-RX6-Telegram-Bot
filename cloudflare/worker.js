@@ -974,7 +974,7 @@ async function processReviewCallback(env, query) {
     await processReviewCallback(env, { ...query, data: `view:${nextKey}` });
     return;
   }
-  if (!["approve", "reject", "edit", "image", "setfield", "editcancel", "editdone", "channel", "setchannel", "view", "delete", "deletehistory", "retry", "schedule", "schedulein", "schedulecustom", "unschedule"].includes(action) || (["approve","reject","edit","image","setfield","editcancel","editdone","channel","setchannel","view","delete","deletehistory","retry","schedule","schedulein","schedulecustom","unschedule"].includes(action) && !key)) {
+  if (!["approve", "reject", "edit", "image", "setfield", "editcancel", "editdone", "channel", "setchannel", "view", "delete", "deletehistory", "retry", "schedule", "schedulein", "schedulecustom", "schedulecancel", "unschedule"].includes(action) || (["approve","reject","edit","image","setfield","editcancel","editdone","channel","setchannel","view","delete","deletehistory","retry","schedule","schedulein","schedulecustom","unschedule"].includes(action) && !key)) {
     await ownerMessage(env, chatId, "زر غير معروف.");
     return;
   }
@@ -1136,6 +1136,25 @@ async function processReviewCallback(env, query) {
       return { changed: true, result: true };
     });
     await ownerMessage(env, chatId, "أرسل التاريخ والوقت بتوقيت المغرب بهذا الشكل: YYYY-MM-DD HH:MM\nمثال: 2026-12-13 18:30\nأو اكتب «إلغاء» للرجوع.");
+    return;
+  }
+  if (action === "schedulecancel") {
+    const result = await mutateReviewState(env, (state) => {
+      const mode = state.edit_mode?.[senderId];
+      const post = state.pending?.[key];
+      if (!mode || mode.key !== key || mode.mode !== "schedule" || !post || post.status !== "pending") {
+        return { changed: false, result: null };
+      }
+      delete state.edit_mode[senderId];
+      return { changed: true, result: { post: { ...post } } };
+    }, "chore: cancel Telegram schedule selection");
+    if (!result) return ownerMessage(env, chatId, "لا توجد جدولة نشطة لهذا المنشور.");
+    await telegram(env, "editMessageReplyMarkup", {
+      chat_id: chatId,
+      message_id: query.message.message_id,
+      reply_markup: reviewKeyboard(key, result.post),
+    });
+    await ownerMessage(env, chatId, "تم الرجوع إلى المنشور. لم يتغير موعد النشر السابق.");
     return;
   }
   if (action === "schedulein") {
