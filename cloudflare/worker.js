@@ -252,7 +252,8 @@ async function readReviewState(env) {
 }
 
 async function mutateReviewState(env, mutator, commitMessage = "chore: process Telegram review action") {
-  for (let attempt = 0; attempt < 4; attempt += 1) {
+  let lastFailure = "";
+  for (let attempt = 0; attempt < 6; attempt += 1) {
     const current = await readReviewState(env);
     const outcome = mutator(current.state);
     if (!outcome.changed) return outcome.result;
@@ -265,11 +266,20 @@ async function mutateReviewState(env, mutator, commitMessage = "chore: process T
     };
     const response = await githubStateRequest(env, "PUT", body);
     if (response.ok) return outcome.result;
-    if (response.status !== 409 && response.status !== 422) {
-      throw new Error(`GitHub state update failed (HTTP ${response.status})`);
-    }
+    const responseText = await response.text().catch(() => "");
+    const rateLimited = response.status === 429 ||
+      (response.status === 403 && /rate limit|secondary rate|abuse detection/i.test(responseText));
+    const retryable = response.status === 409 || response.status === 422 ||
+      rateLimited || response.status >= 500;
+    lastFailure = `GitHub state update failed (HTTP ${response.status}): ${responseText.slice(0, 240)}`;
+    if (!retryable || attempt === 5) throw new Error(lastFailure);
+    let delay = response.status === 409 || response.status === 422
+      ? 120 + attempt * 100 : Math.min(4_000, 500 * (2 ** attempt));
+    const retryAfter = Number(response.headers.get("retry-after") || 0);
+    if (retryAfter > 0) delay = Math.min(5_000, retryAfter * 1_000);
+    await new Promise(resolve => setTimeout(resolve, delay));
   }
-  throw new Error("Review state changed repeatedly; please retry the button.");
+  throw new Error(lastFailure || "Review state could not be saved; please retry.");
 }
 
 function missingPostFields(post) {
@@ -2122,7 +2132,12 @@ async function processReviewEditMessage(env, message) {
     if (!currentPost || currentPost.status !== "pending" || !currentMode || currentMode.key !== key) {
       return { changed: false, result: false };
     }
+    let oldMessages = [];
     if (mode.mode === "image") {
+      oldMessages = (Array.isArray(currentPost.review_messages) ? currentPost.review_messages : [])
+        .filter((item) => String(item?.chat_id) === String(senderId));
+      currentPost.review_messages = (Array.isArray(currentPost.review_messages) ? currentPost.review_messages : [])
+        .filter((item) => String(item?.chat_id) !== String(senderId));
       currentPost.image_file_id = imageFileId;
       currentPost.image_url = "";
       delete state.edit_mode[senderId];
@@ -2142,7 +2157,10 @@ async function processReviewEditMessage(env, message) {
     }
     appendAudit(state, senderId, batchFields ? "post_batch_edit_staged" : "post_edit_staged", key);
     const previewPost = mode.mode === "image" ? { ...currentPost } : { ...currentPost, ...(currentMode.draft || {}) };
-    return { changed: true, result: { post: previewPost, mode: { ...currentMode }, batch_count: batchFields ? Object.keys(batchFields).length : 1 } };
+    return { changed: true, result: {
+      post: previewPost, mode: { ...currentMode }, old_messages: oldMessages,
+      batch_count: batchFields ? Object.keys(batchFields).length : 1
+    } };
   }, "chore: save Telegram post edit");
 
   if (!saved) {
@@ -2151,34 +2169,33 @@ async function processReviewEditMessage(env, message) {
   }
   const updated = saved.post;
   if (imageFileId && saved.mode.mode === "image") {
-    // Replace this admin's old review surface before showing the new cover.
-    const oldMessages = (Array.isArray(post.review_messages) ? post.review_messages : [])
-      .filter((item) => String(item?.chat_id) === String(senderId));
-    for (const item of oldMessages) {
+    // The image ID and review-message cleanup were committed atomically above.
+    // Preview refresh is best-effort and cannot turn a successful save into a
+    // misleading storage failure.
+    for (const item of saved.old_messages || []) {
       try {
         await telegram(env, "deleteMessage", { chat_id: senderId, message_id: Number(item.message_id) });
       } catch {
-        // An already removed preview must not block the replacement.
+        // Already removed review cards are harmless.
       }
     }
-    await mutateReviewState(env, (state) => {
-      const current = state.pending?.[key];
-      if (!current || !Array.isArray(current.review_messages)) return { changed: false, result: false };
-      const before = current.review_messages.length;
-      current.review_messages = current.review_messages.filter((item) => String(item?.chat_id) !== String(senderId));
-      return { changed: before !== current.review_messages.length, result: true };
-    }, "chore: replace Telegram review preview after image update");
-    const caption = formatApprovedPost(updated);
-    if (caption.length > 1024) throw new Error("Review caption exceeds Telegram's 1024-character photo caption limit.");
-    const imageRows = [...reviewKeyboard(key, updated).inline_keyboard, reviewDetailsKeyboard(key).inline_keyboard[0]];
-    const imagePreview = await telegram(env, "sendPhoto", {
-      chat_id: senderId, photo: imageFileId, caption,
-      reply_markup: { inline_keyboard: imageRows },
-    });
-    await trackPostReviewMessages(env, key, [
-      { ...imagePreview, chat: { id: senderId } },
-    ]);
-    // The refreshed preview itself confirms the cover replacement; avoid a second message.
+    try {
+      const caption = formatApprovedPost(updated);
+      if (caption.length > 1024) throw new Error("Review caption exceeds Telegram's 1024-character photo caption limit.");
+      const imageRows = [...reviewKeyboard(key, updated).inline_keyboard, reviewDetailsKeyboard(key).inline_keyboard[0]];
+      const imagePreview = await telegram(env, "sendPhoto", {
+        chat_id: senderId, photo: imageFileId, caption,
+        reply_markup: { inline_keyboard: imageRows },
+      });
+      await trackPostReviewMessages(env, key, [
+        { ...imagePreview, chat: { id: senderId } },
+      ]);
+    } catch (previewError) {
+      console.error("Image saved but Telegram preview refresh failed:", previewError?.message || String(previewError));
+      try {
+        await ownerMessage(env, senderId, "تم حفظ صورة الغلاف بنجاح، لكن تعذر تحديث المعاينة. افتح المنشور من قائمة الانتظار لرؤية الصورة الجديدة.");
+      } catch {}
+    }
   } else {
     const menuMessageId = Number(saved.mode.menu_message_id || 0);
     if (menuMessageId) {
@@ -2190,7 +2207,11 @@ async function processReviewEditMessage(env, message) {
     // The refreshed field labels show the staged values; avoid sending a new
     // chat message for every field and keep the edit conversation compact.
   }
-  await refreshAdminQueueMessages(env);
+  try {
+    await refreshAdminQueueMessages(env);
+  } catch (refreshError) {
+    console.error("Review queue refresh failed after edit:", refreshError?.message || String(refreshError));
+  }
   return true;
 }
 
