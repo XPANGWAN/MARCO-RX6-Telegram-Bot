@@ -549,15 +549,14 @@ test("replacement cover preview is tracked as a single review message", async ()
   }
 });
 
-test("private home menu uses inline callbacks and removes the old reply keyboard", async () => {
+test("private home menu restores the persistent reply keyboard", async () => {
   const sourceStart = source.indexOf("function mainReplyKeyboard(");
   const sourceEnd = source.indexOf("\n}\n", sourceStart) + 2;
   const keyboardSource = source.slice(sourceStart, sourceEnd);
-  assert.ok(keyboardSource.includes("inline_keyboard"));
-  assert.ok(keyboardSource.includes('callback_data: "cmdmenu:home"'));
-  assert.ok(keyboardSource.includes('callback_data: "cmdmenu:help"'));
-  assert.equal(keyboardSource.includes("is_persistent"), false);
-  assert.equal(keyboardSource.includes("one_time_keyboard"), false);
+  assert.ok(keyboardSource.includes("resize_keyboard: true"));
+  assert.ok(keyboardSource.includes("is_persistent: true"));
+  assert.ok(keyboardSource.includes("one_time_keyboard: false"));
+  assert.ok(keyboardSource.includes("input_field_placeholder"));
   assert.equal(source.includes("function commandMenuKeyboard("), false);
   assert.equal(source.includes("📋 جميع الأوامر"), false);
   assert.equal(source.includes("قائمة الأوامر"), false);
@@ -569,10 +568,11 @@ test("private home menu uses inline callbacks and removes the old reply keyboard
     call.method === "sendMessage" && String(call.payload.text).includes("مرحباً بك في مساعد إدارة")
   );
   assert.ok(welcome);
-  assert.ok(Array.isArray(welcome.payload.reply_markup.inline_keyboard));
-  assert.ok(result.calls.some((call) =>
+  assert.ok(Array.isArray(welcome.payload.reply_markup.keyboard));
+  assert.equal(welcome.payload.reply_markup.is_persistent, true);
+  assert.equal(result.calls.some((call) =>
     call.method === "sendMessage" && call.payload.reply_markup?.remove_keyboard === true
-  ));
+  ), false);
 });
 
 test("new plain-text bot reply deletes the previous temporary reply only", async () => {
