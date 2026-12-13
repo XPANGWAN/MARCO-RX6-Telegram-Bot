@@ -1585,7 +1585,7 @@ async function processFastCommand(env, message) {
     const isOwner = menuUserId === ownerId;
     const isAdmin = isOwner || admins.includes(menuUserId);
     await ownerMessage(env, menuUserId,
-      "📋 قائمة الأوامر\\nاختر الإجراء الذي تريده من الأزرار التالية:",
+      "📋 قائمة الأوامر\nاختر الإجراء الذي تريده من الأزرار التالية:",
       commandMenuKeyboard(isAdmin));
     return true;
   }
