@@ -85,7 +85,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-8175557010271195395",
     "tag:blogger.com,1999:blog-3161574057841580756.post-7277953032653783798",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5399938170217676299",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-6534424059070383228"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-6534424059070383228",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-4081014429619470325"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2004,6 +2005,20 @@
           "message_id": 1390
         }
       ]
+    },
+    "4f4f1538d82eb8da": {
+      "key": "4f4f1538d82eb8da",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-4081014429619470325",
+      "title": "test",
+      "platform": "PS5",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/test_02093429841.html",
+      "image_url": "",
+      "format": "PKG",
+      "language": "English",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
@@ -3138,7 +3153,8 @@
     "https://marcorx6.blogspot.com/2026/12/test_01052496573.html",
     "https://marcorx6.blogspot.com/2026/12/test_01398097365.html",
     "https://marcorx6.blogspot.com/2026/12/test_01257129549.html",
-    "https://marcorx6.blogspot.com/2026/12/teat.html"
+    "https://marcorx6.blogspot.com/2026/12/teat.html",
+    "https://marcorx6.blogspot.com/2026/12/test_02093429841.html"
   ],
   "queue_filters": {
     "1399796450": "all"
