@@ -1099,7 +1099,10 @@ async function processReviewCallback(env, query) {
       message_id: query.message.message_id,
       reply_markup: { inline_keyboard: reviewKeyboard(key, result.post).inline_keyboard },
     });
-    await ownerMessage(env, chatId, `↩️ تم إلغاء جدولة «${result.title}». بقي المنشور محفوظاً في قائمة المراجعة ولن يُنشر تلقائياً حتى تحدد موعداً جديداً أو توافق على نشره.`);
+    await telegram(env, "answerCallbackQuery", {
+      callback_query_id: query.id,
+      text: `تم إلغاء جدولة «${result.title}». بقي المنشور محفوظاً في قائمة المراجعة.`,
+    });
     await refreshAdminQueueMessages(env);
     return;
   }
