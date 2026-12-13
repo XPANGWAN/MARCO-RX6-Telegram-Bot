@@ -1973,7 +1973,9 @@
         "rights": "",
         "selected_channel": "",
         "image_file_id": ""
-      }
+      },
+      "image_pending": true,
+      "field": ""
     }
   },
   "initialized": true,
@@ -2774,6 +2776,14 @@
       "target": "47fbbe1c3bec6d44",
       "details": "",
       "timestamp": 1797201780186
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "image_change_started",
+      "target": "47fbbe1c3bec6d44",
+      "details": "",
+      "timestamp": 1797201787458
     }
   ],
   "known_users": {
