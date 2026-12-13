@@ -1806,6 +1806,11 @@
         {
           "chat_id": 1399796450,
           "message_id": 1319
+        },
+        {
+          "chat_id": 1399796450,
+          "message_id": 1320,
+          "kind": "details"
         }
       ]
     },
