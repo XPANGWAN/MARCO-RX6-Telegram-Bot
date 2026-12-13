@@ -1500,18 +1500,6 @@ async function processReviewCallback(env, query) {
   }
 }
 
-function commandMenuKeyboard(isAdmin) {
-  // Keep this secondary menu for navigation only. Owner controls and
-  // moderator management live in one predictable place: the Admin center.
-  const rows = [
-    [{ text: "🏠 الرئيسية", callback_data: "cmdmenu:home" }, { text: "❓ المساعدة", callback_data: "cmdmenu:help" }],
-    ...(isAdmin ? [
-      [{ text: "⚙️ مركز الإدارة", callback_data: "cmdmenu:admin" }],
-    ] : []),
-  ];
-  return { inline_keyboard: rows };
-}
-
 function mainReplyKeyboard(isAdmin, isOwner) {
   // Keep the persistent keyboard deliberately small. Owner-only tools live
   // inside the admin center instead of occupying the everyday home screen.
@@ -1555,30 +1543,12 @@ async function processCommandMenuCallback(env, query) {
     await ownerMessage(env, chatId, prompts[action]);
     return true;
   }
-  const commands = { home: "/start", help: "/adminhelp", admin: "/admin", admins: "/admins" };
-  if (commands[action]) {
-    await processFastCommand(env, { chat: query.message.chat, from: query.from, text: commands[action] });
-    return true;
-  }
   return true;
 }
 
 async function processFastCommand(env, message) {
   if (message.chat?.type !== "private") return false;
   let incoming = String(message.text || "").trim();
-  if (["📋 جميع الأوامر", "جميع الأوامر", "الأوامر"].includes(incoming)) {
-    const menuUserId = String(message.from?.id || "");
-    if (!menuUserId) return true;
-    const current = await readReviewState(env);
-    const ownerId = String(current.state.owner_id || "");
-    const admins = Array.isArray(current.state.admins) ? current.state.admins.map(String) : [];
-    const isOwner = menuUserId === ownerId;
-    const isAdmin = isOwner || admins.includes(menuUserId);
-    await ownerMessage(env, menuUserId,
-      "📋 قائمة الأوامر\nاختر الإجراء الذي تريده من الأزرار التالية:",
-      commandMenuKeyboard(isAdmin));
-    return true;
-  }
   const arabicCommands = [
     ["إضافة مشرف", "/addadmin"], ["حذف مشرف", "/removeadmin"],
     ["قائمة المشرفين", "/admins"], ["المشرفون", "/admins"],
