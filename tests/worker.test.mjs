@@ -1114,6 +1114,7 @@ test("cancelling custom schedule restores the post controls and preserves its pr
   const state = makeState();
   Object.assign(state.pending.abc123, {
     version: "1.00", format: "PKG", size: "12 GB", password: "none",
+    article_url: "https://example.com/game", image_url: "https://example.com/cover.jpg",
     scheduled_at: "2027-01-02T10:00:00.000Z",
   });
   const opened = await invokeCallback(state, "schedule:abc123");
