@@ -1683,6 +1683,33 @@ async function processFastCommand(env, message) {
   ];
   const arabicMatch = arabicCommands.find(([label]) => incoming === label || incoming.startsWith(label + " "));
   if (arabicMatch) incoming = arabicMatch[1] + incoming.slice(arabicMatch[0].length);
+
+  // Natural-language shortcuts are intentionally private-chat only. Keep the
+  // matching conservative so ordinary conversation is never treated as a command.
+  if (!incoming.startsWith("/")) {
+    const normalized = incoming
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[؟?!.,،:؛]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const naturalIntents = [
+      [/^(?:افتح|فتح|اذهب الى|انتقل الى|اريد فتح|بغيت نفتح) (?:مركز الادارة|لوحة الادارة|الادارة)$/u, "/admin"],
+      [/^(?:افتح|اعرض|عرض|اريد|بغيت) (?:قائمة )?(?:المنشورات المنتظرة|المنشورات|الانتظار)$/u, "/queue"],
+      [/^(?:افتح|اعرض|عرض|اريد|بغيت) (?:قائمة )?(?:المشرفين|ادارة المشرفين)$/u, "/admins"],
+      [/^(?:مساعدة|ساعدني|كيف استخدم البوت|طريقة الاستخدام|اريد المساعدة)$/u, "/adminhelp"],
+      [/^(?:ابدأ|ابدا|الرئيسية|القائمة الرئيسية)$/u, "/start"],
+      [/^(?:الغاء|الغاء العملية|تراجع)$/u, "/cancel"],
+    ];
+    const intent = naturalIntents.find(([pattern]) => pattern.test(normalized));
+    if (intent) incoming = intent[1];
+    else {
+      const addAdmin = /^(?:اضف|اضافة|اريد اضافة) مشرف(?:\s+(.+))?$/u.exec(normalized);
+      const removeAdmin = /^(?:احذف|حذف|ازالة|اريد حذف) مشرف(?:\s+(.+))?$/u.exec(normalized);
+      if (addAdmin) incoming = "/addadmin" + (addAdmin[1] ? " " + addAdmin[1] : "");
+      else if (removeAdmin) incoming = "/removeadmin" + (removeAdmin[1] ? " " + removeAdmin[1] : "");
+    }
+  }
   const userId = String(message.from?.id || "");
   const user = message.from || {};
   if (!userId) return true;
