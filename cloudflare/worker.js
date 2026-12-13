@@ -986,9 +986,9 @@ async function processReviewCallback(env, query) {
     const channel = targetChannel(post) || "غير محددة";
     const navigationRow = reviewNavigationRow(access.state, key);
     const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, ...(navigationRow.length ? [navigationRow] : []), [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `deleteconfirm:${key}` }], [{ text: "⬅️ قائمة الانتظار", callback_data: "panel:queue" }]]
-      : post.status === "failed" ? [[{ text: post.publish_uncertain ? "⚠️ تحقق من القناة ثم أعد للمراجعة" : "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]]
+callback_data: "deletehistory:" + key + ":" + (selectedField || "all-page-0")
       : [[{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]];
-    rows.push(reviewDetailsKeyboard(key).inline_keyboard[0]);
+if (post.status === "pending") rows.push(reviewDetailsKeyboard(key).inline_keyboard[0]);
     if (post.status !== "pending") {
       const historyContext = selectedField && /^(all|published|rejected|failed|ignored)-page-\\d+$/.test(selectedField)
         ? selectedField : "all-page-0";
@@ -1029,17 +1029,26 @@ async function processReviewCallback(env, query) {
       return { changed: true, result: { kind: "deleted", post: snapshot } };
     });
     if (result.kind === "deleted") {
-      await removeProcessedReviewMessages(env, result.post, chatId, query.message?.message_id);
+      const historyContext = selectedField && /^(all|published|rejected|failed|ignored)-page-\d+$/.test(selectedField)
+        ? selectedField : "all-page-0";
+      const [filter, pageValue] = historyContext.split("-page-");
+      const page = Math.max(0, Number(pageValue) || 0);
       const refreshed = await readReviewState(env);
-      await refreshAdminQueueMessages(env, refreshed.state);
-      await ownerMessage(env, chatId, "🗑 تم حذف المنشور من قائمة الإدارة فقط؛ لم يتم حذف مقال Blogger.");
+      const allHistory = Object.values(refreshed.state.pending || {}).filter((post) => ["published", "rejected", "failed", "ignored"].includes(post.status));
+      const filteredHistory = filter === "all" ? allHistory : allHistory.filter((post) => post.status === filter);
+      const end = Math.max(0, filteredHistory.length - page * 10);
+      const start = Math.max(0, end - 10);
+      const posts = filteredHistory.slice(start, end).reverse();
+      const hasOlder = start > 0;
+      const filterLabels = { all: "كل الحالات", published: "المنشورة", rejected: "المرفوضة", failed: "الفاشلة", ignored: "المتجاهلة" };
+      const heading = "🗂 سجل المنشورات — " + (filterLabels[filter] || filterLabels.all) + "\nالصفحة " + (page + 1);
+      await editAdminPanelMessage(env, chatId, query.message.message_id,
+        heading + (posts.length ? "\nاختر منشوراً لعرض التفاصيل:" : "\nلا توجد منشورات بهذه الحالة."),
+        historyListKeyboard(posts, filter, page, hasOlder));
     } else {
-      await removeProcessedReviewMessages(env, null, chatId, query.message?.message_id);
-      const refreshed = await readReviewState(env);
-      await refreshAdminQueueMessages(env, refreshed.state);
       await ownerMessage(env, chatId, result.status
-        ? "هذا المنشور لم يعد في قائمة الانتظار؛ حالته الحالية: " + result.status
-        : "هذا المنشور محذوف بالفعل من قائمة الإدارة.");
+        ? "لا يمكن حذف هذا المنشور من السجل؛ حالته الحالية: " + result.status
+        : "هذا المنشور غير موجود في السجل أو حُذف سابقاً.");
     }
     return;
   }
