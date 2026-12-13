@@ -157,6 +157,91 @@ class AdminManagementTests(unittest.TestCase):
         self.assertIn("blogger-1", state["seen"])
         self.assertNotIn("scheduled_at", post)
 
+    def test_load_state_refuses_corrupt_json_without_overwriting_it(self):
+        from src.marco_bot import load_state
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "state.json"
+            original = "{ damaged json"
+            path.write_text(original, encoding="utf-8")
+            with patch("src.marco_bot.STATE_PATH", path):
+                with self.assertRaisesRegex(RuntimeError, "left untouched"):
+                    load_state()
+            self.assertEqual(path.read_text(encoding="utf-8"), original)
+
+    def test_load_state_refuses_wrong_root_or_damaged_collections(self):
+        from src.marco_bot import load_state
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "state.json"
+            for damaged in ("[]", json.dumps({"pending": []}), json.dumps({"admins": {}})):
+                path.write_text(damaged, encoding="utf-8")
+                with patch("src.marco_bot.STATE_PATH", path):
+                    with self.assertRaises(RuntimeError):
+                        load_state()
+                self.assertEqual(path.read_text(encoding="utf-8"), damaged)
+
+    def test_save_state_replaces_file_atomically_and_keeps_unicode(self):
+        from src.marco_bot import save_state, load_state
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "state.json"
+            state = {"owner_id": "123456789", "admins": [], "pending": {
+                "post": {"title": "لعبة عربية", "status": "pending"}
+            }}
+            with patch("src.marco_bot.STATE_PATH", path):
+                save_state(state)
+                self.assertFalse(path.with_name("state.json.tmp").exists())
+                self.assertEqual(load_state()["pending"]["post"]["title"], "لعبة عربية")
+
+    def test_scheduled_publish_network_uncertainty_requires_manual_check(self):
+        from src.marco_bot import publish_due_scheduled
+        from datetime import datetime, timedelta
+        from zoneinfo import ZoneInfo
+        due = (datetime.now(ZoneInfo("Africa/Casablanca")) - timedelta(minutes=2)).isoformat()
+        post = {
+            "key": "scheduled-uncertain", "post_id": "blogger-uncertain",
+            "title": "Uncertain scheduled game", "platform": "PS4",
+            "version": "CUSA12345", "format": "PKG", "size": "10GB",
+            "password": "none", "article_url": "https://example.com/game",
+            "image_url": "https://example.com/cover.jpg", "status": "pending",
+            "scheduled_at": due,
+        }
+        state = {"owner_id": "123456789", "admins": [], "pending": {
+            "scheduled-uncertain": post
+        }, "seen": [], "audit_log": []}
+        with patch("src.marco_bot.target_channel", return_value="@MARCO_RX6_TEST"), \
+             patch("src.marco_bot.api", side_effect=RuntimeError("network timeout")), \
+             patch("src.marco_bot.send_user") as notify:
+            publish_due_scheduled(state)
+        self.assertEqual(post["status"], "failed")
+        self.assertTrue(post["publish_uncertain"])
+        self.assertIn("publish_attempted_at", post)
+        self.assertNotIn("scheduled_at", post)
+        self.assertEqual(state["audit_log"][-1]["action"], "scheduled_publish_result_uncertain")
+        self.assertTrue(any("افحص القناة أولاً" in call.args[1] for call in notify.call_args_list))
+
+    def test_scheduled_publish_accepts_legacy_naive_morocco_datetime(self):
+        from src.marco_bot import publish_due_scheduled
+        from datetime import datetime, timedelta
+        due = (datetime.now(ZoneInfo("Africa/Casablanca")) - timedelta(minutes=2)).replace(tzinfo=None).isoformat()
+        post = {
+            "key": "scheduled-naive", "post_id": "blogger-naive",
+            "title": "Legacy scheduled game", "platform": "PS4",
+            "version": "CUSA12345", "format": "PKG", "size": "10GB",
+            "password": "none", "article_url": "https://example.com/game",
+            "image_url": "https://example.com/cover.jpg", "status": "pending",
+            "scheduled_at": due,
+        }
+        state = {"owner_id": "123456789", "admins": [], "pending": {
+            "scheduled-naive": post
+        }, "seen": [], "audit_log": []}
+        with patch("src.marco_bot.target_channel", return_value="@MARCO_RX6_TEST"), \
+             patch("src.marco_bot.api", return_value={"message_id": 777}) as api_call, \
+             patch("src.marco_bot.send_user"):
+            publish_due_scheduled(state)
+        self.assertEqual(post["status"], "published")
+        self.assertEqual(post["telegram_message_id"], 777)
+        self.assertEqual(post["published_channel"], "@MARCO_RX6_TEST")
+        self.assertEqual(api_call.call_count, 1)
+
     def test_unknown_commands_receive_permission_feedback(self):
         update = {"message": {
             "chat": {"type": "private"},
