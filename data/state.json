@@ -75,7 +75,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-490210799053360886",
     "tag:blogger.com,1999:blog-3161574057841580756.post-8825669866177977667",
     "tag:blogger.com,1999:blog-3161574057841580756.post-3797004449214800732",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-3104838453508486172"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-3104838453508486172",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-2485846631484135122"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -1755,6 +1756,20 @@
       "image_file_id": "AgACAgQAAxkBAAIEcGsdzLHldByGSYfKjJFrzSmFStkyAALzEWsbvWLwUG_ELkjM4Vy8AQADAgADdwADPQQ",
       "updated_at": 1797122008431,
       "published_at": "2026-12-13T01:35:38.611471+00:00"
+    },
+    "454b19c9d9d5de97": {
+      "key": "454b19c9d9d5de97",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-2485846631484135122",
+      "title": "test",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/test.html",
+      "image_url": "",
+      "format": "PKG",
+      "language": "English",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
@@ -2586,7 +2601,8 @@
     "https://marcorx6.blogspot.com/2026/12/i-am-alive-arabic.html",
     "https://marcorx6.blogspot.com/2026/12/resident-evil-revelations-arabic.html",
     "https://marcorx6.blogspot.com/2026/12/resident-evil-revelations-2-arabic.html",
-    "https://marcorx6.blogspot.com/2026/12/mafia-ii-arabic.html"
+    "https://marcorx6.blogspot.com/2026/12/mafia-ii-arabic.html",
+    "https://marcorx6.blogspot.com/2026/12/test.html"
   ],
   "queue_filters": {
     "1399796450": "all"
