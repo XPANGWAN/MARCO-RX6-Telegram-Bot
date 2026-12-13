@@ -1855,9 +1855,22 @@ async function processReviewEditMessage(env, message) {
       await ownerMessage(env, senderId, "لم يتم حفظ الموعد لأن المنشور تغير أو بياناته ناقصة. افتحه وحاول مجدداً.");
       return true;
     }
+    // Match quick scheduling: remove only this admin's stale review cards,
+    // keep the post pending, and refresh the shared queue after saving.
+    const beforeCleanup = await readReviewState(env);
+    const scheduledPost = beforeCleanup.state.pending?.[key];
+    await removeProcessedReviewMessages(env, scheduledPost, senderId);
+    await mutateReviewState(env, (state) => {
+      const current = state.pending?.[key];
+      if (!current || !Array.isArray(current.review_messages)) return { changed: false, result: true };
+      const before = current.review_messages.length;
+      current.review_messages = current.review_messages.filter((item) => String(item?.chat_id) !== String(senderId));
+      return { changed: before !== current.review_messages.length, result: true };
+    }, "chore: clear custom-scheduled post review cards");
     const localTime = new Intl.DateTimeFormat("ar-MA", { timeZone: "Africa/Casablanca", dateStyle: "medium", timeStyle: "short" }).format(new Date(saved.scheduled_at));
     await ownerMessage(env, senderId, `🗓 تم حفظ موعد «${saved.title}» بنجاح: ${localTime} بتوقيت المغرب. جميع تعديلات المنشور محفوظة.`);
-    await refreshAdminQueueMessages(env);
+    const refreshed = await readReviewState(env);
+    await refreshAdminQueueMessages(env, refreshed.state);
     return true;
   }
 
