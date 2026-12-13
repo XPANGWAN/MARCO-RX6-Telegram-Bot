@@ -81,7 +81,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-3199277428155863215",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5616190862516795152",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5062844646413347351",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-4968905413339106619"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-4968905413339106619",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-8175557010271195395"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -1900,6 +1901,20 @@
           "message_id": 1354
         }
       ]
+    },
+    "db5852cb9baf8a8d": {
+      "key": "db5852cb9baf8a8d",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-8175557010271195395",
+      "title": "test",
+      "platform": "PS5",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/test_01052496573.html",
+      "image_url": "",
+      "format": "PKG",
+      "language": "English",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {
@@ -2918,7 +2933,8 @@
     "https://marcorx6.blogspot.com/2026/12/test_01662797581.html",
     "https://marcorx6.blogspot.com/2026/12/test_0681503009.html",
     "https://marcorx6.blogspot.com/2026/12/test_0586326434.html",
-    "https://marcorx6.blogspot.com/2026/12/grand-theft-auto-iv-complete-edition.html"
+    "https://marcorx6.blogspot.com/2026/12/grand-theft-auto-iv-complete-edition.html",
+    "https://marcorx6.blogspot.com/2026/12/test_01052496573.html"
   ],
   "queue_filters": {
     "1399796450": "all"
