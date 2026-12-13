@@ -1798,7 +1798,12 @@
         "1399796450",
         "5939816344"
       ],
-      "review_messages": [],
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 1323
+        }
+      ],
       "version": "Cusa",
       "updated_at": 1797142613369
     },
