@@ -769,7 +769,7 @@ test("search prompt clears stale navigation panels before asking for a query", a
   assert.equal(result.state.admin_panel_messages["100"], undefined);
   assert.equal(result.state.queue_messages["100"], undefined);
   assert.ok(result.calls.some((call) =>
-    call.method === "sendMessage" && String(call.payload.text).includes("للبحث اكتب")
+    call.method === "sendMessage" && String(call.payload.text).includes("اكتب اسم اللعبة")
   ));
 });
 
@@ -835,13 +835,22 @@ test("group game question searches Blogger and replies with the real article lin
   assert.match(reply.payload.text, /https:\/\/marcorx6\.blogspot\.com\/2026\/12\/uncharted-4\.html/);
 });
 
-test("search command returns matching posts without changing their status", async () => {
-  const result = await invokeMessage(makeState(), "/search Test");
+test("replying to the search button prompt searches Blogger", async () => {
+  const feed = `<?xml version="1.0"?><feed>
+    <entry><id>blog-post-uncharted-reply</id><title>Uncharted: The Nathan Drake Collection</title>
+      <link rel="alternate" href="https://marcorx6.blogspot.com/2026/12/uncharted-collection.html"/>
+    </entry></feed>`;
+  const result = await invokeMessage(
+    makeState(),
+    "Uncharted",
+    { reply_to_message: { text: "🔎 اكتب اسم اللعبة التي تبحث عنها، وسأبحث في مدونة MARCO RX6." } },
+    { bloggerFeed: feed },
+  );
+  assert.ok(result.calls.some((call) =>
+    call.method === "sendMessage" &&
+    String(call.payload.text).includes("Uncharted: The Nathan Drake Collection")
+  ));
   assert.equal(result.state.pending.abc123.status, "pending");
-  const sent = result.calls.find((call) => call.method === "sendMessage");
-  assert.ok(sent);
-  assert.match(sent.payload.text, /نتائج البحث/);
-  assert.ok(sent.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:abc123"));
 });
 
 test("audit entries include timestamp and known admin identity metadata", async () => {
