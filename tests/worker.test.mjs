@@ -872,7 +872,7 @@ test("group search detects a known game title inside a normal sentence", async (
   );
   assert.ok(reply);
   assert.equal(reply.payload.chat_id, -100123);
-  assert.match(reply.payload.text, /https:\/\/marcorx6\\.blogspot\\.com/);
+  assert.ok(reply.payload.text.includes("https://marcorx6.blogspot.com/2026/12/gta-v.html"));
 });
 
 test("replying to the search button prompt searches Blogger", async () => {
