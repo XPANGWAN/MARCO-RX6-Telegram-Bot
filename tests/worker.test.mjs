@@ -485,7 +485,7 @@ test("hiding and restoring the reply keyboard uses the same replaceable temporar
   assert.ok(restored.calls.some((call) =>
     call.method === "deleteMessage" && Number(call.payload.message_id) === 900
   ));
-  assert.equal(restored.state.last_bot_reply_messages["100"], 900);
+  assert.equal(restored.state.last_bot_reply_messages["100"], 901);
 });
 
 test("new plain-text bot reply deletes the previous temporary reply only", async () => {
