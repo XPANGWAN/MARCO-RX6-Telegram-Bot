@@ -2069,25 +2069,32 @@ async function receiveUpdate(request, env) {
     return json({ ok: true, ignored: true });
   }
 
-  if (update.message && await processFastCommand(env, update.message)) {
-    return json({ ok: true, processed: "command" });
-  }
+  // Route group search before every other message handler. This path is
+  // deliberately independent of private admin commands and GitHub dispatch.
   if (update.message && isGroupGameSearchRequest(update.message)) {
+    const message = update.message;
+    const rawText = groupSearchText(message);
+    console.log("Group Blogger search received:", JSON.stringify({
+      chat_type: message.chat?.type,
+      has_text: Boolean(rawText),
+      command: /^\/search(?:@[a-z0-9_]+)?(?:\\s|$)/i.test(rawText),
+      message_id: message.message_id,
+    }));
     try {
       await sendBloggerGameSearch(
         env,
-        update.message.chat.id,
-        String(update.message.text || update.message.caption || ""),
-        update.message.message_id,
+        message.chat.id,
+        cleanGroupSearchQuery(rawText),
+        message.message_id,
       );
       return json({ ok: true, processed: "blogger_game_search" });
     } catch (error) {
       console.error("Group Blogger game search failed:", error?.message || String(error));
       try {
         await telegram(env, "sendMessage", {
-          chat_id: update.message.chat.id,
-          text: "تعذر البحث في مدونة MARCO RX6 الآن. حاول مرة أخرى بعد قليل.",
-          reply_to_message_id: update.message.message_id,
+          chat_id: message.chat.id,
+          text: "⚠️ وصلني طلب البحث، لكن تعذر جلب نتائج Blogger الآن. أعد المحاولة بعد قليل.",
+          reply_to_message_id: message.message_id,
           allow_sending_without_reply: true,
         });
       } catch (fallbackError) {
@@ -2095,6 +2102,10 @@ async function receiveUpdate(request, env) {
       }
       return json({ ok: true, processed: "blogger_game_search_error" });
     }
+  }
+
+  if (update.message && await processFastCommand(env, update.message)) {
+    return json({ ok: true, processed: "command" });
   }
 
 
@@ -2379,18 +2390,37 @@ async function searchBloggerGames(env, rawQuery) {
     .slice(0, 5);
 }
 
+function groupSearchText(message) {
+  return String(message?.text || message?.caption || "").trim();
+}
+
 function isGroupGameSearchRequest(message) {
   if (!["group", "supergroup"].includes(message.chat?.type) || message.from?.is_bot) return false;
-  const text = String(message.text || message.caption || "").trim();
+  const text = groupSearchText(message);
   if (!text || text.length > 500) return false;
-  // Explicit /search commands are supported in groups as well as private chats.
-  if (text.toLowerCase().startsWith("/search ") || text.toLowerCase() === "/search" || /^\/search@\w+(?:\s|$)/i.test(text)) return true;
+
+  // Accept /search, /search@BotName, and commands followed by any whitespace.
+  if (/^\/search(?:@[a-z0-9_]+)?(?:\s|$)/i.test(text)) return true;
   if (text.startsWith("/")) return false;
-  const questionLike = /(هل|واش|عندكم|عندك|موجود|موجودة|موجوده|كاينة|كاينه|يوجد|توجد|ابحث|بحث عن|قلب على|بغيت|متوفر|available|do you have|is there|search for|find me)/i.test(text);
+
+  // Telegram may attach the bot mention as an entity even when the visible
+  // text contains no explicit question wording.
+  const entities = Array.isArray(message.entities) ? message.entities
+    : (Array.isArray(message.caption_entities) ? message.caption_entities : []);
+  const mentionsBot = entities.some((entity) => entity?.type === "mention" || entity?.type === "text_mention");
+  const questionLike = /(هل|واش|عندكم|عندك|موجود|موجودة|موجوده|كاينة|كاينه|يوجد|توجد|ابحث|بحث|قلب|بغيت|متوفر|available|do you have|is there|search|find me)/i.test(text);
   const normalized = normalizeGameSearchText(text);
   const knownGameMention = ["uncharted", "انشارتد", "انشارتيد", "gta", "grand theft auto",
     "جي تي اي", "جيتي اي", "جيتئي", "جيتاي"].some((alias) => normalized.includes(alias));
-  return questionLike || knownGameMention;
+  return questionLike || knownGameMention || mentionsBot;
+}
+
+function cleanGroupSearchQuery(value) {
+  return String(value || "")
+    .replace(/^\/search(?:@[a-z0-9_]+)?\s*/i, "")
+    .replace(/^@[a-z0-9_]+\s*/i, "")
+    .replace(/[؟?!،,.؛:]+$/g, "")
+    .trim();
 }
 
 async function sendBloggerGameSearch(env, chatId, rawQuery, groupMessageId = null) {
@@ -2405,7 +2435,12 @@ async function sendBloggerGameSearch(env, chatId, rawQuery, groupMessageId = nul
     }
     return ownerMessage(env, chatId, text, { force_reply: true, input_field_placeholder: "اسم اللعبة..." });
   }
-  const posts = await searchBloggerGames(env, rawQuery);
+  // Show activity immediately so group members know the request reached the bot.
+  if (groupMessageId) {
+    try { await telegram(env, "sendChatAction", { chat_id: chatId, action: "typing" }); }
+    catch (error) { console.error("Group search typing action failed:", error?.message || String(error)); }
+  }
+  const posts = await searchBloggerGames(env, cleanGroupSearchQuery(rawQuery));
   const queryLabel = queries.join(" / ");
   let text;
   if (posts.length) {
