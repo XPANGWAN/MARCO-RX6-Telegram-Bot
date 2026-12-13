@@ -312,8 +312,7 @@ async function ownerMessage(env, chatId, message, replyMarkup) {
   return sent;
 }
 
-// Track only navigation/control messages. Post previews, editing prompts,
-// publishing confirmations, and search results are deliberately excluded.
+// Track only navigation and control messages; previews and editing prompts use their own tracking.
 async function sendAdminPanelMessage(env, chatId, message, replyMarkup) {
   // Replace the previous navigation/queue surface instead of stacking menus.
   await clearAdminPanelMessages(env, chatId);
