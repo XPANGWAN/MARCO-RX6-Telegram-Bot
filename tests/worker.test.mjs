@@ -461,6 +461,30 @@ test("replacement cover and final text preview are tracked for later cleanup", a
   }
 });
 
+test("hiding and restoring the reply keyboard uses the same replaceable temporary reply", async () => {
+  const state = makeState();
+  state.last_bot_reply_messages = { "100": 899 };
+  const hidden = await invokeMessage(state, "إخفاء اللوحة");
+  assert.ok(hidden.calls.some((call) =>
+    call.method === "sendMessage" &&
+    call.payload.reply_markup?.remove_keyboard === true
+  ));
+  assert.ok(hidden.calls.some((call) =>
+    call.method === "deleteMessage" && Number(call.payload.message_id) === 899
+  ));
+  assert.equal(hidden.state.last_bot_reply_messages["100"], 900);
+
+  const restored = await invokeMessage(hidden.state, "إظهار اللوحة");
+  const keyboardMessage = restored.calls.find((call) =>
+    call.method === "sendMessage" && call.payload.reply_markup?.keyboard
+  );
+  assert.ok(keyboardMessage, "restoring the keyboard should keep the persistent admin keyboard");
+  assert.ok(restored.calls.some((call) =>
+    call.method === "deleteMessage" && Number(call.payload.message_id) === 900
+  ));
+  assert.equal(restored.state.last_bot_reply_messages["100"], 900);
+});
+
 test("new plain-text bot reply deletes the previous temporary reply only", async () => {
   const first = await invokeCallback(makeState(), "delete:abc123");
   assert.equal(first.state.last_bot_reply_messages["100"], 900);
