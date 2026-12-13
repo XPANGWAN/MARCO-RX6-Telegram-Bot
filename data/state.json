@@ -1992,7 +1992,7 @@
       "image_url": "https://lh3.googleusercontent.com/d/1M__QslXISJUur8N2CnU0nTslo6FmBbZj",
       "format": "PKG",
       "language": "English",
-      "status": "pending",
+      "status": "rejected",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -2845,6 +2845,14 @@
       "target": "bfaf66d39a9168ed",
       "details": "",
       "timestamp": 1797204044522
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_rejected",
+      "target": "8ef6a2f994d563dd",
+      "details": "",
+      "timestamp": 1797204591338
     }
   ],
   "known_users": {
