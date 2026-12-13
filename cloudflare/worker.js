@@ -1623,23 +1623,17 @@ async function processReviewCallback(env, query) {
 }
 
 function mainReplyKeyboard(isAdmin, isOwner) {
-  // Inline buttons keep navigation inside the bot message; button labels are
-  // never sent as user messages. The menu is private-chat only.
-  const rows = isAdmin
+  // Keep the persistent keyboard deliberately small. Owner-only tools live
+  // inside the admin center instead of occupying the everyday home screen.
+  const keyboard = isAdmin
     ? [
-        [
-          { text: "🏠 الرئيسية", callback_data: "cmdmenu:home" },
-          { text: "📥 المنشورات المنتظرة", callback_data: "cmdmenu:queue" },
-        ],
-        [{ text: "⚙️ مركز الإدارة", callback_data: "cmdmenu:admin" }],
+        [{ text: "🏠 الرئيسية" }, { text: "📥 المنشورات المنتظرة" }],
+        [{ text: "⚙️ مركز الإدارة" }],
       ]
     : [
-        [
-          { text: "🏠 الرئيسية", callback_data: "cmdmenu:home" },
-          { text: "❓ المساعدة", callback_data: "cmdmenu:help" },
-        ],
+        [{ text: "🏠 الرئيسية" }, { text: "❓ المساعدة" }],
       ];
-  return { inline_keyboard: rows };
+  return { keyboard, resize_keyboard: true, is_persistent: true, one_time_keyboard: false, input_field_placeholder: "اختر من القائمة…" };
 }
 
 
@@ -1876,30 +1870,6 @@ async function processFastCommand(env, message) {
     }
     return { changed: false, result: { messages: [] } };
   });
-
-  if (command === "/start") {
-    // Reply keyboards are persistent in Telegram clients. Remove the old
-    // keyboard once, then delete the tiny service message so no chat clutter
-    // remains; the welcome message below carries the new inline controls.
-    try {
-      const removal = await telegram(env, "sendMessage", {
-        chat_id: userId,
-        text: "‎",
-        reply_markup: { remove_keyboard: true },
-      });
-      try {
-        await telegram(env, "deleteMessage", {
-          chat_id: userId,
-          message_id: Number(removal.message_id),
-        });
-      } catch {
-        // The keyboard removal has already been applied; a leftover service
-        // message is harmless and must not block the new menu.
-      }
-    } catch {
-      // Continue with the inline menu even if Telegram rejects keyboard removal.
-    }
-  }
 
   for (const item of outcome.messages || []) {
     if (typeof item === "string") {
