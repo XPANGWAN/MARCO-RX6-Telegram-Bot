@@ -1128,7 +1128,10 @@ async function processReviewCallback(env, query) {
     const currentSchedule = post.scheduled_at
       ? new Intl.DateTimeFormat("ar-MA", { timeZone: "Africa/Casablanca", dateStyle: "medium", timeStyle: "short" }).format(new Date(post.scheduled_at))
       : "لا يوجد موعد حالي";
-    await ownerMessage(env, chatId, `الموعد الحالي: ${currentSchedule} (توقيت المغرب). اختر موعداً جديداً أو حدد التاريخ والوقت بنفسك.`);
+    await telegram(env, "answerCallbackQuery", {
+      callback_query_id: query.id,
+      text: `الموعد الحالي: ${currentSchedule} — اختر موعداً جديداً.`,
+    });
     return;
   }
   if (action === "schedulecustom") {
@@ -1158,7 +1161,10 @@ async function processReviewCallback(env, query) {
       message_id: query.message.message_id,
       reply_markup: reviewKeyboard(key, result.post),
     });
-    await ownerMessage(env, chatId, "تم الرجوع إلى المنشور. لم يتغير موعد النشر السابق.");
+    await telegram(env, "answerCallbackQuery", {
+      callback_query_id: query.id,
+      text: "تم الرجوع إلى المنشور. لم يتغير الموعد السابق.",
+    });
     return;
   }
   if (action === "schedulein") {
@@ -1192,7 +1198,10 @@ async function processReviewCallback(env, query) {
       return { changed: before !== current.review_messages.length, result: true };
     }, "chore: clear scheduled post review cards");
     const localTime = new Intl.DateTimeFormat("ar-MA", { timeZone: "Africa/Casablanca", dateStyle: "medium", timeStyle: "short" }).format(new Date(saved.scheduled_at));
-    await ownerMessage(env, chatId, `🗓 تم حفظ موعد «${saved.title}» بنجاح.\nالموعد: ${localTime} (توقيت المغرب).\nستبقى بيانات المنشور محفوظة وسيتم نشره تلقائياً عند حلول الموعد.`);
+    await telegram(env, "answerCallbackQuery", {
+      callback_query_id: query.id,
+      text: `تمت جدولة «${saved.title}» في ${localTime} بتوقيت المغرب.`,
+    });
     const refreshed = await readReviewState(env);
     await refreshAdminQueueMessages(env, refreshed.state);
     return;
