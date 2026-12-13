@@ -2549,16 +2549,11 @@
     }
   },
   "admin_panel_messages": {
-    "1399796450": [
-      1241
-    ],
     "5939816344": [
       946
     ]
   },
-  "queue_messages": {
-    "1399796450": 1241
-  },
+  "queue_messages": {},
   "notification_messages": {
     "5939816344": 1132
   },
