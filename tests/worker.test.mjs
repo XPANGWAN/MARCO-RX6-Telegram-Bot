@@ -835,6 +835,26 @@ test("group game question searches Blogger and replies with the real article lin
   assert.match(reply.payload.text, /https:\/\/marcorx6\.blogspot\.com\/2026\/12\/uncharted-4\.html/);
 });
 
+test("standalone known game title in group searches Blogger", async () => {
+  const feed = `<?xml version="1.0"?><feed>
+    <entry><id>blog-post-uncharted-standalone</id><title>Uncharted 4: A Thief's End</title>
+      <link rel="alternate" href="https://marcorx6.blogspot.com/2026/12/uncharted-4.html"/>
+      <category term="Playstation 4"/>
+    </entry></feed>`;
+  const result = await invokeMessage(
+    makeState(),
+    "Uncharted",
+    { chat: { id: -100123, type: "supergroup" }, message_id: 78 },
+    { bloggerFeed: feed },
+  );
+  const reply = result.calls.find((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("Uncharted 4")
+  );
+  assert.ok(reply);
+  assert.equal(reply.payload.reply_to_message_id, 78);
+  assert.match(reply.payload.text, /https:\/\/marcorx6\.blogspot\.com\/2026\/12\/uncharted-4\.html/);
+});
+
 test("replying to the search button prompt searches Blogger", async () => {
   const feed = `<?xml version="1.0"?><feed>
     <entry><id>blog-post-uncharted-reply</id><title>Uncharted: The Nathan Drake Collection</title>
