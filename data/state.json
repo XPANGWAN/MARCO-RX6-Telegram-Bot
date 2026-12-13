@@ -1926,31 +1926,7 @@
       ]
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "db5852cb9baf8a8d",
-      "mode": "field",
-      "menu_message_id": 1366,
-      "draft": {
-        "image_file_id": "AgACAgQAAxkBAAIFTGsfDliJDrERgwOX--uO3IsTed0CAALiEGsbJ175UDKLgkWrXxU5AQADAgADdwADPQQ",
-        "image_url": ""
-      },
-      "draft_base": {
-        "title": "test",
-        "version": "",
-        "format": "PKG",
-        "platform": "PS5",
-        "size": "",
-        "password": "",
-        "language": "English",
-        "rights": "",
-        "selected_channel": "",
-        "image_file_id": ""
-      },
-      "image_pending": false,
-      "field": ""
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -2685,6 +2661,14 @@
       "target": "db5852cb9baf8a8d",
       "details": "",
       "timestamp": 1797198863082
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_cancelled",
+      "target": "db5852cb9baf8a8d",
+      "details": "",
+      "timestamp": 1797199142641
     }
   ],
   "known_users": {
