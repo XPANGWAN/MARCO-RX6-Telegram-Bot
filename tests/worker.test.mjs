@@ -855,6 +855,27 @@ test("standalone known game title in group searches Blogger", async () => {
   assert.match(reply.payload.text, /https:\/\/marcorx6\.blogspot\.com\/2026\/12\/uncharted-4\.html/);
 });
 
+test("group /search command searches Blogger and replies in the same group", async () => {
+  const feed = `<?xml version="1.0"?><feed>
+    <entry><id>blog-post-gta-command</id><title>Grand Theft Auto V</title>
+      <link rel="alternate" href="https://marcorx6.blogspot.com/2026/12/gta-v.html"/>
+      <category term="Playstation 4"/>
+    </entry></feed>`;
+  const result = await invokeMessage(
+    makeState(),
+    "/search GTA",
+    { chat: { id: -100123, type: "supergroup" }, message_id: 80 },
+    { bloggerFeed: feed },
+  );
+  const reply = result.calls.find((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("Grand Theft Auto V")
+  );
+  assert.ok(reply);
+  assert.equal(reply.payload.chat_id, -100123);
+  assert.equal(reply.payload.reply_to_message_id, 80);
+  assert.ok(reply.payload.text.includes("https://marcorx6.blogspot.com/2026/12/gta-v.html"));
+});
+
 test("group search detects a known game title inside a normal sentence", async () => {
   const feed = `<?xml version="1.0"?><feed>
     <entry><id>blog-post-gta-sentence</id><title>Grand Theft Auto V</title>
