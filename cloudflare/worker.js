@@ -1737,6 +1737,42 @@ async function processFastCommand(env, message) {
     return true;
   }
 
+  if (command === "/start" && homeButtonTap) {
+    // A home-keyboard tap is a silent navigation action: remove its text and
+    // the previous temporary bot reply, while leaving the persistent keyboard.
+    if (message.message_id) {
+      try {
+        await telegram(env, "deleteMessage", {
+          chat_id: message.chat.id,
+          message_id: message.message_id,
+        });
+      } catch {
+        // The user's tap may already be unavailable for deletion.
+      }
+    }
+    await clearAdminPanelMessages(env, userId);
+    const previousReplyId = await mutateReviewState(env, (state) => {
+      state.last_bot_reply_messages = state.last_bot_reply_messages || {};
+      const previous = Number(state.last_bot_reply_messages[userId] || 0);
+      if (Object.prototype.hasOwnProperty.call(state.last_bot_reply_messages, userId)) {
+        delete state.last_bot_reply_messages[userId];
+        return { changed: true, result: previous };
+      }
+      return { changed: false, result: previous };
+    }, "chore: clear temporary reply when returning home");
+    if (previousReplyId > 0) {
+      try {
+        await telegram(env, "deleteMessage", {
+          chat_id: message.chat.id,
+          message_id: previousReplyId,
+        });
+      } catch {
+        // An expired temporary reply is harmless.
+      }
+    }
+    return true;
+  }
+
   const helpText =
     "مساعد إدارة MARCO RX6\n" +
     "الأوامر المتاحة (يمكنك كتابة الاسم العربي مباشرة):\n" +
@@ -1746,19 +1782,6 @@ async function processFastCommand(env, message) {
     "حذف مشرف @username أو المعرّف — حذف مشرف (للمالك)\n" +
     "إلغاء — إلغاء العملية الحالية\n" +
     "تنبيه: أدوات الإدارة متاحة للمالك والمشرفين المعتمدين فقط.";
-
-  if (command === "/start" && homeButtonTap && message.message_id) {
-    // Reply keyboards send their label as a chat message; remove that tap text
-    // so returning home does not add another visible line to the conversation.
-    try {
-      await telegram(env, "deleteMessage", {
-        chat_id: message.chat.id,
-        message_id: message.message_id,
-      });
-    } catch {
-      // Deletion can fail for old or otherwise non-deletable messages.
-    }
-  }
 
   if (["/adminhelp", "/help"].includes(command)) {
     await ownerMessage(env, userId, helpText);
