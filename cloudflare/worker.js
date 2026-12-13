@@ -194,6 +194,35 @@ function decodeBase64Utf8(value) {
   return new TextDecoder().decode(bytes);
 }
 
+function validateReviewState(state) {
+  if (!state || typeof state !== "object" || Array.isArray(state)) {
+    throw new Error("Review state is not a JSON object; refusing to overwrite saved data.");
+  }
+  const defaults = {
+    seen: [], admins: [], audit_log: [], pending: {}, edit_mode: {}, known_users: {},
+  };
+  for (const [field, fallback] of Object.entries(defaults)) {
+    if (!(field in state)) state[field] = fallback;
+  }
+  const expected = {
+    seen: "array", admins: "array", audit_log: "array",
+    pending: "object", edit_mode: "object", known_users: "object",
+  };
+  for (const [field, type] of Object.entries(expected)) {
+    const value = state[field];
+    const valid = type === "array"
+      ? Array.isArray(value)
+      : Boolean(value) && typeof value === "object" && !Array.isArray(value);
+    if (!valid) throw new Error("Review state field '" + field + "' is damaged; saved data was not changed.");
+  }
+  for (const [key, post] of Object.entries(state.pending)) {
+    if (!post || typeof post !== "object" || Array.isArray(post)) {
+      throw new Error("Review state post '" + key + "' is damaged; saved data was not changed.");
+    }
+  }
+  return state;
+}
+
 function encodeBase64Utf8(value) {
   const bytes = new TextEncoder().encode(value);
   let binary = "";
@@ -213,7 +242,13 @@ async function readReviewState(env) {
   }
   if (!response.ok) throw new Error(`GitHub state read failed (HTTP ${response.status})`);
   const file = await response.json();
-  return { sha: file.sha, state: JSON.parse(decodeBase64Utf8(file.content || "")) };
+  let parsed;
+  try {
+    parsed = JSON.parse(decodeBase64Utf8(file.content || ""));
+  } catch (error) {
+    throw new Error("Review state JSON is unreadable; saved data was not changed.");
+  }
+  return { sha: file.sha, state: validateReviewState(parsed) };
 }
 
 async function mutateReviewState(env, mutator, commitMessage = "chore: process Telegram review action") {
