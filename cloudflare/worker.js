@@ -2077,7 +2077,7 @@ async function receiveUpdate(request, env) {
       await sendBloggerGameSearch(
         env,
         update.message.chat.id,
-        String(update.message.text || ""),
+        String(update.message.text || update.message.caption || ""),
         update.message.message_id,
       );
       return json({ ok: true, processed: "blogger_game_search" });
@@ -2090,7 +2090,9 @@ async function receiveUpdate(request, env) {
           reply_to_message_id: update.message.message_id,
           allow_sending_without_reply: true,
         });
-      } catch {}
+      } catch (fallbackError) {
+        console.error("Group Blogger search fallback reply failed:", fallbackError?.message || String(fallbackError));
+      }
       return json({ ok: true, processed: "blogger_game_search_error" });
     }
   }
@@ -2379,12 +2381,12 @@ async function searchBloggerGames(env, rawQuery) {
 
 function isGroupGameSearchRequest(message) {
   if (!["group", "supergroup"].includes(message.chat?.type) || message.from?.is_bot) return false;
-  const text = String(message.text || "").trim();
-  if (!text || text.startsWith("/") || text.length > 180) return false;
+  const text = String(message.text || message.caption || "").trim();
+  if (!text || text.startsWith("/") || text.length > 500) return false;
   const questionLike = /(هل|واش|عندكم|عندك|موجود|موجودة|موجوده|كاينة|كاينه|يوجد|توجد|ابحث|بحث عن|قلب على|بغيت|متوفر|available|do you have|is there|search for|find me)/i.test(text);
   const normalized = normalizeGameSearchText(text);
-  const knownStandaloneGame = /^(?:uncharted|انشارتد|انشارتيد|gta|grand theft auto|جي تي اي|جيتي اي|جيتئي|جيتاي)$/i.test(normalized);
-  return questionLike || knownStandaloneGame;
+  const knownGameMention = /(?:^|\\s)(?:uncharted|انشارتد|انشارتيد|gta|grand theft auto|جي تي اي|جيتي اي|جيتئي|جيتاي)(?:$|\\s)/i.test(normalized);
+  return questionLike || knownGameMention;
 }
 
 async function sendBloggerGameSearch(env, chatId, rawQuery, groupMessageId = null) {
@@ -2413,10 +2415,18 @@ async function sendBloggerGameSearch(env, chatId, rawQuery, groupMessageId = nul
     text = "لم أعثر على لعبة مطابقة لـ «" + queryLabel + "» في منشورات مدونة MARCO RX6 حالياً.";
   }
   if (groupMessageId) {
-    return telegram(env, "sendMessage", {
+    const payload = {
       chat_id: chatId, text, reply_to_message_id: groupMessageId,
       allow_sending_without_reply: true, disable_web_page_preview: true,
-    });
+    };
+    try {
+      return await telegram(env, "sendMessage", payload);
+    } catch (replyError) {
+      // If Telegram rejects only the reply linkage, still deliver the search result.
+      console.error("Group search reply-mode send failed; retrying without reply:", replyError?.message || String(replyError));
+      const { reply_to_message_id, allow_sending_without_reply, ...plainPayload } = payload;
+      return telegram(env, "sendMessage", plainPayload);
+    }
   }
   return ownerMessage(env, chatId, text);
 }
