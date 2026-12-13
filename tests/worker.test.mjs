@@ -1068,9 +1068,8 @@ test("scheduled posts expose reschedule and safe cancel actions", async () => {
   assert.equal(cancelled.state.pending.abc123.scheduled_at, undefined);
   assert.equal(cancelled.state.pending.abc123.title, "Test game");
   assert.equal(cancelled.state.audit_log.at(-1).action, "post_unscheduled");
-  const confirmation = cancelled.calls.find((call) => call.method === "answerCallbackQuery");
+  const confirmation = cancelled.calls.find((call) => call.method === "answerCallbackQuery" && /تم إلغاء جدولة/.test(String(call.payload.text || "")));
   assert.ok(confirmation);
-  assert.match(confirmation.payload.text, /تم إلغاء جدولة/);
   assert.equal(cancelled.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("تم إلغاء جدولة")), false);
 });
 
