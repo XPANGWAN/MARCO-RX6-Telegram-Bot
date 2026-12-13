@@ -156,6 +156,19 @@ async function invokeCallback(state, data, message = {}, options = {}) {
   }
 }
 
+test("Worker refuses to overwrite damaged saved state", async () => {
+  const state = makeState();
+  state.pending = [];
+  const result = await invokeCallback(state, "panel:queue");
+  assert.equal(Array.isArray(result.state.pending), true);
+  assert.equal(result.calls.some((call) => call.method === "PUT"), false);
+  assert.ok(result.calls.some((call) =>
+    call.method === "answerCallbackQuery" &&
+    call.payload.show_alert === true &&
+    String(call.payload.text).includes("تعذر إكمال العملية")
+  ));
+});
+
 test("compact admin keyboard keeps the home screen focused", () => {
   const start = source.indexOf("function mainReplyKeyboard(");
   const end = source.indexOf("\n}\n", start) + 2;
