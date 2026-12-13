@@ -582,7 +582,7 @@ function historyPanelView(state, filter = "all", page = 0) {
   const posts = filteredHistory.slice(start, end).reverse();
   const hasOlder = start > 0;
   const filterLabels = { all: "كل الحالات", published: "المنشورة", rejected: "المرفوضة", failed: "الفاشلة", ignored: "المتجاهلة" };
-  const heading = "🗂 سجل المنشورات — " + filterLabels[filter] + " (" + filteredHistory.length + ")\\nالصفحة " + (currentPage + 1);
+  const heading = "🗂 سجل المنشورات — " + filterLabels[filter] + " (" + filteredHistory.length + ")\nالصفحة " + (currentPage + 1);
   return { text: heading + (posts.length ? "\\nاختر منشوراً لعرض التفاصيل:" : "\\nلا توجد منشورات بهذه الحالة."), keyboard: historyListKeyboard(posts, filter, currentPage, hasOlder), filter, page: currentPage };
 }
 
@@ -891,7 +891,7 @@ async function processReviewCallback(env, query) {
       return;
     }
     if (key === "history") {
-      const pageMatch = /^(all|published|rejected|failed|ignored)-page-(\\d+)$/.exec(selectedField || "");
+      const pageMatch = /^(all|published|rejected|failed|ignored)-page-(\d+)$/.exec(selectedField || "");
       const requestedFilter = pageMatch ? pageMatch[1] : selectedField;
       const filter = ["all", "published", "rejected", "failed", "ignored"].includes(requestedFilter) ? requestedFilter : "all";
       const page = pageMatch ? Math.min(1000, Number(pageMatch[2]) || 0) : 0;
