@@ -42,6 +42,15 @@ In **Settings → Secrets and variables → Actions**, configure:
 
 Keep the repository state file intact. It contains the owner ID, authorized admins, known Telegram usernames, pending reviews, and duplicate-prevention history. Never put bot tokens or private credentials in source files or commits.
 
+### State protection and recovery
+
+- Every successful GitHub Actions state update is committed to the private repository, so the file's Git history is the versioned backup trail.
+- To recover an earlier state, open `data/state.json` on GitHub, choose **History**, open the last known-good version, and restore that file on `main`. Do not replace it with an empty or newly generated state file.
+- The bot now validates the state structure before processing and refuses to overwrite malformed JSON or damaged core collections.
+- State writes use a temporary file followed by an atomic replacement, preventing a partially written local JSON file if a run is interrupted.
+- Scheduled publishing records the Telegram message ID and destination on success. If Telegram's response is uncertain (for example, a network timeout), the post is marked for manual channel verification and is not automatically retried.
+
+
 ## Publishing controls and admin management
 
 - Anyone can send `/start` to register their Telegram username with the bot.
