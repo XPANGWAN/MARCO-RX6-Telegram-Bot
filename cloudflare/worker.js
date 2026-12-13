@@ -1690,6 +1690,7 @@ async function processFastCommand(env, message) {
     const normalized = incoming
       .toLowerCase()
       .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[أإآ]/g, "ا")
       .replace(/[؟?!.,،:؛]/g, " ")
       .replace(/\s+/g, " ")
       .trim();
