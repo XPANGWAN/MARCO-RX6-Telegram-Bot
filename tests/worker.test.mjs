@@ -503,28 +503,30 @@ test("replacement cover and final text preview are tracked for later cleanup", a
   }
 });
 
-test("hiding and restoring the reply keyboard uses the same replaceable temporary reply", async () => {
-  const state = makeState();
-  state.last_bot_reply_messages = { "100": 899 };
-  const hidden = await invokeMessage(state, "إخفاء اللوحة");
-  assert.ok(hidden.calls.some((call) =>
-    call.method === "sendMessage" &&
-    call.payload.reply_markup?.remove_keyboard === true
-  ));
-  assert.ok(hidden.calls.some((call) =>
-    call.method === "deleteMessage" && Number(call.payload.message_id) === 899
-  ));
-  assert.equal(hidden.state.last_bot_reply_messages["100"], 900);
+test("home reply keyboard remains persistent and cannot be hidden from the menu", async () => {
+  const sourceStart = source.indexOf("function mainReplyKeyboard(");
+  const sourceEnd = source.indexOf("\\n}\\n", sourceStart) + 2;
+  const keyboardSource = source.slice(sourceStart, sourceEnd);
+  assert.ok(keyboardSource.includes("is_persistent: true"));
+  assert.ok(keyboardSource.includes("one_time_keyboard: false"));
+  assert.ok(keyboardSource.includes("resize_keyboard: true"));
 
-  const restored = await invokeMessage(hidden.state, "إظهار اللوحة");
-  const keyboardMessage = restored.calls.find((call) =>
-    call.method === "sendMessage" && call.payload.reply_markup?.keyboard
+  const menuStart = source.indexOf("function commandMenuKeyboard(");
+  const menuEnd = source.indexOf("\\n}\\n", menuStart) + 2;
+  const menuSource = source.slice(menuStart, menuEnd);
+  assert.equal(menuSource.includes("cmdmenu:hide"), false);
+  assert.equal(menuSource.includes("cmdmenu:show"), false);
+  assert.equal(menuSource.includes("إخفاء لوحة الأزرار"), false);
+  assert.equal(menuSource.includes("إظهار لوحة الأزرار"), false);
+
+  const state = makeState();
+  const result = await invokeMessage(state, "/start");
+  const welcome = result.calls.find((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("مرحباً بك في مساعد إدارة")
   );
-  assert.ok(keyboardMessage, "restoring the keyboard should keep the persistent admin keyboard");
-  assert.ok(restored.calls.some((call) =>
-    call.method === "deleteMessage" && Number(call.payload.message_id) === 900
-  ));
-  assert.equal(restored.state.last_bot_reply_messages["100"], 901);
+  assert.ok(welcome);
+  assert.equal(welcome.payload.reply_markup.is_persistent, true);
+  assert.equal(welcome.payload.reply_markup.one_time_keyboard, false);
 });
 
 test("new plain-text bot reply deletes the previous temporary reply only", async () => {
