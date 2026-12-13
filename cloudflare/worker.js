@@ -952,7 +952,7 @@ async function processReviewCallback(env, query) {
     const nextIndex = currentIndex + (action === "reviewnext" ? 1 : -1);
     const nextKey = currentIndex >= 0 ? pendingKeys[nextIndex] : "";
     if (!nextKey) {
-      await ownerMessage(env, chatId, "لا يوجد منشور آخر في هذا الاتجاه.");
+      await telegram(env, "answerCallbackQuery", { callback_query_id: query.id, text: "لا يوجد منشور آخر في هذا الاتجاه." });
       return;
     }
     const currentPost = access.state.pending?.[key];
@@ -1099,7 +1099,7 @@ async function processReviewCallback(env, query) {
       const refreshed = await readReviewState(env);
       await refreshAdminQueueMessages(env, refreshed.state);
     }
-    await ownerMessage(env, chatId, result ? "تمت إعادة المنشور إلى قائمة المراجعة. راجعه ثم وافق عليه." : "لا يوجد منشور فاشل بهذا المعرف.");
+    await telegram(env, "answerCallbackQuery", { callback_query_id: query.id, text: result ? "أُعيد المنشور إلى قائمة المراجعة." : "لا يوجد منشور فاشل بهذا المعرف." });
     return;
   }
   if (action === "unschedule") {
@@ -1276,7 +1276,7 @@ async function processReviewCallback(env, query) {
         message_id: query.message.message_id,
         reply_markup: reviewKeyboard(key, result.post),
       });
-      await ownerMessage(env, chatId, `📢 وجهة النشر الجديدة: ${selectedField} — ${CHANNELS[selectedField]}\n✅ تم حفظها لهذا المنشور وحده. سيتم النشر إليها عند الموافقة.`);
+      await telegram(env, "answerCallbackQuery", { callback_query_id: query.id, text: `تم حفظ وجهة النشر: ${selectedField} — ${CHANNELS[selectedField]}` });
     } else if (result.kind === "staged") {
       await telegram(env, "editMessageReplyMarkup", {
         chat_id: chatId,
@@ -1377,7 +1377,7 @@ async function processReviewCallback(env, query) {
         message_id: query.message.message_id,
         reply_markup: reviewKeyboard(key, currentPost),
       });
-      await ownerMessage(env, chatId, "تم إلغاء التعديلات المعلّقة. بقيت بيانات المنشور الأصلية كما هي.");
+      await telegram(env, "answerCallbackQuery", { callback_query_id: query.id, text: "أُلغيت التعديلات. بقيت البيانات الأصلية كما هي." });
     } else {
       await ownerMessage(env, chatId, "لا يوجد تعديل نشط لهذا المنشور.");
     }
@@ -1526,11 +1526,7 @@ async function processReviewCallback(env, query) {
     }
     const refreshed = await readReviewState(env);
     await refreshAdminQueueMessages(env, refreshed.state);
-    await ownerMessage(env, chatId, result.kind === "rejected"
-      ? `تم رفض المنشور: ${result.title}`
-      : result.kind === "already"
-        ? "هذا المنشور تمت معالجته مسبقاً؛ تم تحديث قائمة الانتظار."
-        : "هذا المنشور حُذف من قائمة الإدارة أو لم يعد موجوداً؛ تم تحديث القائمة.");
+    await telegram(env, "answerCallbackQuery", { callback_query_id: query.id, text: result.kind === "rejected" ? `تم رفض «${result.title}».` : result.kind === "already" ? "تمت معالجة المنشور مسبقاً." : "المنشور لم يعد متاحاً. تم تحديث القائمة." });
     return;
   }
 
@@ -2054,7 +2050,7 @@ async function processReviewEditMessage(env, message) {
     await trackPostReviewMessages(env, key, [
       { ...imagePreview, chat: { id: senderId } },
     ]);
-    await ownerMessage(env, senderId, "✅ تم استبدال صورة الغلاف القديمة. تم تحديث المعاينة نفسها دون إنشاء نسخة إضافية.");
+    // The refreshed preview itself confirms the cover replacement; avoid a second message.
   } else {
     const menuMessageId = Number(saved.mode.menu_message_id || 0);
     if (menuMessageId) {
