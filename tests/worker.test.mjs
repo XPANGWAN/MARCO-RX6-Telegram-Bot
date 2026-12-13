@@ -229,8 +229,12 @@ test("natural Arabic requests open the queue and admin center in private chat", 
   assert.equal(queue.state.queue_messages["100"], 900);
 
   const admin = await invokeMessage(makeState(), "من فضلك افتح مركز الإدارة");
-  assert.ok(admin.calls.some((call) =>
-    call.method === "sendMessage" && String(call.payload.text).includes("مركز الإدارة")
+  const adminPanel = admin.calls.find((call) =>
+    call.method === "sendMessage" && Array.isArray(call.payload.reply_markup?.inline_keyboard)
+  );
+  assert.ok(adminPanel, "the natural-language request should open the admin panel");
+  assert.ok(adminPanel.payload.reply_markup.inline_keyboard.flat().some((button) =>
+    String(button.callback_data || "").startsWith("system:")
   ));
 });
 
