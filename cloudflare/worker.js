@@ -645,6 +645,21 @@ async function editAdminPanelMessage(env, chatId, messageId, message, replyMarku
   }
 }
 
+async function editReviewMessage(env, chatId, message, text, replyMarkup) {
+  // Review previews are photo messages; Telegram requires editMessageCaption
+  // rather than editMessageText for their confirmation prompts.
+  if (Array.isArray(message?.photo) && message.photo.length > 0) {
+    const caption = String(text || "").slice(0, 1024);
+    return telegram(env, "editMessageCaption", {
+      chat_id: chatId,
+      message_id: Number(message.message_id),
+      caption,
+      ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+    });
+  }
+  return editAdminPanelMessage(env, chatId, message?.message_id, text, replyMarkup);
+}
+
 async function removeProcessedReviewMessages(env, post, fallbackChatId, fallbackMessageId) {
   const targets = Array.isArray(post?.review_messages) ? post.review_messages : [];
   const unique = new Map();
@@ -776,7 +791,7 @@ async function processReviewCallback(env, query) {
       await ownerMessage(env, chatId, "هذا المنشور لم يعد متاحاً للحذف من قائمة الإدارة.");
       return;
     }
-    await editAdminPanelMessage(env, chatId, query.message.message_id,
+    await editReviewMessage(env, chatId, query.message,
       `⚠️ هل تريد حذف «${String(post.title || "بلا عنوان").slice(0,120)}» من قائمة الإدارة؟\nلن يتم حذف مقال Blogger أو أي منشور منشور في القنوات.`,
       { inline_keyboard: [
         [{ text: "نعم، احذف من قائمة الإدارة", callback_data: `delete:${key}` }],
@@ -790,7 +805,7 @@ async function processReviewCallback(env, query) {
       await ownerMessage(env, chatId, "هذا المنشور لم يعد بانتظار المراجعة.");
       return;
     }
-    await editAdminPanelMessage(env, chatId, query.message.message_id,
+    await editReviewMessage(env, chatId, query.message,
       `⚠️ هل تريد رفض المنشور «${String(post.title || "بلا عنوان").slice(0,120)}»؟\nلن يتم نشره بعد الرفض.`,
       { inline_keyboard: [
         [{ text: "نعم، رفض المنشور", callback_data: `reject:${key}` }],
