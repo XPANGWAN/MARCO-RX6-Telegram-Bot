@@ -1931,7 +1931,10 @@
       "key": "db5852cb9baf8a8d",
       "mode": "field",
       "menu_message_id": 1366,
-      "draft": {},
+      "draft": {
+        "image_file_id": "AgACAgQAAxkBAAIFTGsfDliJDrERgwOX--uO3IsTed0CAALiEGsbJ175UDKLgkWrXxU5AQADAgADdwADPQQ",
+        "image_url": ""
+      },
       "draft_base": {
         "title": "test",
         "version": "",
@@ -1944,7 +1947,7 @@
         "selected_channel": "",
         "image_file_id": ""
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -2674,6 +2677,14 @@
       "target": "db5852cb9baf8a8d",
       "details": "",
       "timestamp": 1797198856917
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_staged",
+      "target": "db5852cb9baf8a8d",
+      "details": "",
+      "timestamp": 1797198863082
     }
   ],
   "known_users": {
