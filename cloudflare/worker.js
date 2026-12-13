@@ -985,9 +985,8 @@ async function processReviewCallback(env, query) {
     const statusLabel = {pending:"بانتظار المراجعة",publishing:"قيد النشر",published:"تم النشر",rejected:"مرفوض",failed:"فشل النشر",ignored:"تم التجاهل"}[post.status] || post.status;
     const channel = targetChannel(post) || "غير محددة";
     const navigationRow = reviewNavigationRow(access.state, key);
-    const rows = post.status === "pending" ? [...reviewKeyboard(key, post).inline_keyboard, ...(navigationRow.length ? [navigationRow] : []), [{ text: "🗑 حذف من قائمة الإدارة", callback_data: `deleteconfirm:${key}` }], [{ text: "⬅️ قائمة الانتظار", callback_data: "panel:queue" }]]
-callback_data: "deletehistory:" + key + ":" + (selectedField || "all-page-0")
-      : [[{ text: "🗑 حذف من السجل فقط", callback_data: `deletehistory:${key}` }], [{ text: "⬅️ السجل", callback_data: "panel:history" }]];
+      : post.status === "failed" ? [[{ text: post.publish_uncertain ? "⚠️ تحقق من القناة ثم أعد للمراجعة" : "🔄 إعادة للمراجعة", callback_data: `retry:${key}` }, { text: "🗑 حذف من قائمة الإدارة", callback_data: `delete:${key}` }], [{ text: "🗑 حذف من السجل فقط", callback_data: "deletehistory:" + key + ":" + (selectedField || "all-page-0") }]]
+      : [[{ text: "🗑 حذف من السجل فقط", callback_data: "deletehistory:" + key + ":" + (selectedField || "all-page-0") }]];
 if (post.status === "pending") rows.push(reviewDetailsKeyboard(key).inline_keyboard[0]);
     if (post.status !== "pending") {
       const historyContext = selectedField && /^(all|published|rejected|failed|ignored)-page-\\d+$/.test(selectedField)
@@ -1029,6 +1028,35 @@ if (post.status === "pending") rows.push(reviewDetailsKeyboard(key).inline_keybo
       return { changed: true, result: { kind: "deleted", post: snapshot } };
     });
     if (result.kind === "deleted") {
+      await removeProcessedReviewMessages(env, result.post, chatId, query.message?.message_id);
+      const refreshed = await readReviewState(env);
+      await refreshAdminQueueMessages(env, refreshed.state);
+      await telegram(env, "answerCallbackQuery", {
+        callback_query_id: query.id,
+        text: "حُذف من قائمة الإدارة فقط؛ مقال Blogger لم يُحذف.",
+      });
+    } else {
+      await removeProcessedReviewMessages(env, null, chatId, query.message?.message_id);
+      const refreshed = await readReviewState(env);
+      await refreshAdminQueueMessages(env, refreshed.state);
+      await ownerMessage(env, chatId, result.status
+        ? "هذا المنشور لم يعد في قائمة الانتظار؛ حالته الحالية: " + result.status
+        : "هذا المنشور محذوف بالفعل من قائمة الإدارة.");
+    }
+    return;
+  }
+  if (action === "deletehistory") {
+    const result = await mutateReviewState(env, (state) => {
+      const post = state.pending?.[key];
+      if (!post || !["published", "rejected", "failed", "ignored"].includes(post.status)) {
+        return { changed: false, result: { kind: "missing", status: post?.status || "" } };
+      }
+      const status = post.status;
+      delete state.pending[key];
+      appendAudit(state, senderId, "post_removed_from_history", key);
+      return { changed: true, result: { kind: "deleted", status } };
+    });
+    if (result.kind === "deleted") {
       const historyContext = selectedField && /^(all|published|rejected|failed|ignored)-page-\d+$/.test(selectedField)
         ? selectedField : "all-page-0";
       const [filter, pageValue] = historyContext.split("-page-");
@@ -1045,29 +1073,6 @@ if (post.status === "pending") rows.push(reviewDetailsKeyboard(key).inline_keybo
       await editAdminPanelMessage(env, chatId, query.message.message_id,
         heading + (posts.length ? "\nاختر منشوراً لعرض التفاصيل:" : "\nلا توجد منشورات بهذه الحالة."),
         historyListKeyboard(posts, filter, page, hasOlder));
-    } else {
-      await ownerMessage(env, chatId, result.status
-        ? "لا يمكن حذف هذا المنشور من السجل؛ حالته الحالية: " + result.status
-        : "هذا المنشور غير موجود في السجل أو حُذف سابقاً.");
-    }
-    return;
-  }
-  if (action === "deletehistory") {
-    const result = await mutateReviewState(env, (state) => {
-      const post = state.pending?.[key];
-      if (!post || !["published", "rejected", "failed", "ignored"].includes(post.status)) {
-        return { changed: false, result: { kind: "missing", status: post?.status || "" } };
-      }
-      const status = post.status;
-      const snapshot = { ...post, review_messages: Array.isArray(post.review_messages) ? [...post.review_messages] : [] };
-      delete state.pending[key];
-      appendAudit(state, senderId, "post_removed_from_history", key);
-      return { changed: true, result: { kind: "deleted", status, post: snapshot } };
-    });
-    if (result.kind === "deleted") {
-      // Remove the bot's private review/details/preview messages for this post.
-      // This does not touch the published Telegram channel post or Blogger article.
-      await removeProcessedReviewMessages(env, result.post, chatId, query.message?.message_id);
     } else {
       await ownerMessage(env, chatId, result.status
         ? "لا يمكن حذف هذا المنشور من السجل؛ حالته الحالية: " + result.status
