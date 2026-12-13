@@ -868,7 +868,7 @@ async function processReviewCallback(env, query) {
         new Date(post.published_at).toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" }) === today
       ).length;
       const statsText = panelSummary(access.state) +
-        `\n\n📅 نُشرت اليوم: ${publishedToday}\n\n🎮 حسب المنصة\n${byPlatform}\n\n🧭 للبحث اكتب: /search اسم اللعبة`;
+        `\n\n📅 نُشرت اليوم: ${publishedToday}\n\n🎮 حسب المنصة\n${byPlatform}`;
       await editAdminPanelMessage(env, chatId, query.message.message_id, statsText, adminPanelKeyboard(access.state, senderId === ownerId));
       return;
     }
