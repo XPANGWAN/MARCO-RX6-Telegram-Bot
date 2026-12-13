@@ -1750,16 +1750,25 @@ async function processFastCommand(env, message) {
         // The user's tap may already be unavailable for deletion.
       }
     }
-    await clearAdminPanelMessages(env, userId);
-    const previousReplyId = await mutateReviewState(env, (state) => {
-      state.last_bot_reply_messages = state.last_bot_reply_messages || {};
-      const previous = Number(state.last_bot_reply_messages[userId] || 0);
-      if (Object.prototype.hasOwnProperty.call(state.last_bot_reply_messages, userId)) {
-        delete state.last_bot_reply_messages[userId];
-        return { changed: true, result: previous };
-      }
-      return { changed: false, result: previous };
-    }, "chore: clear temporary reply when returning home");
+    try {
+      await clearAdminPanelMessages(env, userId);
+    } catch {
+      // Navigation cleanup must never block the bot's other commands.
+    }
+    let previousReplyId = 0;
+    try {
+      previousReplyId = await mutateReviewState(env, (state) => {
+        state.last_bot_reply_messages = state.last_bot_reply_messages || {};
+        const previous = Number(state.last_bot_reply_messages[userId] || 0);
+        if (Object.prototype.hasOwnProperty.call(state.last_bot_reply_messages, userId)) {
+          delete state.last_bot_reply_messages[userId];
+          return { changed: true, result: previous };
+        }
+        return { changed: false, result: previous };
+      }, "chore: clear temporary reply when returning home");
+    } catch {
+      // A GitHub state outage must not break ordinary bot navigation.
+    }
     if (previousReplyId > 0) {
       try {
         await telegram(env, "deleteMessage", {
