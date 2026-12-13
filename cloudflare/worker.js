@@ -274,13 +274,14 @@ function formatApprovedPost(post) {
   );
 }
 
-async function ownerMessage(env, chatId, message) {
+async function ownerMessage(env, chatId, message, replyMarkup) {
   // Keep only the latest plain-text bot reply in each private admin chat.
   // Interactive review previews and navigation panels use their own tracking
   // and are intentionally not included here.
   const sent = await telegram(env, "sendMessage", {
     chat_id: chatId,
     text: message,
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
   });
   let previousMessageId = 0;
   try {
@@ -1549,11 +1550,11 @@ async function processCommandMenuCallback(env, query) {
     return true;
   }
   if (action === "hide") {
-    await telegram(env, "sendMessage", { chat_id: chatId, text: "تم إخفاء لوحة الأزرار. استخدم «إظهار اللوحة» لإعادتها.", reply_markup: { remove_keyboard: true } });
+    await ownerMessage(env, chatId, "تم إخفاء لوحة الأزرار. استخدم «إظهار اللوحة» لإعادتها.", { remove_keyboard: true });
     return true;
   }
   if (action === "show") {
-    await telegram(env, "sendMessage", { chat_id: chatId, text: "تمت إعادة لوحة الأزرار.", reply_markup: mainReplyKeyboard(isAdmin, isOwner) });
+    await ownerMessage(env, chatId, "تمت إعادة لوحة الأزرار.", mainReplyKeyboard(isAdmin, isOwner));
     return true;
   }
   const prompts = {
@@ -1606,11 +1607,7 @@ async function processFastCommand(env, message) {
   const userId = String(message.from?.id || "");
   if (["إخفاء اللوحة", "اخفاء اللوحة"].includes(incoming)) {
     if (!userId) return true;
-    await telegram(env, "sendMessage", {
-      chat_id: userId,
-      text: "تم إخفاء لوحة الأزرار. لإعادتها اكتب: إظهار اللوحة",
-      reply_markup: { remove_keyboard: true },
-    });
+    await ownerMessage(env, userId, "تم إخفاء لوحة الأزرار. لإعادتها اكتب: إظهار اللوحة", { remove_keyboard: true });
     return true;
   }
   if (["إظهار اللوحة", "اظهار اللوحة", "إرجاع اللوحة", "ارجاع اللوحة"].includes(incoming)) {
@@ -1620,11 +1617,7 @@ async function processFastCommand(env, message) {
     const admins = Array.isArray(current.state.admins) ? current.state.admins.map(String) : [];
     const isOwner = userId === ownerId;
     const isAdmin = isOwner || admins.includes(userId);
-    await telegram(env, "sendMessage", {
-      chat_id: userId,
-      text: "تمت إعادة لوحة الأزرار.",
-      reply_markup: mainReplyKeyboard(isAdmin, isOwner),
-    });
+    await ownerMessage(env, userId, "تمت إعادة لوحة الأزرار.", mainReplyKeyboard(isAdmin, isOwner));
     return true;
   }
   const command = incoming.split(/\s+/, 1)[0].toLowerCase().split("@", 1)[0];
