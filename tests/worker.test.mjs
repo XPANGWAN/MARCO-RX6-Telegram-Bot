@@ -1119,10 +1119,9 @@ test("cancelling custom schedule restores the post controls and preserves its pr
   });
   const opened = await invokeCallback(state, "schedule:abc123");
   assert.equal(opened.state.edit_mode["100"].menu_message_id, 11);
-  const custom = await invokeCallback(opened.state, "schedulecustom:abc123");
-  assert.equal(custom.state.edit_mode["100"].mode, "schedule");
-  assert.equal(custom.state.edit_mode["100"].menu_message_id, 11);
-  const cancelled = await invokeMessage(custom.state, "إلغاء");
+  const scheduleMenu = opened.calls.find((call) => call.method === "editMessageReplyMarkup");
+  assert.ok(scheduleMenu.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "schedulecancel:abc123"));
+  const cancelled = await invokeCallback(opened.state, "schedulecancel:abc123");
   assert.equal(cancelled.state.edit_mode["100"], undefined);
   assert.equal(cancelled.state.pending.abc123.scheduled_at, "2027-01-02T10:00:00.000Z");
   const restored = cancelled.calls.find((call) =>
