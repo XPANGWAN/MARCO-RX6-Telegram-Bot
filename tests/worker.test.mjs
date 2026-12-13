@@ -218,6 +218,29 @@ test("restarting the bot conversation replaces the previous welcome reply", asyn
   assert.equal(welcome.payload.reply_markup.resize_keyboard, true);
 });
 
+test("natural Arabic requests open the queue and admin center in private chat", async () => {
+  const queue = await invokeMessage(makeState(), "افتح قائمة المنشورات المنتظرة");
+  assert.ok(queue.calls.some((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("المنشورات المنتظرة")
+  ));
+  assert.equal(queue.state.queue_messages["100"], 900);
+
+  const admin = await invokeMessage(makeState(), "من فضلك افتح مركز الإدارة");
+  assert.ok(admin.calls.some((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("مركز الإدارة")
+  ));
+});
+
+test("natural-language shortcuts are not processed in group chats", async () => {
+  const result = await invokeMessage(makeState(), "افتح قائمة المنشورات المنتظرة", {
+    chat: { id: -100123, type: "group" },
+  });
+  assert.equal(result.calls.some((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("المنشورات المنتظرة")
+  ), false);
+  assert.equal(result.state.queue_messages["100"], 5);
+});
+
 test("owner can open the pending queue directly from the home keyboard", async () => {
   const result = await invokeMessage(makeState(), "📥 المنشورات المنتظرة");
   assert.ok(result.calls.some((call) =>
