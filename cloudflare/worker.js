@@ -2582,13 +2582,48 @@ async function pollBloggerOnWorker(env) {
   return { discovered, notified, feedEntries: parsed.length };
 }
 
-export default {
-  async scheduled(controller, env) {
-    try {
-      await pollBloggerOnWorker(env);
-    } catch (error) {
-      console.error("Cloudflare Blogger poll failed:", error?.message || String(error));
+async function startTelegramBloggerPoller(env) {
+  const id = env.POLLERS.idFromName("marco-rx6-telegram-global");
+  const stub = env.POLLERS.get(id);
+  const response = await stub.fetch("https://poller/start", { method: "POST" });
+  if (!response.ok) throw new Error("Unable to start Telegram Blogger poller: " + response.status);
+}
+
+export class TelegramBloggerPoller {
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (request.method !== "POST" || url.pathname !== "/start") {
+      return new Response("Not found", { status: 404 });
     }
+    const started = await this.ctx.storage.get("started");
+    const lastTick = await this.ctx.storage.get("lastTick");
+    const alarm = await this.ctx.storage.getAlarm();
+    if (!started || (!alarm && (!lastTick || Date.now() - lastTick > 90_000))) {
+      await this.ctx.storage.put("started", true);
+      await this.ctx.storage.setAlarm(Date.now() + 1_000);
+    }
+    return Response.json({ ok: true, intervalSeconds: 30, alarmScheduled: true });
+  }
+
+  async alarm() {
+    await this.ctx.storage.put("lastTick", Date.now());
+    try {
+      await pollBloggerOnWorker(this.env);
+    } catch (error) {
+      console.error("Cloudflare Blogger 30-second poll failed:", error?.message || String(error));
+    } finally {
+      await this.ctx.storage.setAlarm(Date.now() + 30_000);
+    }
+  }
+}
+
+export default {
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(startTelegramBloggerPoller(env).catch(error => {
+      console.error("Unable to start Telegram Blogger poller:", error?.message || String(error));
+    }));
   },
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -2599,7 +2634,7 @@ export default {
       return setupPage();
     }
     if (request.method === "GET" && url.pathname === "/") {
-      return json({ service: "MARCO RX6 Telegram Webhook", status: "ready", build: "direct-blogger-poller-2026-11-30" });
+      return json({ service: "MARCO RX6 Telegram Webhook", status: "ready", build: "blogger-poller-30s-alarm-2026-12-13", intervalSeconds: 30 });
     }
     if (request.method === "POST" && url.pathname === "/setup") {
       return registerWebhook(request, env);
