@@ -178,6 +178,10 @@ test("compact admin keyboard keeps the home screen focused", () => {
   const keyboard = source.slice(start, end);
   assert.ok(keyboard.includes("📥 المنشورات المنتظرة"));
   assert.ok(keyboard.includes("⚙️ مركز الإدارة"));
+  assert.ok(keyboard.includes('callback_data: "cmdmenu:queue"'));
+  assert.ok(keyboard.includes('callback_data: "cmdmenu:admin"'));
+  assert.ok(keyboard.includes("inline_keyboard"));
+  assert.equal(keyboard.includes("is_persistent"), false);
   assert.equal(keyboard.includes("بحث"), false);
   assert.equal(keyboard.includes("📋 جميع الأوامر"), false);
   assert.equal(keyboard.includes("👥 إدارة المشرفين"), false);
@@ -203,6 +207,7 @@ test("admin center leaves the pending queue on the persistent home keyboard", ()
   const homeEnd = source.indexOf("\n}\n", homeStart) + 2;
   const home = source.slice(homeStart, homeEnd);
   assert.ok(home.includes("📥 المنشورات المنتظرة"));
+  assert.ok(home.includes('callback_data: "cmdmenu:queue"'));
 });
 test("restarting the bot conversation replaces the previous welcome reply", async () => {
   const state = makeState();
@@ -218,7 +223,10 @@ test("restarting the bot conversation replaces the previous welcome reply", asyn
     call.method === "sendMessage" && String(call.payload.text).includes("مرحباً بك في مساعد إدارة")
   );
   assert.ok(welcome);
-  assert.equal(welcome.payload.reply_markup.resize_keyboard, true);
+  assert.ok(Array.isArray(welcome.payload.reply_markup.inline_keyboard));
+  assert.ok(result.calls.some((call) =>
+    call.method === "sendMessage" && call.payload.reply_markup?.remove_keyboard === true
+  ));
 });
 
 test("natural Arabic requests open the queue and admin center in private chat", async () => {
@@ -539,13 +547,15 @@ test("replacement cover preview is tracked as a single review message", async ()
   }
 });
 
-test("home reply keyboard remains persistent and the duplicate command menu is removed", async () => {
+test("private home menu uses inline callbacks and removes the old reply keyboard", async () => {
   const sourceStart = source.indexOf("function mainReplyKeyboard(");
   const sourceEnd = source.indexOf("\n}\n", sourceStart) + 2;
   const keyboardSource = source.slice(sourceStart, sourceEnd);
-  assert.ok(keyboardSource.includes("is_persistent: true"));
-  assert.ok(keyboardSource.includes("one_time_keyboard: false"));
-  assert.ok(keyboardSource.includes("resize_keyboard: true"));
+  assert.ok(keyboardSource.includes("inline_keyboard"));
+  assert.ok(keyboardSource.includes('callback_data: "cmdmenu:home"'));
+  assert.ok(keyboardSource.includes('callback_data: "cmdmenu:help"'));
+  assert.equal(keyboardSource.includes("is_persistent"), false);
+  assert.equal(keyboardSource.includes("one_time_keyboard"), false);
   assert.equal(source.includes("function commandMenuKeyboard("), false);
   assert.equal(source.includes("📋 جميع الأوامر"), false);
   assert.equal(source.includes("قائمة الأوامر"), false);
@@ -557,8 +567,10 @@ test("home reply keyboard remains persistent and the duplicate command menu is r
     call.method === "sendMessage" && String(call.payload.text).includes("مرحباً بك في مساعد إدارة")
   );
   assert.ok(welcome);
-  assert.equal(welcome.payload.reply_markup.is_persistent, true);
-  assert.equal(welcome.payload.reply_markup.one_time_keyboard, false);
+  assert.ok(Array.isArray(welcome.payload.reply_markup.inline_keyboard));
+  assert.ok(result.calls.some((call) =>
+    call.method === "sendMessage" && call.payload.reply_markup?.remove_keyboard === true
+  ));
 });
 
 test("new plain-text bot reply deletes the previous temporary reply only", async () => {
