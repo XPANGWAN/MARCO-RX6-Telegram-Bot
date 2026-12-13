@@ -178,10 +178,10 @@ test("compact admin keyboard keeps the home screen focused", () => {
   const keyboard = source.slice(start, end);
   assert.ok(keyboard.includes("📥 المنشورات المنتظرة"));
   assert.ok(keyboard.includes("⚙️ مركز الإدارة"));
-  assert.ok(keyboard.includes('callback_data: "cmdmenu:queue"'));
-  assert.ok(keyboard.includes('callback_data: "cmdmenu:admin"'));
-  assert.ok(keyboard.includes("inline_keyboard"));
-  assert.equal(keyboard.includes("is_persistent"), false);
+  assert.ok(keyboard.includes("resize_keyboard: true"));
+  assert.ok(keyboard.includes("is_persistent: true"));
+  assert.ok(keyboard.includes("one_time_keyboard: false"));
+  assert.ok(keyboard.includes("input_field_placeholder"));
   assert.equal(keyboard.includes("بحث"), false);
   assert.equal(keyboard.includes("📋 جميع الأوامر"), false);
   assert.equal(keyboard.includes("👥 إدارة المشرفين"), false);
@@ -207,7 +207,8 @@ test("admin center leaves the pending queue on the persistent home keyboard", ()
   const homeEnd = source.indexOf("\n}\n", homeStart) + 2;
   const home = source.slice(homeStart, homeEnd);
   assert.ok(home.includes("📥 المنشورات المنتظرة"));
-  assert.ok(home.includes('callback_data: "cmdmenu:queue"'));
+  assert.ok(home.includes("is_persistent: true"));
+  assert.ok(home.includes("resize_keyboard: true"));
 });
 test("restarting the bot conversation replaces the previous welcome reply", async () => {
   const state = makeState();
@@ -223,10 +224,11 @@ test("restarting the bot conversation replaces the previous welcome reply", asyn
     call.method === "sendMessage" && String(call.payload.text).includes("مرحباً بك في مساعد إدارة")
   );
   assert.ok(welcome);
-  assert.ok(Array.isArray(welcome.payload.reply_markup.inline_keyboard));
-  assert.ok(result.calls.some((call) =>
+  assert.ok(Array.isArray(welcome.payload.reply_markup.keyboard));
+  assert.equal(welcome.payload.reply_markup.is_persistent, true);
+  assert.equal(result.calls.some((call) =>
     call.method === "sendMessage" && call.payload.reply_markup?.remove_keyboard === true
-  ));
+  ), false);
 });
 
 test("natural Arabic requests open the queue and admin center in private chat", async () => {
