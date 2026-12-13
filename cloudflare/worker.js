@@ -2298,10 +2298,35 @@ async function receiveUpdate(request, env) {
       }
     } catch (error) {
       const senderId = String(update.message.from?.id || "");
-      if (senderId) {
-        try { await ownerMessage(env, senderId, "تعذر حفظ التعديل حالياً بسبب خطأ في التخزين. لم يتم تأكيد الحفظ؛ أعد المحاولة."); } catch {}
+      let persistedImage = false;
+      let stagedImage = false;
+      const photos = Array.isArray(update.message.photo) ? update.message.photo : [];
+      const incomingFileId = String(photos[photos.length - 1]?.file_id || "");
+      if (senderId && incomingFileId) {
+        try {
+          const latest = await readReviewState(env);
+          persistedImage = Object.values(latest.state.pending || {}).some(post =>
+            post && String(post.image_file_id || "") === incomingFileId
+          );
+          stagedImage = Object.values(latest.state.edit_mode || {}).some(mode =>
+            mode && String(mode.draft?.image_file_id || "") === incomingFileId
+          );
+        } catch (verifyError) {
+          console.error("Could not verify image persistence after edit error:", verifyError?.message || String(verifyError));
+        }
       }
-      console.error("Review edit message failed:", JSON.stringify({ message: error?.message || String(error), stack: error?.stack || "", timestamp: new Date().toISOString() }));
+      if (senderId) {
+        try {
+          if (persistedImage) {
+            await ownerMessage(env, senderId, "تم حفظ صورة الغلاف بنجاح. إذا ظهرت رسالة خطأ سابقة فتجاهلها؛ الصورة محفوظة بالفعل.");
+          } else if (stagedImage) {
+            await ownerMessage(env, senderId, "تم استلام الصورة وحفظها ضمن التعديلات. اضغط «حفظ التعديلات» لإكمال حفظ المنشور.");
+          } else {
+            await ownerMessage(env, senderId, "تعذر تأكيد حفظ التعديل. لم أجد الصورة في بيانات المنشور؛ أعد المحاولة بعد فتح المنشور من جديد.");
+          }
+        } catch {}
+      }
+      console.error("Review edit message failed:", JSON.stringify({ message: error?.message || String(error), stack: error?.stack || "", persistedImage, stagedImage, timestamp: new Date().toISOString() }));
       return json({ ok: true, processed: "post_edit_error_acknowledged" });
     }
   }
