@@ -185,6 +185,40 @@ test("secondary command menu keeps owner controls inside the admin center", () =
   assert.equal(keyboard.includes("cmdmenu:removeadmin"), false);
 });
 
+test("reopening the command menu replaces the previous temporary reply", async () => {
+  const state = makeState();
+  state.last_bot_reply_messages = { "100": 899 };
+  const result = await invokeMessage(state, "📋 جميع الأوامر");
+  assert.equal(result.state.last_bot_reply_messages["100"], 900);
+  assert.ok(result.calls.some((call) =>
+    call.method === "deleteMessage" &&
+    String(call.payload.chat_id) === "100" &&
+    Number(call.payload.message_id) === 899
+  ));
+  const menu = result.calls.find((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("قائمة الأوامر")
+  );
+  assert.ok(menu);
+  assert.ok(menu.payload.reply_markup.inline_keyboard.length > 0);
+});
+
+test("restarting the bot conversation replaces the previous welcome reply", async () => {
+  const state = makeState();
+  state.last_bot_reply_messages = { "100": 899 };
+  const result = await invokeMessage(state, "/start");
+  assert.equal(result.state.last_bot_reply_messages["100"], 900);
+  assert.ok(result.calls.some((call) =>
+    call.method === "deleteMessage" &&
+    String(call.payload.chat_id) === "100" &&
+    Number(call.payload.message_id) === 899
+  ));
+  const welcome = result.calls.find((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("مرحباً بك في مساعد إدارة")
+  );
+  assert.ok(welcome);
+  assert.equal(welcome.payload.reply_markup.resize_keyboard, true);
+});
+
 test("owner can open the pending queue directly from the home keyboard", async () => {
   const result = await invokeMessage(makeState(), "📥 المنشورات المنتظرة");
   assert.ok(result.calls.some((call) =>
