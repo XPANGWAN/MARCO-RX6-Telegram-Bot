@@ -1053,9 +1053,10 @@ async function processReviewCallback(env, query) {
         return { changed: false, result: { kind: "missing", status: post?.status || "" } };
       }
       const status = post.status;
+      const snapshot = { ...post, review_messages: Array.isArray(post.review_messages) ? [...post.review_messages] : [] };
       delete state.pending[key];
       appendAudit(state, senderId, "post_removed_from_history", key);
-      return { changed: true, result: { kind: "deleted", status } };
+      return { changed: true, result: { kind: "deleted", status, post: snapshot } };
     });
     if (result.kind === "deleted") {
       const oldReviewMessages = (Array.isArray(result.post?.review_messages) ? result.post.review_messages : [])
