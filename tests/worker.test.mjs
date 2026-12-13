@@ -437,6 +437,8 @@ test("canceling field edit restores review buttons without changing the post", a
   const restored = result.calls.find((call) => call.method === "editMessageReplyMarkup");
   assert.ok(restored);
   assert.ok(restored.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "edit:abc123"));
+  assert.ok(result.calls.some((call) => call.method === "answerCallbackQuery" && String(call.payload.text).includes("أُلغيت التعديلات")));
+  assert.equal(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("تم إلغاء التعديلات المعلّقة")), false);
 });
 
 test("replacement cover preview is tracked as a single review message", async () => {
@@ -549,6 +551,8 @@ test("reject removes every saved review message and refreshes every admin queue"
     refreshed.map((call) => String(call.payload.chat_id)).sort(),
     ["100", "200"],
   );
+  assert.ok(result.calls.some((call) => call.method === "answerCallbackQuery" && String(call.payload.text).includes("تم رفض")));
+  assert.equal(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("تم رفض المنشور")), false);
 });
 
 test("delete removes the post from state and refreshes all admin queues", async () => {
@@ -560,9 +564,12 @@ test("delete removes the post from state and refreshes all admin queues", async 
     refreshed.map((call) => String(call.payload.chat_id)).sort(),
     ["100", "200"],
   );
+  assert.ok(result.calls.some((call) => call.method === "answerCallbackQuery" && String(call.payload.text).includes("حُذف من قائمة الإدارة")));
+  assert.equal(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("تم حذف المنشور من قائمة الإدارة")), false);
 });
 
 test("admin history supports status filters and reports matching counts", async () => {
+  // History detail navigation is verified in a separate end-to-end test below.
   const state = makeState();
   state.pending.pub1 = { key: "pub1", title: "Published title", status: "published", platform: "PS4" };
   state.pending.pub2 = { key: "pub2", title: "Another published", status: "published", platform: "PS3" };
@@ -578,6 +585,24 @@ test("admin history supports status filters and reports matching counts", async 
   const rejectedPanel = rejected.calls.find((call) => call.method === "editMessageText").payload;
   assert.match(rejectedPanel.text, /المرفوضة \(1\)/);
   assert.ok(rejectedPanel.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "view:rej1"));
+});
+
+test("history details and deletion stay in the same filtered page panel", async () => {
+  const state = makeState();
+  state.pending.pub1 = { key: "pub1", title: "Published title", status: "published", platform: "PS4", article_url: "https://example.com/post" };
+  const detail = await invokeCallback(state, "view:pub1:published-page-1");
+  const detailPanel = detail.calls.find((call) => call.method === "editMessageText" && Number(call.payload.message_id) === 11);
+  assert.ok(detailPanel, "history row opens details by editing the existing list message");
+  assert.match(detailPanel.payload.text, /Published title/);
+  const detailButtons = detailPanel.payload.reply_markup.inline_keyboard.flat();
+  assert.ok(detailButtons.some((button) => button.callback_data === "panel:history:published-page-1"));
+  assert.ok(detailButtons.some((button) => button.callback_data === "deletehistory:pub1:published-page-1"));
+  const deleted = await invokeCallback(detail.state, "deletehistory:pub1:published-page-1");
+  assert.equal(Object.hasOwn(deleted.state.pending, "pub1"), false);
+  const restoredList = deleted.calls.find((call) => call.method === "editMessageText" && Number(call.payload.message_id) === 11);
+  assert.ok(restoredList, "deleting history returns to the list in the same message");
+  assert.match(restoredList.payload.text, /السجل/);
+  assert.equal(deleted.calls.some((call) => call.method === "deleteMessage" && Number(call.payload.message_id) === 11), false);
 });
 
 test("admin history paginates older and newer published posts", async () => {
