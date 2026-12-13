@@ -1058,6 +1058,9 @@ async function processReviewCallback(env, query) {
       return { changed: true, result: { kind: "deleted", status } };
     });
     if (result.kind === "deleted") {
+      const oldReviewMessages = (Array.isArray(result.post?.review_messages) ? result.post.review_messages : [])
+        .filter((item) => String(item?.chat_id) !== String(chatId) || Number(item?.message_id) !== Number(query.message?.message_id));
+      await removeProcessedReviewMessages(env, { review_messages: oldReviewMessages }, null, 0);
     const historyContext = selectedField && /^(all|published|rejected|failed|ignored)-page-\d+$/.test(selectedField)
       ? selectedField : "all-page-0";
       const [filter, pageValue] = historyContext.split("-page-");
