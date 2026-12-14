@@ -2089,7 +2089,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/until-dawn.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1UaMdt2oKHG7V1moiN0PrBkPuiXDQ7yM1",
+      "image_url": "",
       "size": "45GB",
       "version": "CUSA02636",
       "format": "PKG",
@@ -2107,34 +2107,12 @@
           "chat_id": 1399796450,
           "message_id": 1403
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIFfGsfbu-ZUAleNfJ7NzuHRm5xSPqLAAIzEWsbJ175UNnHUuYmwmU2AQADAgADeQADPQQ",
+      "updated_at": 1797222142257
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "387e77c77145c9be",
-      "mode": "field",
-      "menu_message_id": 1403,
-      "draft": {
-        "image_file_id": "AgACAgQAAxkBAAIFfGsfbu-ZUAleNfJ7NzuHRm5xSPqLAAIzEWsbJ175UNnHUuYmwmU2AQADAgADeQADPQQ",
-        "image_url": ""
-      },
-      "draft_base": {
-        "title": "Until Dawn",
-        "version": "CUSA02636",
-        "format": "PKG",
-        "platform": "PS4",
-        "size": "45GB",
-        "password": "Arabic in View",
-        "language": "العربية",
-        "rights": "GAMER4I",
-        "selected_channel": "",
-        "image_file_id": ""
-      },
-      "image_pending": false,
-      "field": ""
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -3029,6 +3007,14 @@
       "target": "387e77c77145c9be",
       "details": "",
       "timestamp": 1797222135162
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_finished",
+      "target": "387e77c77145c9be",
+      "details": "",
+      "timestamp": 1797222142257
     }
   ],
   "known_users": {
