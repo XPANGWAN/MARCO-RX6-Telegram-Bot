@@ -3196,7 +3196,7 @@ export class TelegramUpdateLedger {
     if (url.pathname === "/ai-context") {
       const userId = String(body?.user_id || "").trim();
       const action = String(body?.action || "");
-      if (!/^\\d{1,24}$/.test(userId) || !["read", "append"].includes(action)) {
+      if (!/^\d{1,24}$/.test(userId) || !["read", "append"].includes(action)) {
         return Response.json({ error: "Invalid AI context request" }, { status: 400 });
       }
       return this.ctx.blockConcurrencyWhile(async () => {
