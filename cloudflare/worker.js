@@ -2065,6 +2065,22 @@ async function processReviewEditMessage(env, message) {
     return true;
   }
 
+  // Refresh activity for resumed edit sessions, but throttle GitHub state
+  // writes so ordinary typing does not create a commit for every message.
+  const activityNow = Date.now();
+  const previousActivity = Number(mode.last_activity_at || mode.started_at || 0);
+  if (!previousActivity || activityNow - previousActivity >= 5 * 60 * 1000) {
+    await mutateReviewState(env, (state) => {
+      const active = state.edit_mode?.[senderId];
+      if (!active || active.key !== key || active.mode !== mode.mode) {
+        return { changed: false, result: false };
+      }
+      active.last_activity_at = activityNow;
+      if (!active.started_at) active.started_at = activityNow;
+      return { changed: true, result: true };
+    }, "chore: refresh Telegram edit session activity");
+  }
+
   if (mode.mode === "schedule") {
     const match = /^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})$/.exec(incoming);
     if (!match) {
