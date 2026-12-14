@@ -503,6 +503,32 @@ test("field edits stay in one session and refresh the field picker until final p
   assert.ok(picker.payload.reply_markup.inline_keyboard.flat().some((button) => button.text.includes("حفظ")));
 });
 
+test("contextual Arabic edit requests identify the field and keep changes staged", async () => {
+  const state = makeState();
+  state.edit_mode["100"] = {
+    key: "abc123", mode: "field", field: "", menu_message_id: 11,
+    draft: {}, draft_base: { title: "Test game", platform: "PS4" },
+  };
+  const result = await invokeMessage(state, "غير الاسم إلى God of War Ragnarok");
+  assert.equal(result.state.pending.abc123.title, "Test game");
+  assert.equal(result.state.edit_mode["100"].draft.title, "God of War Ragnarok");
+  assert.equal(result.state.edit_mode["100"].field, "");
+  assert.equal(result.state.edit_mode["100"].key, "abc123");
+  const committed = await invokeCallback(result.state, "editdone:abc123");
+  assert.equal(committed.state.pending.abc123.title, "God of War Ragnarok");
+});
+
+test("contextual platform edit accepts a clear Darija request and validates the value", async () => {
+  const state = makeState();
+  state.edit_mode["100"] = {
+    key: "abc123", mode: "field", field: "", menu_message_id: 11,
+    draft: {}, draft_base: { title: "Test game", platform: "PS4" },
+  };
+  const result = await invokeMessage(state, "بدل المنصة ب Playstation 5");
+  assert.equal(result.state.edit_mode["100"].draft.platform, "PS5");
+  assert.equal(result.state.pending.abc123.platform, "PS4");
+});
+
 test("batch field edits are validated and saved atomically in one message", async () => {
   const state = makeState();
   state.edit_mode["100"] = { key: "abc123", mode: "field", field: "", menu_message_id: 11, draft: {}, draft_base: { title: "Test game", platform: "PS4" } };
