@@ -1119,7 +1119,8 @@ test("new Blogger post updates the open admin center without adding a chat messa
     assert.ok(panelUpdate.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "panel:stats"), "the existing admin controls should remain intact");
     assert.equal(calls.some((call) => call.method === "sendMessage"), false, "no new chat message should be inserted");
     assert.equal(currentState.pending && Object.keys(currentState.pending).length, 1);
-    assert.deepEqual(Object.values(currentState.pending)[0].notification_sent_to.sort(), ["100", "200"]);
+    assert.deepEqual(Object.values(currentState.pending)[0].notification_sent_to, ["100"], "only the admin whose panel was updated is marked notified");
+    assert.notEqual(Object.values(currentState.pending)[0].notification_status, "sent", "an admin in an active edit session must remain pending for notification retry");
   } finally {
     globalThis.fetch = originalFetch;
   }
