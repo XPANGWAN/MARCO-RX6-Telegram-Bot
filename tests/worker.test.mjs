@@ -65,6 +65,7 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
       return Response.json({ ok: true, result });
     }
     if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/dispatches")) {
+      calls.push({ method: "repository_dispatch", payload });
       return new Response(null, { status: 204 });
     }
     if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
@@ -601,6 +602,18 @@ test("private home menu restores the persistent reply keyboard", async () => {
   assert.equal(result.calls.some((call) =>
     call.method === "sendMessage" && call.payload.reply_markup?.remove_keyboard === true
   ), false);
+});
+
+test("unhandled private and group messages do not create GitHub Actions runs", async () => {
+  const privateMessage = await invokeMessage(makeState(), "hello, bot");
+  assert.equal(privateMessage.calls.some((call) => call.method === "repository_dispatch"), false);
+  assert.equal(privateMessage.calls.some((call) => call.method === "PUT"), false);
+
+  const groupMessage = await invokeMessage(makeState(), "hello, bot", {
+    chat: { id: -100123, type: "group" },
+  });
+  assert.equal(groupMessage.calls.some((call) => call.method === "repository_dispatch"), false);
+  assert.equal(groupMessage.calls.some((call) => call.method === "PUT"), false);
 });
 
 test("plain-text bot replies edit the previous temporary reply instead of stacking messages", async () => {
