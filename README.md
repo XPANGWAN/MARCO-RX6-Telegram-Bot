@@ -91,7 +91,7 @@ Do not enable Telegram long polling while the webhook is active. The Cloudflare 
 - Live Barcelona fixture lookups use ESPN schedule data. Current weather uses Open-Meteo, and currency conversion uses Frankfurter.
 - If a live-data provider is unavailable, the bot reports that it could not verify the answer instead of inventing a current result.
 - The AI assistant has no tools or permission to approve, reject, publish, delete, edit posts, or change moderator permissions. Those actions remain in the existing validated admin workflow.
-- Admin commands are handled first. Active post-edit conversations are handled before general AI replies. General replies reuse the bot's tracked private response message to avoid chat clutter.
+- Admin commands are handled first. Active post-edit conversations are handled before general AI replies. General replies reuse the bot's tracked private response message to avoid chat clutter. The assistant keeps only the last 12 user/assistant messages per private user in Durable Objects for up to 24 hours, then expires that context.
 - Workers AI usage may be subject to Cloudflare account usage limits and charges. Check the Cloudflare Workers AI dashboard for current usage and pricing.
 ## Development and tests
 
