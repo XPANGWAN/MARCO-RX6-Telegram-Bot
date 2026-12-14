@@ -2110,7 +2110,26 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "387e77c77145c9be",
+      "mode": "field",
+      "menu_message_id": 1403,
+      "draft": {},
+      "draft_base": {
+        "title": "Until Dawn",
+        "version": "CUSA02636",
+        "format": "PKG",
+        "platform": "PS4",
+        "size": "45GB",
+        "password": "Arabic in View",
+        "language": "العربية",
+        "rights": "GAMER4I",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
@@ -2981,6 +3000,14 @@
       "target": "1c9acb8043fec986",
       "details": "",
       "timestamp": 1797220966580
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "387e77c77145c9be",
+      "details": "",
+      "timestamp": 1797222109428
     }
   ],
   "known_users": {
