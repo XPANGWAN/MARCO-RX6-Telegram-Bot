@@ -1085,7 +1085,7 @@ test("new Blogger post updates the open admin center without adding a chat messa
   ].join("\\n");
   let currentState = {
     owner_id: "100", admins: ["200"], bot_enabled: true, initialized: true,
-    seen: [], pending: {}, edit_mode: {}, queue_messages: {},
+    seen: [], pending: {}, edit_mode: { "200": { key: "active-post", mode: "field" } }, queue_messages: {},
     admin_panel_messages: { "100": [897] },
     notification_messages: { "100": 899, "200": 898 },
   };
@@ -1114,6 +1114,7 @@ test("new Blogger post updates the open admin center without adding a chat messa
     await runTelegramBloggerPoll({ GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
     const panelUpdate = calls.find((call) => call.method === "editMessageText" && Number(call.payload.message_id) === 897);
     assert.ok(panelUpdate, "the existing admin-center message should be edited in place");
+    assert.equal(calls.some((call) => call.method === "editMessageText" && Number(call.payload.message_id) === 898), false, "an admin actively editing a post must not be interrupted by a new-post alert");
     assert.match(panelUpdate.payload.text, /وصل منشور جديد/);
     assert.ok(panelUpdate.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "panel:stats"), "the existing admin controls should remain intact");
     assert.equal(calls.some((call) => call.method === "sendMessage"), false, "no new chat message should be inserted");
