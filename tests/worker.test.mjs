@@ -1412,3 +1412,14 @@ test("home reply-keyboard tap also restores the full welcome instead of going si
   assert.equal(homeReply.payload.reply_markup.is_persistent, true);
   assert.equal(result.state.last_bot_reply_messages["100"], 900);
 });
+
+
+test("tracked-message lookup failures do not fall through to untracked Telegram sends", () => {
+  const start = source.indexOf("async function sendOrEditTrackedMessage(");
+  const end = source.indexOf("\n}\n", start) + 2;
+  const helper = source.slice(start, end);
+  assert.ok(helper.includes("const snapshot = await readReviewState(env);"));
+  assert.ok(!helper.includes("Tracked Telegram message lookup failed"));
+  assert.ok(!/try\s*\{\s*const snapshot = await readReviewState\(env\)/.test(helper),
+    "a failed state lookup must abort before Telegram sendMessage can create an untracked duplicate");
+});
