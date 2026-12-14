@@ -2615,6 +2615,7 @@ async function pollBloggerOnWorker(env) {
     current.seen_urls = Array.isArray(current.seen_urls) ? current.seen_urls : [];
     current.pending = current.pending && typeof current.pending === "object" ? current.pending : {};
     const inserted = [];
+    let stateChanged = false;
     for (const post of parsed.slice().reverse()) {
       const articleIdentity = normalizeArticleIdentity(post.article_url);
       const alreadySeen = current.seen.includes(post.post_id);
@@ -2625,18 +2626,25 @@ async function pollBloggerOnWorker(env) {
         existingPosts.some((item) => normalizeArticleIdentity(item.article_url) === articleIdentity)
       );
       if (alreadySeen || alreadyPending || alreadySameArticle) {
-        if (!alreadySeen) current.seen.push(post.post_id);
-        if (articleIdentity && !current.seen_urls.includes(articleIdentity)) current.seen_urls.push(articleIdentity);
+        if (!alreadySeen) { current.seen.push(post.post_id); stateChanged = true; }
+        if (articleIdentity && !current.seen_urls.includes(articleIdentity)) {
+          current.seen_urls.push(articleIdentity);
+          stateChanged = true;
+        }
         continue;
       }
       current.pending[post.key] = post;
       current.seen.push(post.post_id);
       if (articleIdentity) current.seen_urls.push(articleIdentity);
       inserted.push(post.key);
+      stateChanged = true;
     }
+    const previousSeenLength = current.seen.length;
+    const previousUrlsLength = current.seen_urls.length;
     current.seen = [...new Set(current.seen)].slice(-1000);
     current.seen_urls = [...new Set(current.seen_urls)].slice(-1000);
-    return { changed: inserted.length > 0, result: inserted };
+    if (current.seen.length !== previousSeenLength || current.seen_urls.length !== previousUrlsLength) stateChanged = true;
+    return { changed: stateChanged, result: inserted };
   }, "chore: batch queue new Blogger posts for review");
   const discovered = insertedKeys.length;
 
