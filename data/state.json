@@ -2135,7 +2135,12 @@
         "1399796450",
         "5939816344"
       ],
-      "review_messages": [],
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 1456
+        }
+      ],
       "image_file_id": "AgACAgQAAxkBAAIFrWsgXCa9viI1Wrbc7S2E0KjKgmCWAALQEmsbJ14BUcywz0z7ZEJwAQADAgADdwADPQQ",
       "updated_at": 1797282868572
     }
