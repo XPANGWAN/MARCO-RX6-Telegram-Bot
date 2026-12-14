@@ -337,6 +337,26 @@ test("home keyboard tap sends the full welcome and keeps the persistent reply ke
   assert.equal(homeReply.payload.reply_markup.is_persistent, true);
   assert.equal(result.state.last_bot_reply_messages["100"], 900);
 });
+test("assistant responds naturally to greetings and thanks without changing admin state", async () => {
+  const state = makeState();
+  const greeting = await invokeMessage(state, "هلا");
+  const reply = greeting.calls.find((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("أهلاً وسهلاً بك")
+  );
+  assert.ok(reply, "a greeting should receive a friendly Arabic reply");
+  assert.equal(greeting.state.pending.abc123.title, "Test game");
+  assert.deepEqual(greeting.state.admins, ["200"]);
+
+  const how = await invokeMessage(state, "كيف داير");
+  assert.ok(how.calls.some((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("بخير")
+  ));
+  const thanks = await invokeMessage(state, "يعطيك الصحة");
+  assert.ok(thanks.calls.some((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("العفو")
+  ));
+});
+
 test("Moroccan Darija shortcuts understand queue, admin, moderator and help requests", async () => {
   const queue = await invokeMessage(makeState(), "عافاك وريني المنشورات المعلقة");
   assert.ok(queue.calls.some((call) =>
