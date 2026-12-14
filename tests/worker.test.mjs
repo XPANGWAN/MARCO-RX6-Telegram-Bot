@@ -55,7 +55,7 @@ function makeUpdateLedgerBinding() {
   }, {});
   return {
     idFromName: () => "telegram-updates",
-    get: () => ({ fetch: (request) => ledger.fetch(request) }),
+    get: () => ({ fetch: (request, init) => ledger.fetch(request instanceof Request ? request : new Request(request, init)) }),
   };
 }
 
