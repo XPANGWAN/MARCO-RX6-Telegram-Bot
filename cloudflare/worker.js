@@ -426,10 +426,27 @@ async function sendOrEditTrackedMessage(env, chatId, message, replyMarkup, state
 }
 
 async function ownerMessage(env, chatId, message, replyMarkup) {
-  // Reuse one text message per private chat. This avoids stacking replies and
-  // avoids a GitHub state commit for every routine response.
+  // Reattach the correct persistent home keyboard to ordinary replies. Telegram
+  // clients may collapse a reply keyboard after interaction; sending it again
+  // makes the navigation available without requiring another /start command.
+  let effectiveMarkup = replyMarkup;
+  if (!effectiveMarkup) {
+    try {
+      const snapshot = await readReviewState(env);
+      const userId = String(chatId);
+      const admins = Array.isArray(snapshot.state.admins) ? snapshot.state.admins.map(String) : [];
+      const isOwner = userId === String(snapshot.state.owner_id || "");
+      const isAdmin = isOwner || admins.includes(userId);
+      effectiveMarkup = mainReplyKeyboard(isAdmin, isOwner);
+    } catch (error) {
+      // Keep the reply available if state lookup fails; the tracked-message
+      // helper below still applies its own fail-closed tracking policy.
+      console.warn("Could not refresh Telegram home keyboard:", error?.message || String(error));
+    }
+  }
+  // Reuse one text message per private chat to avoid stacking routine replies.
   return sendOrEditTrackedMessage(
-    env, chatId, message, replyMarkup,
+    env, chatId, message, effectiveMarkup,
     "last_bot_reply_messages",
     "chore: track latest temporary Telegram reply",
   );
