@@ -2438,7 +2438,7 @@ async function receiveUpdate(request, env) {
     if (ledgerStub && callback?.id) {
       const data = String(callback.data || "");
       const action = data.split(":", 1)[0];
-      const isNavigation = action === "panel" || [
+      const isNavigation = action === "panel" || action === "cmdmenu" || [
         "view", "detailsmore", "detailsless", "reviewnext", "reviewprev",
       ].includes(action);
       if (isNavigation) {
