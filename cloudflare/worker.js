@@ -2971,6 +2971,10 @@ export class TelegramUpdateLedger {
       if (url.pathname === "/claim-action") {
         const actionKey = String(body?.action_key || "").slice(0, 512);
         if (!actionKey) return Response.json({ error: "Invalid action_key" }, { status: 400 });
+        const actionEntries = await this.ctx.storage.list({ prefix: "action:" });
+        for (const [entryKey, entry] of actionEntries) {
+          if (!entry || Number(entry.expires_at || 0) <= now) await this.ctx.storage.delete(entryKey);
+        }
         const actionStorageKey = "action:" + actionKey;
         const existingAction = await this.ctx.storage.get(actionStorageKey);
         if (existingAction && Number(existingAction.expires_at || 0) > now) {
