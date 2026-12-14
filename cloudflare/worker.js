@@ -2913,6 +2913,62 @@ async function startTelegramBloggerPoller(env) {
   if (!response.ok) throw new Error("Unable to start Telegram Blogger poller: " + response.status);
 }
 
+export class TelegramUpdateLedger {
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (request.method !== "POST" || !["/claim", "/complete", "/release"].includes(url.pathname)) {
+      return new Response("Not found", { status: 404 });
+    }
+    let body;
+    try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
+    const updateId = Number(body?.update_id);
+    if (!Number.isSafeInteger(updateId) || updateId < 0) {
+      return Response.json({ error: "Invalid update_id" }, { status: 400 });
+    }
+    const key = "update:" + updateId;
+    return this.ctx.blockConcurrencyWhile(async () => {
+      const now = Date.now();
+      if (url.pathname === "/claim") {
+        const entries = await this.ctx.storage.list({ prefix: "update:" });
+        for (const [entryKey, entry] of entries) {
+          if (!entry || Number(entry.expires_at || 0) <= now) await this.ctx.storage.delete(entryKey);
+        }
+        const existing = await this.ctx.storage.get(key);
+        if (existing?.status === "completed" && Number(existing.expires_at || 0) > now) {
+          return Response.json({ status: "completed" });
+        }
+        if (existing?.status === "processing" && Number(existing.lease_until || 0) > now) {
+          return Response.json({ status: "busy" });
+        }
+        const token = crypto.randomUUID();
+        await this.ctx.storage.put(key, {
+          status: "processing",
+          token,
+          lease_until: now + 5 * 60_000,
+          expires_at: now + 48 * 60 * 60_000,
+        });
+        return Response.json({ status: "claimed", token });
+      }
+      const existing = await this.ctx.storage.get(key);
+      if (!existing || existing.status !== "processing" || existing.token !== String(body?.token || "")) {
+        return Response.json({ ok: false, stale: true }, { status: 409 });
+      }
+      if (url.pathname === "/release") {
+        await this.ctx.storage.delete(key);
+        return Response.json({ ok: true, released: true });
+      }
+      await this.ctx.storage.put(key, {
+        status: "completed",
+        completed_at: now,
+        expires_at: now + 48 * 60 * 60_000,
+      });
+      return Response.json({ ok: true, completed: true });
+    });
+  }
+}
+
 export class TelegramBloggerPoller {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; }
 
