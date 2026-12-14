@@ -89,7 +89,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-4081014429619470325",
     "tag:blogger.com,1999:blog-3161574057841580756.post-4094403408385232290",
     "tag:blogger.com,1999:blog-3161574057841580756.post-6049833989799215801",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-1240641253724633152"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1240641253724633152",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-8734384663939540123"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2113,6 +2114,24 @@
       "telegram_message_id": 220,
       "published_channel": "@MARCO_RX3",
       "published_at": 1797222153872
+    },
+    "f83cc1759e944a56": {
+      "key": "f83cc1759e944a56",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-8734384663939540123",
+      "title": "Resident Evil Village Gold Edition",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/resident-evil-village-gold-edition.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1CBdoA6oJ1mrmUUeIrhX-pry00XzRaemv",
+      "size": "34.6GB",
+      "version": "CUSA18008",
+      "format": "PKG",
+      "language": "العربية",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
@@ -3321,7 +3340,8 @@
     "https://marcorx6.blogspot.com/2026/12/test_02093429841.html",
     "https://marcorx6.blogspot.com/2026/12/test_01292947389.html",
     "https://marcorx6.blogspot.com/2026/12/last-test.html",
-    "https://marcorx6.blogspot.com/2026/12/until-dawn.html"
+    "https://marcorx6.blogspot.com/2026/12/until-dawn.html",
+    "https://marcorx6.blogspot.com/2026/12/resident-evil-village-gold-edition.html"
   ],
   "queue_filters": {
     "1399796450": "all"
