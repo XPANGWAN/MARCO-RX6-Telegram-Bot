@@ -217,7 +217,7 @@ test("Telegram update ledger claims once, blocks concurrent delivery, and rememb
 
   const firstAction = await (await request("/claim-action", { update_id: 7654300, action_key: "100|100|11|panel:stats" })).json();
   assert.equal(firstAction.status, "claimed");
-  assert.equal((await (await request("/claim-action", { action_key: "100|100|11|panel:stats" })).json()).status, "duplicate");
+  assert.equal((await (await request("/claim-action", { update_id: 7654300, action_key: "100|100|11|panel:stats" })).json()).status, "duplicate");
   assert.equal((await (await request("/claim-action", { update_id: 7654301, action_key: "100|100|11|panel:history" })).json()).status, "claimed");
 
   const first = await (await request("/claim", { update_id: 7654321 })).json();
