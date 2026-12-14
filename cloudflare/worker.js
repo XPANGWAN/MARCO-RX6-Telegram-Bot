@@ -2235,6 +2235,21 @@ async function processReviewEditMessage(env, message) {
       "الحجم": "size", "كلمة السر": "password", "اللغة": "language", "الحقوق": "rights",
     };
     const allowed = ["title", "version", "format", "platform", "size", "password", "language", "rights"];
+    const normalizedEditText = incoming
+      .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "")
+      .replace(/[أإآ]/g, "ا")
+      .replace(/[؟?!،]/g, " ")
+      .replace(/\\s+/g, " ")
+      .trim();
+    const naturalEdit = /^(?:غير|بدل|عدل|اجعل|خلي|استبدل)\\s+(الاسم|اسم اللعبة|العنوان|النسخة|رقم النسخة|الصيغة|المنصة|نظام التشغيل|الحجم|كلمة السر|اللغة|الحقوق)\\s+(?:الى|ب|هو|هي|:|：)\\s*(.+)$/u.exec(normalizedEditText);
+    if (naturalEdit) {
+      const target = aliases[naturalEdit[1]];
+      const nextValue = naturalEdit[2].trim();
+      if (target && allowed.includes(target) && nextValue) {
+        field = target;
+        value = nextValue;
+      }
+    }
     const normalizePlatform = (raw) => {
       const normalized = raw.toUpperCase().replace(/\s+/g, " ").trim();
       const platformAliases = {
