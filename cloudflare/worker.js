@@ -789,7 +789,7 @@ async function sendReviewNotification(env, chatId, message, replyMarkup) {
       env,
       chatId,
       panelMessageId,
-      panelSummary(state) + `\\n\\nحالة التشغيل: ${status}\\n\\n📥 وصل منشور جديد؛ افتح قائمة الانتظار للمراجعة.`,
+      panelSummary(state) + `\n\nحالة التشغيل: ${status}\n\n📥 وصل منشور جديد؛ افتح قائمة الانتظار للمراجعة.`,
       adminPanelKeyboard(state, isOwner),
     );
     return { message_id: panelMessageId, reused: true, updated_panel: true };
