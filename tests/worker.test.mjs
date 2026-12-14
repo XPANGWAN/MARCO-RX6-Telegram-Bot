@@ -399,6 +399,7 @@ test("AI assistant keeps a short private follow-up context for one day", async (
   const second = await invokeMessage(first.state, "وفي أي دولة تقع؟", {}, {
     aiResponse: "تقع في إسبانيا.",
     updateLedger: first.updateLedger,
+    updateId: 10002,
   });
   assert.ok(second.aiMessages.some(item => item.role === "user" && item.content === "حدثني عن برشلونة"));
   assert.ok(second.aiMessages.some(item => item.role === "assistant" && item.content === "برشلونة مدينة في إسبانيا."));
