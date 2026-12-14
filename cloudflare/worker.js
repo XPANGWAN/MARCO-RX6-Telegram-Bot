@@ -321,12 +321,13 @@ function bestTelegramPhoto(message) {
   // rather than relying on array order from every client implementation.
   const ranked = photos
     .filter((photo) => photo && typeof photo.file_id === "string" && photo.file_id.trim())
-    .map((photo) => ({
+    .map((photo, index) => ({
       file_id: photo.file_id.trim(),
       area: Math.max(0, Number(photo.width) || 0) * Math.max(0, Number(photo.height) || 0),
       file_size: Math.max(0, Number(photo.file_size) || 0),
+      index,
     }))
-    .sort((a, b) => (b.area - a.area) || (b.file_size - a.file_size));
+    .sort((a, b) => (b.area - a.area) || (b.file_size - a.file_size) || (b.index - a.index));
   return ranked[0]?.file_id || "";
 }
 
