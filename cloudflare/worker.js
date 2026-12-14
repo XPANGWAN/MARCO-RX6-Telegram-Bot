@@ -2342,6 +2342,13 @@ async function receiveUpdate(request, env) {
       return json({ ok: true, processed: "post_edit_error_acknowledged" });
     }
   }
+  // Every supported private command and post-edit reply is handled above.
+  // Do not dispatch arbitrary text, group chatter, or unsupported message
+  // types to GitHub Actions: those no-op runs only add latency and queue load.
+  if (update.message) {
+    return json({ ok: true, ignored: true, reason: "unhandled_message" });
+  }
+
   if (update.callback_query?.id) {
     try {
       await telegram(env, "answerCallbackQuery", {
