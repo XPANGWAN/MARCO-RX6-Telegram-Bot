@@ -2607,68 +2607,103 @@ async function pollBloggerOnWorker(env) {
     const post = await parseAtomEntry(raw);
     if (post) parsed.push(post);
   }
-  let discovered = 0;
-  for (const post of parsed.reverse()) {
-    const inserted = await mutateReviewState(env, (current) => {
-      current.seen = Array.isArray(current.seen) ? current.seen : [];
-      current.seen_urls = Array.isArray(current.seen_urls) ? current.seen_urls : [];
-      current.pending = current.pending && typeof current.pending === "object" ? current.pending : {};
+
+  // Persist all newly discovered posts in one GitHub state commit. The old
+  // per-post loop caused one full read/commit cycle per feed entry.
+  const insertedKeys = await mutateReviewState(env, (current) => {
+    current.seen = Array.isArray(current.seen) ? current.seen : [];
+    current.seen_urls = Array.isArray(current.seen_urls) ? current.seen_urls : [];
+    current.pending = current.pending && typeof current.pending === "object" ? current.pending : {};
+    const inserted = [];
+    let stateChanged = false;
+    for (const post of parsed.slice().reverse()) {
       const articleIdentity = normalizeArticleIdentity(post.article_url);
       const alreadySeen = current.seen.includes(post.post_id);
       const existingPosts = Object.values(current.pending).filter(Boolean);
       const alreadyPending = existingPosts.some((item) => item.post_id === post.post_id);
-      const alreadySameArticle = articleIdentity && (
+      const alreadySameArticle = Boolean(articleIdentity) && (
         current.seen_urls.includes(articleIdentity) ||
         existingPosts.some((item) => normalizeArticleIdentity(item.article_url) === articleIdentity)
       );
       if (alreadySeen || alreadyPending || alreadySameArticle) {
-        const addSeenId = !alreadySeen;
-        const addSeenUrl = Boolean(articleIdentity && !current.seen_urls.includes(articleIdentity));
-        if (addSeenId) current.seen.push(post.post_id);
-        if (addSeenUrl) current.seen_urls.push(articleIdentity);
-        current.seen = current.seen.slice(-1000);
-        current.seen_urls = current.seen_urls.slice(-1000);
-        return { changed: addSeenId || addSeenUrl, result: false };
+        if (!alreadySeen) { current.seen.push(post.post_id); stateChanged = true; }
+        if (articleIdentity && !current.seen_urls.includes(articleIdentity)) {
+          current.seen_urls.push(articleIdentity);
+          stateChanged = true;
+        }
+        continue;
       }
       current.pending[post.key] = post;
       current.seen.push(post.post_id);
       if (articleIdentity) current.seen_urls.push(articleIdentity);
-      current.seen = current.seen.slice(-1000);
-      current.seen_urls = [...new Set(current.seen_urls)].slice(-1000);
-      return { changed: true, result: true };
-    }, "chore: queue new Blogger post for review");
-    if (inserted) discovered += 1;
-  }
+      inserted.push(post.key);
+      stateChanged = true;
+    }
+    const previousSeenLength = current.seen.length;
+    const previousUrlsLength = current.seen_urls.length;
+    current.seen = [...new Set(current.seen)].slice(-1000);
+    current.seen_urls = [...new Set(current.seen_urls)].slice(-1000);
+    if (current.seen.length !== previousSeenLength || current.seen_urls.length !== previousUrlsLength) stateChanged = true;
+    return { changed: stateChanged, result: inserted };
+  }, "chore: batch queue new Blogger posts for review");
+  const discovered = insertedKeys.length;
 
   let notified = 0;
   const freshState = (await readReviewState(env)).state;
   const recipients = adminRecipients(freshState);
-  for (const post of Object.values(freshState.pending || {})) {
+  const delivered = [];
+  const deliveryErrors = [];
+  for (const [postKey, post] of Object.entries(freshState.pending || {})) {
     if (!post || post.status !== "pending" || post.notification_status === "sent") continue;
     const sentTo = new Set((Array.isArray(post.notification_sent_to) ? post.notification_sent_to : []).map(String));
     for (const recipient of recipients) {
       if (sentTo.has(recipient)) continue;
       const missing = missingPostFields(post);
       const status = missing.length ? "يحتاج استكمال بيانات" : "جاهز للمراجعة";
-      await sendReviewNotification(
-        env,
-        recipient,
-        "منشور جديد في قائمة الانتظار\n" + String(post.title || "منشور بلا عنوان").slice(0, 180) + "\nOperating System: " + ({ PS4: "Playstation 4", PS2: "Playstation 2", PS5: "Playstation 5", PS3: "Playstation 3" }[String(post.platform || "").toUpperCase()] || "Not specified") + "\n" + status,
-        { inline_keyboard: [[{ text: "فتح قائمة الانتظار", callback_data: "panel:queue" }]] },
-      );
-      await mutateReviewState(env, (current) => {
-        const saved = current.pending && current.pending[post.key];
-        if (!saved || saved.status !== "pending") return { changed: false, result: false };
-        saved.notification_sent_to = Array.isArray(saved.notification_sent_to) ? saved.notification_sent_to : [];
-        if (!saved.notification_sent_to.map(String).includes(recipient)) saved.notification_sent_to.push(recipient);
-        if (recipients.every((id) => saved.notification_sent_to.map(String).includes(id))) saved.notification_status = "sent";
-        return { changed: true, result: true };
-      }, "chore: record Blogger review notification delivery");
-      sentTo.add(recipient);
-      notified += 1;
+      try {
+        await sendReviewNotification(
+          env,
+          recipient,
+          "منشور جديد في قائمة الانتظار\n" + String(post.title || "منشور بلا عنوان").slice(0, 180) + "\nOperating System: " + ({ PS4: "Playstation 4", PS2: "Playstation 2", PS5: "Playstation 5", PS3: "Playstation 3" }[String(post.platform || "").toUpperCase()] || "Not specified") + "\n" + status,
+          { inline_keyboard: [[{ text: "فتح قائمة الانتظار", callback_data: "panel:queue" }]] },
+        );
+        delivered.push({ postKey, recipient });
+        sentTo.add(recipient);
+        notified += 1;
+      } catch (error) {
+        deliveryErrors.push({ postKey, recipient, error: String(error?.message || error).slice(0, 240) });
+        console.error("Blogger review notification failed:", postKey, recipient, error?.message || String(error));
+      }
     }
   }
+
+  // Commit successful deliveries together. Failed recipients remain pending
+  // and are retried on the next poll without resending to successful recipients.
+  if (delivered.length) {
+    await mutateReviewState(env, (current) => {
+      let changed = false;
+      for (const { postKey, recipient } of delivered) {
+        const saved = current.pending && current.pending[postKey];
+        if (!saved || saved.status !== "pending") continue;
+        saved.notification_sent_to = Array.isArray(saved.notification_sent_to) ? saved.notification_sent_to : [];
+        if (!saved.notification_sent_to.map(String).includes(recipient)) {
+          saved.notification_sent_to.push(recipient);
+          changed = true;
+        }
+        const currentRecipients = adminRecipients(current);
+        if (currentRecipients.every((id) => saved.notification_sent_to.map(String).includes(id)) &&
+            saved.notification_status !== "sent") {
+          saved.notification_status = "sent";
+          changed = true;
+        }
+      }
+      return { changed, result: true };
+    }, "chore: batch record Blogger notification deliveries");
+  }
   if (discovered > 0) await refreshAdminQueueMessages(env);
+  if (deliveryErrors.length) {
+    console.warn("Cloudflare Blogger notification retries pending:", JSON.stringify(deliveryErrors));
+  }
   console.log("Cloudflare Blogger poll complete: feed=" + parsed.length +
     " discovered=" + discovered + " notifications=" + notified);
   return { discovered, notified, feedEntries: parsed.length };
