@@ -13,3 +13,11 @@ class_name = "TelegramBloggerPoller"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["TelegramBloggerPoller"]
+
+[[durable_objects.bindings]]
+name = "UPDATE_LEDGER"
+class_name = "TelegramUpdateLedger"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["TelegramUpdateLedger"]
