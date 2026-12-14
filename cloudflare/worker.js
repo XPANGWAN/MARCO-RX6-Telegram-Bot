@@ -354,13 +354,11 @@ function formatApprovedPost(post) {
 
 async function sendOrEditTrackedMessage(env, chatId, message, replyMarkup, stateField, commitMessage) {
   const chatKey = String(chatId);
-  let previousMessageId = 0;
-  try {
-    const snapshot = await readReviewState(env);
-    previousMessageId = Number(snapshot.state?.[stateField]?.[chatKey] || 0);
-  } catch (error) {
-    console.error("Tracked Telegram message lookup failed:", error?.message || String(error));
-  }
+  // Fail closed when the tracking state is unavailable. Sending a new
+  // untracked message here would create duplicates on every retry; callers
+  // already have retry/error handling and can safely try again later.
+  const snapshot = await readReviewState(env);
+  const previousMessageId = Number(snapshot.state?.[stateField]?.[chatKey] || 0);
 
   if (previousMessageId > 0 && (!replyMarkup || Array.isArray(replyMarkup.inline_keyboard))) {
     try {
