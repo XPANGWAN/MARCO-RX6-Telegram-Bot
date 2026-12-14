@@ -1126,6 +1126,27 @@ test("new Blogger post updates the open admin center without adding a chat messa
   }
 });
 
+test("resuming an old edit session refreshes activity and preserves its draft", async () => {
+  const state = makeState();
+  const oldActivity = Date.now() - 26 * 60 * 60 * 1000;
+  const draft = { title: "Saved but unfinished title", size: "8GB" };
+  state.edit_mode["100"] = {
+    key: "abc123", mode: "schedule", draft,
+    started_at: oldActivity,
+    last_activity_at: oldActivity,
+  };
+
+  const result = await invokeMessage(state, "not-a-valid-date");
+  const session = result.state.edit_mode["100"];
+  assert.ok(session.last_activity_at > oldActivity,
+    "an admin message in a resumed session must refresh its activity timestamp");
+  assert.deepEqual(session.draft, draft,
+    "refreshing session activity must not discard the existing draft");
+  assert.equal(session.key, "abc123");
+  assert.ok(result.calls.some((call) => call.method === "sendMessage" &&
+    String(call.payload.text).includes("صيغة التاريخ غير صحيحة")));
+});
+
 test("stale edit sessions stop blocking notifications without deleting the saved draft", async () => {
   const originalFetch = globalThis.fetch;
   const feed = [
