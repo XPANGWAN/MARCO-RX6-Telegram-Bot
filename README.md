@@ -82,7 +82,7 @@ In Cloudflare Worker **Settings → Variables and Secrets**, configure:
 4. Confirm the Worker root URL returns `{"service":"MARCO RX6 Telegram Webhook","status":"ready"}`.
 5. Test safe review actions before approving a post.
 
-Do not enable Telegram long polling while the webhook is active. GitHub Actions may take several seconds to process ordinary messages, and scheduled Blogger checks may be delayed by GitHub.
+Do not enable Telegram long polling while the webhook is active. The Cloudflare Worker handles supported private commands, review buttons, and active post edits directly; unrelated text and group messages are acknowledged and ignored instead of creating unnecessary GitHub Actions runs. GitHub Actions remains responsible for the scheduled publishing safety cycle, while Cloudflare Durable Objects monitor Blogger independently every 30 seconds.
 
 ## Development and tests
 
