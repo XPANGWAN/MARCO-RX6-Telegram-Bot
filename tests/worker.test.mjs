@@ -215,6 +215,11 @@ test("Telegram update ledger claims once, blocks concurrent delivery, and rememb
     body: JSON.stringify(body),
   }));
 
+  const firstAction = await (await request("/claim-action", { action_key: "100|100|11|panel:stats" })).json();
+  assert.equal(firstAction.status, "claimed");
+  assert.equal((await (await request("/claim-action", { action_key: "100|100|11|panel:stats" })).json()).status, "duplicate");
+  assert.equal((await (await request("/claim-action", { action_key: "100|100|11|panel:history" })).json()).status, "claimed");
+
   const first = await (await request("/claim", { update_id: 7654321 })).json();
   assert.equal(first.status, "claimed");
   assert.ok(first.token);
@@ -1575,6 +1580,20 @@ test("tracked-message lookup failures do not fall through to untracked Telegram 
     "a failed state lookup must abort before Telegram sendMessage can create an untracked duplicate");
 });
 
+
+test("rapid identical admin navigation taps are acknowledged without repeating the panel edit", async () => {
+  const first = await invokeCallback(makeState(), "panel:stats", {}, { updateId: 41001 });
+  assert.ok(first.calls.some((call) => call.method === "editMessageText"));
+  const repeated = await invokeCallback(first.state, "panel:stats", {}, {
+    updateId: 41002,
+    updateLedger: first.updateLedger,
+  });
+  assert.equal(repeated.calls.some((call) => call.method === "editMessageText"), false,
+    "the same navigation tap should not edit the same panel twice inside the debounce window");
+  assert.ok(repeated.calls.some((call) =>
+    call.method === "answerCallbackQuery" && String(call.payload.text).includes("قيد التحديث")
+  ), "the duplicate tap should clear Telegram's callback spinner with a quiet acknowledgement");
+});
 
 test("repeated approval taps never publish the same post twice", async () => {
   const state = makeState();
