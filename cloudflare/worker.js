@@ -2591,7 +2591,9 @@ async function answerLiveQuestion(message, text) {
   }
 
   if (/طقس|الجو|weather|temperature|درجة الحرارة/.test(lower)) {
-    const match = String(text).match(/(?:في|بمدينة|بـ|ب)\s+([\p{L}\s-]{2,40})/u);
+    const weatherText = String(text).trim();
+    const match = weatherText.match(/(?:في|بمدينة|بـ|ب)\s+([\p{L}\s-]{2,40})/u) ||
+      weatherText.match(/^طقس\s+([\p{L}\s-]{2,40})$/u);
     const city = String(match?.[1] || "").trim().replace(/[؟?!.,،:؛].*$/u, "");
     if (!city) return "أكيد! ما المدينة التي تريد معرفة طقسها؟ مثلاً: طقس القنيطرة أو الدار البيضاء.";
     const geoResponse = await fetch(
