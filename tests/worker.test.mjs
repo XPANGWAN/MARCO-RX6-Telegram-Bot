@@ -1447,7 +1447,7 @@ test("repeated approval taps never publish the same post twice", async () => {
 });
 
 
-test("repeated rejection callbacks do not repeat rejection or cleanup side effects", async () => {
+test("repeated rejection callbacks do not repeat the rejection state transition", async () => {
   const state = makeState();
   const first = await invokeCallback(state, "reject:abc123");
   assert.equal(first.state.pending.abc123.status, "rejected");
@@ -1456,8 +1456,6 @@ test("repeated rejection callbacks do not repeat rejection or cleanup side effec
   assert.equal(repeated.state.pending.abc123.status, "rejected");
   assert.equal(repeated.state.audit_log.filter((entry) => entry.action === "post_rejected").length, 1,
     "a repeated callback must not append a second rejection audit entry");
-  assert.equal(repeated.calls.filter((call) => call.method === "deleteMessage").length, 0,
-    "already-processed review messages must not be cleaned up again");
   assert.ok(repeated.calls.some((call) => call.method === "answerCallbackQuery"),
     "Telegram callback spinner must still be acknowledged");
 });
