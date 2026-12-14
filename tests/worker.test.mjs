@@ -137,15 +137,16 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
       GITHUB_TOKEN: "github-token",
       UPDATE_LEDGER: updateLedger,
       ...(options.aiResponse ? {
-        AI: { run: async (model) => {
+        AI: { run: async (model, input) => {
           options.aiModel = model;
+          options.aiMessages = input.messages;
           if (options.aiRunCounter) options.aiRunCounter.count += 1;
           return { response: options.aiResponse };
         } },
       } : {}),
     });
     assert.equal(response.status, 200);
-    return { state: currentState, calls, updateLedger, aiModel: options.aiModel };
+    return { state: currentState, calls, updateLedger, aiModel: options.aiModel, aiMessages: options.aiMessages };
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -389,6 +390,19 @@ test("ordinary private questions are answered by the isolated AI assistant", asy
   assert.equal(result.aiModel, "@cf/meta/llama-3.3-70b-instruct-fp8-fast");
   assert.deepEqual(result.state.admins, ["200"]);
   assert.equal(result.state.pending.abc123.status, "pending");
+});
+
+test("AI assistant keeps a short private follow-up context for one day", async () => {
+  const first = await invokeMessage(makeState(), "حدثني عن برشلونة", {}, {
+    aiResponse: "برشلونة مدينة في إسبانيا.",
+  });
+  const second = await invokeMessage(first.state, "وفي أي دولة تقع؟", {}, {
+    aiResponse: "تقع في إسبانيا.",
+    updateLedger: first.updateLedger,
+  });
+  assert.ok(second.aiMessages.some(item => item.role === "user" && item.content === "حدثني عن برشلونة"));
+  assert.ok(second.aiMessages.some(item => item.role === "assistant" && item.content === "برشلونة مدينة في إسبانيا."));
+  assert.ok(second.aiMessages.some(item => item.role === "user" && item.content === "وفي أي دولة تقع؟"));
 });
 
 test("admin commands retain priority and never invoke the AI assistant", async () => {
