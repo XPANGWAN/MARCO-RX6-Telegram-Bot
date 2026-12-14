@@ -2115,7 +2115,10 @@
       "key": "387e77c77145c9be",
       "mode": "field",
       "menu_message_id": 1403,
-      "draft": {},
+      "draft": {
+        "image_file_id": "AgACAgQAAxkBAAIFfGsfbu-ZUAleNfJ7NzuHRm5xSPqLAAIzEWsbJ175UNnHUuYmwmU2AQADAgADeQADPQQ",
+        "image_url": ""
+      },
       "draft_base": {
         "title": "Until Dawn",
         "version": "CUSA02636",
@@ -2128,7 +2131,7 @@
         "selected_channel": "",
         "image_file_id": ""
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3018,6 +3021,14 @@
       "target": "387e77c77145c9be",
       "details": "",
       "timestamp": 1797222131255
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_staged",
+      "target": "387e77c77145c9be",
+      "details": "",
+      "timestamp": 1797222135162
     }
   ],
   "known_users": {
