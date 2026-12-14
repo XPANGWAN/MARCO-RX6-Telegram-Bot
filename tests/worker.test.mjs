@@ -75,6 +75,18 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
         headers: { "content-type": "application/atom+xml" },
       });
     }
+    if (url.includes("site.api.espn.com")) {
+      return Response.json(options.espnSchedule || { events: [] });
+    }
+    if (url.includes("geocoding-api.open-meteo.com")) {
+      return Response.json(options.geocoding || { results: [] });
+    }
+    if (url.includes("api.open-meteo.com/v1/forecast")) {
+      return Response.json(options.weather || { current: {} });
+    }
+    if (url.includes("api.frankfurter.dev")) {
+      return Response.json(options.exchange || { date: "2026-12-14", rates: { MAD: 10.5 } });
+    }
     if (url.includes("api.telegram.org/")) {
       const method = url.split("/").pop();
       calls.push({ method, payload });
@@ -124,6 +136,12 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
       TELEGRAM_WEBHOOK_SECRET: "webhook-secret",
       GITHUB_TOKEN: "github-token",
       UPDATE_LEDGER: updateLedger,
+      ...(options.aiResponse ? {
+        AI: { run: async () => {
+          if (options.aiRunCounter) options.aiRunCounter.count += 1;
+          return { response: options.aiResponse };
+        } },
+      } : {}),
     });
     assert.equal(response.status, 200);
     return { state: currentState, calls, updateLedger };
@@ -354,6 +372,68 @@ test("assistant responds naturally to greetings and thanks without changing admi
   const thanks = await invokeMessage(state, "يعطيك الصحة");
   assert.ok(thanks.calls.some((call) =>
     call.method === "sendMessage" && String(call.payload.text).includes("العفو")
+  ));
+});
+
+test("ordinary private questions are answered by the isolated AI assistant", async () => {
+  const aiRunCounter = { count: 0 };
+  const result = await invokeMessage(makeState(), "اشرح لي ما هو DNS", {}, {
+    aiResponse: "DNS هو نظام يحوّل أسماء المواقع إلى عناوين IP.",
+    aiRunCounter,
+  });
+  assert.ok(result.calls.some(call =>
+    call.method === "sendMessage" && String(call.payload.text).includes("DNS هو نظام")
+  ));
+  assert.equal(aiRunCounter.count, 1);
+  assert.deepEqual(result.state.admins, ["200"]);
+  assert.equal(result.state.pending.abc123.status, "pending");
+});
+
+test("admin commands retain priority and never invoke the AI assistant", async () => {
+  const aiRunCounter = { count: 0 };
+  const result = await invokeMessage(makeState(), "افتح قائمة المنشورات المنتظرة", {}, {
+    aiResponse: "should not be used",
+    aiRunCounter,
+  });
+  assert.equal(aiRunCounter.count, 0);
+  assert.equal(result.state.queue_messages["100"], 5);
+});
+
+test("Barcelona fixture questions use live schedule data instead of AI guesses", async () => {
+  const result = await invokeMessage(makeState(), "متى مباراة برشلونة القادمة؟", {}, {
+    aiResponse: "هذه الإجابة لا يجب استخدامها",
+    espnSchedule: {
+      events: [{
+        date: "2030-01-15T19:00:00Z",
+        name: "FC Barcelona vs Real Madrid",
+        competitions: [{ status: { type: { name: "STATUS_SCHEDULED" } } }],
+      }],
+    },
+  });
+  assert.ok(result.calls.some(call =>
+    call.method === "sendMessage" &&
+    String(call.payload.text).includes("FC Barcelona vs Real Madrid")
+  ));
+  assert.equal(result.calls.some(call =>
+    call.method === "sendMessage" && String(call.payload.text).includes("هذه الإجابة لا يجب استخدامها")
+  ), false);
+});
+
+test("weather and currency questions use live public data providers", async () => {
+  const weather = await invokeMessage(makeState(), "طقس القنيطرة", {}, {
+    geocoding: { results: [{ name: "القنيطرة", country: "المغرب", latitude: 34.26, longitude: -6.58 }] },
+    weather: { current: {
+      temperature_2m: 21, apparent_temperature: 20, relative_humidity_2m: 55,
+      weather_code: 2, wind_speed_10m: 8,
+    } },
+  });
+  assert.ok(weather.calls.some(call =>
+    call.method === "sendMessage" && String(call.payload.text).includes("21°")
+  ));
+
+  const exchange = await invokeMessage(makeState(), "100 EUR إلى MAD");
+  assert.ok(exchange.calls.some(call =>
+    call.method === "sendMessage" && String(call.payload.text).includes("1050.00 MAD")
   ));
 });
 
