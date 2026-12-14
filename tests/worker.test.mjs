@@ -1423,3 +1423,24 @@ test("tracked-message lookup failures do not fall through to untracked Telegram 
   assert.ok(!/try\s*\{\s*const snapshot = await readReviewState\(env\)/.test(helper),
     "a failed state lookup must abort before Telegram sendMessage can create an untracked duplicate");
 });
+
+
+test("repeated approval taps never publish the same post twice", async () => {
+  const state = makeState();
+  Object.assign(state.pending.abc123, {
+    version: "1.00", format: "PKG", size: "12 GB", password: "none",
+    article_url: "https://example.com/game", image_url: "https://example.com/cover.jpg",
+  });
+
+  const first = await invokeCallback(state, "approve:abc123");
+  assert.equal(first.state.pending.abc123.status, "published");
+  assert.equal(first.calls.filter((call) => call.method === "sendPhoto").length, 1);
+
+  const repeated = await invokeCallback(first.state, "approve:abc123");
+  assert.equal(repeated.state.pending.abc123.status, "published");
+  assert.equal(repeated.calls.filter((call) => call.method === "sendPhoto").length, 0,
+    "a repeated approval callback must not send a second channel post");
+  assert.ok(repeated.calls.some((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("تمت معالجة هذا المنشور مسبقاً")
+  ));
+});
