@@ -2412,6 +2412,61 @@ async function receiveUpdate(request, env) {
     return json({ ok: true, ignored: true });
   }
 
+  // Telegram retries webhook deliveries. Claim each update before any side
+  // effect; completed deliveries are acknowledged without replaying actions.
+  // A live claim returns 503 so Telegram can retry after the first attempt.
+  const updateId = Number(update.update_id);
+  let claimToken = "";
+  let ledgerStub = null;
+  if (Number.isSafeInteger(updateId) && updateId >= 0 && env.UPDATE_LEDGER) {
+    ledgerStub = env.UPDATE_LEDGER.get(env.UPDATE_LEDGER.idFromName("telegram-updates"));
+    const response = await ledgerStub.fetch("https://update-ledger/claim", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ update_id: updateId }),
+    });
+    if (!response.ok) return json({ ok: false, error: "Update deduplication temporarily unavailable" }, 503);
+    const claim = await response.json();
+    if (claim.status === "completed") return json({ ok: true, duplicate: true });
+    if (claim.status === "busy") return json({ ok: false, retry: true }, 503);
+    claimToken = String(claim.token || "");
+    if (!claimToken) return json({ ok: false, error: "Update claim was not issued" }, 503);
+  }
+
+  try {
+    const response = await processTelegramUpdate(update, env);
+    if (ledgerStub && claimToken) {
+      if (response.status >= 500) {
+        await ledgerStub.fetch("https://update-ledger/release", {
+          method: "POST",
+          body: JSON.stringify({ update_id: updateId, token: claimToken }),
+        });
+      } else {
+        const completed = await ledgerStub.fetch("https://update-ledger/complete", {
+          method: "POST",
+          body: JSON.stringify({ update_id: updateId, token: claimToken }),
+        });
+        if (!completed.ok) {
+          console.error("Telegram update processed but completion marker failed; lease will recover it.");
+        }
+      }
+    }
+    return response;
+  } catch (error) {
+    if (ledgerStub && claimToken) {
+      try {
+        await ledgerStub.fetch("https://update-ledger/release", {
+          method: "POST",
+          body: JSON.stringify({ update_id: updateId, token: claimToken }),
+        });
+      } catch {}
+    }
+    console.error("Telegram update processing failed:", error?.message || String(error));
+    return json({ ok: false, error: "Update processing failed; retry permitted" }, 500);
+  }
+}
+
+async function processTelegramUpdate(update, env) {
   if (update.message && await processFastCommand(env, update.message)) {
     return json({ ok: true, processed: "command" });
   }
