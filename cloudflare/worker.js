@@ -323,10 +323,10 @@ function bestTelegramPhoto(message) {
     .filter((photo) => photo && typeof photo.file_id === "string" && photo.file_id.trim())
     .map((photo) => ({
       file_id: photo.file_id.trim(),
-      score: Math.max(0, Number(photo.width) || 0) * Math.max(0, Number(photo.height) || 0) ||
-        Math.max(0, Number(photo.file_size) || 0),
+      area: Math.max(0, Number(photo.width) || 0) * Math.max(0, Number(photo.height) || 0),
+      file_size: Math.max(0, Number(photo.file_size) || 0),
     }))
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => (b.area - a.area) || (b.file_size - a.file_size));
   return ranked[0]?.file_id || "";
 }
 
@@ -1904,7 +1904,7 @@ async function processFastCommand(env, message) {
       .replace(/\s+/g, " ")
       .trim();
     const naturalIntents = [
-      [/^(?:(?:من فضلك|عافاك|الله يخليك) )?(?:افتح|فتح|ادخل|دخلني|اذهب الى|انتقل الى|اريد فتح|بغيت نفتح|بغيت ندخل) (?:مركز الادارة|لوحة الادارة|الادارة|المركز)$/u, "/admin"],
+      [/^(?:(?:من فضلك|عافاك|الله يخليك) )?(?:افتح|فتح|ادخل|دخلني|اذهب الى|انتقل الى|اريد فتح|بغيت نفتح|بغيت ندخل) (?:مركز الادارة|لوحة الادارة|الادارة|المركز|للمركز)$/u, "/admin"],
       [/^(?:(?:من فضلك|عافاك|الله يخليك) )?(?:افتح|اعرض|عرض|وريني|اريني|شوف|بغيت نشوف|اريد|بغيت|عطيني) (?:قائمة )?(?:المنشورات المنتظرة|المنشورات المعلقة|المنشورات|الانتظار|الطلبات المنتظرة|الجديد)$/u, "/queue"],
       [/^(?:(?:من فضلك|عافاك) )?(?:افتح|اعرض|وريني|اريني|شوف|بغيت نشوف|اريد|بغيت) (?:قائمة )?(?:المشرفين|ادارة المشرفين|المديرين)$/u, "/admins"],
       [/^(?:مساعدة|ساعدني|شرح|كيف استخدم البوت|كيفاش نخدم البوت|طريقة الاستخدام|اريد المساعدة|بغيت المساعدة)$/u, "/adminhelp"],
@@ -2221,14 +2221,9 @@ async function processReviewEditMessage(env, message) {
   let imageFileId = "";
   let batchFields = null;
   if (mode.mode === "image" || mode.image_pending) {
-    const photos = Array.isArray(message.photo) ? message.photo : [];
-    if (!photos.length) {
-      await ownerMessage(env, senderId, "لم أجد صورة. أرسل الغلاف كصورة، وليس كملف. لإلغاء العملية اكتب «إلغاء».");
-      return true;
-    }
-    imageFileId = String(photos[photos.length - 1]?.file_id || "");
+    imageFileId = bestTelegramPhoto(message);
     if (!imageFileId) {
-      await ownerMessage(env, senderId, "تعذر قراءة الصورة. أعد إرسالها كصورة عادية.");
+      await ownerMessage(env, senderId, "لم أجد صورة صالحة. أرسل صورة الغلاف من زر 📎 ثم اختر «صورة» حتى تصل بأفضل جودة. لا ترسلها كملف أو رابط. لإلغاء العملية اكتب «إلغاء».");
       return true;
     }
   } else {
@@ -2561,7 +2556,7 @@ async function processTelegramUpdate(update, env) {
       let persistedImage = false;
       let stagedImage = false;
       const photos = Array.isArray(update.message.photo) ? update.message.photo : [];
-      const incomingFileId = String(photos[photos.length - 1]?.file_id || "");
+      const incomingFileId = bestTelegramPhoto(update.message);
       if (senderId && incomingFileId) {
         try {
           const latest = await readReviewState(env);
