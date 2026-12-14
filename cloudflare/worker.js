@@ -2547,6 +2547,150 @@ async function receiveUpdate(request, env) {
   }
 }
 
+function currencyCode(value) {
+  const key = String(value || "").toLowerCase().trim();
+  const map = {
+    "€": "EUR", euro: "EUR", euros: "EUR", eur: "EUR",
+    "$": "USD", dollar: "USD", dollars: "USD", usd: "USD",
+    "£": "GBP", pound: "GBP", gbp: "GBP",
+    "درهم": "MAD", "الدرهم": "MAD", mad: "MAD",
+    "ريال": "SAR", sar: "SAR",
+  };
+  return map[key] || "";
+}
+
+async function answerLiveQuestion(message, text) {
+  const lower = String(text || "").toLowerCase();
+  if (/برشلونة|barcelona|barça|barca/.test(lower) &&
+      /مباراة|ماتش|القادمة|القادم|next|fixture|schedule/.test(lower)) {
+    const response = await fetch(
+      "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/83/schedule?region=us&lang=en&limit=50",
+      { headers: { accept: "application/json" }, signal: AbortSignal.timeout(5000) },
+    );
+    if (!response.ok) throw new Error("Sports schedule provider unavailable");
+    const data = await response.json();
+    const now = Date.now();
+    const events = Array.isArray(data.events) ? data.events : [];
+    const upcoming = events
+      .filter(event => {
+        const date = Date.parse(event.date || "");
+        const status = String(event.competitions?.[0]?.status?.type?.name || "").toLowerCase();
+        return Number.isFinite(date) && date >= now && !["final", "completed"].includes(status);
+      })
+      .sort((a, b) => Date.parse(a.date) - Date.parse(b.date))[0];
+    if (!upcoming) return "لم أتمكن من العثور على مباراة قادمة مؤكدة لبرشلونة في مصدر النتائج حالياً.";
+    const date = new Date(upcoming.date);
+    const formatted = new Intl.DateTimeFormat("ar-MA", {
+      dateStyle: "full", timeStyle: "short", timeZone: "Africa/Casablanca",
+    }).format(date);
+    const competition = String(upcoming.season?.name || upcoming.competitions?.[0]?.series?.title || "").trim();
+    return "موعد مباراة برشلونة القادمة حسب جدول ESPN:\\n" +
+      String(upcoming.name || "مباراة برشلونة") + "\\n" + formatted +
+      (competition ? "\\nالمسابقة: " + competition : "") +
+      "\\n\\nقد يتغير الموعد؛ تحقق من الإعلان الرسمي قبل المباراة.";
+  }
+
+  if (/طقس|الجو|weather|temperature|درجة الحرارة/.test(lower)) {
+    const match = String(text).match(/(?:في|بمدينة|بـ|ب)\s+([\p{L}\s-]{2,40})/u);
+    const city = String(match?.[1] || "").trim().replace(/[؟?!.,،:؛].*$/u, "");
+    if (!city) return "أكيد! ما المدينة التي تريد معرفة طقسها؟ مثلاً: طقس القنيطرة أو الدار البيضاء.";
+    const geoResponse = await fetch(
+      "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(city) + "&count=1&language=ar&format=json",
+      { signal: AbortSignal.timeout(5000) },
+    );
+    if (!geoResponse.ok) throw new Error("Weather location lookup failed");
+    const geo = await geoResponse.json();
+    const place = geo.results?.[0];
+    if (!place) return "لم أجد المدينة «" + city.slice(0, 50) + "». اكتب اسم مدينة أخرى.";
+    const weatherResponse = await fetch(
+      "https://api.open-meteo.com/v1/forecast?latitude=" + encodeURIComponent(place.latitude) +
+      "&longitude=" + encodeURIComponent(place.longitude) +
+      "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto",
+      { signal: AbortSignal.timeout(5000) },
+    );
+    if (!weatherResponse.ok) throw new Error("Weather provider unavailable");
+    const weather = (await weatherResponse.json()).current || {};
+    const conditions = {
+      0: "سماء صافية", 1: "صحو غالباً", 2: "غائم جزئياً", 3: "غائم",
+      45: "ضباب", 48: "ضباب متجمد", 51: "رذاذ خفيف", 53: "رذاذ متوسط",
+      55: "رذاذ كثيف", 61: "مطر خفيف", 63: "مطر متوسط", 65: "مطر غزير",
+      71: "ثلوج خفيفة", 73: "ثلوج متوسطة", 75: "ثلوج كثيفة",
+      80: "زخات مطر خفيفة", 81: "زخات مطر", 82: "زخات مطر غزيرة",
+      95: "عواصف رعدية", 96: "عواصف رعدية مع برد", 99: "عواصف قوية مع برد",
+    };
+    return "الطقس الحالي في " + place.name + (place.country ? "، " + place.country : "") + ":\\n" +
+      (conditions[weather.weather_code] || "حالة جوية متغيرة") +
+      "\\nالحرارة: " + weather.temperature_2m + "°" +
+      "\\nالمحسوسة: " + weather.apparent_temperature + "°" +
+      "\\nالرطوبة: " + weather.relative_humidity_2m + "%" +
+      "\\nسرعة الرياح: " + weather.wind_speed_10m + " كم/س" +
+      "\\n\\nالمصدر: Open-Meteo — بيانات الطقس الحالية.";
+  }
+
+  const currencyMatch = String(text).match(/(\d+(?:[.,]\d+)?)\s*(€|eur|euros?|usd|\$|dollars?|gbp|£|mad|درهم|ريال|sar)\s*(?:الى|إلى|ل|to|in)\s*(€|eur|euros?|usd|\$|dollars?|gbp|£|mad|درهم|ريال|sar)/iu);
+  if (currencyMatch) {
+    const amount = Number(currencyMatch[1].replace(",", "."));
+    const base = currencyCode(currencyMatch[2]);
+    const target = currencyCode(currencyMatch[3]);
+    if (Number.isFinite(amount) && amount >= 0 && base && target) {
+      if (base === target) return amount + " " + base + " = " + amount + " " + target + ".";
+      const fxResponse = await fetch(
+        "https://api.frankfurter.dev/v1/latest?base=" + base + "&symbols=" + target,
+        { signal: AbortSignal.timeout(5000) },
+      );
+      if (!fxResponse.ok) throw new Error("Currency rate provider unavailable");
+      const fx = await fxResponse.json();
+      const rate = Number(fx.rates?.[target]);
+      if (Number.isFinite(rate)) {
+        return amount + " " + base + " ≈ " + (amount * rate).toFixed(2) + " " + target +
+          "\\nسعر الصرف المرجعي: " + rate + " — التاريخ: " + String(fx.date || "غير متاح") +
+          "\\nالمصدر: Frankfurter.";
+      }
+    }
+  }
+  return null;
+}
+
+async function answerConversationalMessage(env, message) {
+  if (message.chat?.type !== "private") return false;
+  const prompt = String(message.text || "").trim();
+  if (!prompt || prompt.startsWith("/") || prompt.length > 1500) return false;
+  const chatId = String(message.chat.id || "");
+  if (!chatId) return false;
+  try {
+    const liveAnswer = await answerLiveQuestion(message, prompt);
+    if (liveAnswer) {
+      await ownerMessage(env, chatId, liveAnswer);
+      return true;
+    }
+    if (!env.AI || typeof env.AI.run !== "function") {
+      await ownerMessage(env, chatId,
+        "وصلني سؤالك، لكن خدمة الذكاء الاصطناعي غير متاحة حالياً. لم أغيّر أي إعداد أو وظيفة إدارية.\\n\\nيمكنك الاستمرار في استخدام أوامر إدارة المنشورات كالمعتاد.");
+      return true;
+    }
+    const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+      messages: [
+        {
+          role: "system",
+          content: "أنت المساعد الذكي الرسمي لبوت MARCO RX6 على Telegram. أجب بلغة المستخدم، وفضّل العربية أو الدارجة المغربية عند استخدامها. كن واضحاً ومختصراً ومفيداً. أجب عن المعرفة العامة والتقنية والألعاب وPlayStation. لا تدّعِ أنك تملك وصولاً مباشراً للإنترنت أو معلومات لحظية لم يتم تزويدك بها. إذا سُئلت عن معلومة متغيرة أو مباراة أو سعر أو طقس ولم تتوفر بيانات موثوقة، وضّح ذلك ولا تخمّن. أنت مساعد محادثة فقط: لا تنفّذ أو تقترح أنك نفّذت أي إجراء إداري، ولا تغيّر المنشورات أو الصلاحيات أو حالة النشر. أوامر الإدارة يعالجها نظام البوت المنفصل."
+        },
+        { role: "user", content: prompt },
+      ],
+      max_tokens: 550,
+      temperature: 0.35,
+    });
+    const answer = String(result?.response || "").trim().slice(0, 3800);
+    await ownerMessage(env, chatId, answer ||
+      "لم أتمكن من صياغة إجابة الآن. حاول إعادة كتابة السؤال بطريقة أخرى.");
+    return true;
+  } catch (error) {
+    console.error("MARCO RX6 conversational assistant failed:", error?.message || String(error));
+    await ownerMessage(env, chatId,
+      "تعذر الحصول على إجابة موثوقة الآن بسبب مشكلة مؤقتة في خدمة المعلومات. لم يتم تنفيذ أي إجراء إداري؛ حاول مرة أخرى بعد قليل.");
+    return true;
+  }
+}
+
 async function processTelegramUpdate(update, env) {
   if (update.message && await processFastCommand(env, update.message)) {
     return json({ ok: true, processed: "command" });
@@ -2617,9 +2761,13 @@ async function processTelegramUpdate(update, env) {
       return json({ ok: true, processed: "post_edit_error_acknowledged" });
     }
   }
-  // Every supported private command and post-edit reply is handled above.
-  // Do not dispatch arbitrary text, group chatter, or unsupported message
-  // types to GitHub Actions: those no-op runs only add latency and queue load.
+  // Only after admin commands and active post-edit replies have been handled,
+  // ordinary private-chat text may enter the isolated conversational assistant.
+  if (update.message && await answerConversationalMessage(env, update.message)) {
+    return json({ ok: true, processed: "assistant" });
+  }
+
+  // Keep group chatter and unsupported message types out of GitHub Actions.
   if (update.message) {
     return json({ ok: true, ignored: true, reason: "unhandled_message" });
   }
