@@ -137,14 +137,15 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
       GITHUB_TOKEN: "github-token",
       UPDATE_LEDGER: updateLedger,
       ...(options.aiResponse ? {
-        AI: { run: async () => {
+        AI: { run: async (model) => {
+          options.aiModel = model;
           if (options.aiRunCounter) options.aiRunCounter.count += 1;
           return { response: options.aiResponse };
         } },
       } : {}),
     });
     assert.equal(response.status, 200);
-    return { state: currentState, calls, updateLedger };
+    return { state: currentState, calls, updateLedger, aiModel: options.aiModel };
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -385,6 +386,7 @@ test("ordinary private questions are answered by the isolated AI assistant", asy
     call.method === "sendMessage" && String(call.payload.text).includes("DNS هو نظام")
   ));
   assert.equal(aiRunCounter.count, 1);
+  assert.equal(result.aiModel, "@cf/meta/llama-3.3-70b-instruct-fp8-fast");
   assert.deepEqual(result.state.admins, ["200"]);
   assert.equal(result.state.pending.abc123.status, "pending");
 });
