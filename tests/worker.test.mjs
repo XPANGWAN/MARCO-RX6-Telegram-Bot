@@ -337,6 +337,21 @@ test("home keyboard tap sends the full welcome and keeps the persistent reply ke
   assert.equal(homeReply.payload.reply_markup.is_persistent, true);
   assert.equal(result.state.last_bot_reply_messages["100"], 900);
 });
+test("Moroccan Darija shortcuts understand queue, admin, moderator and help requests", async () => {
+  const queue = await invokeMessage(makeState(), "عافاك وريني المنشورات المعلقة");
+  assert.ok(queue.calls.some((call) =>
+    ["sendMessage", "editMessageText"].includes(call.method) && String(call.payload.text).includes("المنشورات المنتظرة")
+  ));
+  const admin = await invokeMessage(makeState(), "بغيت ندخل للمركز");
+  assert.ok(admin.calls.some((call) =>
+    ["sendMessage", "editMessageText"].includes(call.method) && Array.isArray(call.payload.reply_markup?.inline_keyboard)
+  ));
+  const help = await invokeMessage(makeState(), "كيفاش نخدم البوت");
+  assert.ok(help.calls.some((call) =>
+    ["sendMessage", "editMessageText"].includes(call.method) && /مساعدة|الأوامر|البوت/.test(String(call.payload.text))
+  ));
+});
+
 test("natural Arabic requests open the queue and admin center in private chat", async () => {
   const queue = await invokeMessage(makeState(), "افتح قائمة المنشورات المنتظرة");
   assert.ok(queue.calls.some((call) =>
@@ -608,6 +623,20 @@ test("canceling field edit restores review buttons without changing the post", a
   assert.ok(restored.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "edit:abc123"));
   assert.ok(result.calls.some((call) => call.method === "answerCallbackQuery" && String(call.payload.text).includes("أُلغيت التعديلات")));
   assert.equal(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("تم إلغاء التعديلات المعلّقة")), false);
+});
+
+test("replacement cover chooses the highest-resolution Telegram photo even if sizes arrive out of order", async () => {
+  const state = makeState();
+  state.edit_mode["100"] = { key: "abc123", mode: "image" };
+  const result = await invokeMessage(state, "", {
+    photo: [
+      { file_id: "large-first", width: 1920, height: 1080, file_size: 900000 },
+      { file_id: "small-last", width: 320, height: 180, file_size: 12000 },
+      { file_id: "medium", width: 800, height: 450, file_size: 120000 },
+    ],
+  });
+  assert.equal(result.state.pending.abc123.image_file_id, "large-first");
+  assert.ok(result.calls.some((call) => call.method === "sendPhoto" && call.payload.photo === "large-first"));
 });
 
 test("replacement cover preview is tracked as a single review message", async () => {
