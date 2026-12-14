@@ -1126,6 +1126,61 @@ test("new Blogger post updates the open admin center without adding a chat messa
   }
 });
 
+test("stale edit sessions stop blocking notifications without deleting the saved draft", async () => {
+  const originalFetch = globalThis.fetch;
+  const feed = [
+    '<feed xmlns="http://www.w3.org/2005/Atom"><entry>',
+    '<id>tag:blogger.com,1999:blog-1.post-stale-edit</id><title>Stale Edit Session Game</title>',
+    '<category term="PS4"/><link rel="alternate" href="https://example.com/stale-edit"/>',
+    '<content type="html">&lt;ul&gt;&lt;li&gt;الحجم: 4GB&lt;/li&gt;&lt;li&gt;رقم النسخة: CUSA12345&lt;/li&gt;&lt;li&gt;الصيغة: PKG&lt;/li&gt;&lt;li&gt;كلمة السر: none&lt;/li&gt;&lt;/ul&gt;</content>',
+    '</entry></feed>',
+  ].join("\\n");
+  const savedDraft = { title: "Unfinished title", size: "8GB" };
+  let currentState = {
+    owner_id: "100", admins: ["200"], bot_enabled: true, initialized: true,
+    seen: [], pending: {},
+    edit_mode: { "200": {
+      key: "older-draft", mode: "field", draft: savedDraft,
+      started_at: Date.now() - 26 * 60 * 60 * 1000,
+      last_activity_at: Date.now() - 25 * 60 * 60 * 1000,
+    } },
+    queue_messages: {}, admin_panel_messages: {},
+    notification_messages: { "100": 899, "200": 898 },
+  };
+  const calls = [];
+  let blobSha = "state-blob-1";
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.includes("blogspot.com/feeds/posts/default")) return new Response(feed);
+    if (url.includes("api.telegram.org/")) {
+      const method = url.split("/").pop();
+      const payload = JSON.parse(init.body || "{}");
+      calls.push({ method, payload });
+      return Response.json({ ok: true, result: { message_id: 901 } });
+    }
+    if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
+      if (init.method === "PUT") {
+        currentState = JSON.parse(Buffer.from(JSON.parse(init.body).content, "base64").toString("utf8"));
+        blobSha = "state-blob-2";
+        return Response.json({ content: { sha: blobSha } });
+      }
+      return Response.json({ sha: blobSha, content: Buffer.from(JSON.stringify(currentState)).toString("base64") });
+    }
+    throw new Error("Unexpected fetch URL: " + url);
+  };
+  try {
+    await runTelegramBloggerPoll({ GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
+    assert.ok(calls.some((call) => ["sendMessage", "editMessageText"].includes(call.method) && String(call.payload.chat_id) === "200"),
+      "a stale edit session must no longer block the admin's new-post notification");
+    assert.deepEqual(currentState.edit_mode["200"].draft, savedDraft,
+      "the abandoned draft must remain saved and recoverable");
+    assert.equal(currentState.edit_mode["200"].key, "older-draft");
+    assert.deepEqual(Object.values(currentState.pending)[0].notification_sent_to.sort(), ["100", "200"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("30-second poller does not duplicate a Blogger post already queued", async () => {
   const originalFetch = globalThis.fetch;
   const feed = [
