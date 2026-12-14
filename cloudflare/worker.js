@@ -2434,6 +2434,44 @@ async function receiveUpdate(request, env) {
   }
 
   try {
+    const callback = update.callback_query;
+    if (ledgerStub && callback?.id) {
+      const data = String(callback.data || "");
+      const action = data.split(":", 1)[0];
+      const isNavigation = action === "panel" || [
+        "view", "detailsmore", "detailsless", "reviewnext", "reviewprev",
+      ].includes(action);
+      if (isNavigation) {
+        const actionKey = [
+          String(callback.from?.id || ""),
+          String(callback.message?.chat?.id || ""),
+          String(callback.message?.message_id || ""),
+          data,
+        ].join("|");
+        const actionResponse = await ledgerStub.fetch("https://update-ledger/claim-action", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action_key: actionKey }),
+        });
+        if (!actionResponse.ok) throw new Error("Callback action guard unavailable");
+        const actionClaim = await actionResponse.json();
+        if (actionClaim.status === "duplicate") {
+          try {
+            await telegram(env, "answerCallbackQuery", {
+              callback_query_id: callback.id,
+              text: "القائمة قيد التحديث، انتظر لحظة.",
+            });
+          } catch {}
+          const completed = await ledgerStub.fetch("https://update-ledger/complete", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ update_id: updateId, token: claimToken }),
+          });
+          if (!completed.ok) console.error("Duplicate navigation update could not be marked completed.");
+          return json({ ok: true, duplicate_action: true });
+        }
+      }
+    }
     const response = await processTelegramUpdate(update, env);
     if (ledgerStub && claimToken) {
       if (response.status >= 500) {
@@ -2930,6 +2968,17 @@ export class TelegramUpdateLedger {
     const key = "update:" + updateId;
     return this.ctx.blockConcurrencyWhile(async () => {
       const now = Date.now();
+      if (url.pathname === "/claim-action") {
+        const actionKey = String(body?.action_key || "").slice(0, 512);
+        if (!actionKey) return Response.json({ error: "Invalid action_key" }, { status: 400 });
+        const actionStorageKey = "action:" + actionKey;
+        const existingAction = await this.ctx.storage.get(actionStorageKey);
+        if (existingAction && Number(existingAction.expires_at || 0) > now) {
+          return Response.json({ status: "duplicate" });
+        }
+        await this.ctx.storage.put(actionStorageKey, { expires_at: now + 2_000 });
+        return Response.json({ status: "claimed" });
+      }
       if (url.pathname === "/claim") {
         const entries = await this.ctx.storage.list({ prefix: "update:" });
         for (const [entryKey, entry] of entries) {
