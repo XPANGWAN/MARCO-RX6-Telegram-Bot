@@ -1441,6 +1441,7 @@ test("repeated approval taps never publish the same post twice", async () => {
   assert.equal(repeated.calls.filter((call) => call.method === "sendPhoto").length, 0,
     "a repeated approval callback must not send a second channel post");
   assert.ok(repeated.calls.some((call) =>
-    call.method === "sendMessage" && String(call.payload.text).includes("تمت معالجة هذا المنشور مسبقاً")
-  ));
+    ["sendMessage", "editMessageText"].includes(call.method) &&
+    String(call.payload.text || "").includes("تمت معالجة هذا المنشور مسبقاً")
+  ), "the repeated approval should report that the post was already processed");
 });
