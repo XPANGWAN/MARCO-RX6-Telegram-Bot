@@ -3274,9 +3274,7 @@
       946
     ]
   },
-  "queue_messages": {
-    "1399796450": 1446
-  },
+  "queue_messages": {},
   "notification_messages": {
     "5939816344": 1402
   },
@@ -3333,5 +3331,6 @@
   },
   "queue_sorts": {
     "1399796450": "newest"
-  }
+  },
+  "reply_keyboard_version": {}
 }
