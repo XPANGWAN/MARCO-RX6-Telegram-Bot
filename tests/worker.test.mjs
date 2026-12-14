@@ -363,14 +363,24 @@ test("pending queue paginates and switches between newest-first and oldest-first
   assert.ok(oldestPanel.reply_markup.inline_keyboard.flat().some((button) => button.text.includes("Queue item 1")));
 });
 
-test("opening a new admin navigation panel deletes the previous queue message", async () => {
+test("opening the admin queue reuses its current message and removes only stale notification", async () => {
   const result = await invokeMessage(makeState(), "📥 المنشورات المنتظرة");
+  assert.ok(result.calls.some((call) =>
+    call.method === "editMessageText" &&
+    String(call.payload.chat_id) === "100" &&
+    Number(call.payload.message_id) === 5 &&
+    String(call.payload.text).includes("المنشورات المنتظرة")
+  ), "the queue should replace the existing tracked message in place");
   assert.ok(result.calls.some((call) =>
     call.method === "deleteMessage" &&
     String(call.payload.chat_id) === "100" &&
-    [5, 7].includes(Number(call.payload.message_id))
-  ));
-  assert.equal(result.state.queue_messages["100"], 900);
+    Number(call.payload.message_id) === 7
+  ), "only the stale notification should be removed");
+  assert.equal(result.calls.some((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("المنشورات المنتظرة")
+  ), false, "opening the queue should not create another chat message");
+  assert.equal(result.state.queue_messages["100"], 5);
+  assert.deepEqual(result.state.admin_panel_messages["100"], [5]);
 });
 
 test("edit field picker shows current values in a compact two-column layout and offers safe cancel", async () => {
