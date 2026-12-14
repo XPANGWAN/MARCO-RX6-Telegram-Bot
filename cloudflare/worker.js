@@ -212,14 +212,14 @@ function validateReviewState(state) {
     throw new Error("Review state is not a JSON object; refusing to overwrite saved data.");
   }
   const defaults = {
-    seen: [], admins: [], audit_log: [], pending: {}, edit_mode: {}, known_users: {},
+    seen: [], admins: [], audit_log: [], pending: {}, edit_mode: {}, known_users: {}, reply_keyboard_version: {},
   };
   for (const [field, fallback] of Object.entries(defaults)) {
     if (!(field in state)) state[field] = fallback;
   }
   const expected = {
     seen: "array", admins: "array", audit_log: "array",
-    pending: "object", edit_mode: "object", known_users: "object",
+    pending: "object", edit_mode: "object", known_users: "object", reply_keyboard_version: "object",
   };
   for (const [field, type] of Object.entries(expected)) {
     const value = state[field];
@@ -426,30 +426,40 @@ async function sendOrEditTrackedMessage(env, chatId, message, replyMarkup, state
 }
 
 async function ownerMessage(env, chatId, message, replyMarkup) {
-  // Reattach the correct persistent home keyboard to ordinary replies. Telegram
-  // clients may collapse a reply keyboard after interaction; sending it again
-  // makes the navigation available without requiring another /start command.
   let effectiveMarkup = replyMarkup;
-  if (!effectiveMarkup) {
-    try {
-      const snapshot = await readReviewState(env);
-      const userId = String(chatId);
-      const admins = Array.isArray(snapshot.state.admins) ? snapshot.state.admins.map(String) : [];
-      const isOwner = userId === String(snapshot.state.owner_id || "");
-      const isAdmin = isOwner || admins.includes(userId);
-      effectiveMarkup = mainReplyKeyboard(isAdmin, isOwner);
-    } catch (error) {
-      // Keep the reply available if state lookup fails; the tracked-message
-      // helper below still applies its own fail-closed tracking policy.
-      console.warn("Could not refresh Telegram home keyboard:", error?.message || String(error));
+  let keyboardSnapshot = null;
+  const userId = String(chatId);
+  try {
+    keyboardSnapshot = await readReviewState(env);
+    const alreadyConfigured = Number(keyboardSnapshot.state.reply_keyboard_version?.[userId] || 0) >= 1;
+    // Attach the persistent keyboard once per chat (and on /start). Subsequent
+    // routine replies edit the tracked message in place, avoiding chat clutter.
+    if (!effectiveMarkup && !alreadyConfigured) {
+      const admins = Array.isArray(keyboardSnapshot.state.admins) ? keyboardSnapshot.state.admins.map(String) : [];
+      const isOwner = userId === String(keyboardSnapshot.state.owner_id || "");
+      effectiveMarkup = mainReplyKeyboard(isOwner || admins.includes(userId), isOwner);
     }
+  } catch (error) {
+    console.warn("Could not inspect Telegram home keyboard state:", error?.message || String(error));
   }
-  // Reuse one text message per private chat to avoid stacking routine replies.
-  return sendOrEditTrackedMessage(
+
+  const sent = await sendOrEditTrackedMessage(
     env, chatId, message, effectiveMarkup,
     "last_bot_reply_messages",
     "chore: track latest temporary Telegram reply",
   );
+
+  if (effectiveMarkup?.keyboard && keyboardSnapshot) {
+    await mutateReviewState(env, (state) => {
+      state.reply_keyboard_version = state.reply_keyboard_version || {};
+      if (Number(state.reply_keyboard_version[userId] || 0) >= 1) {
+        return { changed: false, result: true };
+      }
+      state.reply_keyboard_version[userId] = 1;
+      return { changed: true, result: true };
+    }, "chore: remember persistent Telegram home keyboard");
+  }
+  return sent;
 }
 
 // Track only navigation and control messages; previews and editing prompts use their own tracking.
