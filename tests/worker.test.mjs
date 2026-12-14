@@ -1014,6 +1014,7 @@ test("30-second Durable Object poller reads Blogger, queues new posts, and notif
     notification_messages: { "100": 899, "200": 898 },
   };
   let blobSha = "state-blob-1";
+  let stateWriteCount = 0;
   const calls = [];
   globalThis.fetch = async (input, init = {}) => {
     const url = String(input);
@@ -1026,6 +1027,7 @@ test("30-second Durable Object poller reads Blogger, queues new posts, and notif
     }
     if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
       if (init.method === "PUT") {
+        stateWriteCount += 1;
         const payload = JSON.parse(init.body);
         currentState = JSON.parse(Buffer.from(payload.content, "base64").toString("utf8"));
         blobSha = "state-blob-" + (Number(blobSha.split("-").at(-1)) + 1);
@@ -1048,6 +1050,7 @@ test("30-second Durable Object poller reads Blogger, queues new posts, and notif
     assert.equal(post.image_url, "https://example.com/cover.jpg");
     assert.equal(post.status, "pending");
     assert.equal(post.notification_status, "sent");
+    assert.equal(stateWriteCount, 2, "one batched write for new posts and one for all successful notification deliveries");
     assert.deepEqual(currentState.notification_messages, { "100": 899, "200": 898 });
     assert.deepEqual(post.notification_sent_to.sort(), ["100", "200"]);
     const notices = calls.filter((call) => call.method === "editMessageText");
