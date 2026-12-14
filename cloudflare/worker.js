@@ -314,6 +314,22 @@ async function mutateReviewState(env, mutator, commitMessage = "chore: process T
   throw new Error(lastFailure || "Review state could not be saved; please retry.");
 }
 
+function bestTelegramPhoto(message) {
+  const photos = Array.isArray(message?.photo) ? message.photo : [];
+  if (!photos.length) return "";
+  // Telegram normally sorts photo sizes, but select by actual dimensions/size
+  // rather than relying on array order from every client implementation.
+  const ranked = photos
+    .filter((photo) => photo && typeof photo.file_id === "string" && photo.file_id.trim())
+    .map((photo) => ({
+      file_id: photo.file_id.trim(),
+      score: Math.max(0, Number(photo.width) || 0) * Math.max(0, Number(photo.height) || 0) ||
+        Math.max(0, Number(photo.file_size) || 0),
+    }))
+    .sort((a, b) => b.score - a.score);
+  return ranked[0]?.file_id || "";
+}
+
 function missingPostFields(post) {
   const required = ["title", "version", "format", "platform", "size", "password", "article_url"];
   const missing = required.filter((field) => !String(post?.[field] ?? "").trim());
@@ -1796,7 +1812,7 @@ async function processReviewCallback(env, query) {
       reply_markup: editFieldsKeyboard(key, access.state.pending?.[key] || {}),
     });
   } else {
-    await ownerMessage(env, chatId, "أرسل صورة الغلاف الجديدة هنا. لإلغاء العملية اكتب «إلغاء».");
+    await ownerMessage(env, chatId, "🖼 **تعديل صورة الغلاف**\nأرسل الصورة الجديدة هنا كـ«صورة» من زر المرفقات، وليس كملف؛ سأختار أعلى دقة متاحة وأحدّث المعاينة.\nلن تُحفظ الصورة داخل المنشور قبل اكتمال الاستلام.\nللإلغاء اكتب «إلغاء».");
   }
 }
 
@@ -1888,12 +1904,12 @@ async function processFastCommand(env, message) {
       .replace(/\s+/g, " ")
       .trim();
     const naturalIntents = [
-      [/^(?:من فضلك )?(?:افتح|فتح|اذهب الى|انتقل الى|اريد فتح|بغيت نفتح) (?:مركز الادارة|لوحة الادارة|الادارة)$/u, "/admin"],
-      [/^(?:من فضلك )?(?:افتح|اعرض|عرض|اريد|بغيت) (?:قائمة )?(?:المنشورات المنتظرة|المنشورات|الانتظار)$/u, "/queue"],
-      [/^(?:من فضلك )?(?:افتح|اعرض|عرض|اريد|بغيت) (?:قائمة )?(?:المشرفين|ادارة المشرفين)$/u, "/admins"],
-      [/^(?:مساعدة|ساعدني|كيف استخدم البوت|طريقة الاستخدام|اريد المساعدة)$/u, "/adminhelp"],
-      [/^(?:ابدأ|ابدا|الرئيسية|القائمة الرئيسية)$/u, "/start"],
-      [/^(?:الغاء|الغاء العملية|تراجع)$/u, "/cancel"],
+      [/^(?:(?:من فضلك|عافاك|الله يخليك) )?(?:افتح|فتح|ادخل|دخلني|اذهب الى|انتقل الى|اريد فتح|بغيت نفتح|بغيت ندخل) (?:مركز الادارة|لوحة الادارة|الادارة|المركز)$/u, "/admin"],
+      [/^(?:(?:من فضلك|عافاك|الله يخليك) )?(?:افتح|اعرض|عرض|وريني|اريني|شوف|بغيت نشوف|اريد|بغيت|عطيني) (?:قائمة )?(?:المنشورات المنتظرة|المنشورات المعلقة|المنشورات|الانتظار|الطلبات المنتظرة|الجديد)$/u, "/queue"],
+      [/^(?:(?:من فضلك|عافاك) )?(?:افتح|اعرض|وريني|اريني|شوف|بغيت نشوف|اريد|بغيت) (?:قائمة )?(?:المشرفين|ادارة المشرفين|المديرين)$/u, "/admins"],
+      [/^(?:مساعدة|ساعدني|شرح|كيف استخدم البوت|كيفاش نخدم البوت|طريقة الاستخدام|اريد المساعدة|بغيت المساعدة)$/u, "/adminhelp"],
+      [/^(?:ابدأ|ابدا|الرئيسية|القائمة الرئيسية|رجعني للرئيسية|رجع للرئيسية)$/u, "/start"],
+      [/^(?:الغاء|الغاء العملية|تراجع|حبس|وقف العملية)$/u, "/cancel"],
     ];
     const intent = naturalIntents.find(([pattern]) => pattern.test(normalized));
     if (intent) incoming = intent[1];
