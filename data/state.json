@@ -2122,7 +2122,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/resident-evil-village-gold-edition.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1CBdoA6oJ1mrmUUeIrhX-pry00XzRaemv",
+      "image_url": "",
       "size": "34.6GB",
       "version": "CUSA18008",
       "format": "PKG",
@@ -2140,36 +2140,12 @@
           "chat_id": 1399796450,
           "message_id": 1452
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIFrWsgXCa9viI1Wrbc7S2E0KjKgmCWAALQEmsbJ14BUcywz0z7ZEJwAQADAgADdwADPQQ",
+      "updated_at": 1797282868572
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "f83cc1759e944a56",
-      "mode": "field",
-      "started_at": 1797282846227,
-      "last_activity_at": 1797282866025,
-      "menu_message_id": 1452,
-      "draft": {
-        "image_file_id": "AgACAgQAAxkBAAIFrWsgXCa9viI1Wrbc7S2E0KjKgmCWAALQEmsbJ14BUcywz0z7ZEJwAQADAgADdwADPQQ",
-        "image_url": ""
-      },
-      "draft_base": {
-        "title": "Resident Evil Village Gold Edition",
-        "version": "CUSA18008",
-        "format": "PKG",
-        "platform": "PS4",
-        "size": "34.6GB",
-        "password": "Arabic in View",
-        "language": "العربية",
-        "rights": "GAMER4I",
-        "selected_channel": "",
-        "image_file_id": ""
-      },
-      "image_pending": false,
-      "field": ""
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
@@ -3112,6 +3088,14 @@
       "target": "f83cc1759e944a56",
       "details": "",
       "timestamp": 1797282859636
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_finished",
+      "target": "f83cc1759e944a56",
+      "details": "",
+      "timestamp": 1797282868572
     }
   ],
   "known_users": {
