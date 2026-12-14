@@ -2997,7 +2997,7 @@ export class TelegramUpdateLedger {
 
   async fetch(request) {
     const url = new URL(request.url);
-    if (request.method !== "POST" || !["/claim", "/claim-action", "/complete", "/release", "/ai-context"].includes(url.pathname)) {
+    if (request.method !== "POST" || !["/claim", "/claim-action", "/complete", "/release"].includes(url.pathname)) {
       return new Response("Not found", { status: 404 });
     }
     let body;
