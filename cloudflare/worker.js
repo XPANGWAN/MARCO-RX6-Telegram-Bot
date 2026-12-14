@@ -758,14 +758,24 @@ async function removeProcessedReviewMessages(env, post, fallbackChatId, fallback
   }
 }
 
+const EDIT_SESSION_IDLE_TTL_MS = 24 * 60 * 60 * 1000;
+
+function isEditSessionActive(mode, now = Date.now()) {
+  if (!mode || typeof mode !== "object") return false;
+  // Legacy sessions have no activity timestamp. Keep them active rather than
+  // expiring a draft whose age cannot be established safely.
+  const lastActivity = Number(mode.last_activity_at || mode.started_at || 0);
+  if (!Number.isFinite(lastActivity) || lastActivity <= 0) return true;
+  return now - lastActivity < EDIT_SESSION_IDLE_TTL_MS;
+}
+
 async function sendReviewNotification(env, chatId, message, replyMarkup) {
-  // Never interrupt an in-progress post edit/schedule flow with a separate alert.
-  // The post is already persisted in the queue and the queue refresh below will
-  // expose it when the admin returns.
+  // Never interrupt a live edit/schedule flow. An idle session older than the
+  // safety window stops blocking notifications, but its draft remains intact.
   const snapshot = await readReviewState(env);
   const state = snapshot.state;
   const chatKey = String(chatId);
-  if (state.edit_mode?.[chatKey]) {
+  if (isEditSessionActive(state.edit_mode?.[chatKey])) {
     return { deferred: true, reason: "admin_edit_in_progress" };
   }
 
@@ -870,6 +880,14 @@ async function processReviewCallback(env, query) {
     return;
   }
   const [action, key, selectedField] = String(query.data || "").split(":", 3);
+  if (["setfield", "setchannel", "image", "editdone", "editcancel", "schedulecustom", "schedulein"].includes(action)) {
+    await mutateReviewState(env, (state) => {
+      const mode = state.edit_mode?.[senderId];
+      if (!mode || mode.key !== key) return { changed: false, result: false };
+      mode.last_activity_at = Date.now();
+      return { changed: true, result: true };
+    }, "chore: refresh Telegram edit session activity");
+  }
   if (action === "deleteconfirm") {
     const post = access.state.pending?.[key];
     if (!post || !["pending", "failed"].includes(post.status)) {
@@ -1290,7 +1308,7 @@ async function processReviewCallback(env, query) {
     if (!post || post.status !== "pending" || missingPostFields(post).length) return ownerMessage(env, chatId, "أكمل بيانات المنشور أولاً قبل جدولته.");
     await mutateReviewState(env, (state) => {
       state.edit_mode = state.edit_mode || {};
-      state.edit_mode[senderId] = { key, mode: "schedule", menu_message_id: Number(query.message?.message_id || 0) };
+      state.edit_mode[senderId] = { key, mode: "schedule", menu_message_id: Number(query.message?.message_id || 0), started_at: Date.now(), last_activity_at: Date.now() };
       appendAudit(state, senderId, "schedule_started", key);
       return { changed: true, result: true };
     });
@@ -1696,9 +1714,12 @@ async function processReviewCallback(env, query) {
       existingMode.image_pending = true;
       existingMode.field = "";
     } else {
+      const sessionStartedAt = Date.now();
       state.edit_mode[senderId] = {
         key,
         mode: action === "edit" ? "field" : "image",
+        started_at: sessionStartedAt,
+        last_activity_at: sessionStartedAt,
         ...(action === "edit" ? {
           menu_message_id: query.message.message_id,
           draft: {},
