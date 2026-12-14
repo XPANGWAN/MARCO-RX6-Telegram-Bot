@@ -2653,6 +2653,37 @@ async function answerLiveQuestion(message, text) {
   return null;
 }
 
+async function loadAiConversation(env, userId) {
+  if (!env.UPDATE_LEDGER) return [];
+  const stub = env.UPDATE_LEDGER.get(env.UPDATE_LEDGER.idFromName("telegram-updates"));
+  const response = await stub.fetch("https://update-ledger/ai-context", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ action: "read", user_id: String(userId) }),
+  });
+  if (!response.ok) return [];
+  const data = await response.json();
+  return Array.isArray(data.messages) ? data.messages : [];
+}
+
+async function appendAiConversation(env, userId, messages) {
+  if (!env.UPDATE_LEDGER || !messages.length) return;
+  const stub = env.UPDATE_LEDGER.get(env.UPDATE_LEDGER.idFromName("telegram-updates"));
+  const response = await stub.fetch("https://update-ledger/ai-context", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      action: "append",
+      user_id: String(userId),
+      messages: messages.map(item => ({
+        role: item.role,
+        content: String(item.content || "").slice(0, 1500),
+      })),
+    }),
+  });
+  if (!response.ok) throw new Error("AI conversation context could not be saved");
+}
+
 async function answerConversationalMessage(env, message) {
   if (message.chat?.type !== "private") return false;
   const prompt = String(message.text || "").trim();
@@ -2662,6 +2693,10 @@ async function answerConversationalMessage(env, message) {
   try {
     const liveAnswer = await answerLiveQuestion(message, prompt);
     if (liveAnswer) {
+      await appendAiConversation(env, chatId, [
+        { role: "user", content: prompt },
+        { role: "assistant", content: liveAnswer },
+      ]);
       await ownerMessage(env, chatId, liveAnswer);
       return true;
     }
@@ -2670,20 +2705,24 @@ async function answerConversationalMessage(env, message) {
         "وصلني سؤالك، لكن خدمة الذكاء الاصطناعي غير متاحة حالياً. لم أغيّر أي إعداد أو وظيفة إدارية.\n\nيمكنك الاستمرار في استخدام أوامر إدارة المنشورات كالمعتاد.");
       return true;
     }
+    const systemPrompt = {
+      role: "system",
+      content: "أنت المساعد الذكي الرسمي لبوت MARCO RX6 على Telegram. أجب بلغة المستخدم، وفضّل العربية أو الدارجة المغربية عند استخدامها. كن واضحاً ومختصراً ومفيداً. أجب عن المعرفة العامة والتقنية والألعاب وPlayStation. لا تدّعِ أنك تملك وصولاً مباشراً للإنترنت أو معلومات لحظية لم يتم تزويدك بها. إذا سُئلت عن معلومة متغيرة أو مباراة أو سعر أو طقس ولم تتوفر بيانات موثوقة، وضّح ذلك ولا تخمّن. أنت مساعد محادثة فقط: لا تنفّذ أو تقترح أنك نفّذت أي إجراء إداري، ولا تغيّر المنشورات أو الصلاحيات أو حالة النشر. أوامر الإدارة يعالجها نظام البوت المنفصل."
+    };
+    const history = await loadAiConversation(env, chatId);
+    const messages = [systemPrompt, ...history, { role: "user", content: prompt }];
     const result = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
-      messages: [
-        {
-          role: "system",
-          content: "أنت المساعد الذكي الرسمي لبوت MARCO RX6 على Telegram. أجب بلغة المستخدم، وفضّل العربية أو الدارجة المغربية عند استخدامها. كن واضحاً ومختصراً ومفيداً. أجب عن المعرفة العامة والتقنية والألعاب وPlayStation. لا تدّعِ أنك تملك وصولاً مباشراً للإنترنت أو معلومات لحظية لم يتم تزويدك بها. إذا سُئلت عن معلومة متغيرة أو مباراة أو سعر أو طقس ولم تتوفر بيانات موثوقة، وضّح ذلك ولا تخمّن. أنت مساعد محادثة فقط: لا تنفّذ أو تقترح أنك نفّذت أي إجراء إداري، ولا تغيّر المنشورات أو الصلاحيات أو حالة النشر. أوامر الإدارة يعالجها نظام البوت المنفصل."
-        },
-        { role: "user", content: prompt },
-      ],
+      messages,
       max_tokens: 550,
       temperature: 0.35,
     });
     const answer = String(result?.response || "").trim().slice(0, 3800);
-    await ownerMessage(env, chatId, answer ||
-      "لم أتمكن من صياغة إجابة الآن. حاول إعادة كتابة السؤال بطريقة أخرى.");
+    const finalAnswer = answer || "لم أتمكن من صياغة إجابة الآن. حاول إعادة كتابة السؤال بطريقة أخرى.";
+    await appendAiConversation(env, chatId, [
+      { role: "user", content: prompt },
+      { role: "assistant", content: finalAnswer },
+    ]);
+    await ownerMessage(env, chatId, finalAnswer);
     return true;
   } catch (error) {
     console.error("MARCO RX6 conversational assistant failed:", error?.message || String(error));
@@ -3149,11 +3188,36 @@ export class TelegramUpdateLedger {
 
   async fetch(request) {
     const url = new URL(request.url);
-    if (request.method !== "POST" || !["/claim", "/claim-action", "/complete", "/release"].includes(url.pathname)) {
+    if (request.method !== "POST" || !["/claim", "/claim-action", "/complete", "/release", "/ai-context"].includes(url.pathname)) {
       return new Response("Not found", { status: 404 });
     }
     let body;
     try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
+    if (url.pathname === "/ai-context") {
+      const userId = String(body?.user_id || "").trim();
+      const action = String(body?.action || "");
+      if (!/^\\d{1,24}$/.test(userId) || !["read", "append"].includes(action)) {
+        return Response.json({ error: "Invalid AI context request" }, { status: 400 });
+      }
+      return this.ctx.blockConcurrencyWhile(async () => {
+        const key = "ai-context:" + userId;
+        const now = Date.now();
+        const saved = await this.ctx.storage.get(key);
+        const current = saved && Number(saved.expires_at || 0) > now && Array.isArray(saved.messages)
+          ? saved.messages : [];
+        if (action === "read") return Response.json({ messages: current });
+        const additions = Array.isArray(body.messages) ? body.messages
+          .filter(item => ["user", "assistant"].includes(item?.role) && typeof item?.content === "string")
+          .map(item => ({ role: item.role, content: item.content.slice(0, 1500) })) : [];
+        if (additions.length) {
+          await this.ctx.storage.put(key, {
+            messages: [...current, ...additions].slice(-12),
+            expires_at: now + 24 * 60 * 60_000,
+          });
+        }
+        return Response.json({ ok: true, saved: additions.length });
+      });
+    }
     const updateId = Number(body?.update_id);
     if (!Number.isSafeInteger(updateId) || updateId < 0) {
       return Response.json({ error: "Invalid update_id" }, { status: 400 });
