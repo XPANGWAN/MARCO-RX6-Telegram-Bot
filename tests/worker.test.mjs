@@ -603,23 +603,20 @@ test("private home menu restores the persistent reply keyboard", async () => {
   ), false);
 });
 
-test("new plain-text bot reply deletes the previous temporary reply only", async () => {
+test("plain-text bot replies edit the previous temporary reply instead of stacking messages", async () => {
   const first = await invokeCallback(makeState(), "system:pause");
   assert.equal(first.state.last_bot_reply_messages["100"], 900);
   const stateWithPreviousReply = structuredClone(first.state);
   stateWithPreviousReply.last_bot_reply_messages["100"] = 899;
   const second = await invokeCallback(stateWithPreviousReply, "system:pause");
   assert.ok(second.calls.some((call) =>
-    call.method === "deleteMessage" &&
+    call.method === "editMessageText" &&
     String(call.payload.chat_id) === "100" &&
     Number(call.payload.message_id) === 899
   ));
-  assert.equal(second.state.last_bot_reply_messages["100"], 900);
-  // Cleanup is scoped to the prior bot reply; it does not delete review
-  // messages or messages in the public publishing channels.
-  assert.equal(second.calls.some((call) =>
-    call.method === "deleteMessage" && [11, 22, 777].includes(Number(call.payload.message_id))
-  ), false);
+  assert.equal(second.calls.some((call) => call.method === "sendMessage"), false);
+  assert.equal(second.calls.some((call) => call.method === "deleteMessage"), false);
+  assert.equal(second.state.last_bot_reply_messages["100"], 899);
 });
 
 test("reject removes every saved review message and refreshes every admin queue", async () => {
