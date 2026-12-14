@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../cloudflare/worker.js", import.meta.url), "utf8");
 assert.doesNotMatch(source, /\\\\n/, "Telegram message strings must use real newline escapes, not literal \\n text");
-const { default: worker, TelegramBloggerPoller } = await import(
+const { default: worker, TelegramBloggerPoller, TelegramUpdateLedger } = await import(
   "data:text/javascript;base64," + Buffer.from(source, "utf8").toString("base64")
 );
 
@@ -172,6 +172,39 @@ async function invokeCallback(state, data, message = {}, options = {}) {
     globalThis.fetch = originalFetch;
   }
 }
+
+test("Telegram update ledger claims once, blocks concurrent delivery, and remembers completion", async () => {
+  const values = new Map();
+  const storage = {
+    get: async (key) => values.get(key),
+    put: async (key, value) => values.set(key, structuredClone(value)),
+    delete: async (key) => values.delete(key),
+    list: async ({ prefix }) => new Map([...values.entries()].filter(([key]) => key.startsWith(prefix))),
+  };
+  const ledger = new TelegramUpdateLedger({
+    storage,
+    blockConcurrencyWhile: async (callback) => callback(),
+  }, {});
+  const request = (path, body) => ledger.fetch(new Request("https://ledger" + path, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  }));
+
+  const first = await (await request("/claim", { update_id: 7654321 })).json();
+  assert.equal(first.status, "claimed");
+  assert.ok(first.token);
+  assert.equal((await (await request("/claim", { update_id: 7654321 })).json()).status, "busy");
+
+  const completed = await request("/complete", { update_id: 7654321, token: first.token });
+  assert.equal(completed.status, 200);
+  assert.equal((await (await request("/claim", { update_id: 7654321 })).json()).status, "completed");
+
+  const other = await (await request("/claim", { update_id: 7654322 })).json();
+  assert.equal(other.status, "claimed");
+  assert.equal((await request("/release", { update_id: 7654322, token: other.token })).status, 200);
+  assert.equal((await (await request("/claim", { update_id: 7654322 })).json()).status, "claimed");
+});
 
 test("Worker refuses to overwrite damaged saved state", async () => {
   const state = makeState();
