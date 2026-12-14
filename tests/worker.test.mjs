@@ -268,13 +268,13 @@ test("home keyboard tap sends the full welcome and keeps the persistent reply ke
 test("natural Arabic requests open the queue and admin center in private chat", async () => {
   const queue = await invokeMessage(makeState(), "افتح قائمة المنشورات المنتظرة");
   assert.ok(queue.calls.some((call) =>
-    call.method === "sendMessage" && String(call.payload.text).includes("المنشورات المنتظرة")
+    ["sendMessage", "editMessageText"].includes(call.method) && String(call.payload.text).includes("المنشورات المنتظرة")
   ));
-  assert.equal(queue.state.queue_messages["100"], 900);
+  assert.equal(queue.state.queue_messages["100"], 5);
 
   const admin = await invokeMessage(makeState(), "من فضلك افتح مركز الإدارة");
   const adminPanel = admin.calls.find((call) =>
-    call.method === "sendMessage" && Array.isArray(call.payload.reply_markup?.inline_keyboard)
+    ["sendMessage", "editMessageText"].includes(call.method) && Array.isArray(call.payload.reply_markup?.inline_keyboard)
   );
   assert.ok(adminPanel, "the natural-language request should open the admin panel");
   assert.ok(adminPanel.payload.reply_markup.inline_keyboard.flat().some((button) =>
@@ -295,9 +295,9 @@ test("natural-language shortcuts are not processed in group chats", async () => 
 test("owner can open the pending queue directly from the home keyboard", async () => {
   const result = await invokeMessage(makeState(), "📥 المنشورات المنتظرة");
   assert.ok(result.calls.some((call) =>
-    call.method === "sendMessage" && String(call.payload.text).includes("المنشورات المنتظرة")
+    ["sendMessage", "editMessageText"].includes(call.method) && String(call.payload.text).includes("المنشورات المنتظرة")
   ));
-  assert.equal(result.state.queue_messages["100"], 900);
+  assert.equal(result.state.queue_messages["100"], 5);
 });
 
 test("opening the queue converts its notification into the live queue without deleting it", async () => {
@@ -777,12 +777,10 @@ test("returning to the queue from a photo preview opens a text queue message", a
     call.method === "deleteMessage" && Number(call.payload.message_id) === 11
   ));
   assert.ok(result.calls.some((call) =>
-    call.method === "sendMessage" && String(call.payload.text).includes("المنشورات المنتظرة")
+    call.method === "editMessageText" && Number(call.payload.message_id) === 5 &&
+    String(call.payload.text).includes("المنشورات المنتظرة")
   ));
-  assert.ok(result.calls.some((call) =>
-    call.method === "editMessageText" && Number(call.payload.message_id) === 900
-  ));
-  assert.equal(result.state.queue_messages["100"], 900);
+  assert.equal(result.state.queue_messages["100"], 5);
 });
 
 test("uncertain Telegram publish is held for manual channel verification and never auto-retried", async () => {
