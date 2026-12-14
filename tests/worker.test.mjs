@@ -998,6 +998,7 @@ test("30-second Durable Object poller reads Blogger, queues new posts, and notif
   let currentState = {
     owner_id: "100", admins: ["200"], bot_enabled: true, initialized: true,
     seen: [], pending: {}, edit_mode: {}, queue_messages: {},
+    notification_messages: { "100": 899, "200": 898 },
   };
   let blobSha = "state-blob-1";
   const calls = [];
@@ -1034,11 +1035,12 @@ test("30-second Durable Object poller reads Blogger, queues new posts, and notif
     assert.equal(post.image_url, "https://example.com/cover.jpg");
     assert.equal(post.status, "pending");
     assert.equal(post.notification_status, "sent");
-    assert.deepEqual(currentState.notification_messages, { "100": 901, "200": 901 });
+    assert.deepEqual(currentState.notification_messages, { "100": 899, "200": 898 });
     assert.deepEqual(post.notification_sent_to.sort(), ["100", "200"]);
-    const notices = calls.filter((call) => call.method === "sendMessage");
+    const notices = calls.filter((call) => call.method === "editMessageText");
     assert.equal(notices.length, 2);
     assert.ok(notices.every((call) => call.payload.reply_markup.inline_keyboard[0][0].callback_data === "panel:queue"));
+    assert.equal(calls.some((call) => call.method === "sendMessage"), false);
   } finally {
     globalThis.fetch = originalFetch;
   }
