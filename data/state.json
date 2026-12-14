@@ -2150,7 +2150,10 @@
       "started_at": 1797282846227,
       "last_activity_at": 1797282850790,
       "menu_message_id": 1452,
-      "draft": {},
+      "draft": {
+        "image_file_id": "AgACAgQAAxkBAAIFrWsgXCa9viI1Wrbc7S2E0KjKgmCWAALQEmsbJ14BUcywz0z7ZEJwAQADAgADdwADPQQ",
+        "image_url": ""
+      },
       "draft_base": {
         "title": "Resident Evil Village Gold Edition",
         "version": "CUSA18008",
@@ -2163,7 +2166,7 @@
         "selected_channel": "",
         "image_file_id": ""
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3101,6 +3104,14 @@
       "target": "f83cc1759e944a56",
       "details": "",
       "timestamp": 1797282852505
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_staged",
+      "target": "f83cc1759e944a56",
+      "details": "",
+      "timestamp": 1797282859636
     }
   ],
   "known_users": {
