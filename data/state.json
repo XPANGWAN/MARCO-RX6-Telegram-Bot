@@ -3402,5 +3402,7 @@
   "queue_sorts": {
     "1399796450": "newest"
   },
-  "reply_keyboard_version": {}
+  "reply_keyboard_version": {
+    "1399796450": 1
+  }
 }
