@@ -1910,6 +1910,9 @@ async function processFastCommand(env, message) {
       [/^(?:(?:من فضلك|عافاك) )?(?:افتح|اعرض|وريني|اريني|شوف|بغيت نشوف|اريد|بغيت) (?:قائمة )?(?:المشرفين|ادارة المشرفين|المديرين)$/u, "/admins"],
       [/^(?:مساعدة|ساعدني|شرح|كيف استخدم البوت|كيفاش نخدم البوت|طريقة الاستخدام|اريد المساعدة|بغيت المساعدة)$/u, "/adminhelp"],
       [/^(?:ابدأ|ابدا|الرئيسية|القائمة الرئيسية|رجعني للرئيسية|رجع للرئيسية)$/u, "/start"],
+      [/^(?:هلا|هلا والله|اهلا|اهلين|مرحبا|مرحباً|السلام عليكم|سلام|صباح الخير|مساء الخير|لاباس|هاي|hello|hi)$/u, "/greet"],
+      [/^(?:كيف حالك|كيفك|كيف داير|كيف دايرة|لاباس عليك|اش خبارك|شنو اخبارك)$/u, "/howareyou"],
+      [/^(?:شكرا|شكرا بزاف|مشكور|ممنون|يعطيك الصحة|بارك الله فيك)$/u, "/thanks"],
       [/^(?:الغاء|الغاء العملية|تراجع|حبس|وقف العملية)$/u, "/cancel"],
     ];
     const intent = naturalIntents.find(([pattern]) => pattern.test(normalized));
@@ -1927,7 +1930,7 @@ async function processFastCommand(env, message) {
   const command = incoming.split(/\s+/, 1)[0].toLowerCase().split("@", 1)[0];
   if (!command.startsWith("/")) return false;
   const operatingState = await readReviewState(env);
-  if (operatingState.state.bot_enabled === false && !["/admin", "/queue", "/start"].includes(command)) {
+  if (operatingState.state.bot_enabled === false && !["/admin", "/queue", "/start", "/greet", "/howareyou", "/thanks"].includes(command)) {
     await ownerMessage(env, userId, "⏸ البوت متوقف مؤقتاً. افتح «مركز الإدارة» لاستئناف التشغيل.");
     return true;
   }
@@ -1954,6 +1957,19 @@ async function processFastCommand(env, message) {
     "حذف مشرف @username أو المعرّف — حذف مشرف (للمالك)\n" +
     "إلغاء — إلغاء العملية الحالية\n" +
     "تنبيه: أدوات الإدارة متاحة للمالك والمشرفين المعتمدين فقط.";
+
+  if (["/greet", "/howareyou", "/thanks"].includes(command)) {
+    // Let an active post-edit session consume ordinary text instead of
+    // interpreting a possible field value as small talk.
+    if (operatingState.state.edit_mode?.[userId]) return false;
+    const replies = {
+      "/greet": "أهلاً وسهلاً بك 👋\nأنا مساعد MARCO RX6. أستطيع مساعدتك في إدارة المنشورات ومراجعتها وتعديل بياناتها وصورها.\n\nاكتب «مركز الإدارة» أو «المنشورات المنتظرة»، أو تحدث معي بشكل عادي.",
+      "/howareyou": "بخير، شكراً لسؤالك! 😊 جاهز لمساعدتك في MARCO RX6. هل تريد فتح مركز الإدارة أو متابعة المنشورات؟",
+      "/thanks": "العفو! أنا هنا لمساعدتك في إدارة MARCO RX6. إذا احتجت أي شيء، اكتب طلبك مباشرة."
+    };
+    await ownerMessage(env, userId, replies[command]);
+    return true;
+  }
 
   if (["/adminhelp", "/help"].includes(command)) {
     await ownerMessage(env, userId, helpText);
