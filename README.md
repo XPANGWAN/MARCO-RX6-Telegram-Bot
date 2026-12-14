@@ -84,15 +84,6 @@ In Cloudflare Worker **Settings → Variables and Secrets**, configure:
 
 Do not enable Telegram long polling while the webhook is active. The Cloudflare Worker handles supported private commands, review buttons, and active post edits directly; unrelated text and group messages are acknowledged and ignored instead of creating unnecessary GitHub Actions runs. GitHub Actions remains responsible for the scheduled publishing safety cycle, while Cloudflare Durable Objects monitor Blogger independently every 30 seconds.
 
-## Conversational AI assistant
-
-- Ordinary private-chat questions are answered by the isolated MARCO RX6 assistant after admin commands and active post-edit messages have been handled.
-- The assistant uses the Cloudflare Workers AI binding (`AI`) with the currently supported Llama 3.3 70B fast model. Configure the binding through `wrangler.toml` or Cloudflare Worker settings; no model API key is stored in this repository.
-- Live Barcelona fixture lookups use ESPN schedule data. Current weather uses Open-Meteo, and currency conversion uses Frankfurter.
-- If a live-data provider is unavailable, the bot reports that it could not verify the answer instead of inventing a current result.
-- The AI assistant has no tools or permission to approve, reject, publish, delete, edit posts, or change moderator permissions. Those actions remain in the existing validated admin workflow.
-- Admin commands are handled first. Active post-edit conversations are handled before general AI replies. General replies reuse the bot's tracked private response message to avoid chat clutter. The assistant keeps only the last 12 user/assistant messages per private user in Durable Objects for up to 24 hours, then expires that context.
-- Workers AI usage may be subject to Cloudflare account usage limits and charges. Check the Cloudflare Workers AI dashboard for current usage and pricing.
 ## Development and tests
 
 ```bash
