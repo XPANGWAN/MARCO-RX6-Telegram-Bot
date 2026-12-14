@@ -2143,7 +2143,28 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "f83cc1759e944a56",
+      "mode": "field",
+      "started_at": 1797282846227,
+      "last_activity_at": 1797282846227,
+      "menu_message_id": 1452,
+      "draft": {},
+      "draft_base": {
+        "title": "Resident Evil Village Gold Edition",
+        "version": "CUSA18008",
+        "format": "PKG",
+        "platform": "PS4",
+        "size": "34.6GB",
+        "password": "Arabic in View",
+        "language": "العربية",
+        "rights": "GAMER4I",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
@@ -3062,6 +3083,14 @@
       "target": "387e77c77145c9be",
       "details": "",
       "timestamp": 1797222153872
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "f83cc1759e944a56",
+      "details": "",
+      "timestamp": 1797282846227
     }
   ],
   "known_users": {
