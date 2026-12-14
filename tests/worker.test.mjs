@@ -1593,6 +1593,19 @@ test("rapid identical admin navigation taps are acknowledged without repeating t
   assert.ok(repeated.calls.some((call) =>
     call.method === "answerCallbackQuery" && String(call.payload.text).includes("قيد التحديث")
   ), "the duplicate tap should clear Telegram's callback spinner with a quiet acknowledgement");
+
+  const menuFirst = await invokeCallback(makeState(), "cmdmenu:admin", {}, { updateId: 41003 });
+  assert.ok(menuFirst.calls.some((call) => ["sendMessage", "editMessageText"].includes(call.method)),
+    "opening the admin panel from the command menu should render the panel");
+  const menuRepeated = await invokeCallback(menuFirst.state, "cmdmenu:admin", {}, {
+    updateId: 41004,
+    updateLedger: menuFirst.updateLedger,
+  });
+  assert.equal(menuRepeated.calls.some((call) => ["sendMessage", "editMessageText"].includes(call.method)), false,
+    "rapid repeated command-menu navigation should not create or edit another panel");
+  assert.ok(menuRepeated.calls.some((call) =>
+    call.method === "answerCallbackQuery" && String(call.payload.text).includes("قيد التحديث")
+  ));
 });
 
 test("repeated approval taps never publish the same post twice", async () => {
