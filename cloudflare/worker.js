@@ -287,14 +287,28 @@ async function mutateReviewState(env, mutator, commitMessage = "chore: process T
     const responseText = await response.text().catch(() => "");
     const rateLimited = response.status === 429 ||
       (response.status === 403 && /rate limit|secondary rate|abuse detection/i.test(responseText));
-    const retryable = response.status === 409 || response.status === 422 ||
-      rateLimited || response.status >= 500;
+    const shaConflict = response.status === 409 ||
+      (response.status === 422 && /sha|already exists|does not match|must be updated/i.test(responseText));
+    const retryable = shaConflict || rateLimited || response.status >= 500 || response.status === 408;
     lastFailure = `GitHub state update failed (HTTP ${response.status}): ${responseText.slice(0, 240)}`;
     if (!retryable || attempt === 5) throw new Error(lastFailure);
-    let delay = response.status === 409 || response.status === 422
-      ? 120 + attempt * 100 : Math.min(4_000, 500 * (2 ** attempt));
+
+    // Concurrent webhook/poller writes can race on the same GitHub blob SHA.
+    // Re-read and re-apply the mutation, with exponential jitter so competing
+    // requests do not immediately collide again in lockstep.
+    const baseDelay = shaConflict
+      ? Math.min(2_500, 250 * (2 ** attempt))
+      : Math.min(4_000, 500 * (2 ** attempt));
+    const jitter = Math.floor(Math.random() * 251);
+    let delay = baseDelay + jitter;
     const retryAfter = Number(response.headers.get("retry-after") || 0);
-    if (retryAfter > 0) delay = Math.min(5_000, retryAfter * 1_000);
+    if (retryAfter > 0) delay = Math.min(5_000, retryAfter * 1_000 + jitter);
+    console.warn("GitHub state write retry", JSON.stringify({
+      attempt: attempt + 1,
+      status: response.status,
+      kind: shaConflict ? "sha_conflict" : rateLimited ? "rate_limit" : "server_error",
+      delay_ms: delay,
+    }));
     await new Promise(resolve => setTimeout(resolve, delay));
   }
   throw new Error(lastFailure || "Review state could not be saved; please retry.");
