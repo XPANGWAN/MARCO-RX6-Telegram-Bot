@@ -65,6 +65,7 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
       return Response.json({ ok: true, result });
     }
     if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/dispatches")) {
+      calls.push({ method: "repository_dispatch", payload });
       return new Response(null, { status: 204 });
     }
     if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
@@ -603,23 +604,32 @@ test("private home menu restores the persistent reply keyboard", async () => {
   ), false);
 });
 
-test("new plain-text bot reply deletes the previous temporary reply only", async () => {
+test("unhandled private and group messages do not create GitHub Actions runs", async () => {
+  const privateMessage = await invokeMessage(makeState(), "hello, bot");
+  assert.equal(privateMessage.calls.some((call) => call.method === "repository_dispatch"), false);
+  assert.equal(privateMessage.calls.some((call) => call.method === "PUT"), false);
+
+  const groupMessage = await invokeMessage(makeState(), "hello, bot", {
+    chat: { id: -100123, type: "group" },
+  });
+  assert.equal(groupMessage.calls.some((call) => call.method === "repository_dispatch"), false);
+  assert.equal(groupMessage.calls.some((call) => call.method === "PUT"), false);
+});
+
+test("plain-text bot replies edit the previous temporary reply instead of stacking messages", async () => {
   const first = await invokeCallback(makeState(), "system:pause");
   assert.equal(first.state.last_bot_reply_messages["100"], 900);
   const stateWithPreviousReply = structuredClone(first.state);
   stateWithPreviousReply.last_bot_reply_messages["100"] = 899;
   const second = await invokeCallback(stateWithPreviousReply, "system:pause");
   assert.ok(second.calls.some((call) =>
-    call.method === "deleteMessage" &&
+    call.method === "editMessageText" &&
     String(call.payload.chat_id) === "100" &&
     Number(call.payload.message_id) === 899
   ));
-  assert.equal(second.state.last_bot_reply_messages["100"], 900);
-  // Cleanup is scoped to the prior bot reply; it does not delete review
-  // messages or messages in the public publishing channels.
-  assert.equal(second.calls.some((call) =>
-    call.method === "deleteMessage" && [11, 22, 777].includes(Number(call.payload.message_id))
-  ), false);
+  assert.equal(second.calls.some((call) => call.method === "sendMessage"), false);
+  assert.equal(second.calls.some((call) => call.method === "deleteMessage"), false);
+  assert.equal(second.state.last_bot_reply_messages["100"], 899);
 });
 
 test("reject removes every saved review message and refreshes every admin queue", async () => {
@@ -1001,6 +1011,7 @@ test("30-second Durable Object poller reads Blogger, queues new posts, and notif
   let currentState = {
     owner_id: "100", admins: ["200"], bot_enabled: true, initialized: true,
     seen: [], pending: {}, edit_mode: {}, queue_messages: {},
+    notification_messages: { "100": 899, "200": 898 },
   };
   let blobSha = "state-blob-1";
   const calls = [];
@@ -1037,11 +1048,12 @@ test("30-second Durable Object poller reads Blogger, queues new posts, and notif
     assert.equal(post.image_url, "https://example.com/cover.jpg");
     assert.equal(post.status, "pending");
     assert.equal(post.notification_status, "sent");
-    assert.deepEqual(currentState.notification_messages, { "100": 901, "200": 901 });
+    assert.deepEqual(currentState.notification_messages, { "100": 899, "200": 898 });
     assert.deepEqual(post.notification_sent_to.sort(), ["100", "200"]);
-    const notices = calls.filter((call) => call.method === "sendMessage");
+    const notices = calls.filter((call) => call.method === "editMessageText");
     assert.equal(notices.length, 2);
     assert.ok(notices.every((call) => call.payload.reply_markup.inline_keyboard[0][0].callback_data === "panel:queue"));
+    assert.equal(calls.some((call) => call.method === "sendMessage"), false);
   } finally {
     globalThis.fetch = originalFetch;
   }
