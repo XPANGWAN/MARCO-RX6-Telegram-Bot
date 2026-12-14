@@ -2451,7 +2451,7 @@ async function receiveUpdate(request, env) {
         const actionResponse = await ledgerStub.fetch("https://update-ledger/claim-action", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ action_key: actionKey }),
+          body: JSON.stringify({ update_id: updateId, action_key: actionKey }),
         });
         if (!actionResponse.ok) throw new Error("Callback action guard unavailable");
         const actionClaim = await actionResponse.json();
