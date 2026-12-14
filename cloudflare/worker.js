@@ -420,21 +420,78 @@ async function ownerMessage(env, chatId, message, replyMarkup) {
 
 // Track only navigation and control messages; previews and editing prompts use their own tracking.
 async function sendAdminPanelMessage(env, chatId, message, replyMarkup) {
-  // Replace the previous navigation/queue surface instead of stacking menus.
-  await clearAdminPanelMessages(env, chatId);
-  const sent = await telegram(env, "sendMessage", {
-    chat_id: chatId,
-    text: message,
-    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
-  });
-  await mutateReviewState(env, (state) => {
-    state.admin_panel_messages = state.admin_panel_messages || {};
-    const ids = Array.isArray(state.admin_panel_messages[String(chatId)])
-      ? state.admin_panel_messages[String(chatId)] : [];
-    ids.push(Number(sent.message_id));
-    state.admin_panel_messages[String(chatId)] = ids.slice(-25);
+  // Keep one live navigation surface per admin. Reuse the current panel,
+  // queue, or notification message instead of deleting it and sending another.
+  const chatKey = String(chatId);
+  const snapshot = await readReviewState(env);
+  const state = snapshot.state;
+  const panelIds = Array.isArray(state.admin_panel_messages?.[chatKey])
+    ? state.admin_panel_messages[chatKey] : [];
+  const candidates = [...new Set([
+    ...panelIds.slice().reverse().map(Number),
+    Number(state.queue_messages?.[chatKey] || 0),
+    Number(state.notification_messages?.[chatKey] || 0),
+  ].filter((id) => Number.isInteger(id) && id > 0))];
+
+  let sent = null;
+  let reusedId = 0;
+  for (const messageId of candidates) {
+    try {
+      await telegram(env, "editMessageText", {
+        chat_id: chatId,
+        message_id: messageId,
+        text: String(message || "").slice(0, 4096),
+        reply_markup: replyMarkup || { inline_keyboard: [] },
+      });
+      sent = { message_id: messageId, reused: true };
+      reusedId = messageId;
+      break;
+    } catch (error) {
+      const detail = String(error?.message || error).toLowerCase();
+      if (detail.includes("message is not modified")) {
+        sent = { message_id: messageId, reused: true };
+        reusedId = messageId;
+        break;
+      }
+      // A photo preview cannot become a text panel. Try another tracked
+      // surface; only create a new message if none can be reused.
+      const replaceable = detail.includes("message to edit not found") ||
+        detail.includes("message can't be edited") ||
+        detail.includes("message_id_invalid") ||
+        detail.includes("there is no text in the message") ||
+        detail.includes("message to edit not found");
+      if (!replaceable) throw error;
+    }
+  }
+
+  if (!sent) {
+    sent = await telegram(env, "sendMessage", {
+      chat_id: chatId,
+      text: String(message || "").slice(0, 4096),
+      ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+    });
+  }
+
+  await mutateReviewState(env, (current) => {
+    current.admin_panel_messages = current.admin_panel_messages || {};
+    current.admin_panel_messages[chatKey] = [Number(sent.message_id)];
+    current.queue_messages = current.queue_messages || {};
+    current.notification_messages = current.notification_messages || {};
+    delete current.queue_messages[chatKey];
+    delete current.notification_messages[chatKey];
     return { changed: true, result: true };
-  });
+  }, "chore: reuse Telegram admin navigation message");
+
+  // Remove only stale duplicates after the replacement surface is safely
+  // tracked. Never delete the message that now contains the active panel.
+  for (const messageId of candidates) {
+    if (messageId === reusedId || messageId === Number(sent.message_id)) continue;
+    try {
+      await telegram(env, "deleteMessage", { chat_id: chatId, message_id: messageId });
+    } catch {
+      // Stale-message cleanup must not interrupt navigation.
+    }
+  }
   return sent;
 }
 
