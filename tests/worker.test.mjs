@@ -1115,7 +1115,7 @@ test("new Blogger post updates the open admin center without adding a chat messa
     const panelUpdate = calls.find((call) => call.method === "editMessageText" && Number(call.payload.message_id) === 897);
     assert.ok(panelUpdate, "the existing admin-center message should be edited in place");
     assert.match(panelUpdate.payload.text, /وصل منشور جديد/);
-    assert.ok(panelUpdate.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "panel:queue"));
+    assert.ok(panelUpdate.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "panel:stats"), "the existing admin controls should remain intact");
     assert.equal(calls.some((call) => call.method === "sendMessage"), false, "no new chat message should be inserted");
     assert.equal(currentState.pending && Object.keys(currentState.pending).length, 1);
     assert.deepEqual(Object.values(currentState.pending)[0].notification_sent_to.sort(), ["100", "200"]);
