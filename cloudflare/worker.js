@@ -3260,7 +3260,7 @@ export default {
       return setupPage();
     }
     if (request.method === "GET" && url.pathname === "/") {
-      return json({ service: "MARCO RX6 Telegram Webhook", status: "ready", build: "github-state-read-retry-2026-12-13", intervalSeconds: 30 });
+      return json({ service: "MARCO RX6 Telegram Webhook", status: "ready", build: "conversational-ai-2026-12-14", intervalSeconds: 30 });
     }
     if (request.method === "POST" && url.pathname === "/setup") {
       return registerWebhook(request, env);
