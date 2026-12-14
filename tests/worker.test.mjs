@@ -1665,6 +1665,32 @@ test("home reply-keyboard tap also restores the full welcome instead of going si
 });
 
 
+test("ordinary bot replies reattach the persistent keyboard with role-appropriate buttons", async () => {
+  const admin = await invokeMessage(makeState(), "/help");
+  const adminReply = admin.calls.find((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("الأوامر المتاحة")
+  );
+  assert.ok(adminReply, "help should be sent");
+  assert.equal(adminReply.payload.reply_markup.is_persistent, true);
+  assert.equal(adminReply.payload.reply_markup.one_time_keyboard, false);
+  assert.ok(adminReply.payload.reply_markup.keyboard.flat().some((button) => button.text === "⚙️ مركز الإدارة"));
+  assert.ok(adminReply.payload.reply_markup.keyboard.flat().some((button) => button.text === "📥 المنشورات المنتظرة"));
+
+  const visitor = await invokeMessage(makeState(), "/help", {
+    from: { id: 300, username: "visitor" },
+    chat: { id: 300, type: "private" },
+  });
+  const visitorReply = visitor.calls.find((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("الأوامر المتاحة")
+  );
+  assert.ok(visitorReply, "visitor help should be sent");
+  assert.equal(visitorReply.payload.reply_markup.is_persistent, true);
+  assert.ok(visitorReply.payload.reply_markup.keyboard.flat().some((button) => button.text === "❓ المساعدة"));
+  assert.equal(visitorReply.payload.reply_markup.keyboard.flat().some((button) => button.text === "⚙️ مركز الإدارة"), false,
+    "non-admin users must not see admin navigation buttons");
+});
+
+
 test("tracked-message lookup failures do not fall through to untracked Telegram sends", () => {
   const start = source.indexOf("async function sendOrEditTrackedMessage(");
   const end = source.indexOf("\n}\n", start) + 2;
