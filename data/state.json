@@ -88,7 +88,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-6534424059070383228",
     "tag:blogger.com,1999:blog-3161574057841580756.post-4081014429619470325",
     "tag:blogger.com,1999:blog-3161574057841580756.post-4094403408385232290",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-6049833989799215801"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-6049833989799215801",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1240641253724633152"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2080,6 +2081,24 @@
           "message_id": 1400
         }
       ]
+    },
+    "387e77c77145c9be": {
+      "key": "387e77c77145c9be",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-1240641253724633152",
+      "title": "Until Dawn",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/until-dawn.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1UaMdt2oKHG7V1moiN0PrBkPuiXDQ7yM1",
+      "size": "45GB",
+      "version": "CUSA02636",
+      "format": "PKG",
+      "language": "العربية",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
@@ -3241,7 +3260,8 @@
     "https://marcorx6.blogspot.com/2026/12/teat.html",
     "https://marcorx6.blogspot.com/2026/12/test_02093429841.html",
     "https://marcorx6.blogspot.com/2026/12/test_01292947389.html",
-    "https://marcorx6.blogspot.com/2026/12/last-test.html"
+    "https://marcorx6.blogspot.com/2026/12/last-test.html",
+    "https://marcorx6.blogspot.com/2026/12/until-dawn.html"
   ],
   "queue_filters": {
     "1399796450": "all"
