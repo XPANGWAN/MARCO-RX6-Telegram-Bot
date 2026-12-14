@@ -41,9 +41,28 @@ function makeState() {
   };
 }
 
+function makeUpdateLedgerBinding() {
+  const values = new Map();
+  const storage = {
+    get: async (key) => values.get(key),
+    put: async (key, value) => values.set(key, structuredClone(value)),
+    delete: async (key) => values.delete(key),
+    list: async ({ prefix }) => new Map([...values.entries()].filter(([key]) => key.startsWith(prefix))),
+  };
+  const ledger = new TelegramUpdateLedger({
+    storage,
+    blockConcurrencyWhile: async (callback) => callback(),
+  }, {});
+  return {
+    idFromName: () => "telegram-updates",
+    get: () => ({ fetch: (request) => ledger.fetch(request) }),
+  };
+}
+
 async function invokeMessage(state, text, extraMessageFields = {}, options = {}) {
   const calls = [];
   let currentState = structuredClone(state);
+  const updateLedger = options.updateLedger || makeUpdateLedgerBinding();
   let blobSha = "state-blob-1";
   let writeNumber = 1;
   let simulatedConflicts = 0;
@@ -91,6 +110,7 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
       method: "POST",
       headers: { "x-telegram-bot-api-secret-token": "webhook-secret" },
       body: JSON.stringify({
+        update_id: options.updateId ?? 10001,
         message: {
           chat: { id: 100, type: "private" },
           from: { id: 100, username: "owner" },
@@ -103,9 +123,10 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
       TELEGRAM_BOT_TOKEN: "bot-token",
       TELEGRAM_WEBHOOK_SECRET: "webhook-secret",
       GITHUB_TOKEN: "github-token",
+      UPDATE_LEDGER: updateLedger,
     });
     assert.equal(response.status, 200);
-    return { state: currentState, calls };
+    return { state: currentState, calls, updateLedger };
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -114,6 +135,7 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
 async function invokeCallback(state, data, message = {}, options = {}) {
   const calls = [];
   let currentState = structuredClone(state);
+  const updateLedger = options.updateLedger || makeUpdateLedgerBinding();
   let blobSha = "state-blob-1";
   let writeNumber = 1;
   const originalFetch = globalThis.fetch;
@@ -149,6 +171,7 @@ async function invokeCallback(state, data, message = {}, options = {}) {
       method: "POST",
       headers: { "x-telegram-bot-api-secret-token": "webhook-secret" },
       body: JSON.stringify({
+        update_id: options.updateId ?? 10002,
         callback_query: {
           id: "callback-1",
           from: { id: 100 },
@@ -165,9 +188,10 @@ async function invokeCallback(state, data, message = {}, options = {}) {
       TELEGRAM_BOT_TOKEN: "bot-token",
       TELEGRAM_WEBHOOK_SECRET: "webhook-secret",
       GITHUB_TOKEN: "github-token",
+      UPDATE_LEDGER: updateLedger,
     });
     assert.equal(response.status, 200);
-    return { state: currentState, calls };
+    return { state: currentState, calls, updateLedger };
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -204,6 +228,16 @@ test("Telegram update ledger claims once, blocks concurrent delivery, and rememb
   assert.equal(other.status, "claimed");
   assert.equal((await request("/release", { update_id: 7654322, token: other.token })).status, 200);
   assert.equal((await (await request("/claim", { update_id: 7654322 })).json()).status, "claimed");
+});
+
+test("re-delivered Telegram callback update is acknowledged without repeating button actions", async () => {
+  const ledger = makeUpdateLedgerBinding();
+  const state = makeState();
+  const first = await invokeCallback(state, "panel:queue", {}, { updateLedger: ledger, updateId: 7654333 });
+  assert.ok(first.calls.some((call) => call.method === "editMessageText"));
+  const duplicate = await invokeCallback(state, "panel:queue", {}, { updateLedger: ledger, updateId: 7654333 });
+  assert.deepEqual(duplicate.calls, [], "a completed Telegram update must not replay its Telegram side effects");
+  assert.equal(duplicate.state.queue_messages["100"], 5);
 });
 
 test("Worker refuses to overwrite damaged saved state", async () => {
