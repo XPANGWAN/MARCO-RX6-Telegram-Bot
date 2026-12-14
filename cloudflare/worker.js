@@ -2670,7 +2670,7 @@ async function answerConversationalMessage(env, message) {
         "وصلني سؤالك، لكن خدمة الذكاء الاصطناعي غير متاحة حالياً. لم أغيّر أي إعداد أو وظيفة إدارية.\n\nيمكنك الاستمرار في استخدام أوامر إدارة المنشورات كالمعتاد.");
       return true;
     }
-    const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+    const result = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
       messages: [
         {
           role: "system",
