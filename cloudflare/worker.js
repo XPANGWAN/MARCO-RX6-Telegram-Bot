@@ -761,8 +761,41 @@ async function removeProcessedReviewMessages(env, post, fallbackChatId, fallback
 }
 
 async function sendReviewNotification(env, chatId, message, replyMarkup) {
-  // Keep a single rolling Blogger alert per admin instead of sending and then
-  // deleting a new message on every feed cycle.
+  // Never interrupt an in-progress post edit/schedule flow with a separate alert.
+  // The post is already persisted in the queue and the queue refresh below will
+  // expose it when the admin returns.
+  const snapshot = await readReviewState(env);
+  const state = snapshot.state;
+  const chatKey = String(chatId);
+  if (state.edit_mode?.[chatKey]) {
+    return { deferred: true, reason: "admin_edit_in_progress" };
+  }
+
+  // If the queue is already open, refresh that same message after the poll
+  // finishes instead of placing an alert between review cards.
+  if (Number(state.queue_messages?.[chatKey] || 0) > 0) {
+    return { deferred: true, reason: "queue_is_open" };
+  }
+
+  // If the admin center is open, update its existing surface in place while
+  // preserving its inline controls. No additional Telegram message is created.
+  const panelIds = Array.isArray(state.admin_panel_messages?.[chatKey])
+    ? state.admin_panel_messages[chatKey] : [];
+  const panelMessageId = Number(panelIds.at(-1) || 0);
+  if (panelMessageId > 0) {
+    const isOwner = String(state.owner_id || "") === chatKey;
+    const status = state.bot_enabled === false ? "⏸ البوت متوقف مؤقتاً" : "🟢 البوت يعمل";
+    await editAdminPanelMessage(
+      env,
+      chatId,
+      panelMessageId,
+      panelSummary(state) + `\\n\\nحالة التشغيل: ${status}\\n\\n📥 وصل منشور جديد؛ افتح قائمة الانتظار للمراجعة.`,
+      adminPanelKeyboard(state, isOwner),
+    );
+    return { message_id: panelMessageId, reused: true, updated_panel: true };
+  }
+
+  // Outside active workflows keep one rolling notification per admin.
   return sendOrEditTrackedMessage(
     env, chatId, message, replyMarkup,
     "notification_messages",
