@@ -348,13 +348,13 @@ async function sendOrEditTrackedMessage(env, chatId, message, replyMarkup, state
     console.error("Tracked Telegram message lookup failed:", error?.message || String(error));
   }
 
-  if (previousMessageId > 0) {
+  if (previousMessageId > 0 && (!replyMarkup || Array.isArray(replyMarkup.inline_keyboard))) {
     try {
       await telegram(env, "editMessageText", {
         chat_id: chatId,
         message_id: previousMessageId,
         text: String(message || "").slice(0, 4096),
-        ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+        reply_markup: replyMarkup || { inline_keyboard: [] },
       });
       return { message_id: previousMessageId, reused: true };
     } catch (error) {
