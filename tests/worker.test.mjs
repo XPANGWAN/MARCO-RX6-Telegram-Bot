@@ -1073,6 +1073,58 @@ test("30-second Durable Object poller reads Blogger, queues new posts, and notif
   }
 });
 
+
+test("new Blogger post updates the open admin center without adding a chat message", async () => {
+  const originalFetch = globalThis.fetch;
+  const feed = [
+    '<feed xmlns="http://www.w3.org/2005/Atom"><entry>',
+    '<id>tag:blogger.com,1999:blog-1.post-panel-active</id><title>Panel Active Game</title>',
+    '<category term="PS4"/><link rel="alternate" href="https://example.com/panel-active"/>',
+    '<content type="html">&lt;ul&gt;&lt;li&gt;الحجم: 4GB&lt;/li&gt;&lt;li&gt;رقم النسخة: CUSA12345&lt;/li&gt;&lt;li&gt;الصيغة: PKG&lt;/li&gt;&lt;li&gt;كلمة السر: none&lt;/li&gt;&lt;/ul&gt;</content>',
+    '</entry></feed>',
+  ].join("\\n");
+  let currentState = {
+    owner_id: "100", admins: ["200"], bot_enabled: true, initialized: true,
+    seen: [], pending: {}, edit_mode: { "200": { key: "active-post", mode: "field" } }, queue_messages: {},
+    admin_panel_messages: { "100": [897] },
+    notification_messages: { "100": 899, "200": 898 },
+  };
+  const calls = [];
+  let blobSha = "state-blob-1";
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.includes("blogspot.com/feeds/posts/default")) return new Response(feed);
+    if (url.includes("api.telegram.org/")) {
+      const method = url.split("/").pop();
+      const payload = JSON.parse(init.body || "{}");
+      calls.push({ method, payload });
+      return Response.json({ ok: true, result: { message_id: 901 } });
+    }
+    if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
+      if (init.method === "PUT") {
+        currentState = JSON.parse(Buffer.from(JSON.parse(init.body).content, "base64").toString("utf8"));
+        blobSha = "state-blob-2";
+        return Response.json({ content: { sha: blobSha } });
+      }
+      return Response.json({ sha: blobSha, content: Buffer.from(JSON.stringify(currentState)).toString("base64") });
+    }
+    throw new Error("Unexpected fetch URL: " + url);
+  };
+  try {
+    await runTelegramBloggerPoll({ GITHUB_TOKEN: "github-token", TELEGRAM_BOT_TOKEN: "bot-token" });
+    const panelUpdate = calls.find((call) => call.method === "editMessageText" && Number(call.payload.message_id) === 897);
+    assert.ok(panelUpdate, "the existing admin-center message should be edited in place");
+    assert.equal(calls.some((call) => call.method === "editMessageText" && Number(call.payload.message_id) === 898), false, "an admin actively editing a post must not be interrupted by a new-post alert");
+    assert.match(panelUpdate.payload.text, /وصل منشور جديد/);
+    assert.ok(panelUpdate.payload.reply_markup.inline_keyboard.flat().some((button) => button.callback_data === "panel:stats"), "the existing admin controls should remain intact");
+    assert.equal(calls.some((call) => call.method === "sendMessage"), false, "no new chat message should be inserted");
+    assert.equal(currentState.pending && Object.keys(currentState.pending).length, 1);
+    assert.deepEqual(Object.values(currentState.pending)[0].notification_sent_to.sort(), ["100", "200"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("30-second poller does not duplicate a Blogger post already queued", async () => {
   const originalFetch = globalThis.fetch;
   const feed = [
