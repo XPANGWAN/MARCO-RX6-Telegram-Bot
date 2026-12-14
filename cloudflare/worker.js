@@ -338,42 +338,72 @@ function formatApprovedPost(post) {
   );
 }
 
-async function ownerMessage(env, chatId, message, replyMarkup) {
-  // Keep only the latest plain-text bot reply in each private admin chat.
-  // Interactive review previews and navigation panels use their own tracking
-  // and are intentionally not included here.
-  const sent = await telegram(env, "sendMessage", {
-    chat_id: chatId,
-    text: message,
-    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
-  });
+async function sendOrEditTrackedMessage(env, chatId, message, replyMarkup, stateField, commitMessage) {
+  const chatKey = String(chatId);
   let previousMessageId = 0;
   try {
-    previousMessageId = await mutateReviewState(env, (state) => {
-      state.last_bot_reply_messages = state.last_bot_reply_messages || {};
-      const chatKey = String(chatId);
-      const previous = Number(state.last_bot_reply_messages[chatKey] || 0);
-      if (previous === Number(sent.message_id)) {
-        return { changed: false, result: previous };
-      }
-      state.last_bot_reply_messages[chatKey] = Number(sent.message_id);
-      return { changed: true, result: previous };
-    }, "chore: track latest temporary Telegram reply");
+    const snapshot = await readReviewState(env);
+    previousMessageId = Number(snapshot.state?.[stateField]?.[chatKey] || 0);
   } catch (error) {
-    // A tracking failure must not hide a successfully delivered reply.
-    console.error("Temporary reply tracking failed:", error?.message || String(error));
+    console.error("Tracked Telegram message lookup failed:", error?.message || String(error));
   }
-  if (previousMessageId > 0 && previousMessageId !== Number(sent.message_id)) {
+
+  if (previousMessageId > 0) {
     try {
-      await telegram(env, "deleteMessage", {
+      await telegram(env, "editMessageText", {
         chat_id: chatId,
         message_id: previousMessageId,
+        text: String(message || "").slice(0, 4096),
+        ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
       });
+      return { message_id: previousMessageId, reused: true };
+    } catch (error) {
+      const detail = String(error?.message || error).toLowerCase();
+      if (detail.includes("message is not modified")) {
+        return { message_id: previousMessageId, reused: true };
+      }
+      const replaceable = detail.includes("message to edit not found") ||
+        detail.includes("message can't be edited") ||
+        detail.includes("message_id_invalid");
+      if (!replaceable) throw error;
+    }
+  }
+
+  const sent = await telegram(env, "sendMessage", {
+    chat_id: chatId,
+    text: String(message || "").slice(0, 4096),
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+  });
+  let trackedPreviousId = previousMessageId;
+  try {
+    trackedPreviousId = await mutateReviewState(env, (state) => {
+      state[stateField] = state[stateField] && typeof state[stateField] === "object"
+        ? state[stateField] : {};
+      const previous = Number(state[stateField][chatKey] || 0);
+      state[stateField][chatKey] = Number(sent.message_id);
+      return { changed: previous !== Number(sent.message_id), result: previous };
+    }, commitMessage);
+  } catch (error) {
+    console.error("Tracked Telegram message save failed:", error?.message || String(error));
+  }
+  if (trackedPreviousId > 0 && trackedPreviousId !== Number(sent.message_id)) {
+    try {
+      await telegram(env, "deleteMessage", { chat_id: chatId, message_id: trackedPreviousId });
     } catch {
-      // Expired or already-deleted replies are harmless; never block the flow.
+      // Stale messages are harmless; cleanup must never block the current reply.
     }
   }
   return sent;
+}
+
+async function ownerMessage(env, chatId, message, replyMarkup) {
+  // Reuse one text message per private chat. This avoids stacking replies and
+  // avoids a GitHub state commit for every routine response.
+  return sendOrEditTrackedMessage(
+    env, chatId, message, replyMarkup,
+    "last_bot_reply_messages",
+    "chore: track latest temporary Telegram reply",
+  );
 }
 
 // Track only navigation and control messages; previews and editing prompts use their own tracking.
@@ -717,31 +747,13 @@ async function removeProcessedReviewMessages(env, post, fallbackChatId, fallback
 }
 
 async function sendReviewNotification(env, chatId, message, replyMarkup) {
-  const sent = await telegram(env, "sendMessage", {
-    chat_id: chatId,
-    text: message,
-    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
-  });
-  let previousMessageId = 0;
-  try {
-    previousMessageId = await mutateReviewState(env, (state) => {
-      state.notification_messages = state.notification_messages || {};
-      const chatKey = String(chatId);
-      const previous = Number(state.notification_messages[chatKey] || 0);
-      state.notification_messages[chatKey] = Number(sent.message_id);
-      return { changed: true, result: previous };
-    }, "chore: track latest Blogger notification");
-  } catch (error) {
-    console.error("Blogger notification tracking failed:", error?.message || String(error));
-  }
-  if (previousMessageId > 0 && previousMessageId !== Number(sent.message_id)) {
-    try {
-      await telegram(env, "deleteMessage", { chat_id: chatId, message_id: previousMessageId });
-    } catch {
-      // An expired notification must not block delivery of the latest one.
-    }
-  }
-  return sent;
+  // Keep a single rolling Blogger alert per admin instead of sending and then
+  // deleting a new message on every feed cycle.
+  return sendOrEditTrackedMessage(
+    env, chatId, message, replyMarkup,
+    "notification_messages",
+    "chore: track latest Blogger notification",
+  );
 }
 
 async function trackPostReviewMessages(env, postKey, messages) {
