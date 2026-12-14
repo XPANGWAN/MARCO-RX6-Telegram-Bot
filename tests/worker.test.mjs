@@ -46,6 +46,7 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
   let currentState = structuredClone(state);
   let blobSha = "state-blob-1";
   let writeNumber = 1;
+  let simulatedConflicts = 0;
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (input, init = {}) => {
     const url = String(input);
@@ -70,6 +71,10 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
     }
     if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/contents/data/state.json")) {
       if (init.method === "PUT") {
+        if (options.simulateShaConflict && simulatedConflicts < options.simulateShaConflict) {
+          simulatedConflicts += 1;
+          return Response.json({ message: "SHA does not match the current file" }, { status: 409 });
+        }
         currentState = JSON.parse(Buffer.from(payload.content, "base64").toString("utf8"));
         blobSha = "state-blob-" + (++writeNumber);
         return Response.json({ content: { sha: blobSha } });
@@ -614,6 +619,12 @@ test("unhandled private and group messages do not create GitHub Actions runs", a
   });
   assert.equal(groupMessage.calls.some((call) => call.method === "repository_dispatch"), false);
   assert.equal(groupMessage.calls.some((call) => call.method === "PUT"), false);
+});
+
+test("state mutation re-reads and retries after a concurrent GitHub SHA conflict", async () => {
+  const result = await invokeCallback(makeState(), "system:pause", {}, { simulateShaConflict: 1 });
+  assert.equal(result.state.bot_enabled, false);
+  assert.ok(result.calls.some((call) => call.method === "answerCallbackQuery"));
 });
 
 test("plain-text bot replies edit the previous temporary reply instead of stacking messages", async () => {
