@@ -2584,10 +2584,10 @@ async function answerLiveQuestion(message, text) {
       dateStyle: "full", timeStyle: "short", timeZone: "Africa/Casablanca",
     }).format(date);
     const competition = String(upcoming.season?.name || upcoming.competitions?.[0]?.series?.title || "").trim();
-    return "موعد مباراة برشلونة القادمة حسب جدول ESPN:\\n" +
-      String(upcoming.name || "مباراة برشلونة") + "\\n" + formatted +
-      (competition ? "\\nالمسابقة: " + competition : "") +
-      "\\n\\nقد يتغير الموعد؛ تحقق من الإعلان الرسمي قبل المباراة.";
+    return "موعد مباراة برشلونة القادمة حسب جدول ESPN:\n" +
+      String(upcoming.name || "مباراة برشلونة") + "\n" + formatted +
+      (competition ? "\nالمسابقة: " + competition : "") +
+      "\n\nقد يتغير الموعد؛ تحقق من الإعلان الرسمي قبل المباراة.";
   }
 
   if (/طقس|الجو|weather|temperature|درجة الحرارة/.test(lower)) {
@@ -2618,13 +2618,13 @@ async function answerLiveQuestion(message, text) {
       80: "زخات مطر خفيفة", 81: "زخات مطر", 82: "زخات مطر غزيرة",
       95: "عواصف رعدية", 96: "عواصف رعدية مع برد", 99: "عواصف قوية مع برد",
     };
-    return "الطقس الحالي في " + place.name + (place.country ? "، " + place.country : "") + ":\\n" +
+    return "الطقس الحالي في " + place.name + (place.country ? "، " + place.country : "") + ":\n" +
       (conditions[weather.weather_code] || "حالة جوية متغيرة") +
-      "\\nالحرارة: " + weather.temperature_2m + "°" +
-      "\\nالمحسوسة: " + weather.apparent_temperature + "°" +
-      "\\nالرطوبة: " + weather.relative_humidity_2m + "%" +
-      "\\nسرعة الرياح: " + weather.wind_speed_10m + " كم/س" +
-      "\\n\\nالمصدر: Open-Meteo — بيانات الطقس الحالية.";
+      "\nالحرارة: " + weather.temperature_2m + "°" +
+      "\nالمحسوسة: " + weather.apparent_temperature + "°" +
+      "\nالرطوبة: " + weather.relative_humidity_2m + "%" +
+      "\nسرعة الرياح: " + weather.wind_speed_10m + " كم/س" +
+      "\n\nالمصدر: Open-Meteo — بيانات الطقس الحالية.";
   }
 
   const currencyMatch = String(text).match(/(\d+(?:[.,]\d+)?)\s*(€|eur|euros?|usd|\$|dollars?|gbp|£|mad|درهم|ريال|sar)\s*(?:الى|إلى|ل|to|in)\s*(€|eur|euros?|usd|\$|dollars?|gbp|£|mad|درهم|ريال|sar)/iu);
@@ -2643,8 +2643,8 @@ async function answerLiveQuestion(message, text) {
       const rate = Number(fx.rates?.[target]);
       if (Number.isFinite(rate)) {
         return amount + " " + base + " ≈ " + (amount * rate).toFixed(2) + " " + target +
-          "\\nسعر الصرف المرجعي: " + rate + " — التاريخ: " + String(fx.date || "غير متاح") +
-          "\\nالمصدر: Frankfurter.";
+          "\nسعر الصرف المرجعي: " + rate + " — التاريخ: " + String(fx.date || "غير متاح") +
+          "\nالمصدر: Frankfurter.";
       }
     }
   }
@@ -2665,7 +2665,7 @@ async function answerConversationalMessage(env, message) {
     }
     if (!env.AI || typeof env.AI.run !== "function") {
       await ownerMessage(env, chatId,
-        "وصلني سؤالك، لكن خدمة الذكاء الاصطناعي غير متاحة حالياً. لم أغيّر أي إعداد أو وظيفة إدارية.\\n\\nيمكنك الاستمرار في استخدام أوامر إدارة المنشورات كالمعتاد.");
+        "وصلني سؤالك، لكن خدمة الذكاء الاصطناعي غير متاحة حالياً. لم أغيّر أي إعداد أو وظيفة إدارية.\n\nيمكنك الاستمرار في استخدام أوامر إدارة المنشورات كالمعتاد.");
       return true;
     }
     const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
