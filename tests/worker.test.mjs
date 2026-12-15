@@ -126,6 +126,7 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
         message: {
           chat: { id: 100, type: "private" },
           from: { id: 100, username: "owner" },
+          message_id: 123,
           text,
           ...extraMessageFields,
         },
@@ -377,6 +378,15 @@ test("assistant responds naturally to greetings and thanks without changing admi
   ));
 });
 
+
+test("processed private commands remove the user's triggering message", async () => {
+  const result = await invokeMessage(makeState(), "هلا", { message_id: 456 });
+  assert.ok(result.calls.some((call) => call.method === "deleteMessage" &&
+    String(call.payload.chat_id) === "100" && Number(call.payload.message_id) === 456));
+  assert.ok(result.calls.some((call) => call.method === "sendMessage" || call.method === "editMessageText"),
+    "the bot should still respond normally after cleanup");
+});
+
 test("Moroccan Darija shortcuts understand queue, admin, moderator and help requests", async () => {
   const queue = await invokeMessage(makeState(), "عافاك وريني المنشورات المعلقة");
   assert.ok(queue.calls.some((call) =>
@@ -607,6 +617,8 @@ test("cover image changes in the editor save immediately and refresh the preview
   assert.equal(result.state.edit_mode["100"].image_pending, false);
   assert.ok(result.calls.some((call) => call.method === "sendPhoto" && call.payload.photo === "new-cover-file-id"));
   assert.ok(result.calls.some((call) => call.method === "editMessageReplyMarkup" && Number(call.payload.message_id) === 11));
+  assert.ok(result.calls.some((call) => call.method === "deleteMessage" && Number(call.payload.message_id) === 123),
+    "the uploaded source photo should be removed after it has been saved and previewed");
 });
 
 test("edit save detects a concurrent change and does not overwrite it", async () => {
