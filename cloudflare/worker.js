@@ -18,6 +18,22 @@ async function telegram(env, method, payload) {
 
 
 
+
+async function cleanupIncomingPrivateMessage(env, message) {
+  if (message?.chat?.type !== "private" || !message.chat?.id || !Number(message.message_id)) return false;
+  try {
+    await telegram(env, "deleteMessage", {
+      chat_id: message.chat.id,
+      message_id: Number(message.message_id),
+    });
+    return true;
+  } catch (error) {
+    // Cleanup is best-effort: Telegram restrictions must never interrupt normal bot work.
+    console.warn("Could not clean processed private-chat message:", error?.message || String(error));
+    return false;
+  }
+}
+
 function privacyPage() {
   const html = `<!doctype html>
 <html lang="ar" dir="rtl">
@@ -2592,6 +2608,7 @@ async function receiveUpdate(request, env) {
 
 async function processTelegramUpdate(update, env) {
   if (update.message && await processFastCommand(env, update.message)) {
+    await cleanupIncomingPrivateMessage(env, update.message);
     return json({ ok: true, processed: "command" });
   }
 
@@ -2624,6 +2641,7 @@ async function processTelegramUpdate(update, env) {
   if (update.message) {
     try {
       if (await processReviewEditMessage(env, update.message)) {
+        await cleanupIncomingPrivateMessage(env, update.message);
         return json({ ok: true, processed: "post_edit" });
       }
     } catch (error) {
