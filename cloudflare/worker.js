@@ -605,10 +605,7 @@ function editFieldsKeyboard(key, post = {}) {
     { text: `📢 القناة: ${post.selected_channel || post.platform || "تلقائي"}`, callback_data: `channel:${key}` },
     { text: "🖼 الصورة", callback_data: `image:${key}` },
   ]);
-  rows.push([
-    { text: "💾 حفظ", callback_data: `editdone:${key}` },
-    { text: "↩️ إلغاء", callback_data: `editcancel:${key}` },
-  ]);
+  rows.push([{ text: "✔️ إنهاء التعديل", callback_data: `editcancel:${key}` }]);
   return { inline_keyboard: rows };
 }
 
@@ -1651,7 +1648,7 @@ async function processReviewCallback(env, query) {
         message_id: query.message.message_id,
         reply_markup: reviewKeyboard(key, currentPost),
       });
-      await telegram(env, "answerCallbackQuery", { callback_query_id: query.id, text: "أُلغيت التعديلات. بقيت البيانات الأصلية كما هي." });
+      await telegram(env, "answerCallbackQuery", { callback_query_id: query.id, text: "انتهى التعديل. التغييرات المحفوظة تلقائياً باقية." });
     } else {
       await ownerMessage(env, chatId, "لا يوجد تعديل نشط لهذا المنشور.");
     }
@@ -2371,31 +2368,33 @@ async function processReviewEditMessage(env, message) {
     if (!currentPost || currentPost.status !== "pending" || !currentMode || currentMode.key !== key) {
       return { changed: false, result: false };
     }
-    let oldMessages = [];
-    if (mode.mode === "image") {
-      oldMessages = (Array.isArray(currentPost.review_messages) ? currentPost.review_messages : [])
-        .filter((item) => String(item?.chat_id) === String(senderId));
+    const oldMessages = imageFileId
+      ? (Array.isArray(currentPost.review_messages) ? currentPost.review_messages : [])
+          .filter((item) => String(item?.chat_id) === String(senderId))
+      : [];
+    if (imageFileId) {
       currentPost.review_messages = (Array.isArray(currentPost.review_messages) ? currentPost.review_messages : [])
         .filter((item) => String(item?.chat_id) !== String(senderId));
       currentPost.image_file_id = imageFileId;
       currentPost.image_url = "";
-      delete state.edit_mode[senderId];
+      if (mode.mode === "image") delete state.edit_mode[senderId];
+      else currentMode.image_pending = false;
+    } else if (batchFields) {
+      Object.assign(currentPost, batchFields);
     } else {
-      currentMode.draft_base = currentMode.draft_base || Object.fromEntries(
+      currentPost[field] = value;
+    }
+    currentPost.updated_at = Date.now();
+    if (currentMode) {
+      currentMode.field = "";
+      currentMode.draft = {};
+      currentMode.draft_base = Object.fromEntries(
         ["title", "version", "format", "platform", "size", "password", "language", "rights", "selected_channel", "image_file_id"]
           .map((name) => [name, currentPost[name] ?? ""])
       );
-      currentMode.draft = currentMode.draft || {};
-      if (imageFileId) {
-        currentMode.draft.image_file_id = imageFileId;
-        currentMode.draft.image_url = "";
-        currentMode.image_pending = false;
-      } else if (batchFields) Object.assign(currentMode.draft, batchFields);
-      else currentMode.draft[field] = value;
-      currentMode.field = "";
     }
-    appendAudit(state, senderId, batchFields ? "post_batch_edit_staged" : "post_edit_staged", key);
-    const previewPost = mode.mode === "image" ? { ...currentPost } : { ...currentPost, ...(currentMode.draft || {}) };
+    appendAudit(state, senderId, batchFields ? "post_batch_edit_saved" : imageFileId ? "post_image_saved" : "post_field_saved", key);
+    const previewPost = { ...currentPost };
     return { changed: true, result: {
       post: previewPost, mode: { ...currentMode }, old_messages: oldMessages,
       batch_count: batchFields ? Object.keys(batchFields).length : 1
@@ -2407,7 +2406,7 @@ async function processReviewEditMessage(env, message) {
     return true;
   }
   const updated = saved.post;
-  if (imageFileId && saved.mode.mode === "image") {
+  if (imageFileId) {
     // The image ID and review-message cleanup were committed atomically above.
     // Preview refresh is best-effort and cannot turn a successful save into a
     // misleading storage failure.
@@ -2429,6 +2428,15 @@ async function processReviewEditMessage(env, message) {
       await trackPostReviewMessages(env, key, [
         { ...imagePreview, chat: { id: senderId } },
       ]);
+      if (saved.mode.mode === "field" && saved.mode.menu_message_id) {
+        await telegram(env, "editMessageReplyMarkup", {
+          chat_id: senderId, message_id: Number(saved.mode.menu_message_id),
+          reply_markup: editFieldsKeyboard(key, updated),
+        });
+      }
+      if (saved.mode.mode === "image") {
+        await ownerMessage(env, senderId, "✅ تم حفظ صورة الغلاف الجديدة تلقائياً وتحديث المعاينة.");
+      }
     } catch (previewError) {
       console.error("Image saved but Telegram preview refresh failed:", previewError?.message || String(previewError));
       try {
@@ -2452,8 +2460,8 @@ async function processReviewEditMessage(env, message) {
         } catch {}
       }
     }
-    // The refreshed field labels show the staged values; avoid sending a new
-    // chat message for every field and keep the edit conversation compact.
+    const savedLabel = batchFields ? `تم حفظ ${saved.batch_count} حقول تلقائياً.` : `تم حفظ «${({title:"الاسم",version:"النسخة",format:"الصيغة",platform:"المنصة",size:"الحجم",password:"كلمة السر",language:"اللغة",rights:"الحقوق"})[field] || "البيانات"}» تلقائياً.`;
+    await ownerMessage(env, senderId, `✅ ${savedLabel}`);
   }
   try {
     await refreshAdminQueueMessages(env);
