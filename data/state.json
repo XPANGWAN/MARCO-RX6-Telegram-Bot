@@ -3201,6 +3201,14 @@
       "target": "9ca937c05ddda37a",
       "details": "",
       "timestamp": 1797295777030
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "image_change_started",
+      "target": "9ca937c05ddda37a",
+      "details": "",
+      "timestamp": 1797296097224
     }
   ],
   "known_users": {
