@@ -2183,7 +2183,10 @@
       "started_at": 1797295346224,
       "last_activity_at": 1797295761495,
       "menu_message_id": 1457,
-      "draft": {},
+      "draft": {
+        "image_file_id": "AgACAgQAAxkBAAIFsmsgjpcdqIjskZFwHH5H76Bh-t2vAAIwE2sbJ14BUVJwDj8TnO-UAQADAgADdwADPQQ",
+        "image_url": ""
+      },
       "draft_base": {
         "title": "Hogwarts Legacy",
         "version": "PPSA01593",
@@ -2196,7 +2199,7 @@
         "selected_channel": "",
         "image_file_id": ""
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3182,6 +3185,14 @@
       "target": "9ca937c05ddda37a",
       "details": "",
       "timestamp": 1797295763460
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_staged",
+      "target": "9ca937c05ddda37a",
+      "details": "",
+      "timestamp": 1797295768410
     }
   ],
   "known_users": {
