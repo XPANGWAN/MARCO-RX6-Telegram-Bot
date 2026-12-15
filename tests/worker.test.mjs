@@ -578,17 +578,20 @@ test("batch field edits are validated and saved atomically in one message", asyn
   assert.ok(result.calls.some((call) => call.method === "sendMessage" && String(call.payload.text).includes("تم حفظ 5 حقول تلقائياً")));
 });
 
-test("channel changes inside the editor remain drafts until the single save action", async () => {
+test("channel changes inside the editor save immediately", async () => {
   const state = makeState();
   state.edit_mode["100"] = {
     key: "abc123", mode: "field", field: "", menu_message_id: 11,
     draft: {}, draft_base: { title: "Test game", platform: "PS4", selected_channel: "", image_file_id: "" },
   };
-  const staged = await invokeCallback(state, "setchannel:abc123:PS5");
-  assert.equal(staged.state.pending.abc123.selected_channel, undefined);
-  assert.equal(staged.state.edit_mode["100"].draft.selected_channel, "PS5");
-  const saved = await invokeCallback(staged.state, "editdone:abc123");
-  assert.equal(saved.state.pending.abc123.selected_channel, "PS5");
+  const result = await invokeCallback(state, "setchannel:abc123:PS5");
+  assert.equal(result.state.pending.abc123.selected_channel, "PS5");
+  assert.deepEqual(result.state.edit_mode["100"].draft, {});
+  assert.equal(result.state.edit_mode["100"].field, "");
+  const menu = result.calls.find((call) => call.method === "editMessageReplyMarkup" && Number(call.payload.message_id) === 11);
+  assert.ok(menu);
+  assert.ok(menu.payload.reply_markup.inline_keyboard.flat().some((button) => button.text.includes("PS5")));
+  assert.ok(result.calls.some((call) => call.method === "answerCallbackQuery" && String(call.payload.text).includes("تم حفظ القناة تلقائياً")));
 });
 
 test("cover image changes in the editor save immediately and refresh the preview", async () => {
