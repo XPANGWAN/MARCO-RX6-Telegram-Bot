@@ -2176,7 +2176,28 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "9ca937c05ddda37a",
+      "mode": "field",
+      "started_at": 1797295346224,
+      "last_activity_at": 1797295346224,
+      "menu_message_id": 1457,
+      "draft": {},
+      "draft_base": {
+        "title": "Hogwarts Legacy",
+        "version": "PPSA01593",
+        "format": "EXFAT",
+        "platform": "PS5",
+        "size": "206GB",
+        "password": "SuperPSX",
+        "language": "English",
+        "rights": "SuperPSX",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
@@ -3143,6 +3164,14 @@
       "target": "f83cc1759e944a56",
       "details": "",
       "timestamp": 1797282882146
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "9ca937c05ddda37a",
+      "details": "",
+      "timestamp": 1797295346224
     }
   ],
   "known_users": {
