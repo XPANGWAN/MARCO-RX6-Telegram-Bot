@@ -1531,11 +1531,16 @@ async function processReviewCallback(env, query) {
       }
       const mode = state.edit_mode?.[senderId];
       if (mode?.key === key && mode.mode === "field") {
-        mode.draft = mode.draft || {};
-        mode.draft.selected_channel = selectedField;
+        post.selected_channel = selectedField;
+        post.updated_at = Date.now();
         mode.field = "";
-        appendAudit(state, senderId, "post_channel_staged", `${key}:${selectedField}`);
-        return { changed: true, result: { kind: "staged", post: { ...post, ...(mode.draft || {}) }, menu_message_id: mode.menu_message_id } };
+        mode.draft = {};
+        mode.draft_base = Object.fromEntries(
+          ["title", "version", "format", "platform", "size", "password", "language", "rights", "selected_channel", "image_file_id"]
+            .map((name) => [name, post[name] ?? ""])
+        );
+        appendAudit(state, senderId, "post_channel_saved", `${key}:${selectedField}`);
+        return { changed: true, result: { kind: "saved_edit", post: { ...post }, menu_message_id: mode.menu_message_id } };
       }
       post.selected_channel = selectedField;
       appendAudit(state, senderId, "post_channel_changed", `${key}:${selectedField}`);
@@ -1548,12 +1553,13 @@ async function processReviewCallback(env, query) {
         reply_markup: reviewKeyboard(key, result.post),
       });
       await telegram(env, "answerCallbackQuery", { callback_query_id: query.id, text: `تم حفظ وجهة النشر: ${selectedField} — ${CHANNELS[selectedField]}` });
-    } else if (result.kind === "staged") {
+    } else if (result.kind === "saved_edit") {
       await telegram(env, "editMessageReplyMarkup", {
         chat_id: chatId,
         message_id: Number(result.menu_message_id || query.message.message_id),
         reply_markup: editFieldsKeyboard(key, result.post),
       });
+      await telegram(env, "answerCallbackQuery", { callback_query_id: query.id, text: `تم حفظ القناة تلقائياً: ${selectedField} — ${CHANNELS[selectedField]}` });
     } else {
       await ownerMessage(env, chatId, "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
     }
