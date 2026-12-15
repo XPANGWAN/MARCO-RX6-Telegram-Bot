@@ -2164,7 +2164,7 @@ async function processReviewEditMessage(env, message) {
         });
       } catch {}
     }
-    await ownerMessage(env, senderId, cancelled ? "تم إلغاء العملية. لم يتغير موعد النشر السابق." : "لا توجد عملية نشطة لإلغائها.");
+    await ownerMessage(env, senderId, cancelled ? "تم إنهاء العملية. أي تغييرات أُرسلت سابقاً حُفظت تلقائياً." : "لا توجد عملية نشطة لإنهائها.");
     return true;
   }
 
