@@ -90,7 +90,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-4094403408385232290",
     "tag:blogger.com,1999:blog-3161574057841580756.post-6049833989799215801",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1240641253724633152",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-8734384663939540123"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-8734384663939540123",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5786694109464094971"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2146,6 +2147,24 @@
       "telegram_message_id": 221,
       "published_channel": "@MARCO_RX3",
       "published_at": 1797282882146
+    },
+    "9ca937c05ddda37a": {
+      "key": "9ca937c05ddda37a",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-5786694109464094971",
+      "title": "Hogwarts Legacy",
+      "platform": "PS5",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/hogwarts-legacy.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1TeVK4rs7nlNnk3qarHtaq9hituU-UQ3o",
+      "size": "206GB",
+      "version": "PPSA01593",
+      "format": "EXFAT",
+      "language": "English",
+      "password": "SuperPSX",
+      "rights": "SuperPSX",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
@@ -3405,7 +3424,8 @@
     "https://marcorx6.blogspot.com/2026/12/test_01292947389.html",
     "https://marcorx6.blogspot.com/2026/12/last-test.html",
     "https://marcorx6.blogspot.com/2026/12/until-dawn.html",
-    "https://marcorx6.blogspot.com/2026/12/resident-evil-village-gold-edition.html"
+    "https://marcorx6.blogspot.com/2026/12/resident-evil-village-gold-edition.html",
+    "https://marcorx6.blogspot.com/2026/12/hogwarts-legacy.html"
   ],
   "queue_filters": {
     "1399796450": "all"
