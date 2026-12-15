@@ -447,11 +447,12 @@ async function ownerMessage(env, chatId, message, replyMarkup) {
   const userId = String(chatId);
   try {
     keyboardSnapshot = await readReviewState(env);
-    const alreadyConfigured = Number(keyboardSnapshot.state.reply_keyboard_version?.[userId] || 0) >= 1;
-    // Attach the persistent keyboard once per chat (and on /start). Subsequent
-    // routine replies edit the tracked message in place, avoiding chat clutter.
-    if (!effectiveMarkup && !alreadyConfigured) {
-      const admins = Array.isArray(keyboardSnapshot.state.admins) ? keyboardSnapshot.state.admins.map(String) : [];
+    // Reattach the persistent home keyboard to every fresh admin reply.
+    // Telegram may hide the reply keyboard when its associated bot message is
+    // replaced/cleaned, so a one-time version flag is not reliable.
+    if (!effectiveMarkup) {
+      const admins = Array.isArray(keyboardSnapshot.state.admins)
+        ? keyboardSnapshot.state.admins.map(String) : [];
       const isOwner = userId === String(keyboardSnapshot.state.owner_id || "");
       effectiveMarkup = mainReplyKeyboard(isOwner || admins.includes(userId), isOwner);
     }
@@ -468,12 +469,9 @@ async function ownerMessage(env, chatId, message, replyMarkup) {
   if (effectiveMarkup?.keyboard && keyboardSnapshot) {
     await mutateReviewState(env, (state) => {
       state.reply_keyboard_version = state.reply_keyboard_version || {};
-      if (Number(state.reply_keyboard_version[userId] || 0) >= 1) {
-        return { changed: false, result: true };
-      }
       state.reply_keyboard_version[userId] = 1;
       return { changed: true, result: true };
-    }, "chore: remember persistent Telegram home keyboard");
+    }, "chore: refresh persistent Telegram home keyboard");
   }
   return sent;
 }
