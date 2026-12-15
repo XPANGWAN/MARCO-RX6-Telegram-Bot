@@ -2184,13 +2184,10 @@
     "1399796450": {
       "key": "9ca937c05ddda37a",
       "mode": "field",
-      "started_at": 1797295346224,
-      "last_activity_at": 1797296100463,
-      "menu_message_id": 1457,
-      "draft": {
-        "image_file_id": "AgACAgQAAxkBAAIFsmsgjpcdqIjskZFwHH5H76Bh-t2vAAIwE2sbJ14BUVJwDj8TnO-UAQADAgADdwADPQQ",
-        "image_url": ""
-      },
+      "started_at": 1797296332402,
+      "last_activity_at": 1797296332402,
+      "menu_message_id": 1463,
+      "draft": {},
       "draft_base": {
         "title": "Hogwarts Legacy",
         "version": "PPSA01593",
@@ -2202,9 +2199,7 @@
         "rights": "SuperPSX",
         "selected_channel": "",
         "image_file_id": ""
-      },
-      "image_pending": true,
-      "field": ""
+      }
     }
   },
   "initialized": true,
@@ -3213,6 +3208,14 @@
       "target": "9ca937c05ddda37a",
       "details": "",
       "timestamp": 1797296097224
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "9ca937c05ddda37a",
+      "details": "",
+      "timestamp": 1797296332402
     }
   ],
   "known_users": {
