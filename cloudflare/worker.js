@@ -2370,11 +2370,13 @@ async function processReviewEditMessage(env, message) {
     }
     const oldMessages = imageFileId
       ? (Array.isArray(currentPost.review_messages) ? currentPost.review_messages : [])
-          .filter((item) => String(item?.chat_id) === String(senderId))
+          .filter((item) => String(item?.chat_id) === String(senderId) &&
+            !(mode.mode === "field" && Number(item?.message_id) === Number(currentMode?.menu_message_id)))
       : [];
     if (imageFileId) {
       currentPost.review_messages = (Array.isArray(currentPost.review_messages) ? currentPost.review_messages : [])
-        .filter((item) => String(item?.chat_id) !== String(senderId));
+        .filter((item) => String(item?.chat_id) !== String(senderId) ||
+          (mode.mode === "field" && Number(item?.message_id) === Number(currentMode?.menu_message_id)));
       currentPost.image_file_id = imageFileId;
       currentPost.image_url = "";
       if (mode.mode === "image") delete state.edit_mode[senderId];
