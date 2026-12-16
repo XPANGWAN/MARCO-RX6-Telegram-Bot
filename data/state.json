@@ -2257,26 +2257,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "e8a24a2a0bcdfd2e",
+      "key": "337aa7461181a119",
       "mode": "field",
-      "started_at": 1797403113490,
-      "last_activity_at": 1797403120323,
-      "menu_message_id": 1486,
+      "started_at": 1797408501164,
+      "last_activity_at": 1797408501164,
+      "menu_message_id": 1492,
       "draft": {},
       "draft_base": {
-        "title": "Uncharted: The Nathan Drake Collection",
-        "version": "CUSA02320",
+        "title": "The Legend of Zelda - Breath of the Wild",
+        "version": "LZBW00002",
         "format": "PKG",
         "platform": "PS4",
-        "size": "41GB",
-        "password": "Arabic in View",
-        "language": "العربية",
-        "rights": "GAMER4I",
+        "size": "13.18GB",
+        "password": "RX6",
+        "language": "English",
+        "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIF0GsiMfdwHTN2NhvsLpdsKcFDxEIPAAIKEWsb5Q8QUTzRoXc2gWgVAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -3421,6 +3419,14 @@
       "target": "e8a24a2a0bcdfd2e",
       "details": "",
       "timestamp": 1797403134407
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "337aa7461181a119",
+      "details": "",
+      "timestamp": 1797408501164
     }
   ],
   "known_users": {
