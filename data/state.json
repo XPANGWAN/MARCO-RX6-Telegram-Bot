@@ -2317,7 +2317,7 @@
         "selected_channel": "",
         "image_file_id": "AgACAgQAAxkBAAIF22siTGzxrhBjqkWOFBJHrZM2foCxAAIeEWsb5Q8QUdwAAars5krdeQEAAwIAA3cAAz0E"
       },
-      "image_pending": false,
+      "image_pending": true,
       "field": ""
     }
   },
@@ -3527,6 +3527,14 @@
       "target": "8e87874e56c8cb64",
       "details": "",
       "timestamp": 1797409906426
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "image_change_started",
+      "target": "8e87874e56c8cb64",
+      "details": "",
+      "timestamp": 1797409912928
     }
   ],
   "known_users": {
