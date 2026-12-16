@@ -91,7 +91,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-6049833989799215801",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1240641253724633152",
     "tag:blogger.com,1999:blog-3161574057841580756.post-8734384663939540123",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-5786694109464094971"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5786694109464094971",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-3307687196575358240"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2152,6 +2153,24 @@
       "telegram_message_id": 14,
       "published_channel": "@MARCO_RX9",
       "published_at": 1797296370742
+    },
+    "3ec2c161b14e6df8": {
+      "key": "3ec2c161b14e6df8",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-3307687196575358240",
+      "title": "The Elder Scrolls V: Skyrim Special Edition",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/the-elder-scrolls-v-skyrim-special.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1MnM7iBd5kOQDDFLBaZVLI7hTb4P2SX2r",
+      "size": "42GB",
+      "version": "CUSA05486",
+      "format": "PKG",
+      "language": "العربية",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
@@ -3506,7 +3525,8 @@
     "https://marcorx6.blogspot.com/2026/12/last-test.html",
     "https://marcorx6.blogspot.com/2026/12/until-dawn.html",
     "https://marcorx6.blogspot.com/2026/12/resident-evil-village-gold-edition.html",
-    "https://marcorx6.blogspot.com/2026/12/hogwarts-legacy.html"
+    "https://marcorx6.blogspot.com/2026/12/hogwarts-legacy.html",
+    "https://marcorx6.blogspot.com/2026/12/the-elder-scrolls-v-skyrim-special.html"
   ],
   "queue_filters": {
     "1399796450": "all"
