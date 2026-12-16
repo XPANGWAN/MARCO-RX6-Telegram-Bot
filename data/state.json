@@ -2278,7 +2278,7 @@
       "language": "English",
       "password": "SuperPSX",
       "rights": "SuperPSX",
-      "status": "publishing",
+      "status": "published",
       "notification_status": "pending",
       "notification_sent_to": [
         "5939816344"
@@ -2295,7 +2295,9 @@
       ],
       "image_file_id": "AgACAgQAAxkBAAIF22siTGzxrhBjqkWOFBJHrZM2foCxAAIeEWsb5Q8QUdwAAars5krdeQEAAwIAA3cAAz0E",
       "updated_at": 1797409926535,
-      "publishing_at": 1797409935356
+      "telegram_message_id": 15,
+      "published_channel": "@MARCO_RX9",
+      "published_at": 1797409937641
     }
   },
   "edit_mode": {
@@ -3552,6 +3554,14 @@
       "target": "8e87874e56c8cb64",
       "details": "",
       "timestamp": 1797409935356
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_published",
+      "target": "8e87874e56c8cb64",
+      "details": "",
+      "timestamp": 1797409937641
     }
   ],
   "known_users": {
