@@ -2293,26 +2293,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "337aa7461181a119",
+      "key": "8e87874e56c8cb64",
       "mode": "field",
-      "started_at": 1797408501164,
-      "last_activity_at": 1797408506590,
-      "menu_message_id": 1492,
+      "started_at": 1797409891938,
+      "last_activity_at": 1797409891938,
+      "menu_message_id": 1498,
       "draft": {},
       "draft_base": {
-        "title": "The Legend of Zelda - Breath of the Wild",
-        "version": "LZBW00002",
-        "format": "PKG",
-        "platform": "PS4",
-        "size": "13.18GB",
-        "password": "RX6",
+        "title": "A Plague Tale: Requiem",
+        "version": "PPSA05366",
+        "format": "EXFAT",
+        "platform": "PS5",
+        "size": "52GB",
+        "password": "SuperPSX",
         "language": "English",
-        "rights": "RX6",
+        "rights": "SuperPSX",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIF1msiRwIkrAQwFgFt8eK8AuYFKhrHAAIaEWsb5Q8QUUVPLkk15CtzAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -3497,6 +3495,14 @@
       "target": "337aa7461181a119",
       "details": "",
       "timestamp": 1797408522160
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "8e87874e56c8cb64",
+      "details": "",
+      "timestamp": 1797409891938
     }
   ],
   "known_users": {
