@@ -2223,7 +2223,9 @@
         "rights": "GAMER4I",
         "selected_channel": "",
         "image_file_id": ""
-      }
+      },
+      "image_pending": true,
+      "field": ""
     }
   },
   "initialized": true,
@@ -3296,6 +3298,14 @@
       "target": "3ec2c161b14e6df8",
       "details": "",
       "timestamp": 1797403065267
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "image_change_started",
+      "target": "3ec2c161b14e6df8",
+      "details": "",
+      "timestamp": 1797403076974
     }
   ],
   "known_users": {
