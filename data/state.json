@@ -2287,14 +2287,10 @@
         {
           "chat_id": 1399796450,
           "message_id": 1498
-        },
-        {
-          "chat_id": "1399796450",
-          "message_id": 1501
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIF22siTGzxrhBjqkWOFBJHrZM2foCxAAIeEWsb5Q8QUdwAAars5krdeQEAAwIAA3cAAz0E",
-      "updated_at": 1797409906426
+      "updated_at": 1797409926535
     }
   },
   "edit_mode": {
@@ -2317,7 +2313,7 @@
         "selected_channel": "",
         "image_file_id": "AgACAgQAAxkBAAIF22siTGzxrhBjqkWOFBJHrZM2foCxAAIeEWsb5Q8QUdwAAars5krdeQEAAwIAA3cAAz0E"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3535,6 +3531,14 @@
       "target": "8e87874e56c8cb64",
       "details": "",
       "timestamp": 1797409912928
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "8e87874e56c8cb64",
+      "details": "",
+      "timestamp": 1797409926535
     }
   ],
   "known_users": {
