@@ -2278,7 +2278,7 @@
       "language": "English",
       "password": "SuperPSX",
       "rights": "SuperPSX",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "pending",
       "notification_sent_to": [
         "5939816344"
@@ -2294,7 +2294,8 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIF22siTGzxrhBjqkWOFBJHrZM2foCxAAIeEWsb5Q8QUdwAAars5krdeQEAAwIAA3cAAz0E",
-      "updated_at": 1797409926535
+      "updated_at": 1797409926535,
+      "publishing_at": 1797409935356
     }
   },
   "edit_mode": {
@@ -3543,6 +3544,14 @@
       "target": "8e87874e56c8cb64",
       "details": "",
       "timestamp": 1797409926535
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "publish_approved",
+      "target": "8e87874e56c8cb64",
+      "details": "",
+      "timestamp": 1797409935356
     }
   ],
   "known_users": {
