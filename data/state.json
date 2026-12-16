@@ -2221,26 +2221,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "3ec2c161b14e6df8",
+      "key": "e8a24a2a0bcdfd2e",
       "mode": "field",
-      "started_at": 1797403065267,
-      "last_activity_at": 1797403075171,
-      "menu_message_id": 1478,
+      "started_at": 1797403113490,
+      "last_activity_at": 1797403113490,
+      "menu_message_id": 1486,
       "draft": {},
       "draft_base": {
-        "title": "The Elder Scrolls V: Skyrim Special Edition",
-        "version": "CUSA05486",
+        "title": "Uncharted: The Nathan Drake Collection",
+        "version": "CUSA02320",
         "format": "PKG",
         "platform": "PS4",
-        "size": "42GB",
+        "size": "41GB",
         "password": "Arabic in View",
         "language": "العربية",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIFx2siMb17HrT0FWTbpCymJQy9uqhAAAIJEWsb5Q8QUWgh6OTIsMxIAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -3345,6 +3343,14 @@
       "target": "3ec2c161b14e6df8",
       "details": "",
       "timestamp": 1797403101496
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "e8a24a2a0bcdfd2e",
+      "details": "",
+      "timestamp": 1797403113490
     }
   ],
   "known_users": {
