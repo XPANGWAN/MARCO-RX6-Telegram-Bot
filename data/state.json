@@ -2235,7 +2235,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/the-legend-of-zelda-breath-of-wild.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1W8zYwDrODEN0GQSxwPOSzXpWopM0UB4P",
+      "image_url": "",
       "size": "13.18GB",
       "version": "LZBW00002",
       "format": "PKG",
@@ -2252,7 +2252,9 @@
           "chat_id": 1399796450,
           "message_id": 1492
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIF1msiRwIkrAQwFgFt8eK8AuYFKhrHAAIaEWsb5Q8QUUVPLkk15CtzAQADAgADdwADPQQ",
+      "updated_at": 1797408515796
     }
   },
   "edit_mode": {
@@ -2273,9 +2275,9 @@
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIF1msiRwIkrAQwFgFt8eK8AuYFKhrHAAIaEWsb5Q8QUUVPLkk15CtzAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3437,6 +3439,14 @@
       "target": "337aa7461181a119",
       "details": "",
       "timestamp": 1797408508561
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "337aa7461181a119",
+      "details": "",
+      "timestamp": 1797408515796
     }
   ],
   "known_users": {
