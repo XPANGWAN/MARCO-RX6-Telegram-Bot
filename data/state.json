@@ -93,7 +93,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-8734384663939540123",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5786694109464094971",
     "tag:blogger.com,1999:blog-3161574057841580756.post-3307687196575358240",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-9124667295711661923"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-9124667295711661923",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-6279960636539964543"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2226,6 +2227,24 @@
       "telegram_message_id": 223,
       "published_channel": "@MARCO_RX3",
       "published_at": 1797403134407
+    },
+    "337aa7461181a119": {
+      "key": "337aa7461181a119",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-6279960636539964543",
+      "title": "The Legend of Zelda - Breath of the Wild",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/the-legend-of-zelda-breath-of-wild.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1W8zYwDrODEN0GQSxwPOSzXpWopM0UB4P",
+      "size": "13.18GB",
+      "version": "LZBW00002",
+      "format": "PKG",
+      "language": "English",
+      "password": "RX6",
+      "rights": "RX6",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {
@@ -3687,7 +3706,8 @@
     "https://marcorx6.blogspot.com/2026/12/resident-evil-village-gold-edition.html",
     "https://marcorx6.blogspot.com/2026/12/hogwarts-legacy.html",
     "https://marcorx6.blogspot.com/2026/12/the-elder-scrolls-v-skyrim-special.html",
-    "https://marcorx6.blogspot.com/2026/12/uncharted-nathan-drake-collection.html"
+    "https://marcorx6.blogspot.com/2026/12/uncharted-nathan-drake-collection.html",
+    "https://marcorx6.blogspot.com/2026/12/the-legend-of-zelda-breath-of-wild.html"
   ],
   "queue_filters": {
     "1399796450": "all"
