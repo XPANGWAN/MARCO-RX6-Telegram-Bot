@@ -2198,7 +2198,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/uncharted-nathan-drake-collection.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1yQdTjiOQ_emKpFyodBeXXKWqYfmx1cfg",
+      "image_url": "",
       "size": "41GB",
       "version": "CUSA02320",
       "format": "PKG",
@@ -2216,7 +2216,9 @@
           "chat_id": 1399796450,
           "message_id": 1486
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIF0GsiMfdwHTN2NhvsLpdsKcFDxEIPAAIKEWsb5Q8QUTzRoXc2gWgVAQADAgADdwADPQQ",
+      "updated_at": 1797403128819
     }
   },
   "edit_mode": {
@@ -2237,9 +2239,9 @@
         "language": "العربية",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIF0GsiMfdwHTN2NhvsLpdsKcFDxEIPAAIKEWsb5Q8QUTzRoXc2gWgVAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3361,6 +3363,14 @@
       "target": "e8a24a2a0bcdfd2e",
       "details": "",
       "timestamp": 1797403121956
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "e8a24a2a0bcdfd2e",
+      "details": "",
+      "timestamp": 1797403128819
     }
   ],
   "known_users": {
