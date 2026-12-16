@@ -2271,7 +2271,7 @@
       "platform": "PS5",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/a-plague-tale-requiem.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1Kib8OcU0ShM_RTSBy7JXr5rQWhOW5V68",
+      "image_url": "",
       "size": "52GB",
       "version": "PPSA05366",
       "format": "EXFAT",
@@ -2288,7 +2288,9 @@
           "chat_id": 1399796450,
           "message_id": 1498
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIF22siTGzxrhBjqkWOFBJHrZM2foCxAAIeEWsb5Q8QUdwAAars5krdeQEAAwIAA3cAAz0E",
+      "updated_at": 1797409906426
     }
   },
   "edit_mode": {
@@ -2309,9 +2311,9 @@
         "language": "English",
         "rights": "SuperPSX",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIF22siTGzxrhBjqkWOFBJHrZM2foCxAAIeEWsb5Q8QUdwAAars5krdeQEAAwIAA3cAAz0E"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3513,6 +3515,14 @@
       "target": "8e87874e56c8cb64",
       "details": "",
       "timestamp": 1797409898582
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "8e87874e56c8cb64",
+      "details": "",
+      "timestamp": 1797409906426
     }
   ],
   "known_users": {
