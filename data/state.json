@@ -2162,7 +2162,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/the-elder-scrolls-v-skyrim-special.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1MnM7iBd5kOQDDFLBaZVLI7hTb4P2SX2r",
+      "image_url": "",
       "size": "42GB",
       "version": "CUSA05486",
       "format": "PKG",
@@ -2180,7 +2180,9 @@
           "chat_id": 1399796450,
           "message_id": 1478
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIFx2siMb17HrT0FWTbpCymJQy9uqhAAAIJEWsb5Q8QUWgh6OTIsMxIAQADAgADdwADPQQ",
+      "updated_at": 1797403085565
     },
     "e8a24a2a0bcdfd2e": {
       "key": "e8a24a2a0bcdfd2e",
@@ -2222,9 +2224,9 @@
         "language": "العربية",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIFx2siMb17HrT0FWTbpCymJQy9uqhAAAIJEWsb5Q8QUWgh6OTIsMxIAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3306,6 +3308,14 @@
       "target": "3ec2c161b14e6df8",
       "details": "",
       "timestamp": 1797403076974
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "3ec2c161b14e6df8",
+      "details": "",
+      "timestamp": 1797403085565
     }
   ],
   "known_users": {
