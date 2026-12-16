@@ -2204,7 +2204,28 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "3ec2c161b14e6df8",
+      "mode": "field",
+      "started_at": 1797403065267,
+      "last_activity_at": 1797403065267,
+      "menu_message_id": 1478,
+      "draft": {},
+      "draft_base": {
+        "title": "The Elder Scrolls V: Skyrim Special Edition",
+        "version": "CUSA05486",
+        "format": "PKG",
+        "platform": "PS4",
+        "size": "42GB",
+        "password": "Arabic in View",
+        "language": "العربية",
+        "rights": "GAMER4I",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
@@ -3267,6 +3288,14 @@
       "target": "f5e0268e39a4e772",
       "details": "",
       "timestamp": 1797298152529
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "3ec2c161b14e6df8",
+      "details": "",
+      "timestamp": 1797403065267
     }
   ],
   "known_users": {
