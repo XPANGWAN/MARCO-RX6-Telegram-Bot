@@ -2274,7 +2274,9 @@
         "rights": "RX6",
         "selected_channel": "",
         "image_file_id": ""
-      }
+      },
+      "image_pending": true,
+      "field": ""
     }
   },
   "initialized": true,
@@ -3427,6 +3429,14 @@
       "target": "337aa7461181a119",
       "details": "",
       "timestamp": 1797408501164
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "image_change_started",
+      "target": "337aa7461181a119",
+      "details": "",
+      "timestamp": 1797408508561
     }
   ],
   "known_users": {
