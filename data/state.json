@@ -92,7 +92,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-1240641253724633152",
     "tag:blogger.com,1999:blog-3161574057841580756.post-8734384663939540123",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5786694109464094971",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-3307687196575358240"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-3307687196575358240",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-9124667295711661923"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2174,6 +2175,24 @@
         "1399796450",
         "5939816344"
       ]
+    },
+    "e8a24a2a0bcdfd2e": {
+      "key": "e8a24a2a0bcdfd2e",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-9124667295711661923",
+      "title": "Uncharted: The Nathan Drake Collection",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/uncharted-nathan-drake-collection.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1yQdTjiOQ_emKpFyodBeXXKWqYfmx1cfg",
+      "size": "41GB",
+      "version": "CUSA02320",
+      "format": "PKG",
+      "language": "العربية",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
@@ -3529,7 +3548,8 @@
     "https://marcorx6.blogspot.com/2026/12/until-dawn.html",
     "https://marcorx6.blogspot.com/2026/12/resident-evil-village-gold-edition.html",
     "https://marcorx6.blogspot.com/2026/12/hogwarts-legacy.html",
-    "https://marcorx6.blogspot.com/2026/12/the-elder-scrolls-v-skyrim-special.html"
+    "https://marcorx6.blogspot.com/2026/12/the-elder-scrolls-v-skyrim-special.html",
+    "https://marcorx6.blogspot.com/2026/12/uncharted-nathan-drake-collection.html"
   ],
   "queue_filters": {
     "1399796450": "all"
