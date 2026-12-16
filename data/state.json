@@ -94,7 +94,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-5786694109464094971",
     "tag:blogger.com,1999:blog-3161574057841580756.post-3307687196575358240",
     "tag:blogger.com,1999:blog-3161574057841580756.post-9124667295711661923",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-6279960636539964543"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-6279960636539964543",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5130321666081492719"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2262,6 +2263,24 @@
       "telegram_message_id": 224,
       "published_channel": "@MARCO_RX3",
       "published_at": 1797408522160
+    },
+    "8e87874e56c8cb64": {
+      "key": "8e87874e56c8cb64",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-5130321666081492719",
+      "title": "A Plague Tale: Requiem",
+      "platform": "PS5",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/a-plague-tale-requiem.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1Kib8OcU0ShM_RTSBy7JXr5rQWhOW5V68",
+      "size": "52GB",
+      "version": "PPSA05366",
+      "format": "EXFAT",
+      "language": "English",
+      "password": "SuperPSX",
+      "rights": "SuperPSX",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {
@@ -3764,7 +3783,8 @@
     "https://marcorx6.blogspot.com/2026/12/hogwarts-legacy.html",
     "https://marcorx6.blogspot.com/2026/12/the-elder-scrolls-v-skyrim-special.html",
     "https://marcorx6.blogspot.com/2026/12/uncharted-nathan-drake-collection.html",
-    "https://marcorx6.blogspot.com/2026/12/the-legend-of-zelda-breath-of-wild.html"
+    "https://marcorx6.blogspot.com/2026/12/the-legend-of-zelda-breath-of-wild.html",
+    "https://marcorx6.blogspot.com/2026/12/a-plague-tale-requiem.html"
   ],
   "queue_filters": {
     "1399796450": "all"
