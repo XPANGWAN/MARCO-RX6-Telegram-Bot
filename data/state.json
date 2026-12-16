@@ -2310,7 +2310,9 @@
         "rights": "SuperPSX",
         "selected_channel": "",
         "image_file_id": ""
-      }
+      },
+      "image_pending": true,
+      "field": ""
     }
   },
   "initialized": true,
@@ -3503,6 +3505,14 @@
       "target": "8e87874e56c8cb64",
       "details": "",
       "timestamp": 1797409891938
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "image_change_started",
+      "target": "8e87874e56c8cb64",
+      "details": "",
+      "timestamp": 1797409898582
     }
   ],
   "known_users": {
