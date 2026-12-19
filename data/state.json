@@ -2492,26 +2492,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "e3959d40cfacc228",
+      "key": "c5b7dbe81a2bc8f2",
       "mode": "field",
-      "started_at": 1797702617201,
-      "last_activity_at": 1797702621285,
-      "menu_message_id": 1531,
+      "started_at": 1797702647548,
+      "last_activity_at": 1797702647548,
+      "menu_message_id": 1537,
       "draft": {},
       "draft_base": {
-        "title": "WWE 2K14",
-        "version": "BLES01937",
+        "title": "WWE 2K15",
+        "version": "BLUS31464",
         "format": "PKG",
         "platform": "PS3",
-        "size": "19GB",
+        "size": "25GB",
         "password": "RX6",
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIF_Wsmw-LzAAEnOkIcyTc0GG6Sep844wAC9g9rG92MOVHEOWzFs6t0XAEAAwIAA3cAAz0E"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -3832,6 +3830,14 @@
       "target": "e3959d40cfacc228",
       "details": "",
       "timestamp": 1797702636065
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "c5b7dbe81a2bc8f2",
+      "details": "",
+      "timestamp": 1797702647548
     }
   ],
   "known_users": {
