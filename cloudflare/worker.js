@@ -3352,7 +3352,7 @@ export default {
       return setupPage();
     }
     if (request.method === "GET" && url.pathname === "/") {
-      return json({ service: "MARCO RX6 Telegram Webhook", status: "ready", build: "admin-buttons-restored-2026-12-14", intervalSeconds: 30 });
+      return json({ service: "MARCO RX6 Telegram Webhook", status: "ready", build: "cloudflare-scheduled-publisher-2026-12-19", intervalSeconds: 30 });
     }
     if (request.method === "POST" && url.pathname === "/setup") {
       return registerWebhook(request, env);
