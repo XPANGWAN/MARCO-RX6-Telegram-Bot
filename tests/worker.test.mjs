@@ -399,9 +399,9 @@ test("home keyboard tap restores only the welcome screen after prior windows wer
     .filter((call) => call.method === "deleteMessage" && String(call.payload.chat_id) === "100")
     .map((call) => Number(call.payload.message_id));
   assert.ok(deletedIds.includes(123), "the keyboard tap text should be deleted");
-  assert.ok(result.calls.some((call) =>
-    call.method === "editMessageText" && [5, 7].includes(Number(call.payload.message_id))
-  ), "the worker should validate stale panel references");
+  assert.ok([5, 7].every((id) => result.calls.some((call) =>
+    call.method === "deleteMessage" && Number(call.payload.message_id) === id
+  )), "home should safely clean up saved navigation references");
   const welcome = result.calls.find((call) =>
     call.method === "sendMessage" && String(call.payload.text).includes("مرحباً بك في مساعد إدارة")
   );
