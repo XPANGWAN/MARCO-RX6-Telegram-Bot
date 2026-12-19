@@ -2300,30 +2300,7 @@
       "published_at": 1797409937641
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "8e87874e56c8cb64",
-      "mode": "field",
-      "started_at": 1797409891938,
-      "last_activity_at": 1797409910735,
-      "menu_message_id": 1498,
-      "draft": {},
-      "draft_base": {
-        "title": "A Plague Tale: Requiem",
-        "version": "PPSA05366",
-        "format": "EXFAT",
-        "platform": "PS5",
-        "size": "52GB",
-        "password": "SuperPSX",
-        "language": "English",
-        "rights": "SuperPSX",
-        "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIF22siTGzxrhBjqkWOFBJHrZM2foCxAAIeEWsb5Q8QUdwAAars5krdeQEAAwIAA3cAAz0E"
-      },
-      "image_pending": false,
-      "field": ""
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
