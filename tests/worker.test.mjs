@@ -765,6 +765,10 @@ test("Cloudflare cron publishes a due scheduled post once and records the Telegr
     assert.equal(currentState.pending.abc123.scheduled_at, undefined);
     assert.equal(calls.filter((call) => call.method === "sendPhoto").length, 1);
     assert.equal(calls.find((call) => call.method === "sendPhoto").payload.chat_id, "@MARCO_RX3");
+    assert.equal(calls.find((call) => call.method === "sendPhoto").payload.photo, "telegram-photo-file-id",
+      "the scheduled publisher must use the exact cover image saved in GitHub state");
+    assert.equal(currentState.pending.abc123.image_file_id, "telegram-photo-file-id",
+      "publishing must preserve the saved Telegram photo file_id in persistent state");
 
     const secondWaitUntilPromises = [];
     await worker.scheduled({}, env, { waitUntil: (promise) => secondWaitUntilPromises.push(promise) });
