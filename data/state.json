@@ -2593,7 +2593,7 @@
       "platform": "PS3",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/harry-potter-and-deathly-hallows-part-2.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1JRfM5BXEFLpIABYseOC_HsUQMgQ3sKIV",
+      "image_url": "",
       "size": "6.62GB",
       "version": "BLUS30768",
       "format": "PKG",
@@ -2610,7 +2610,9 @@
           "chat_id": 1399796450,
           "message_id": 1583
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIGMWsmzMNJ28IzPp_7iI4g7lfg595xAAIlEGsb3Yw5UUglckoJubVNAQADAgADdwADPQQ",
+      "updated_at": 1797704900922
     },
     "c279d7318be30823": {
       "key": "c279d7318be30823",
@@ -2686,9 +2688,9 @@
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIGMWsmzMNJ28IzPp_7iI4g7lfg595xAAIlEGsb3Yw5UUglckoJubVNAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -2697,11 +2699,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "publish_approved",
-      "target": "e120a6db34e4ad2f"
-    },
     {
       "actor": "1399796450",
       "action": "image_change_started",
@@ -4146,6 +4143,14 @@
       "target": "ef80ad0c7ab14dc9",
       "details": "",
       "timestamp": 1797704887567
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "ef80ad0c7ab14dc9",
+      "details": "",
+      "timestamp": 1797704900922
     }
   ],
   "known_users": {
