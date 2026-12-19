@@ -2471,7 +2471,10 @@ async function processFastCommand(env, message) {
   // /start must restore both layers after a user clears the Telegram chat:
   // the persistent reply keyboard (welcome above) and the inline admin panel.
   if (command === "/start") {
-    const state = operatingState.state;
+    // clearAdminPanelMessages has just removed all saved navigation pointers;
+    // reload state so showPanel cannot reuse the now-stale pre-clear IDs.
+    const refreshed = await readReviewState(env);
+    const state = refreshed.state;
     const admins = Array.isArray(state.admins) ? state.admins.map(String) : [];
     if (userId === String(state.owner_id || "") || admins.includes(userId)) {
       await showPanel(env, userId, state);
