@@ -802,3 +802,41 @@ test("unhandled Telegram messages never fall back to GitHub Actions", async () =
   const result = await invokeMessage(makeState(), "رسالة عادية لا تطابق أمراً");
   assert.equal(result.calls.some((call) => call.method === "repository_dispatch"), false);
 });
+
+
+test("owner can privately test an old Blogger article through Cloudflare", async () => {
+  const feed = `<?xml version="1.0" encoding="UTF-8"?>
+    <feed xmlns="http://www.w3.org/2005/Atom">
+      <entry>
+        <id>tag:blogger.com,1999:blog-1.post-777</id>
+        <title>Old PS4 Test Game</title>
+        <link rel="alternate" type="text/html" href="https://marcorx6.blogspot.com/2024/01/old-test-game.html"/>
+        <category term="PS4"/>
+        <content type="html">&lt;ul&gt;&lt;li&gt;رقم النسخة: CUSA00001&lt;/li&gt;&lt;li&gt;الصيغة: PKG&lt;/li&gt;&lt;li&gt;الحجم: 10 GB&lt;/li&gt;&lt;li&gt;كلمة السر: MARCO&lt;/li&gt;&lt;/ul&gt;&lt;img src=&quot;https://example.com/s320/cover.jpg&quot;/&gt;</content>
+      </entry>
+    </feed>`;
+  const result = await invokeMessage(
+    makeState(),
+    "/testarticle https://marcorx6.blogspot.com/2024/01/old-test-game.html?m=1",
+    {},
+    { bloggerFeed: feed },
+  );
+  const tested = Object.values(result.state.pending).find((post) => post.manual_test === true);
+  assert.ok(tested, "the old article must be saved in the review queue");
+  assert.equal(tested.title, "Old PS4 Test Game");
+  assert.equal(tested.platform, "PS4");
+  assert.equal(tested.status, "pending");
+  assert.equal(tested.article_url, "https://marcorx6.blogspot.com/2024/01/old-test-game.html");
+  assert.equal(result.calls.some((call) => call.method === "sendPhoto" &&
+    String(call.payload.chat_id).startsWith("@")), false,
+    "testing must not publish the article to a production channel");
+  assert.ok(result.calls.some((call) => call.method === "sendMessage" &&
+    String(call.payload.text).includes("لم يتم نشر المقال")));
+});
+
+test("old Blogger article test rejects non-MARCO URLs without creating a queue item", async () => {
+  const result = await invokeMessage(makeState(), "/testarticle https://example.com/post");
+  assert.equal(Object.values(result.state.pending).some((post) => post.manual_test), false);
+  assert.ok(result.calls.some((call) => call.method === "sendMessage" &&
+    String(call.payload.text).includes("مدونة MARCO RX6 فقط")));
+});
