@@ -95,7 +95,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-3307687196575358240",
     "tag:blogger.com,1999:blog-3161574057841580756.post-9124667295711661923",
     "tag:blogger.com,1999:blog-3161574057841580756.post-6279960636539964543",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-5130321666081492719"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5130321666081492719",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-8272056105007692521"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2298,6 +2299,24 @@
       "telegram_message_id": 15,
       "published_channel": "@MARCO_RX9",
       "published_at": 1797409937641
+    },
+    "f3a0f36f141f6bd4": {
+      "key": "f3a0f36f141f6bd4",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-8272056105007692521",
+      "title": "WWE SmackDown Vs RAW 2011",
+      "platform": "PS3",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/wwe-smackdown-vs-raw-2011.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1Egp8cGEpplxASNKllCXSK9rLmmHrkB_j",
+      "size": "8.90GB",
+      "version": "BLUS30621",
+      "format": "PKG",
+      "language": "English",
+      "password": "RX6",
+      "rights": "RX6",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
@@ -3829,7 +3848,8 @@
     "https://marcorx6.blogspot.com/2026/12/the-elder-scrolls-v-skyrim-special.html",
     "https://marcorx6.blogspot.com/2026/12/uncharted-nathan-drake-collection.html",
     "https://marcorx6.blogspot.com/2026/12/the-legend-of-zelda-breath-of-wild.html",
-    "https://marcorx6.blogspot.com/2026/12/a-plague-tale-requiem.html"
+    "https://marcorx6.blogspot.com/2026/12/a-plague-tale-requiem.html",
+    "https://marcorx6.blogspot.com/2026/12/wwe-smackdown-vs-raw-2011.html"
   ],
   "queue_filters": {
     "1399796450": "all"
