@@ -2385,7 +2385,7 @@
       "platform": "PS3",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/wwe-2k15.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1VNPiwANNGanBYkqxNFP0aryculG-dER5",
+      "image_url": "",
       "size": "25GB",
       "version": "BLUS31464",
       "format": "PKG",
@@ -2403,7 +2403,9 @@
           "chat_id": 1399796450,
           "message_id": 1537
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIGA2smxAK4Ey1-zk_SHTXDaHHTk_RbAAL3D2sb3Yw5UbPsoAXaZHcYAQADAgADdwADPQQ",
+      "updated_at": 1797702659973
     },
     "6e9706760e81754f": {
       "key": "6e9706760e81754f",
@@ -2508,9 +2510,9 @@
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIGA2smxAK4Ey1-zk_SHTXDaHHTk_RbAAL3D2sb3Yw5UbPsoAXaZHcYAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3848,6 +3850,14 @@
       "target": "c5b7dbe81a2bc8f2",
       "details": "",
       "timestamp": 1797702653849
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "c5b7dbe81a2bc8f2",
+      "details": "",
+      "timestamp": 1797702659973
     }
   ],
   "known_users": {
