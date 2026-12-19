@@ -2677,25 +2677,10 @@
   "edit_mode": {
     "1399796450": {
       "key": "ef80ad0c7ab14dc9",
-      "mode": "field",
-      "started_at": 1797704880727,
-      "last_activity_at": 1797704885497,
-      "menu_message_id": 1583,
-      "draft": {},
-      "draft_base": {
-        "title": "Harry Potter and the Deathly Hallows Part 2",
-        "version": "BLUS30768",
-        "format": "PKG",
-        "platform": "PS3",
-        "size": "6.62GB",
-        "password": "RX6",
-        "language": "English",
-        "rights": "RX6",
-        "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIGMWsmzMNJ28IzPp_7iI4g7lfg595xAAIlEGsb3Yw5UUglckoJubVNAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+      "mode": "schedule",
+      "menu_message_id": 1586,
+      "started_at": 1797704904620,
+      "last_activity_at": 1797704904620
     }
   },
   "initialized": true,
@@ -2703,11 +2688,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "5c20c50db1691006"
-    },
     {
       "actor": "1399796450",
       "action": "post_edited",
@@ -4155,6 +4135,14 @@
       "target": "ef80ad0c7ab14dc9",
       "details": "",
       "timestamp": 1797704900922
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "ef80ad0c7ab14dc9",
+      "details": "",
+      "timestamp": 1797704904620
     }
   ],
   "known_users": {
