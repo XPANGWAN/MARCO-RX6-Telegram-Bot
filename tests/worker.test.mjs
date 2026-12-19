@@ -547,6 +547,7 @@ test("persistent keyboard buttons route even when Telegram adds emoji and bidi f
 
 test("admin and queue navigation still respond when GitHub state writes are temporarily unavailable", async () => {
   const queue = await invokeMessage(makeState(), "📥 المنشورات المنتظرة", {}, {
+    deletedMessageIds: [5, 6, 7],
     simulateGitHubWriteFailure: true,
   });
   assert.ok(queue.calls.some((call) =>
@@ -555,6 +556,7 @@ test("admin and queue navigation still respond when GitHub state writes are temp
   ), "queue content must be delivered even when its tracking write fails");
 
   const admin = await invokeMessage(makeState(), "⚙️ مركز الإدارة", {}, {
+    deletedMessageIds: [5, 6, 7],
     simulateGitHubWriteFailure: true,
   });
   assert.ok(admin.calls.some((call) =>
