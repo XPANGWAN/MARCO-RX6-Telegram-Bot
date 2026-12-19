@@ -2684,25 +2684,10 @@
   "edit_mode": {
     "1399796450": {
       "key": "c279d7318be30823",
-      "mode": "field",
-      "started_at": 1797704926438,
-      "last_activity_at": 1797704931003,
-      "menu_message_id": 1588,
-      "draft": {},
-      "draft_base": {
-        "title": "Harry Potter and the Deathly Hallows Part 1",
-        "version": "BLUS30575",
-        "format": "PKG",
-        "platform": "PS3",
-        "size": "9.37GB",
-        "password": "RX6",
-        "language": "English",
-        "rights": "RX6",
-        "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIGNmsmzO72kxR2W09Q_nq4i3CCiv5EAAImEGsb3Yw5USNbuOKFz9e-AQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+      "mode": "schedule",
+      "menu_message_id": 1591,
+      "started_at": 1797704947906,
+      "last_activity_at": 1797704947906
     }
   },
   "initialized": true,
@@ -2710,11 +2695,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "publish_approved",
-      "target": "b2b2f136843b4e44"
-    },
     {
       "actor": "1399796450",
       "action": "image_change_started",
@@ -4177,6 +4157,14 @@
       "target": "c279d7318be30823",
       "details": "",
       "timestamp": 1797704943975
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "c279d7318be30823",
+      "details": "",
+      "timestamp": 1797704947906
     }
   ],
   "known_users": {
