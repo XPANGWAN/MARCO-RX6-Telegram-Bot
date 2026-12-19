@@ -2507,26 +2507,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "c5b7dbe81a2bc8f2",
+      "key": "70a457a8b7c519a6",
       "mode": "field",
-      "started_at": 1797702647548,
-      "last_activity_at": 1797702652036,
-      "menu_message_id": 1537,
+      "started_at": 1797702790163,
+      "last_activity_at": 1797702790163,
+      "menu_message_id": 1543,
       "draft": {},
       "draft_base": {
-        "title": "WWE 2K15",
-        "version": "BLUS31464",
+        "title": "Naruto Shippuden Ultimate Ninja Storm Generation",
+        "version": "BLUS30792",
         "format": "PKG",
         "platform": "PS3",
-        "size": "25GB",
+        "size": "7.74GB",
         "password": "RX6",
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIGA2smxAK4Ey1-zk_SHTXDaHHTk_RbAAL3D2sb3Yw5UbPsoAXaZHcYAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -2534,11 +2532,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "f027c755b352d863"
-    },
     {
       "actor": "1399796450",
       "action": "post_edited",
@@ -3887,6 +3880,14 @@
       "target": "c5b7dbe81a2bc8f2",
       "details": "",
       "timestamp": 1797702669179
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "70a457a8b7c519a6",
+      "details": "",
+      "timestamp": 1797702790163
     }
   ],
   "known_users": {
