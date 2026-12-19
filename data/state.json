@@ -2457,7 +2457,7 @@
       "platform": "PS3",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/terminator-salvation.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1ml2oN0B4HT4982bFp_bqzc0h_tsi5vhv",
+      "image_url": "",
       "size": "7.33GB",
       "version": "BLES00537",
       "format": "PKG",
@@ -2475,7 +2475,9 @@
           "chat_id": 1399796450,
           "message_id": 1564
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIGHmsmxYPa31OP2v1b9bawQ_HeqKyJAAIEEGsb3Yw5UeWg9INj7nZEAQADAgADdwADPQQ",
+      "updated_at": 1797703044901
     },
     "70a457a8b7c519a6": {
       "key": "70a457a8b7c519a6",
@@ -2568,9 +2570,9 @@
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIGHmsmxYPa31OP2v1b9bawQ_HeqKyJAAIEEGsb3Yw5UeWg9INj7nZEAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -2579,11 +2581,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "publish_approved",
-      "target": "84caee7b3b5304e9"
-    },
     {
       "actor": "1399796450",
       "action": "image_change_started",
@@ -3983,6 +3980,14 @@
       "target": "085d0ab637678270",
       "details": "",
       "timestamp": 1797703032716
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "085d0ab637678270",
+      "details": "",
+      "timestamp": 1797703044901
     }
   ],
   "known_users": {
