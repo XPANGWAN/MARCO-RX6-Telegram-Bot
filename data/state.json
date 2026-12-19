@@ -98,7 +98,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-5130321666081492719",
     "tag:blogger.com,1999:blog-3161574057841580756.post-8272056105007692521",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1955024911351669568",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-5401099899273747041"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5401099899273747041",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1366843998751035406"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2364,6 +2365,24 @@
         "1399796450",
         "5939816344"
       ]
+    },
+    "6e9706760e81754f": {
+      "key": "6e9706760e81754f",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-1366843998751035406",
+      "title": "G-FORCE",
+      "platform": "PS3",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/g-force.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1AY8hGijTkXuCbi-iArZ4-AlNzF5qBMUS",
+      "size": "3.39GB",
+      "version": "BLES00574",
+      "format": "PKG",
+      "language": "English",
+      "password": "RX6",
+      "rights": "RX6",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
@@ -3899,7 +3918,8 @@
     "https://marcorx6.blogspot.com/2026/12/a-plague-tale-requiem.html",
     "https://marcorx6.blogspot.com/2026/12/wwe-smackdown-vs-raw-2011.html",
     "https://marcorx6.blogspot.com/2026/12/wwe-2k14.html",
-    "https://marcorx6.blogspot.com/2026/12/wwe-2k15.html"
+    "https://marcorx6.blogspot.com/2026/12/wwe-2k15.html",
+    "https://marcorx6.blogspot.com/2026/12/g-force.html"
   ],
   "queue_filters": {
     "1399796450": "all"
