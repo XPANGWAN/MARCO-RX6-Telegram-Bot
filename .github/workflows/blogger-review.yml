@@ -2,8 +2,6 @@ name: MARCO RX6 Blogger review bot
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "*/5 * * * *"
   repository_dispatch:
     types: [telegram_update, restart_bot, blogger_poll]
 
@@ -50,6 +48,7 @@ jobs:
           BLOGGER_FEED_URL: ${{ vars.BLOGGER_FEED_URL }}
           SKIP_TELEGRAM_POLLING: "1"
           SKIP_BLOGGER_POLLING: "1"
+          SKIP_SCHEDULED_PUBLISHING: "1"
           TELEGRAM_UPDATE_JSON: ${{ github.event_name == 'repository_dispatch' && toJSON(github.event.client_payload.update) || '' }}
           TELEGRAM_CALLBACK_ANSWERED: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.callback_answered && '1' || '0' }}
         run: python -m src.marco_bot
