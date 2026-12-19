@@ -689,12 +689,7 @@ async function sendAdminPanelMessage(env, chatId, message, replyMarkup) {
       }
       // A photo preview cannot become a text panel. Try another tracked
       // surface; only create a new message if none can be reused.
-      const replaceable = detail.includes("message to edit not found") ||
-        detail.includes("message can't be edited") ||
-        detail.includes("message_id_invalid") ||
-        detail.includes("there is no text in the message") ||
-        detail.includes("message to edit not found");
-      if (!replaceable) throw error;
+      if (!isReplaceableTelegramMessageError(error)) throw error;
     }
   }
 
