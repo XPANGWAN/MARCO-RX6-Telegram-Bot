@@ -2116,7 +2116,7 @@ async function testOldBloggerArticle(env, requestedBy, articleUrl) {
   if (!response.ok) throw new Error("تعذر جلب Blogger Feed (HTTP " + response.status + "). لم يُرسل أي معاينة.");
   const xml = await response.text();
   const entries = atomEntries(xml);
-  if (!entries.length && !/<feed\\b/i.test(xml)) throw new Error("تعذر قراءة Blogger Feed. لم تُرسل أي معاينة.");
+  if (!entries.length && !/<feed\b/i.test(xml)) throw new Error("تعذر قراءة Blogger Feed. لم تُرسل أي معاينة.");
   let matched = null;
   for (const raw of entries) {
     const post = await parseAtomEntry(raw);
@@ -2153,10 +2153,10 @@ async function testOldBloggerArticle(env, requestedBy, articleUrl) {
     const result = await sendReviewNotification(
       env,
       recipient,
-      "🧪 معاينة خاصة لمقال قديم (لم يُنشر تلقائياً)\\n" +
-        String(matched.title || "منشور بلا عنوان").slice(0, 180) + "\\n" +
+      "🧪 معاينة خاصة لمقال قديم (لم يُنشر تلقائياً)\n" +
+        String(matched.title || "منشور بلا عنوان").slice(0, 180) + "\n" +
         "Operating System: " + ({"PS2":"Playstation 2","PS3":"Playstation 3","PS4":"Playstation 4","PS5":"Playstation 5"}[matched.platform] || "Not specified") +
-        "\\n" + status,
+        "\n" + status,
       { inline_keyboard: [[{ text: "فتح قائمة الانتظار", callback_data: "panel:queue" }]] },
     );
     if (!result?.deferred) sent.push(recipient);
@@ -2269,13 +2269,13 @@ async function processFastCommand(env, message) {
     }
     const articleUrl = incoming.slice(command.length).trim();
     if (!articleUrl) {
-      await ownerMessage(env, userId, "أرسل رابط المقال بهذا الشكل:\\n/testarticle https://marcorx6.blogspot.com/...");
+      await ownerMessage(env, userId, "أرسل رابط المقال بهذا الشكل:\n/testarticle https://marcorx6.blogspot.com/...");
       return true;
     }
     try {
       const result = await testOldBloggerArticle(env, userId, articleUrl);
       await ownerMessage(env, userId,
-        "🧪 تمت إضافة معاينة المقال القديم إلى قائمة الانتظار الخاصة.\\n" +
+        "🧪 تمت إضافة معاينة المقال القديم إلى قائمة الانتظار الخاصة.\n" +
         "العنوان: " + String(result.title || "بدون عنوان").slice(0, 180) +
         "\\nالمشرفون الذين وصلهم التنبيه: " + result.notified +
         "\\nالحقول الناقصة: " + result.missing +
