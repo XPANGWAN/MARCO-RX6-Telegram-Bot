@@ -698,3 +698,80 @@ test("ending field edit keeps already auto-saved changes and restores review but
   assert.ok(result.calls.some((call) => call.method === "answerCallbackQuery" && String(call.payload.text).includes("التغييرات المحفوظة تلقائياً باقية")));
 });
 
+test("Cloudflare cron publishes a due scheduled post once and records the Telegram message", async () => {
+  const state = makeState();
+  state.pending.abc123 = {
+    key: "abc123",
+    post_id: "blogger-post-scheduled-abc123",
+    title: "Scheduled game",
+    version: "CUSA12345",
+    format: "PKG",
+    platform: "PS4",
+    size: "5.2GB",
+    password: "RX6",
+    article_url: "https://example.com/game",
+    image_file_id: "telegram-photo-file-id",
+    status: "pending",
+    scheduled_at: "2020-01-01T00:00:00.000Z",
+  };
+
+  let currentState = structuredClone(state);
+  let blobSha = "scheduler-state-1";
+  const calls = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.includes("/contents/data/state.json")) {
+      if (init.method === "PUT") {
+        const payload = JSON.parse(init.body);
+        currentState = JSON.parse(Buffer.from(payload.content, "base64").toString("utf8"));
+        blobSha += "-next";
+        return Response.json({ content: { sha: blobSha } });
+      }
+      return Response.json({
+        sha: blobSha,
+        content: Buffer.from(JSON.stringify(currentState), "utf8").toString("base64"),
+      });
+    }
+    if (url.includes("api.telegram.org/")) {
+      const method = url.split("/").pop();
+      const payload = JSON.parse(init.body || "{}");
+      calls.push({ method, payload });
+      return Response.json({
+        ok: true,
+        result: method === "sendPhoto" ? { message_id: 9876 } : { message_id: 9877 },
+      });
+    }
+    throw new Error("Unexpected scheduler fetch URL: " + url);
+  };
+
+  const env = {
+    GITHUB_TOKEN: "test-github-token",
+    TELEGRAM_BOT_TOKEN: "test-telegram-token",
+    POLLERS: {
+      idFromName: () => "poller",
+      get: () => ({ fetch: async () => Response.json({ ok: true }) }),
+    },
+  };
+
+  try {
+    const waitUntilPromises = [];
+    await worker.scheduled({}, env, { waitUntil: (promise) => waitUntilPromises.push(promise) });
+    await Promise.all(waitUntilPromises);
+
+    assert.equal(currentState.pending.abc123.status, "published");
+    assert.equal(currentState.pending.abc123.telegram_message_id, 9876);
+    assert.equal(currentState.pending.abc123.published_channel, "@MARCO_RX3");
+    assert.equal(currentState.pending.abc123.scheduled_at, undefined);
+    assert.equal(calls.filter((call) => call.method === "sendPhoto").length, 1);
+    assert.equal(calls.find((call) => call.method === "sendPhoto").payload.chat_id, "@MARCO_RX3");
+
+    const secondWaitUntilPromises = [];
+    await worker.scheduled({}, env, { waitUntil: (promise) => secondWaitUntilPromises.push(promise) });
+    await Promise.all(secondWaitUntilPromises);
+    assert.equal(calls.filter((call) => call.method === "sendPhoto").length, 1,
+      "a later cron tick must not publish the already-published post again");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
