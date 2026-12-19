@@ -210,6 +210,13 @@ async function invokeCallback(state, data, message = {}, options = {}) {
       TELEGRAM_WEBHOOK_SECRET: "webhook-secret",
       GITHUB_TOKEN: "github-token",
       UPDATE_LEDGER: updateLedger,
+      POLLERS: options.pollers || {
+        idFromName: () => "poller",
+        get: () => ({ fetch: async () => {
+          calls.push({ method: "poller_start" });
+          return Response.json({ ok: true });
+        } }),
+      },
     });
     assert.equal(response.status, 200);
     return { state: currentState, calls, updateLedger };
@@ -778,4 +785,20 @@ test("Cloudflare cron publishes a due scheduled post once and records the Telegr
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+
+test("bot restart starts Cloudflare poller and publisher without GitHub Actions dispatch", async () => {
+  const result = await invokeCallback(makeState(), "system:restart");
+  assert.ok(result.calls.some((call) => call.method === "poller_start"),
+    "restart must resume the Cloudflare Blogger poller");
+  assert.equal(result.calls.some((call) => call.method === "repository_dispatch"), false,
+    "restart must not launch GitHub Actions");
+  assert.ok(result.calls.some((call) => call.method === "sendMessage" &&
+    String(call.payload.text).includes("عبر Cloudflare مباشرة")));
+});
+
+test("unhandled Telegram messages never fall back to GitHub Actions", async () => {
+  const result = await invokeMessage(makeState(), "رسالة عادية لا تطابق أمراً");
+  assert.equal(result.calls.some((call) => call.method === "repository_dispatch"), false);
 });
