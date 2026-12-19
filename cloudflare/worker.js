@@ -2101,6 +2101,69 @@ async function processCommandMenuCallback(env, query) {
   return true;
 }
 
+async function testOldBloggerArticle(env, requestedBy, articleUrl) {
+  const requested = normalizeArticleIdentity(articleUrl);
+  if (!requested) throw new Error("أرسل رابط مقال Blogger صالحاً.");
+  const parsedUrl = new URL(requested);
+  if (!["marcorx6.blogspot.com", "www.marcorx6.blogspot.com"].includes(parsedUrl.hostname.toLowerCase())) {
+    throw new Error("اختبار المقالات القديمة يقبل روابط مدونة MARCO RX6 فقط.");
+  }
+  const feedUrl = String(env.BLOGGER_FEED_URL ||
+    "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=100").trim();
+  const response = await fetch(feedUrl, {
+    headers: { accept: "application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8" },
+  });
+  if (!response.ok) throw new Error("تعذر جلب Blogger Feed (HTTP " + response.status + "). لم يُرسل أي معاينة.");
+  const xml = await response.text();
+  const entries = atomEntries(xml);
+  if (!entries.length && !/<feed\\b/i.test(xml)) throw new Error("تعذر قراءة Blogger Feed. لم تُرسل أي معاينة.");
+  let matched = null;
+  for (const raw of entries) {
+    const post = await parseAtomEntry(raw);
+    if (post && normalizeArticleIdentity(post.article_url) === requested) {
+      matched = post;
+      break;
+    }
+  }
+  if (!matched) throw new Error("المقال غير موجود ضمن Blogger Feed الحالي. تحقق من الرابط أو إعداد BLOGGER_FEED_URL. لم تُرسل أي معاينة.");
+
+  const manualKey = matched.key + "-test-" + Date.now().toString(36);
+  matched.key = manualKey;
+  matched.manual_test = true;
+  matched.manual_tested_by = String(requestedBy);
+  matched.manual_tested_at = new Date().toISOString();
+  matched.status = "pending";
+  matched.notification_status = "pending";
+  matched.notification_sent_to = [];
+  matched.review_messages = [];
+
+  await mutateReviewState(env, (state) => {
+    state.pending = state.pending && typeof state.pending === "object" ? state.pending : {};
+    state.pending[manualKey] = matched;
+    appendAudit(state, requestedBy, "old_blogger_article_tested", manualKey);
+    return { changed: true, result: true };
+  }, "chore: queue private preview of old Blogger article");
+
+  const fresh = (await readReviewState(env)).state;
+  const recipients = adminRecipients(fresh);
+  const missing = missingPostFields(matched);
+  const status = missing.length ? "⚠️ يحتاج استكمال بيانات" : "✅ جاهز للمراجعة";
+  const sent = [];
+  for (const recipient of recipients) {
+    const result = await sendReviewNotification(
+      env,
+      recipient,
+      "🧪 معاينة خاصة لمقال قديم (لم يُنشر تلقائياً)\\n" +
+        String(matched.title || "منشور بلا عنوان").slice(0, 180) + "\\n" +
+        "Operating System: " + ({"PS2":"Playstation 2","PS3":"Playstation 3","PS4":"Playstation 4","PS5":"Playstation 5"}[matched.platform] || "Not specified") +
+        "\\n" + status,
+      { inline_keyboard: [[{ text: "فتح قائمة الانتظار", callback_data: "panel:queue" }]] },
+    );
+    if (!result?.deferred) sent.push(recipient);
+  }
+  return { key: manualKey, title: matched.title, notified: sent.length, missing: missing.length };
+}
+
 async function processFastCommand(env, message) {
   if (message.chat?.type !== "private") return false;
   let incoming = String(message.text || "").trim();
@@ -2197,6 +2260,29 @@ async function processFastCommand(env, message) {
 
   if (["/adminhelp", "/help"].includes(command)) {
     await ownerMessage(env, userId, helpText);
+    return true;
+  }
+  if (command === "/testarticle") {
+    if (userId !== String(operatingState.state.owner_id || "")) {
+      await ownerMessage(env, userId, "⛔ اختبار المقالات القديمة متاح للمالك فقط.");
+      return true;
+    }
+    const articleUrl = incoming.slice(command.length).trim();
+    if (!articleUrl) {
+      await ownerMessage(env, userId, "أرسل رابط المقال بهذا الشكل:\\n/testarticle https://marcorx6.blogspot.com/...");
+      return true;
+    }
+    try {
+      const result = await testOldBloggerArticle(env, userId, articleUrl);
+      await ownerMessage(env, userId,
+        "🧪 تمت إضافة معاينة المقال القديم إلى قائمة الانتظار الخاصة.\\n" +
+        "العنوان: " + String(result.title || "بدون عنوان").slice(0, 180) +
+        "\\nالمشرفون الذين وصلهم التنبيه: " + result.notified +
+        "\\nالحقول الناقصة: " + result.missing +
+        "\\nلم يتم نشر المقال في أي قناة تلقائياً.");
+    } catch (error) {
+      await ownerMessage(env, userId, "تعذر اختبار المقال: " + String(error?.message || error).slice(0, 350));
+    }
     return true;
   }
   if (command === "/queue") {
