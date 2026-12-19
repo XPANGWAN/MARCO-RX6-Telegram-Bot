@@ -587,10 +587,7 @@ async function sendOrEditTrackedMessage(env, chatId, message, replyMarkup, state
       if (detail.includes("message is not modified")) {
         return { message_id: previousMessageId, reused: true };
       }
-      const replaceable = detail.includes("message to edit not found") ||
-        detail.includes("message can't be edited") ||
-        detail.includes("message_id_invalid");
-      if (!replaceable) throw error;
+      if (!isReplaceableTelegramMessageError(error)) throw error;
     }
   }
 
@@ -2273,14 +2270,6 @@ async function processFastCommand(env, message) {
     return true;
   }
 
-  if (command === "/start" && homeButtonTap && message.message_id) {
-    // Remove only the reply-keyboard tap text. The normal /start flow below
-    // sends a fresh home message with the persistent keyboard attached.
-    await deleteTelegramMessages(env, [{
-      chat_id: message.chat.id, message_id: message.message_id,
-    }]);
-  }
-
   const helpText =
     "مساعد إدارة MARCO RX6\n" +
     "الأوامر المتاحة (يمكنك كتابة الاسم العربي مباشرة):\n" +
@@ -2290,6 +2279,60 @@ async function processFastCommand(env, message) {
     "حذف مشرف @username أو المعرّف — حذف مشرف (للمالك)\n" +
     "إلغاء — إلغاء العملية الحالية\n" +
     "تنبيه: أدوات الإدارة متاحة للمالك والمشرفين المعتمدين فقط.";
+
+  if (command === "/start") {
+    // Render the home screen before any state cleanup or bookkeeping. A
+    // deleted Telegram message is not an event the Bot API reports, so /start
+    // must be a reliable recovery entry point even when saved message IDs are
+    // stale or GitHub state writes are temporarily unavailable.
+    const state = operatingState.state;
+    const admins = Array.isArray(state.admins) ? state.admins.map(String) : [];
+    const isOwner = userId === String(state.owner_id || "");
+    const isAdmin = isOwner || admins.includes(userId);
+    const welcomeText =
+      "مرحباً بك في مساعد إدارة MARCO RX6!\n\n" +
+      "تم تسجيل حسابك بنجاح. استخدم الأزرار أسفل الشاشة للوصول إلى الأوامر المتاحة لك.\n" +
+      (isAdmin ? "لديك صلاحيات الإدارة المعتمدة." : "إذا أراد مالك البوت تعيينك مشرفاً، يمكنه إضافتك باستخدام @username الخاص بك.");
+    const sent = await telegram(env, "sendMessage", {
+      chat_id: userId,
+      text: welcomeText,
+      reply_markup: mainReplyKeyboard(isAdmin, isOwner),
+    });
+
+    // Save the user's identity and the fresh welcome message pointer only
+    // after Telegram has confirmed delivery. Keep admin/queue/edit sessions
+    // intact; their own entry points will replace stale messages on demand.
+    try {
+      await mutateReviewState(env, (current) => {
+        current.known_users = current.known_users && typeof current.known_users === "object"
+          ? current.known_users : {};
+        const username = String(user.username || "").trim().replace(/^@/, "").toLowerCase();
+        if (username) {
+          for (const [key, profile] of Object.entries(current.known_users)) {
+            if (String(profile?.id || "") === userId && key !== username) delete current.known_users[key];
+          }
+          current.known_users[username] = {
+            id: userId,
+            username,
+            first_name: String(user.first_name || ""),
+            last_name: String(user.last_name || ""),
+          };
+        }
+        current.last_bot_reply_messages = current.last_bot_reply_messages &&
+          typeof current.last_bot_reply_messages === "object" ? current.last_bot_reply_messages : {};
+        const previousId = Number(current.last_bot_reply_messages[userId] || 0);
+        current.last_bot_reply_messages[userId] = Number(sent.message_id);
+        return { changed: true, result: previousId };
+      }, "fix: persist freshly delivered Telegram welcome screen");
+    } catch (error) {
+      console.error("Welcome delivered but its message pointer could not be saved:", error?.message || String(error));
+    }
+    const previousId = Number(state.last_bot_reply_messages?.[userId] || 0);
+    if (previousId > 0 && previousId !== Number(sent.message_id)) {
+      await deleteTelegramMessages(env, [{ chat_id: userId, message_id: previousId }]);
+    }
+    return true;
+  }
 
   if (["/greet", "/howareyou", "/thanks"].includes(command)) {
     // Let an active post-edit session consume ordinary text instead of
@@ -2365,8 +2408,6 @@ async function processFastCommand(env, message) {
     return true;
   }
 
-  if (command === "/start") await clearAdminPanelMessages(env, userId);
-
   const outcome = await mutateReviewState(env, (state) => {
     state.admins = Array.isArray(state.admins) ? state.admins.map(String) : [];
     state.edit_mode = state.edit_mode || {};
@@ -2388,17 +2429,6 @@ async function processFastCommand(env, message) {
 
     const ownerId = String(state.owner_id || "");
     const admins = [...new Set([...(ownerId ? [ownerId] : []), ...state.admins])];
-    if (command === "/start") {
-      const isAdmin = admins.includes(userId);
-      const isOwner = userId === ownerId;
-      return { changed: true, result: { messages: [{
-        chatId: userId,
-        text: "مرحباً بك في مساعد إدارة MARCO RX6!\n\n" +
-          "تم تسجيل حسابك بنجاح. استخدم الأزرار أسفل الشاشة للوصول إلى الأوامر المتاحة لك.\n" +
-          (isAdmin ? "لديك صلاحيات الإدارة المعتمدة." : "إذا أراد مالك البوت تعيينك مشرفاً، يمكنه إضافتك باستخدام @username الخاص بك."),
-        reply_markup: mainReplyKeyboard(isAdmin, isOwner),
-      }] } };
-    }
     if (!admins.includes(userId)) {
       return { changed: false, result: { messages: ["⛔ هذا الأمر يتطلب صلاحية المالك أو مشرف معتمد."] } };
     }
