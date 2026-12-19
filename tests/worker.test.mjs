@@ -169,6 +169,10 @@ async function invokeCallback(state, data, message = {}, options = {}) {
       if (method === "sendPhoto" && options.sendPhotoNetworkError) {
         throw new Error("simulated network timeout after request");
       }
+      if (method === "editMessageText" &&
+        (options.deletedMessageIds || []).map(Number).includes(Number(payload.message_id))) {
+        return Response.json({ ok: false, description: "Bad Request: message to edit not found" });
+      }
       const result = ["sendMessage", "sendPhoto"].includes(method)
         ? { message_id: method === "sendPhoto" ? 777 : 900 }
         : true;
@@ -271,6 +275,30 @@ test("re-delivered Telegram callback update is acknowledged without repeating bu
   const duplicate = await invokeCallback(state, "panel:queue", {}, { updateLedger: ledger, updateId: 7654333 });
   assert.deepEqual(duplicate.calls, [], "a completed Telegram update must not replay its Telegram side effects");
   assert.equal(duplicate.state.queue_messages["100"], 5);
+});
+
+test("deleted admin navigation message is recreated and all active pointers are repaired", async () => {
+  const state = makeState();
+  state.admin_panel_messages = { "100": [5] };
+  state.queue_messages = { "100": 5 };
+  const result = await invokeCallback(
+    state,
+    "panel:queue",
+    { message_id: 5 },
+    { deletedMessageIds: [5] },
+  );
+  assert.ok(result.calls.some((call) =>
+    call.method === "editMessageText" && Number(call.payload.message_id) === 5
+  ), "the worker should first try to reuse the saved navigation message");
+  const replacement = result.calls.find((call) =>
+    call.method === "sendMessage" && Array.isArray(call.payload.reply_markup?.inline_keyboard)
+  );
+  assert.ok(replacement, "a replacement navigation window must be created when the old one was deleted");
+  assert.equal(result.state.admin_panel_messages["100"][0], 900);
+  assert.equal(result.state.queue_messages["100"], 900);
+  assert.ok(result.calls.some((call) =>
+    call.method === "deleteMessage" && Number(call.payload.message_id) === 5
+  ), "cleanup of the stale message reference should be attempted safely");
 });
 
 test("Worker refuses to overwrite damaged saved state", async () => {
