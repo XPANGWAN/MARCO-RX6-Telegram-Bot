@@ -166,6 +166,10 @@ async function invokeCallback(state, data, message = {}, options = {}) {
     if (url.includes("api.telegram.org/")) {
       const method = url.split("/").pop();
       calls.push({ method, payload });
+      if (method === "editMessageText" &&
+        (options.deletedMessageIds || []).map(Number).includes(Number(payload.message_id))) {
+        return Response.json({ ok: false, description: "Bad Request: message to edit not found" });
+      }
       if (method === "sendPhoto" && options.sendPhotoNetworkError) {
         throw new Error("simulated network timeout after request");
       }
@@ -452,6 +456,29 @@ test("natural Arabic requests open the queue and admin center in private chat", 
   assert.ok(adminPanel.payload.reply_markup.inline_keyboard.flat().some((button) =>
     String(button.callback_data || "").startsWith("system:")
   ));
+});
+
+test("tapping the persistent admin-center button recreates a deleted panel", async () => {
+  const state = makeState();
+  state.admin_panel_messages = { "100": [5] };
+  state.queue_messages = { "100": 5 };
+  state.notification_messages = { "100": 7 };
+
+  const result = await invokeMessage(state, "⚙️ مركز الإدارة", {}, {
+    deletedMessageIds: [5, 7],
+  });
+
+  assert.ok(result.calls.some((call) =>
+    call.method === "editMessageText" && [5, 7].includes(Number(call.payload.message_id))
+  ), "the worker should check the saved navigation references first");
+  const replacement = result.calls.find((call) =>
+    call.method === "sendMessage" && Array.isArray(call.payload.reply_markup?.inline_keyboard)
+  );
+  assert.ok(replacement, "the home keyboard tap must create a fresh admin panel when saved messages were deleted");
+  assert.equal(result.state.admin_panel_messages["100"][0], 900,
+    "the replacement panel ID must be saved as the current navigation message");
+  assert.equal(result.state.queue_messages["100"], undefined);
+  assert.equal(result.state.notification_messages["100"], undefined);
 });
 
 test("natural-language shortcuts are not processed in group chats", async () => {
