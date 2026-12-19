@@ -4465,15 +4465,13 @@
   },
   "admin_panel_messages": {
     "1399796450": [
-      1698
+      1702
     ],
     "5939816344": [
       946
     ]
   },
-  "queue_messages": {
-    "1399796450": 1698
-  },
+  "queue_messages": {},
   "notification_messages": {
     "5939816344": 1402
   },
