@@ -650,83 +650,60 @@ async function ownerMessage(env, chatId, message, replyMarkup) {
 
 // Track only navigation and control messages; previews and editing prompts use their own tracking.
 async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownState = null) {
-  // Keep one live navigation surface per admin. Reuse the current panel,
-  // queue, or notification message instead of deleting it and sending another.
-  // Reuse a state snapshot already loaded by the caller to avoid another
-  // sequential GitHub Contents API read on the same user action.
+  // Always create a fresh visible navigation surface for a direct menu action.
+  // Saved Telegram message IDs are only cleanup hints: they may be stale,
+  // deleted manually, or point to a message Telegram can no longer edit.
   const chatKey = String(chatId);
-  const state = knownState || (await readReviewState(env)).state;
-  const panelIds = Array.isArray(state.admin_panel_messages?.[chatKey])
-    ? state.admin_panel_messages[chatKey] : [];
-  const candidates = [...new Set([
-    ...panelIds.slice().reverse().map(Number),
-    Number(state.queue_messages?.[chatKey] || 0),
-    Number(state.notification_messages?.[chatKey] || 0),
-  ].filter((id) => Number.isInteger(id) && id > 0))];
-
-  let sent = null;
-  let reusedId = 0;
-  for (const messageId of candidates) {
+  let state = knownState;
+  if (!state) {
     try {
-      await telegram(env, "editMessageText", {
-        chat_id: chatId,
-        message_id: messageId,
-        text: String(message || "").slice(0, 4096),
-        reply_markup: replyMarkup || { inline_keyboard: [] },
-      });
-      sent = { message_id: messageId, reused: true };
-      reusedId = messageId;
-      break;
+      state = (await readReviewState(env)).state;
     } catch (error) {
-      const detail = String(error?.message || error).toLowerCase();
-      if (detail.includes("message is not modified")) {
-        sent = { message_id: messageId, reused: true };
-        reusedId = messageId;
-        break;
-      }
-      // A photo preview cannot become a text panel. Try another tracked
-      // surface; only create a new message if none can be reused.
-      if (!isReplaceableTelegramMessageError(error)) throw error;
+      // A failed pointer lookup must never prevent the actual panel from being
+      // delivered. Tracking is attempted independently after Telegram confirms.
+      console.warn("Could not load prior admin panel pointers:", error?.message || String(error));
+      state = null;
     }
   }
 
-  if (!sent) {
-    sent = await telegram(env, "sendMessage", {
-      chat_id: chatId,
-      text: String(message || "").slice(0, 4096),
-      ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
-    });
-  }
+  const candidates = [...new Set([
+    ...(Array.isArray(state?.admin_panel_messages?.[chatKey])
+      ? state.admin_panel_messages[chatKey].map(Number) : []),
+    Number(state?.queue_messages?.[chatKey] || 0),
+    Number(state?.notification_messages?.[chatKey] || 0),
+  ].filter((id) => Number.isInteger(id) && id > 0))];
 
-  // The Telegram panel is the user-facing result; GitHub pointer tracking is
-  // secondary. Never make a visible navigation action fail just because the
-  // repository API is rate-limited or temporarily unavailable.
+  // Send first. Never let a stale message pointer or edit failure swallow a
+  // user's press on the persistent keyboard.
+  const sent = await telegram(env, "sendMessage", {
+    chat_id: chatId,
+    text: String(message || "").slice(0, 4096),
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+  });
+
+  let tracked = false;
   try {
     await mutateReviewState(env, (current) => {
       current.admin_panel_messages = current.admin_panel_messages || {};
       current.queue_messages = current.queue_messages || {};
       current.notification_messages = current.notification_messages || {};
-      const nextId = Number(sent.message_id);
-      const previous = Array.isArray(current.admin_panel_messages[chatKey])
-        ? current.admin_panel_messages[chatKey].map(Number) : [];
-      const alreadyTracked = previous.length === 1 && previous[0] === nextId &&
-        !Object.prototype.hasOwnProperty.call(current.queue_messages, chatKey) &&
-        !Object.prototype.hasOwnProperty.call(current.notification_messages, chatKey);
-      if (alreadyTracked) return { changed: false, result: true };
-      current.admin_panel_messages[chatKey] = [nextId];
+      current.admin_panel_messages[chatKey] = [Number(sent.message_id)];
       delete current.queue_messages[chatKey];
       delete current.notification_messages[chatKey];
       return { changed: true, result: true };
-    }, "chore: reuse Telegram admin navigation message");
+    }, "chore: track fresh Telegram admin navigation message");
+    tracked = true;
   } catch (error) {
     console.error("Admin panel was delivered but its GitHub pointer could not be saved:", error?.message || String(error));
   }
 
-  // Remove only stale duplicates after the replacement surface is safely
-  // tracked. Never delete the message that now contains the active panel.
-  await deleteTelegramMessages(env, candidates
-    .filter((messageId) => messageId !== reusedId && messageId !== Number(sent.message_id))
-    .map((message_id) => ({ chat_id: chatId, message_id })));
+  // Only remove older surfaces after the new one is safely recorded. If GitHub
+  // is unavailable, leave the old messages alone; the fresh panel is visible.
+  if (tracked) {
+    await deleteTelegramMessages(env, candidates
+      .filter((messageId) => messageId !== Number(sent.message_id))
+      .map((message_id) => ({ chat_id: chatId, message_id })));
+  }
   return sent;
 }
 
