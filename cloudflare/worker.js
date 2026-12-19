@@ -2215,7 +2215,6 @@ async function testOldBloggerArticle(env, requestedBy, articleUrl) {
 async function processFastCommand(env, message) {
   if (message.chat?.type !== "private") return false;
   let incoming = String(message.text || "").trim();
-  const homeButtonTap = incoming === "🏠 الرئيسية" || incoming === "الرئيسية";
   const arabicCommands = [
     ["إضافة مشرف", "/addadmin"], ["حذف مشرف", "/removeadmin"],
     ["قائمة المشرفين", "/admins"], ["المشرفون", "/admins"],
