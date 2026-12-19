@@ -6,9 +6,13 @@ on:
       - main
       - feature/telegram-blogger-publisher
       - feature/admin-management
+    paths-ignore:
+      - "data/state.json"
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - "data/state.json"
 
 permissions:
   contents: read
