@@ -529,13 +529,13 @@ test("owner can open the pending queue directly from the home keyboard", async (
 });
 
 test("persistent keyboard buttons route even when Telegram adds emoji and bidi formatting marks", async () => {
-  const queue = await invokeMessage(makeState(), "📥️\\u200f المنشورات المنتظرة");
+  const queue = await invokeMessage(makeState(), "📥️\u200f المنشورات المنتظرة");
   assert.ok(queue.calls.some((call) =>
     ["sendMessage", "editMessageText"].includes(call.method) &&
     String(call.payload.text).includes("المنشورات المنتظرة")
   ), "the queue button must work without pressing home first");
 
-  const admin = await invokeMessage(makeState(), "⚙️\\u200f مركز الإدارة");
+  const admin = await invokeMessage(makeState(), "⚙️\u200f مركز الإدارة");
   assert.ok(admin.calls.some((call) =>
     ["sendMessage", "editMessageText"].includes(call.method) &&
     Array.isArray(call.payload.reply_markup?.inline_keyboard)
