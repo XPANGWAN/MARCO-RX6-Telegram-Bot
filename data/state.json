@@ -2694,7 +2694,9 @@
         "rights": "RX6",
         "selected_channel": "",
         "image_file_id": ""
-      }
+      },
+      "image_pending": true,
+      "field": ""
     }
   },
   "initialized": true,
@@ -2702,11 +2704,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "b2b2f136843b4e44"
-    },
     {
       "actor": "1399796450",
       "action": "post_edited",
@@ -4163,6 +4160,14 @@
       "target": "c279d7318be30823",
       "details": "",
       "timestamp": 1797704926438
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "image_change_started",
+      "target": "c279d7318be30823",
+      "details": "",
+      "timestamp": 1797704932985
     }
   ],
   "known_users": {
