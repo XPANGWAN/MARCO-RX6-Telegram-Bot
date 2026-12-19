@@ -2469,6 +2469,12 @@
       "notification_sent_to": [
         "1399796450",
         "5939816344"
+      ],
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 1564
+        }
       ]
     },
     "70a457a8b7c519a6": {
