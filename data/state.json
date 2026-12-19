@@ -2480,6 +2480,10 @@
         {
           "chat_id": 1399796450,
           "message_id": 1543
+        },
+        {
+          "chat_id": "1399796450",
+          "message_id": 1546
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIGCWsmxJS4Hofx9hJu9Ac8zLRZYHG0AAL9D2sb3Yw5UXqozS8eNPhWAQADAgADdwADPQQ",
