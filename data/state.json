@@ -2636,7 +2636,7 @@
       "language": "English",
       "password": "RX6",
       "rights": "RX6",
-      "status": "publishing",
+      "status": "published",
       "notification_status": "pending",
       "notification_sent_to": [
         "5939816344"
@@ -2653,7 +2653,9 @@
       ],
       "image_file_id": "AgACAgQAAxkBAAIGJGsmzFeLE0A-uRNHJofH667YshZWAAIiEGsb3Yw5UbqBNPcMZgieAQADAgADdwADPQQ",
       "updated_at": 1797704795372,
-      "publishing_at": 1797704804657
+      "telegram_message_id": 1002,
+      "published_channel": "@MARCO_RX1",
+      "published_at": 1797704806630
     }
   },
   "edit_mode": {
@@ -2685,11 +2687,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "15c1506e6d0d0f6e"
-    },
     {
       "actor": "1399796450",
       "action": "post_edited",
@@ -4110,6 +4107,14 @@
       "target": "86dac5f09ccb0455",
       "details": "",
       "timestamp": 1797704804657
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_published",
+      "target": "86dac5f09ccb0455",
+      "details": "",
+      "timestamp": 1797704806630
     }
   ],
   "known_users": {
