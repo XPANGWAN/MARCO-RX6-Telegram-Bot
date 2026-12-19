@@ -104,7 +104,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-3383871055320417681",
     "tag:blogger.com,1999:blog-3161574057841580756.post-2833149852343018605",
     "tag:blogger.com,1999:blog-3161574057841580756.post-7997547404998558999",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-2463605743511566123"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-2463605743511566123",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5119799419758558470"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2599,6 +2600,24 @@
       "notification_sent_to": [
         "5939816344"
       ]
+    },
+    "c279d7318be30823": {
+      "key": "c279d7318be30823",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-5119799419758558470",
+      "title": "Harry Potter and the Deathly Hallows Part 1",
+      "platform": "PS3",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/harry-potter-and-deathly-hallows-part-1.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1kmjkFnYo8AuawfSCDLEzHhS7nNFXjyyG",
+      "size": "9.37GB",
+      "version": "BLUS30575",
+      "format": "PKG",
+      "language": "English",
+      "password": "RX6",
+      "rights": "RX6",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {
@@ -4344,7 +4363,8 @@
     "https://marcorx6.blogspot.com/2026/12/naruto-shippuden-ultimate-ninja-storm.html",
     "https://marcorx6.blogspot.com/2026/12/naruto-shippuden-ultimate-ninja-storm_0382868812.html",
     "https://marcorx6.blogspot.com/2026/12/harry-potter-and-other-of-phoenix.html",
-    "https://marcorx6.blogspot.com/2026/12/harry-potter-and-deathly-hallows-part-2.html"
+    "https://marcorx6.blogspot.com/2026/12/harry-potter-and-deathly-hallows-part-2.html",
+    "https://marcorx6.blogspot.com/2026/12/harry-potter-and-deathly-hallows-part-1.html"
   ],
   "queue_filters": {
     "1399796450": "all"
