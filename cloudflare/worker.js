@@ -456,7 +456,7 @@ async function publishDueScheduledOnWorker(env) {
       post.publishing_started_at = new Date(now).toISOString();
       post.publish_attempted_at = new Date(now).toISOString();
       post.updated_at = now;
-      jobs.push({ key, token, post: { ...post }, channel });
+      jobs.push({ key, token, post: { ...post }, photo: post.image_file_id || post.image_url, channel });
       changed = true;
     }
 
@@ -496,7 +496,7 @@ async function publishDueScheduledOnWorker(env) {
     try {
       const sent = await telegram(env, "sendPhoto", {
         chat_id: job.channel,
-        photo: job.post.image_file_id || job.post.image_url,
+        photo: job.photo,
         caption: formatApprovedPost(job.post),
       });
 
