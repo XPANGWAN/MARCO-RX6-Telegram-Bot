@@ -722,14 +722,9 @@ async function sendAdminPanelMessage(env, chatId, message, replyMarkup) {
 
   // Remove only stale duplicates after the replacement surface is safely
   // tracked. Never delete the message that now contains the active panel.
-  for (const messageId of candidates) {
-    if (messageId === reusedId || messageId === Number(sent.message_id)) continue;
-    try {
-      await telegram(env, "deleteMessage", { chat_id: chatId, message_id: messageId });
-    } catch {
-      // Stale-message cleanup must not interrupt navigation.
-    }
-  }
+  await deleteTelegramMessages(env, candidates
+    .filter((messageId) => messageId !== reusedId && messageId !== Number(sent.message_id))
+    .map((message_id) => ({ chat_id: chatId, message_id })));
   return sent;
 }
 
@@ -756,13 +751,7 @@ async function clearAdminPanelMessages(env, chatId) {
   });
   // Telegram permits deleting bot messages in private chats only within its
   // deletion window. Ignore already-expired or already-removed messages.
-  for (const messageId of ids || []) {
-    try {
-      await telegram(env, "deleteMessage", { chat_id: chatId, message_id: messageId });
-    } catch {
-      // Never let cleanup interfere with admin actions or post workflows.
-    }
-  }
+  await deleteTelegramMessages(env, (ids || []).map((message_id) => ({ chat_id: chatId, message_id })));
 }
 
 function appendAudit(state, actor, action, target, details = "") {
@@ -992,19 +981,94 @@ async function showPanel(env, chatId, state) {
   await sendAdminPanelMessage(env, chatId, panelSummary(state) + `\n\nحالة التشغيل: ${status}`, adminPanelKeyboard(state, isOwner));
 }
 
-async function editAdminPanelMessage(env, chatId, messageId, message, replyMarkup) {
-  try {
-    return await telegram(env, "editMessageText", {
-      chat_id: chatId,
-      message_id: messageId,
-      text: message,
-      ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
-    });
-  } catch (error) {
-    // If Telegram says the content is unchanged, the existing panel is already correct.
-    if (String(error?.message || "").includes("message is not modified")) return null;
-    throw error;
+function isReplaceableTelegramMessageError(error) {
+  const detail = String(error?.message || error).toLowerCase();
+  return detail.includes("message to edit not found") ||
+    detail.includes("message can't be edited") ||
+    detail.includes("message_id_invalid") ||
+    detail.includes("there is no text in the message") ||
+    detail.includes("message can't be deleted") ||
+    detail.includes("message to delete not found");
+}
+
+async function deleteTelegramMessages(env, targets) {
+  const unique = new Map();
+  for (const item of Array.isArray(targets) ? targets : []) {
+    const chatId = item?.chat_id;
+    const messageId = Number(item?.message_id);
+    if (!chatId || !Number.isInteger(messageId) || messageId <= 0) continue;
+    unique.set(`${String(chatId)}:${messageId}`, { chat_id: chatId, message_id: messageId });
   }
+  const results = [];
+  for (const target of unique.values()) {
+    try {
+      await telegram(env, "deleteMessage", target);
+      results.push({ ...target, deleted: true });
+    } catch (error) {
+      results.push({ ...target, deleted: false });
+      // Telegram may already have removed the message or the deletion window may have expired.
+      console.warn("Telegram message cleanup skipped:", target.message_id, error?.message || String(error));
+    }
+  }
+  return results;
+}
+
+async function rememberReplacementAdminMessage(env, chatId, previousMessageId, nextMessageId) {
+  const chatKey = String(chatId);
+  const previousId = Number(previousMessageId || 0);
+  const nextId = Number(nextMessageId || 0);
+  if (!Number.isInteger(nextId) || nextId <= 0) return false;
+  try {
+    await mutateReviewState(env, (state) => {
+      state.admin_panel_messages = state.admin_panel_messages && typeof state.admin_panel_messages === "object"
+        ? state.admin_panel_messages : {};
+      state.admin_panel_messages[chatKey] = [nextId];
+      state.queue_messages = state.queue_messages && typeof state.queue_messages === "object"
+        ? state.queue_messages : {};
+      state.notification_messages = state.notification_messages && typeof state.notification_messages === "object"
+        ? state.notification_messages : {};
+      if (previousId > 0 && Number(state.queue_messages[chatKey] || 0) === previousId) {
+        state.queue_messages[chatKey] = nextId;
+      }
+      if (previousId > 0 && Number(state.notification_messages[chatKey] || 0) === previousId) {
+        state.notification_messages[chatKey] = nextId;
+      }
+      return { changed: true, result: true };
+    }, "fix: recover deleted Telegram admin navigation message");
+    return true;
+  } catch (error) {
+    console.error("Could not track replacement Telegram admin message:", error?.message || String(error));
+    return false;
+  }
+}
+
+async function editAdminPanelMessage(env, chatId, messageId, message, replyMarkup) {
+  const previousId = Number(messageId || 0);
+  const payload = {
+    chat_id: chatId,
+    text: String(message || "").slice(0, 4096),
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+  };
+  if (previousId > 0) {
+    try {
+      return await telegram(env, "editMessageText", { ...payload, message_id: previousId });
+    } catch (error) {
+      const detail = String(error?.message || error).toLowerCase();
+      // An unchanged message is already the desired live navigation surface.
+      if (detail.includes("message is not modified")) return { message_id: previousId, reused: true };
+      if (!isReplaceableTelegramMessageError(error)) throw error;
+    }
+  }
+
+  // A deleted, expired, or non-editable panel must never leave the admin without
+  // navigation. Create a replacement and immediately repair every state pointer
+  // that referred to the old panel/queue/notification message.
+  const sent = await telegram(env, "sendMessage", payload);
+  await rememberReplacementAdminMessage(env, chatId, previousId, sent.message_id);
+  if (previousId > 0) {
+    await deleteTelegramMessages(env, [{ chat_id: chatId, message_id: previousId }]);
+  }
+  return { ...sent, replaced: true };
 }
 
 async function editReviewMessage(env, chatId, message, text, replyMarkup) {
@@ -1041,13 +1105,7 @@ async function removeProcessedReviewMessages(env, post, fallbackChatId, fallback
       message_id: messageId,
     });
   }
-  for (const target of unique.values()) {
-    try {
-      await telegram(env, "deleteMessage", target);
-    } catch {
-      // Message cleanup must never undo a completed publish/rejection.
-    }
-  }
+  await deleteTelegramMessages(env, [...unique.values()]);
 }
 
 const EDIT_SESSION_IDLE_TTL_MS = 24 * 60 * 60 * 1000;
