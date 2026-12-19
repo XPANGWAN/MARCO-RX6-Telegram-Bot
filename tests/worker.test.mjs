@@ -91,6 +91,10 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
     if (url.includes("api.telegram.org/")) {
       const method = url.split("/").pop();
       calls.push({ method, payload });
+      if (method === "editMessageText" &&
+        (options.deletedMessageIds || []).map(Number).includes(Number(payload.message_id))) {
+        return Response.json({ ok: false, description: "Bad Request: message to edit not found" });
+      }
       const previousReplyId = Number(currentState.last_bot_reply_messages?.["100"] || 0);
       const result = ["sendMessage", "sendPhoto"].includes(method)
         ? { message_id: Math.max(900, previousReplyId + 1) }
