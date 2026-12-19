@@ -565,12 +565,13 @@ async function publishDueScheduledOnWorker(env) {
   return { paused: false, claimed: reservation?.jobs?.length || 0, published, failed };
 }
 
-async function sendOrEditTrackedMessage(env, chatId, message, replyMarkup, stateField, commitMessage) {
+async function sendOrEditTrackedMessage(env, chatId, message, replyMarkup, stateField, commitMessage, knownSnapshot = null) {
   const chatKey = String(chatId);
-  // Fail closed when the tracking state is unavailable. Sending a new
-  // untracked message here would create duplicates on every retry; callers
-  // already have retry/error handling and can safely try again later.
-  const snapshot = await readReviewState(env);
+  // Reuse the caller's state snapshot when it has already loaded one. This
+  // avoids a second sequential GitHub Contents API read for a single reply.
+  // Fail closed when no usable snapshot is available; untracked duplicate
+  // messages are worse than asking Telegram to retry the operation.
+  const snapshot = knownSnapshot || await readReviewState(env);
   const previousMessageId = Number(snapshot.state?.[stateField]?.[chatKey] || 0);
 
   if (previousMessageId > 0 && (!replyMarkup || Array.isArray(replyMarkup.inline_keyboard))) {
@@ -637,15 +638,13 @@ async function ownerMessage(env, chatId, message, replyMarkup) {
     env, chatId, message, effectiveMarkup,
     "last_bot_reply_messages",
     "chore: track latest temporary Telegram reply",
+    keyboardSnapshot,
   );
 
-  if (effectiveMarkup?.keyboard && keyboardSnapshot) {
-    await mutateReviewState(env, (state) => {
-      state.reply_keyboard_version = state.reply_keyboard_version || {};
-      state.reply_keyboard_version[userId] = 1;
-      return { changed: true, result: true };
-    }, "chore: refresh persistent Telegram home keyboard");
-  }
+  // The persistent reply keyboard is a Telegram UI property, not application
+  // state. Rewriting reply_keyboard_version on every response created an
+  // unnecessary GitHub commit for every button/message and amplified write
+  // contention across concurrent webhook updates. Do not persist it here.
   return sent;
 }
 
