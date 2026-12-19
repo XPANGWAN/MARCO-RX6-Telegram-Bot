@@ -500,9 +500,9 @@ test("tapping the persistent admin-center button recreates a deleted panel", asy
     deletedMessageIds: [5, 7],
   });
 
-  assert.ok(result.calls.some((call) =>
+  assert.equal(result.calls.some((call) =>
     call.method === "editMessageText" && [5, 7].includes(Number(call.payload.message_id))
-  ), "the worker should check the saved navigation references first");
+  ), false, "direct menu actions must not depend on editing saved Telegram message IDs");
   const replacement = result.calls.find((call) =>
     call.method === "sendMessage" && Array.isArray(call.payload.reply_markup?.inline_keyboard)
   );
