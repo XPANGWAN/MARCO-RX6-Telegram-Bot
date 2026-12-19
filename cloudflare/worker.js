@@ -2996,7 +2996,7 @@ function decodeFeedText(value) {
 }
 
 function atomTag(entry, name) {
-  const match = entry.match(new RegExp("<" + name + "\b[^>]*>([\\s\\S]*?)<\\/" + name + ">", "i"));
+  const match = entry.match(new RegExp("<" + name + "\\b[^>]*>([\\s\\S]*?)<\\/" + name + ">", "i"));
   return match ? decodeFeedText(match[1]).trim() : "";
 }
 
