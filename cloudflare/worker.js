@@ -653,12 +653,13 @@ async function ownerMessage(env, chatId, message, replyMarkup) {
 }
 
 // Track only navigation and control messages; previews and editing prompts use their own tracking.
-async function sendAdminPanelMessage(env, chatId, message, replyMarkup) {
+async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownState = null) {
   // Keep one live navigation surface per admin. Reuse the current panel,
   // queue, or notification message instead of deleting it and sending another.
+  // Reuse a state snapshot already loaded by the caller to avoid another
+  // sequential GitHub Contents API read on the same user action.
   const chatKey = String(chatId);
-  const snapshot = await readReviewState(env);
-  const state = snapshot.state;
+  const state = knownState || (await readReviewState(env)).state;
   const panelIds = Array.isArray(state.admin_panel_messages?.[chatKey])
     ? state.admin_panel_messages[chatKey] : [];
   const candidates = [...new Set([
@@ -969,7 +970,12 @@ function forty() { return 38; }
 async function showPanel(env, chatId, state) {
   const isOwner = String(state.owner_id || "") === String(chatId);
   const status = state.bot_enabled === false ? "⏸ البوت متوقف مؤقتاً" : "🟢 البوت يعمل";
-  await sendAdminPanelMessage(env, chatId, panelSummary(state) + `\n\nحالة التشغيل: ${status}`, adminPanelKeyboard(state, isOwner));
+  await sendAdminPanelMessage(
+    env, chatId,
+    panelSummary(state) + `\n\nحالة التشغيل: ${status}`,
+    adminPanelKeyboard(state, isOwner),
+    state,
+  );
 }
 
 function isReplaceableTelegramMessageError(error) {
@@ -2349,13 +2355,14 @@ async function processFastCommand(env, message) {
 
 
   if (command === "/admin") {
-    const state = await readReviewState(env);
-    const admins = Array.isArray(state.state.admins) ? state.state.admins.map(String) : [];
-    if (userId !== String(state.state.owner_id || "") && !admins.includes(userId)) {
+    // operatingState was already loaded above for this same message.
+    const state = operatingState.state;
+    const admins = Array.isArray(state.admins) ? state.admins.map(String) : [];
+    if (userId !== String(state.owner_id || "") && !admins.includes(userId)) {
       await ownerMessage(env, userId, "⛔ هذا الأمر يتطلب صلاحية الإدارة.");
       return true;
     }
-    await showPanel(env, userId, state.state);
+    await showPanel(env, userId, state);
     return true;
   }
 
