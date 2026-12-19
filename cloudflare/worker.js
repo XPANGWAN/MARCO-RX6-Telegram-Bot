@@ -1225,16 +1225,16 @@ async function processReviewCallback(env, query) {
         return;
       }
       if (key === "restart") {
-        const response = await fetch("https://api.github.com/repos/" + GITHUB_REPO + "/dispatches", {
-          method: "POST",
-          headers: { "accept": "application/vnd.github+json", "authorization": `Bearer ${env.GITHUB_TOKEN}`, "content-type": "application/json", "x-github-api-version": "2022-11-28", "user-agent": "MARCO-RX6-Telegram-Worker" },
-          body: JSON.stringify({ event_type: "restart_bot", client_payload: { requested_by: String(chatId) } }),
-        });
-        if (!response.ok) {
-          await ownerMessage(env, chatId, "تم تفعيل البوت، لكن تعذر تشغيل دورة المعالجة الجديدة. يمكنك إعادة المحاولة بعد التحقق من صلاحيات Actions في GitHub.");
-          return;
+        try {
+          await Promise.all([
+            startTelegramBloggerPoller(env),
+            publishDueScheduledOnWorker(env),
+          ]);
+          await ownerMessage(env, chatId, "🔄 تمت إعادة تشغيل دورة البوت عبر Cloudflare مباشرة. عادت مراقبة Blogger وفُحصت المنشورات المجدولة المستحقة.");
+        } catch (error) {
+          console.error("Cloudflare restart cycle failed:", error?.message || String(error));
+          await ownerMessage(env, chatId, "تم تفعيل البوت، لكن تعذر إكمال دورة Cloudflare الفورية. سيستمر التشغيل المجدول تلقائياً، ولم نستخدم GitHub Actions.");
         }
-        await ownerMessage(env, chatId, "🔄 تم تفعيل البوت وإطلاق دورة معالجة جديدة عبر GitHub Actions. ملاحظة: Cloudflare Worker يعمل دون عملية دائمة؛ لذلك لا يحتاج إلى Restart تقليدي.");
         return;
       }
       await ownerMessage(env, chatId, "▶️ تم استئناف البوت. ستعود معالجة الرسائل ومراقبة Blogger في التشغيل المجدول القادم.");
@@ -2893,29 +2893,9 @@ async function processTelegramUpdate(update, env) {
   }
 
 
-  const dispatchResponse = await fetch(
-    "https://api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/dispatches",
-    {
-      method: "POST",
-      headers: {
-        "accept": "application/vnd.github+json",
-        "authorization": `Bearer ${env.GITHUB_TOKEN}`,
-        "content-type": "application/json",
-        "x-github-api-version": "2022-11-28",
-        "user-agent": "MARCO-RX6-Telegram-Webhook",
-      },
-      body: JSON.stringify({
-        event_type: "telegram_update",
-        client_payload: { update, callback_answered: false },
-      }),
-    },
-  );
-
-  if (!dispatchResponse.ok) {
-    // Do not expose GitHub response bodies, which may contain internal diagnostics.
-    return json({ ok: false, error: `GitHub dispatch failed (HTTP ${dispatchResponse.status})` }, 502);
-  }
-  return json({ ok: true });
+  // Telegram sends only message/callback updates configured by setWebhook.
+  // Never forward unhandled updates to GitHub Actions; the Worker is the runtime.
+  return json({ ok: true, ignored: true, reason: "unsupported_update_type" });
 }
 
 
