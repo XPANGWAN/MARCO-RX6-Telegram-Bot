@@ -96,7 +96,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-9124667295711661923",
     "tag:blogger.com,1999:blog-3161574057841580756.post-6279960636539964543",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5130321666081492719",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-8272056105007692521"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-8272056105007692521",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1955024911351669568"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2320,6 +2321,24 @@
         "1399796450",
         "5939816344"
       ]
+    },
+    "e3959d40cfacc228": {
+      "key": "e3959d40cfacc228",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-1955024911351669568",
+      "title": "WWE 2K14",
+      "platform": "PS3",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/wwe-2k14.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1q86BWemu5BIZ8UPuZ6appExFSJJRUePL",
+      "size": "19GB",
+      "version": "BLES01937",
+      "format": "PKG",
+      "language": "English",
+      "password": "RX6",
+      "rights": "RX6",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
@@ -3853,7 +3872,8 @@
     "https://marcorx6.blogspot.com/2026/12/uncharted-nathan-drake-collection.html",
     "https://marcorx6.blogspot.com/2026/12/the-legend-of-zelda-breath-of-wild.html",
     "https://marcorx6.blogspot.com/2026/12/a-plague-tale-requiem.html",
-    "https://marcorx6.blogspot.com/2026/12/wwe-smackdown-vs-raw-2011.html"
+    "https://marcorx6.blogspot.com/2026/12/wwe-smackdown-vs-raw-2011.html",
+    "https://marcorx6.blogspot.com/2026/12/wwe-2k14.html"
   ],
   "queue_filters": {
     "1399796450": "all"
