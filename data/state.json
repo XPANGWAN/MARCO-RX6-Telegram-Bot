@@ -2577,9 +2577,10 @@
       "password": "RX6",
       "rights": "RX6",
       "status": "pending",
-      "notification_status": "pending",
+      "notification_status": "sent",
       "notification_sent_to": [
-        "5939816344"
+        "5939816344",
+        "1399796450"
       ],
       "review_messages": [],
       "image_file_id": "AgACAgQAAxkBAAIGKWsmzHpBcOEKu2QKHepbX7FRUKyuAAIjEGsb3Yw5UWstH-nFXNUaAQADAgADdwADPQQ",
@@ -2601,9 +2602,10 @@
       "password": "RX6",
       "rights": "RX6",
       "status": "pending",
-      "notification_status": "pending",
+      "notification_status": "sent",
       "notification_sent_to": [
-        "5939816344"
+        "5939816344",
+        "1399796450"
       ],
       "review_messages": [],
       "image_file_id": "AgACAgQAAxkBAAIGMWsmzMNJ28IzPp_7iI4g7lfg595xAAIlEGsb3Yw5UUglckoJubVNAQADAgADdwADPQQ",
@@ -2625,9 +2627,10 @@
       "password": "RX6",
       "rights": "RX6",
       "status": "pending",
-      "notification_status": "pending",
+      "notification_status": "sent",
       "notification_sent_to": [
-        "5939816344"
+        "5939816344",
+        "1399796450"
       ]
     },
     "86dac5f09ccb0455": {
