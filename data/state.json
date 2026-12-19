@@ -2576,7 +2576,7 @@
       "language": "English",
       "password": "RX6",
       "rights": "RX6",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "sent",
       "notification_sent_to": [
         "5939816344",
@@ -2584,8 +2584,11 @@
       ],
       "review_messages": [],
       "image_file_id": "AgACAgQAAxkBAAIGKWsmzHpBcOEKu2QKHepbX7FRUKyuAAIjEGsb3Yw5UWstH-nFXNUaAQADAgADdwADPQQ",
-      "updated_at": 1797704866932,
-      "scheduled_at": "2026-12-19T21:27:46.287Z"
+      "updated_at": 1797717472024,
+      "scheduled_at": "2026-12-19T21:27:46.287Z",
+      "publishing_token": "2c618818-3750-4f6f-9e0c-fbeebb58e287",
+      "publishing_started_at": "2026-12-19T21:57:52.024Z",
+      "publish_attempted_at": "2026-12-19T21:57:52.024Z"
     },
     "ef80ad0c7ab14dc9": {
       "key": "ef80ad0c7ab14dc9",
@@ -2601,7 +2604,7 @@
       "language": "English",
       "password": "RX6",
       "rights": "RX6",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "sent",
       "notification_sent_to": [
         "5939816344",
@@ -2609,8 +2612,11 @@
       ],
       "review_messages": [],
       "image_file_id": "AgACAgQAAxkBAAIGMWsmzMNJ28IzPp_7iI4g7lfg595xAAIlEGsb3Yw5UUglckoJubVNAQADAgADdwADPQQ",
-      "updated_at": 1797704912224,
-      "scheduled_at": "2026-12-19T21:28:31.985Z"
+      "updated_at": 1797717472024,
+      "scheduled_at": "2026-12-19T21:28:31.985Z",
+      "publishing_token": "057b7bb3-ed0a-4aff-8f8f-c3c29b722aae",
+      "publishing_started_at": "2026-12-19T21:57:52.024Z",
+      "publish_attempted_at": "2026-12-19T21:57:52.024Z"
     },
     "c279d7318be30823": {
       "key": "c279d7318be30823",
@@ -2626,7 +2632,7 @@
       "language": "English",
       "password": "RX6",
       "rights": "RX6",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "sent",
       "notification_sent_to": [
         "5939816344",
@@ -2634,8 +2640,11 @@
       ],
       "review_messages": [],
       "image_file_id": "AgACAgQAAxkBAAIGNmsmzO72kxR2W09Q_nq4i3CCiv5EAAImEGsb3Yw5USNbuOKFz9e-AQADAgADdwADPQQ",
-      "updated_at": 1797704955455,
-      "scheduled_at": "2026-12-19T21:29:15.212Z"
+      "updated_at": 1797717472024,
+      "scheduled_at": "2026-12-19T21:29:15.212Z",
+      "publishing_token": "76db7928-cc6f-4a87-acb1-e4626a8c5912",
+      "publishing_started_at": "2026-12-19T21:57:52.024Z",
+      "publish_attempted_at": "2026-12-19T21:57:52.024Z"
     },
     "86dac5f09ccb0455": {
       "key": "86dac5f09ccb0455",
