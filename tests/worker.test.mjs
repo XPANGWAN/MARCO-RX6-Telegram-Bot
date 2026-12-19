@@ -524,6 +524,34 @@ test("owner can open the pending queue directly from the home keyboard", async (
   assert.equal(result.state.queue_messages["100"], 5);
 });
 
+test("pending queue is recreated from the home keyboard after its saved message was deleted", async () => {
+  const state = makeState();
+  state.admin_panel_messages = { "100": [5] };
+  state.queue_messages = { "100": 6 };
+  state.notification_messages = { "100": 7 };
+  const result = await invokeMessage(state, "📥 المنشورات المنتظرة", {}, {
+    deletedMessageIds: [5, 6, 7],
+  });
+  const replacement = result.calls.find((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("المنشورات المنتظرة")
+  );
+  assert.ok(replacement, "queue must send a new window when all saved navigation messages are gone");
+  assert.equal(result.state.queue_messages["100"], 900);
+  assert.equal(result.state.admin_panel_messages["100"][0], 900);
+  assert.equal(result.state.notification_messages["100"], undefined);
+});
+
+test("ordinary help window is recreated after the previous bot reply was deleted", async () => {
+  const state = makeState();
+  state.last_bot_reply_messages = { "100": 88 };
+  const result = await invokeMessage(state, "مساعدة", {}, { deletedMessageIds: [88] });
+  const replacement = result.calls.find((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("الأوامر المتاحة")
+  );
+  assert.ok(replacement, "a deleted temporary bot window must be replaced on the next command");
+  assert.equal(result.state.last_bot_reply_messages["100"], 900);
+});
+
 test("opening the queue converts its notification into the live queue without deleting it", async () => {
   const state = makeState();
   state.notification_messages = { "100": 11 };
