@@ -2673,25 +2673,10 @@
   "edit_mode": {
     "1399796450": {
       "key": "3bdc75e99c8938db",
-      "mode": "field",
-      "started_at": 1797704818634,
-      "last_activity_at": 1797704836459,
-      "menu_message_id": 1576,
-      "draft": {},
-      "draft_base": {
-        "title": "Harry potter and the other of the Phoenix",
-        "version": "BLES00070",
-        "format": "PKG",
-        "platform": "PS3",
-        "size": "4.19GB",
-        "password": "RX6",
-        "language": "English",
-        "rights": "RX6",
-        "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIGKWsmzHpBcOEKu2QKHepbX7FRUKyuAAIjEGsb3Yw5UWstH-nFXNUaAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+      "mode": "schedule",
+      "menu_message_id": 1581,
+      "started_at": 1797704854013,
+      "last_activity_at": 1797704854013
     }
   },
   "initialized": true,
@@ -2699,11 +2684,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "post_edited",
-      "target": "f2de19fc6845efec"
-    },
     {
       "actor": "1399796450",
       "action": "publish_approved",
@@ -4136,6 +4116,14 @@
       "target": "3bdc75e99c8938db",
       "details": "",
       "timestamp": 1797704845832
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "3bdc75e99c8938db",
+      "details": "",
+      "timestamp": 1797704854013
     }
   ],
   "known_users": {
