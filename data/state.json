@@ -102,7 +102,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-1366843998751035406",
     "tag:blogger.com,1999:blog-3161574057841580756.post-368931016432414174",
     "tag:blogger.com,1999:blog-3161574057841580756.post-3383871055320417681",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-2833149852343018605"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-2833149852343018605",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7997547404998558999"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2557,6 +2558,24 @@
       "telegram_message_id": 999,
       "published_channel": "@MARCO_RX1",
       "published_at": 1797702889155
+    },
+    "3bdc75e99c8938db": {
+      "key": "3bdc75e99c8938db",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-7997547404998558999",
+      "title": "Harry potter and the other of the Phoenix",
+      "platform": "PS3",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/harry-potter-and-other-of-phoenix.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1EG50gu-Zgldp0jMQiV7719UXtSUIc_5x",
+      "size": "4.19GB",
+      "version": "BLES00070",
+      "format": "PKG",
+      "language": "English",
+      "password": "RX6",
+      "rights": "RX6",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {
@@ -4300,7 +4319,8 @@
     "https://marcorx6.blogspot.com/2026/12/g-force.html",
     "https://marcorx6.blogspot.com/2026/12/terminator-salvation.html",
     "https://marcorx6.blogspot.com/2026/12/naruto-shippuden-ultimate-ninja-storm.html",
-    "https://marcorx6.blogspot.com/2026/12/naruto-shippuden-ultimate-ninja-storm_0382868812.html"
+    "https://marcorx6.blogspot.com/2026/12/naruto-shippuden-ultimate-ninja-storm_0382868812.html",
+    "https://marcorx6.blogspot.com/2026/12/harry-potter-and-other-of-phoenix.html"
   ],
   "queue_filters": {
     "1399796450": "all"
