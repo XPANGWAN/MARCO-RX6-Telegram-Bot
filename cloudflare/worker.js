@@ -385,6 +385,186 @@ function formatApprovedPost(post) {
   );
 }
 
+async function publishDueScheduledOnWorker(env) {
+  if (!env.GITHUB_TOKEN || !env.TELEGRAM_BOT_TOKEN) {
+    throw new Error("Scheduled publishing requires GITHUB_TOKEN and TELEGRAM_BOT_TOKEN.");
+  }
+
+  const now = Date.now();
+  const reservation = await mutateReviewState(env, (state) => {
+    if (state.bot_enabled === false) {
+      return { changed: false, result: { paused: true, jobs: [], notices: [] } };
+    }
+
+    const jobs = [];
+    const notices = [];
+    let changed = false;
+
+    for (const [key, post] of Object.entries(state.pending || {})) {
+      if (!post || typeof post !== "object") continue;
+
+      // A worker can be interrupted after reserving a post. Never blindly retry
+      // it: Telegram may already have accepted the message. Surface it for a
+      // channel check instead, preventing accidental duplicate publications.
+      if (post.status === "publishing") {
+        const startedAt = Date.parse(String(post.publishing_started_at || ""));
+        if (Number.isFinite(startedAt) && startedAt <= now - 10 * 60_000) {
+          post.status = "failed";
+          post.publish_uncertain = true;
+          post.last_error = "stale_publishing_lease_requires_channel_check";
+          delete post.scheduled_at;
+          delete post.publishing_token;
+          delete post.publishing_started_at;
+          appendAudit(state, "scheduler", "scheduled_publish_stale_uncertain", key);
+          notices.push({ kind: "uncertain", title: post.title || key, key });
+          changed = true;
+        }
+        continue;
+      }
+
+      if (post.status !== "pending" || !post.scheduled_at) continue;
+
+      const dueAt = Date.parse(String(post.scheduled_at));
+      if (!Number.isFinite(dueAt)) {
+        post.status = "failed";
+        post.last_error = "invalid_schedule";
+        delete post.scheduled_at;
+        appendAudit(state, "scheduler", "schedule_invalid", key);
+        notices.push({ kind: "invalid", title: post.title || key, key });
+        changed = true;
+        continue;
+      }
+      if (dueAt > now) continue;
+
+      const missing = missingPostFields(post);
+      const channel = targetChannel(post);
+      if (missing.length || !channel) {
+        post.status = "failed";
+        post.last_error = missing.length
+          ? "scheduled_post_missing_fields:" + missing.join(",")
+          : "scheduled_post_channel_not_configured";
+        delete post.scheduled_at;
+        appendAudit(state, "scheduler", "scheduled_publish_failed", key, post.last_error);
+        notices.push({ kind: "incomplete", title: post.title || key, key });
+        changed = true;
+        continue;
+      }
+
+      const token = crypto.randomUUID();
+      post.status = "publishing";
+      post.publishing_token = token;
+      post.publishing_started_at = new Date(now).toISOString();
+      post.publish_attempted_at = new Date(now).toISOString();
+      post.updated_at = now;
+      jobs.push({ key, token, post: { ...post }, channel });
+      changed = true;
+    }
+
+    return { changed, result: { paused: false, jobs, notices } };
+  }, "chore: claim due scheduled Telegram posts");
+
+  if (reservation?.paused) {
+    console.log("Scheduled publishing skipped: bot is paused.");
+    return { paused: true, published: 0, failed: 0 };
+  }
+
+  const notifyAdmins = async (message) => {
+    const snapshot = await readReviewState(env);
+    for (const recipient of adminRecipients(snapshot.state)) {
+      try {
+        await telegram(env, "sendMessage", { chat_id: recipient, text: message });
+      } catch (error) {
+        console.warn("Scheduled publishing admin notice failed:", error?.message || String(error));
+      }
+    }
+  };
+
+  let published = 0;
+  let failed = 0;
+
+  for (const notice of reservation?.notices || []) {
+    failed += 1;
+    const message = notice.kind === "uncertain"
+      ? "⚠️ تعذّر تأكيد نتيجة نشر «" + notice.title + "». افحص القناة أولاً قبل إعادة المحاولة لتجنب التكرار."
+      : notice.kind === "invalid"
+        ? "⚠️ موعد نشر «" + notice.title + "» غير صالح. أُوقف النشر التلقائي لهذا المنشور؛ راجعه من السجل."
+        : "⚠️ تعذّر نشر «" + notice.title + "» في موعده. راجع بيانات المنشور والقناة المختارة.";
+    await notifyAdmins(message);
+  }
+
+  for (const job of reservation?.jobs || []) {
+    try {
+      const sent = await telegram(env, "sendPhoto", {
+        chat_id: job.channel,
+        photo: job.post.image_file_id || job.post.image_url,
+        caption: formatApprovedPost(job.post),
+      });
+
+      const saved = await mutateReviewState(env, (state) => {
+        const current = state.pending?.[job.key];
+        if (!current || current.status !== "publishing" || current.publishing_token !== job.token) {
+          return { changed: false, result: false };
+        }
+        current.status = "published";
+        current.published_at = new Date().toISOString();
+        current.published_channel = job.channel;
+        if (sent?.message_id) current.telegram_message_id = Number(sent.message_id);
+        delete current.scheduled_at;
+        delete current.publishing_token;
+        delete current.publishing_started_at;
+        delete current.publish_uncertain;
+        delete current.last_error;
+        if (current.post_id) {
+          state.seen = Array.isArray(state.seen) ? state.seen : [];
+          if (!state.seen.includes(current.post_id)) state.seen.push(current.post_id);
+        }
+        appendAudit(state, "scheduler", "scheduled_post_published", job.key, job.channel);
+        return { changed: true, result: true };
+      }, "chore: mark scheduled Telegram post published");
+
+      if (saved) {
+        published += 1;
+        await notifyAdmins("✅ نُشر المنشور المجدول «" + job.post.title + "» بنجاح في " + job.channel + ".");
+      } else {
+        console.warn("Scheduled post was sent but its publishing reservation changed:", job.key);
+      }
+    } catch (error) {
+      failed += 1;
+      const detail = String(error?.message || error).slice(0, 400);
+      try {
+        await mutateReviewState(env, (state) => {
+          const current = state.pending?.[job.key];
+          if (!current || current.status !== "publishing" || current.publishing_token !== job.token) {
+            return { changed: false, result: false };
+          }
+          current.status = "failed";
+          current.publish_uncertain = true;
+          current.publish_attempted_at = new Date().toISOString();
+          current.last_error = detail;
+          delete current.scheduled_at;
+          delete current.publishing_token;
+          delete current.publishing_started_at;
+          appendAudit(state, "scheduler", "scheduled_publish_result_uncertain", job.key, detail);
+          return { changed: true, result: true };
+        }, "chore: flag uncertain scheduled Telegram publish");
+      } catch (saveError) {
+        console.error("Could not save uncertain scheduled publish state:", saveError?.message || String(saveError));
+      }
+      await notifyAdmins("⚠️ لم أتمكن من تأكيد نتيجة نشر «" + job.post.title + "». افحص القناة أولاً قبل إعادة المحاولة لتجنب تكرار المنشور.");
+      console.error("Scheduled Telegram publish failed:", job.key, detail);
+    }
+  }
+
+  if ((reservation?.jobs || []).length || (reservation?.notices || []).length) {
+    console.log("Scheduled publishing cycle:", JSON.stringify({
+      claimed: reservation.jobs.length,
+      published,
+      failed,
+    }));
+  }
+  return { paused: false, claimed: reservation?.jobs?.length || 0, published, failed };
+}
+
 async function sendOrEditTrackedMessage(env, chatId, message, replyMarkup, stateField, commitMessage) {
   const chatKey = String(chatId);
   // Fail closed when the tracking state is unavailable. Sending a new
@@ -3154,9 +3334,14 @@ export class TelegramBloggerPoller {
 
 export default {
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(startTelegramBloggerPoller(env).catch(error => {
-      console.error("Unable to start Telegram Blogger poller:", error?.message || String(error));
-    }));
+    ctx.waitUntil(Promise.all([
+      publishDueScheduledOnWorker(env).catch(error => {
+        console.error("Cloudflare scheduled Telegram publishing failed:", error?.message || String(error));
+      }),
+      startTelegramBloggerPoller(env).catch(error => {
+        console.error("Unable to start Telegram Blogger poller:", error?.message || String(error));
+      }),
+    ]));
   },
   async fetch(request, env) {
     const url = new URL(request.url);
