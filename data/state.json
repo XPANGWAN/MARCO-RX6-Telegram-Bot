@@ -2463,7 +2463,7 @@
       "platform": "PS3",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/naruto-shippuden-ultimate-ninja-storm.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1QzQdI-wFMvC8wyLAS2x-RM5qJwCodoia",
+      "image_url": "",
       "size": "7.74GB",
       "version": "BLUS30792",
       "format": "PKG",
@@ -2481,7 +2481,9 @@
           "chat_id": 1399796450,
           "message_id": 1543
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIGCWsmxJS4Hofx9hJu9Ac8zLRZYHG0AAL9D2sb3Yw5UXqozS8eNPhWAQADAgADdwADPQQ",
+      "updated_at": 1797702806148
     },
     "481dbea6ac742340": {
       "key": "481dbea6ac742340",
@@ -2523,9 +2525,9 @@
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIGCWsmxJS4Hofx9hJu9Ac8zLRZYHG0AAL9D2sb3Yw5UXqozS8eNPhWAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -2534,11 +2536,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "publish_approved",
-      "target": "f027c755b352d863"
-    },
     {
       "actor": "1399796450",
       "action": "image_change_started",
@@ -3893,6 +3890,14 @@
       "target": "70a457a8b7c519a6",
       "details": "",
       "timestamp": 1797702797019
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "70a457a8b7c519a6",
+      "details": "",
+      "timestamp": 1797702806148
     }
   ],
   "known_users": {
