@@ -2224,8 +2224,25 @@ async function processFastCommand(env, message) {
     ["👥 المشرفون", "/admins"], ["👥 إدارة المشرفين", "/admins"],
     ["❓ مساعدة", "/adminhelp"], ["❓ المساعدة", "/adminhelp"], ["🏠 ابدأ", "/start"], ["🏠 الرئيسية", "/start"],
   ];
-  const arabicMatch = arabicCommands.find(([label]) => incoming === label || incoming.startsWith(label + " "));
-  if (arabicMatch) incoming = arabicMatch[1] + incoming.slice(arabicMatch[0].length);
+  // Telegram clients can return emoji variation selectors, zero-width
+  // joiners, or bidi marks alongside reply-keyboard labels. Normalize the
+  // visible label before routing so every persistent button is recognized
+  // independently; never make the home button a prerequisite for other tools.
+  const normalizeReplyButtonText = (value) => String(value || "")
+    .normalize("NFKC")
+    .replace(/[\\u200B-\\u200F\\u202A-\\u202E\\u2066-\\u2069\\uFE0E\\uFE0F]/g, "")
+    .replace(/\\p{Extended_Pictographic}/gu, "")
+    .replace(/\\s+/g, " ")
+    .trim();
+  const normalizedIncoming = normalizeReplyButtonText(incoming);
+  const arabicMatch = arabicCommands.find(([label]) => {
+    const normalizedLabel = normalizeReplyButtonText(label);
+    return normalizedIncoming === normalizedLabel || normalizedIncoming.startsWith(normalizedLabel + " ");
+  });
+  if (arabicMatch) {
+    const normalizedLabel = normalizeReplyButtonText(arabicMatch[0]);
+    incoming = arabicMatch[1] + normalizedIncoming.slice(normalizedLabel.length);
+  }
 
   // Natural-language shortcuts are intentionally private-chat only. Keep the
   // matching conservative so ordinary conversation is never treated as a command.
