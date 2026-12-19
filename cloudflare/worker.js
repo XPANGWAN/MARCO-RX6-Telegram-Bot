@@ -2277,9 +2277,9 @@ async function processFastCommand(env, message) {
       await ownerMessage(env, userId,
         "🧪 تمت إضافة معاينة المقال القديم إلى قائمة الانتظار الخاصة.\n" +
         "العنوان: " + String(result.title || "بدون عنوان").slice(0, 180) +
-        "\\nالمشرفون الذين وصلهم التنبيه: " + result.notified +
-        "\\nالحقول الناقصة: " + result.missing +
-        "\\nلم يتم نشر المقال في أي قناة تلقائياً.");
+        "\nالمشرفون الذين وصلهم التنبيه: " + result.notified +
+        "\nالحقول الناقصة: " + result.missing +
+        "\nلم يتم نشر المقال في أي قناة تلقائياً.");
     } catch (error) {
       await ownerMessage(env, userId, "تعذر اختبار المقال: " + String(error?.message || error).slice(0, 350));
     }
@@ -2996,7 +2996,7 @@ function decodeFeedText(value) {
 }
 
 function atomTag(entry, name) {
-  const match = entry.match(new RegExp("<" + name + "\\b[^>]*>([\\s\\S]*?)<\\/" + name + ">", "i"));
+  const match = entry.match(new RegExp("<" + name + "\b[^>]*>([\\s\\S]*?)<\\/" + name + ">", "i"));
   return match ? decodeFeedText(match[1]).trim() : "";
 }
 
