@@ -2605,16 +2605,7 @@
       "notification_sent_to": [
         "5939816344"
       ],
-      "review_messages": [
-        {
-          "chat_id": 1399796450,
-          "message_id": 1583
-        },
-        {
-          "chat_id": "1399796450",
-          "message_id": 1586
-        }
-      ],
+      "review_messages": [],
       "image_file_id": "AgACAgQAAxkBAAIGMWsmzMNJ28IzPp_7iI4g7lfg595xAAIlEGsb3Yw5UUglckoJubVNAQADAgADdwADPQQ",
       "updated_at": 1797704912224,
       "scheduled_at": "2026-12-19T21:28:31.985Z"
