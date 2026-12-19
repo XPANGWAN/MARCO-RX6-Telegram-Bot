@@ -2534,26 +2534,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "70a457a8b7c519a6",
+      "key": "481dbea6ac742340",
       "mode": "field",
-      "started_at": 1797702790163,
-      "last_activity_at": 1797702794926,
-      "menu_message_id": 1543,
+      "started_at": 1797702862474,
+      "last_activity_at": 1797702862474,
+      "menu_message_id": 1551,
       "draft": {},
       "draft_base": {
-        "title": "Naruto Shippuden Ultimate Ninja Storm Generation",
-        "version": "BLUS30792",
+        "title": "Naruto Shippuden Ultimate Ninja Storm Revolution",
+        "version": "BLES02014",
         "format": "PKG",
         "platform": "PS3",
-        "size": "7.74GB",
+        "size": "13.07GB",
         "password": "RX6",
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIGCWsmxJS4Hofx9hJu9Ac8zLRZYHG0AAL9D2sb3Yw5UXqozS8eNPhWAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -2561,11 +2559,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "publish_approved",
-      "target": "3846faf697583ab7"
-    },
     {
       "actor": "1399796450",
       "action": "image_change_started",
@@ -3929,6 +3922,14 @@
       "target": "70a457a8b7c519a6",
       "details": "",
       "timestamp": 1797702816092
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "481dbea6ac742340",
+      "details": "",
+      "timestamp": 1797702862474
     }
   ],
   "known_users": {
