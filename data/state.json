@@ -2421,7 +2421,7 @@
       "platform": "PS3",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/g-force.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1AY8hGijTkXuCbi-iArZ4-AlNzF5qBMUS",
+      "image_url": "",
       "size": "3.39GB",
       "version": "BLES00574",
       "format": "PKG",
@@ -2439,7 +2439,9 @@
           "chat_id": 1399796450,
           "message_id": 1558
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIGGGsmxVtjl74I-903TAcpW-QBaShHAAIDEGsb3Yw5URbE2rUZxQmOAQADAgADdwADPQQ",
+      "updated_at": 1797703004304
     },
     "085d0ab637678270": {
       "key": "085d0ab637678270",
@@ -2553,9 +2555,9 @@
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIGGGsmxVtjl74I-903TAcpW-QBaShHAAIDEGsb3Yw5URbE2rUZxQmOAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -2564,11 +2566,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "9065a899eace4250"
-    },
     {
       "actor": "1399796450",
       "action": "post_edited",
@@ -3953,6 +3950,14 @@
       "target": "6e9706760e81754f",
       "details": "",
       "timestamp": 1797702995856
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "6e9706760e81754f",
+      "details": "",
+      "timestamp": 1797703004304
     }
   ],
   "known_users": {
