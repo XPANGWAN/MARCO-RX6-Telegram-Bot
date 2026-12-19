@@ -2705,6 +2705,28 @@
       "telegram_message_id": 1002,
       "published_channel": "@MARCO_RX1",
       "published_at": 1797704806630
+    },
+    "86dac5f09ccb0455-test-mxuzjlr9": {
+      "key": "86dac5f09ccb0455-test-mxuzjlr9",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-2464033115841524164",
+      "title": "Naruto Shippuden Ultimate Ninja Storm 3 Full Burst",
+      "platform": "PS3",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/naruto-shippuden-ultimate-ninja-storm-3.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1_UufA__5zJfUZOxi9yl7tGIWA2v6UYv3",
+      "size": "6.96GB",
+      "version": "BLUS31350",
+      "format": "PKG",
+      "language": "English",
+      "password": "RX6",
+      "rights": "RX6",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "manual_test": true,
+      "manual_tested_by": "1399796450",
+      "manual_tested_at": "2026-12-19T22:25:13.701Z",
+      "review_messages": []
     }
   },
   "edit_mode": {},
@@ -2713,11 +2735,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "post_edited",
-      "target": "7efad59abc077c16"
-    },
     {
       "actor": "1399796450",
       "action": "publish_approved",
@@ -4195,6 +4212,14 @@
       "target": "c279d7318be30823",
       "details": "@MARCO_RX1",
       "timestamp": 1797717483072
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "old_blogger_article_tested",
+      "target": "86dac5f09ccb0455-test-mxuzjlr9",
+      "details": "",
+      "timestamp": 1797719113916
     }
   ],
   "known_users": {
