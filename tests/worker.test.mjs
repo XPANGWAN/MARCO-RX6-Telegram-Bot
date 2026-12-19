@@ -362,7 +362,7 @@ test("admin center leaves the pending queue on the persistent home keyboard", ()
   assert.ok(home.includes("is_persistent: true"));
   assert.ok(home.includes("resize_keyboard: true"));
 });
-test("restarting the bot conversation restores the welcome keyboard and admin panel", async () => {
+test("restarting the bot conversation restores only the welcome message and keyboard", async () => {
   const state = makeState();
   state.last_bot_reply_messages = { "100": 899 };
   const result = await invokeMessage(state, "/start");
@@ -378,15 +378,15 @@ test("restarting the bot conversation restores the welcome keyboard and admin pa
   assert.ok(welcome);
   assert.ok(Array.isArray(welcome.payload.reply_markup.keyboard));
   assert.equal(welcome.payload.reply_markup.is_persistent, true);
-  assert.ok(result.calls.some((call) =>
+  assert.equal(result.calls.some((call) =>
     call.method === "sendMessage" && Array.isArray(call.payload.reply_markup?.inline_keyboard)
-  ), "Start should also recreate the inline admin panel");
+  ), false, "Start must not open the admin center");
   assert.equal(result.calls.some((call) =>
     call.method === "sendMessage" && call.payload.reply_markup?.remove_keyboard === true
   ), false);
 });
 
-test("home keyboard tap restores the admin panel after its previous message was deleted", async () => {
+test("home keyboard tap restores only the welcome screen after prior windows were deleted", async () => {
   const state = makeState();
   state.known_users = { owner: { id: "100", username: "owner" } };
   state.admin_panel_messages = { "100": [5] };
@@ -402,11 +402,15 @@ test("home keyboard tap restores the admin panel after its previous message was 
   assert.ok(result.calls.some((call) =>
     call.method === "editMessageText" && [5, 7].includes(Number(call.payload.message_id))
   ), "the worker should validate stale panel references");
-  const replacement = result.calls.find((call) =>
-    call.method === "sendMessage" && Array.isArray(call.payload.reply_markup?.inline_keyboard)
+  const welcome = result.calls.find((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("مرحباً بك في مساعد إدارة")
   );
-  assert.ok(replacement, "home should create a fresh admin panel when the saved panel was deleted");
-  assert.equal(result.state.admin_panel_messages["100"][0], 900);
+  assert.ok(welcome, "home should show the welcome message");
+  assert.ok(Array.isArray(welcome.payload.reply_markup.keyboard));
+  assert.equal(result.calls.some((call) =>
+    call.method === "sendMessage" && Array.isArray(call.payload.reply_markup?.inline_keyboard)
+  ), false, "home must not recreate or open the admin center");
+  assert.equal(result.state.admin_panel_messages["100"], undefined);
 });
 test("assistant responds naturally to greetings and thanks without changing admin state", async () => {
   const state = makeState();
