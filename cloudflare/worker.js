@@ -2230,9 +2230,9 @@ async function processFastCommand(env, message) {
   // independently; never make the home button a prerequisite for other tools.
   const normalizeReplyButtonText = (value) => String(value || "")
     .normalize("NFKC")
-    .replace(/[\\u200B-\\u200F\\u202A-\\u202E\\u2066-\\u2069\\uFE0E\\uFE0F]/g, "")
-    .replace(/\\p{Extended_Pictographic}/gu, "")
-    .replace(/\\s+/g, " ")
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFE0E\uFE0F]/g, "")
+    .replace(/\p{Extended_Pictographic}/gu, "")
+    .replace(/\s+/g, " ")
     .trim();
   const normalizedIncoming = normalizeReplyButtonText(incoming);
   const arabicMatch = arabicCommands.find(([label]) => {
@@ -3086,7 +3086,7 @@ function decodeFeedText(value) {
 }
 
 function atomTag(entry, name) {
-  const match = entry.match(new RegExp("<" + name + "\\b[^>]*>([\\s\\S]*?)<\\/" + name + ">", "i"));
+  const match = entry.match(new RegExp("<" + name + "\\b[^>]*>([\s\\S]*?)<\\/" + name + ">", "i"));
   return match ? decodeFeedText(match[1]).trim() : "";
 }
 
@@ -3147,7 +3147,7 @@ function extractAtomFields(markup) {
     for (const [key, names] of Object.entries(labels)) {
       if (fields[key]) continue;
       for (const label of names) {
-        const match = text.match(new RegExp("^\\s*" + label + "\\s*[:：-]?\\s*(.*?)\\s*$", "i"));
+        const match = text.match(new RegExp("^\s*" + label + "\s*[:：-]?\s*(.*?)\s*$", "i"));
         if (match && match[1]) {
           fields[key] = match[1].trim();
           break;
@@ -3197,7 +3197,7 @@ async function parseAtomEntry(entry) {
   for (const candidate of ["PS2", "PS3", "PS4", "PS5"]) {
     const digit = candidate.slice(-1);
     const aliases = [candidate.toLowerCase(), "playstation" + digit];
-    const arabicName = new RegExp("(?:بلاي\\s*ستيشن|بلايستيشن|بلاى\\s*ستيشن)\\s*" + digit);
+    const arabicName = new RegExp("(?:بلاي\s*ستيشن|بلايستيشن|بلاى\s*ستيشن)\s*" + digit);
     if (compactCategories.some((tag) => aliases.some((alias) => tag.includes(alias))) || arabicName.test(categoryText)) {
       platform = candidate;
       break;
