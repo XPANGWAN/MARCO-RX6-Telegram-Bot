@@ -111,6 +111,9 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
           simulatedConflicts += 1;
           return Response.json({ message: "SHA does not match the current file" }, { status: 409 });
         }
+        if (options.simulateGitHubWriteFailure) {
+          return Response.json({ message: "simulated GitHub contents write failure" }, { status: 403 });
+        }
         currentState = JSON.parse(Buffer.from(payload.content, "base64").toString("utf8"));
         blobSha = "state-blob-" + (++writeNumber);
         return Response.json({ content: { sha: blobSha } });
@@ -540,6 +543,24 @@ test("persistent keyboard buttons route even when Telegram adds emoji and bidi f
     ["sendMessage", "editMessageText"].includes(call.method) &&
     Array.isArray(call.payload.reply_markup?.inline_keyboard)
   ), "the admin-center button must work without pressing home first");
+});
+
+test("admin and queue navigation still respond when GitHub state writes are temporarily unavailable", async () => {
+  const queue = await invokeMessage(makeState(), "📥 المنشورات المنتظرة", {}, {
+    simulateGitHubWriteFailure: true,
+  });
+  assert.ok(queue.calls.some((call) =>
+    ["sendMessage", "editMessageText"].includes(call.method) &&
+    String(call.payload.text).includes("المنشورات المنتظرة")
+  ), "queue content must be delivered even when its tracking write fails");
+
+  const admin = await invokeMessage(makeState(), "⚙️ مركز الإدارة", {}, {
+    simulateGitHubWriteFailure: true,
+  });
+  assert.ok(admin.calls.some((call) =>
+    ["sendMessage", "editMessageText"].includes(call.method) &&
+    Array.isArray(call.payload.reply_markup?.inline_keyboard)
+  ), "admin center must be delivered even when its tracking write fails");
 });
 
 test("pending queue is recreated from the home keyboard after its saved message was deleted", async () => {
