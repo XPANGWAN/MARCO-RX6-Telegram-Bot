@@ -228,14 +228,14 @@ function validateReviewState(state) {
     throw new Error("Review state is not a JSON object; refusing to overwrite saved data.");
   }
   const defaults = {
-    seen: [], admins: [], audit_log: [], pending: {}, edit_mode: {}, known_users: {}, reply_keyboard_version: {},
+    seen: [], admins: [], audit_log: [], pending: {}, edit_mode: {}, known_users: {},
   };
   for (const [field, fallback] of Object.entries(defaults)) {
     if (!(field in state)) state[field] = fallback;
   }
   const expected = {
     seen: "array", admins: "array", audit_log: "array",
-    pending: "object", edit_mode: "object", known_users: "object", reply_keyboard_version: "object",
+    pending: "object", edit_mode: "object", known_users: "object",
   };
   for (const [field, type] of Object.entries(expected)) {
     const value = state[field];
