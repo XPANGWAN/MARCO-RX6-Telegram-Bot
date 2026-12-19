@@ -2729,7 +2729,12 @@
       "manual_test": true,
       "manual_tested_by": "1399796450",
       "manual_tested_at": "2026-12-19T22:25:13.701Z",
-      "review_messages": []
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 1609
+        }
+      ]
     }
   },
   "edit_mode": {},
