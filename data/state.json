@@ -2477,26 +2477,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "f3a0f36f141f6bd4",
+      "key": "e3959d40cfacc228",
       "mode": "field",
-      "started_at": 1797702538603,
-      "last_activity_at": 1797702544579,
-      "menu_message_id": 1525,
+      "started_at": 1797702617201,
+      "last_activity_at": 1797702617201,
+      "menu_message_id": 1531,
       "draft": {},
       "draft_base": {
-        "title": "WWE SmackDown Vs RAW 2011",
-        "version": "BLUS30621",
+        "title": "WWE 2K14",
+        "version": "BLES01937",
         "format": "PKG",
         "platform": "PS3",
-        "size": "8.90GB",
+        "size": "19GB",
         "password": "RX6",
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIF92smw5nzenaq64Pss3MFbtK2vllPAAKzE2sb3YwxUSCszz3DVDDdAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -3777,6 +3775,14 @@
       "target": "f3a0f36f141f6bd4",
       "details": "",
       "timestamp": 1797702561540
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "e3959d40cfacc228",
+      "details": "",
+      "timestamp": 1797702617201
     }
   ],
   "known_users": {
