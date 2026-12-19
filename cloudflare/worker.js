@@ -2354,16 +2354,20 @@ async function processFastCommand(env, message) {
   }
 
 
-  if (command === "/admin") {
-    // operatingState was already loaded above for this same message.
+  if (command === "/admin" || homeButtonTap) {
+    // The persistent home button is a navigation action, not a restart:
+    // restore the admin panel directly, even when its previous Telegram
+    // message was manually deleted.
     const state = operatingState.state;
     const admins = Array.isArray(state.admins) ? state.admins.map(String) : [];
-    if (userId !== String(state.owner_id || "") && !admins.includes(userId)) {
+    if (userId === String(state.owner_id || "") || admins.includes(userId)) {
+      await showPanel(env, userId, state);
+      return true;
+    }
+    if (command === "/admin") {
       await ownerMessage(env, userId, "⛔ هذا الأمر يتطلب صلاحية الإدارة.");
       return true;
     }
-    await showPanel(env, userId, state);
-    return true;
   }
 
   if (command === "/start") await clearAdminPanelMessages(env, userId);
@@ -2462,6 +2466,15 @@ async function processFastCommand(env, message) {
       await ownerMessage(env, item.chatId, item.text, item.reply_markup);
     } else {
       await telegram(env, "sendMessage", { chat_id: item.chatId, text: item.text, ...(item.reply_markup ? { reply_markup: item.reply_markup } : {}) });
+    }
+  }
+  // /start must restore both layers after a user clears the Telegram chat:
+  // the persistent reply keyboard (welcome above) and the inline admin panel.
+  if (command === "/start") {
+    const state = operatingState.state;
+    const admins = Array.isArray(state.admins) ? state.admins.map(String) : [];
+    if (userId === String(state.owner_id || "") || admins.includes(userId)) {
+      await showPanel(env, userId, state);
     }
   }
   return true;
