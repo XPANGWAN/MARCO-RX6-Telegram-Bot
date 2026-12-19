@@ -731,9 +731,11 @@ def main() -> int:
     elif os.getenv("SKIP_TELEGRAM_POLLING", "") != "1":
         poll_updates(state)
     if os.getenv("SKIP_BLOGGER_POLLING", "") == "1":
-        # Cloudflare Durable Object alarm owns fast Blogger discovery (30s).
-        # Keep the GitHub schedule for due Telegram post publishing only.
-        publish_due_scheduled(state)
+        # Cloudflare owns Blogger polling and scheduled Telegram publishing.
+        # GitHub Actions only processes webhook updates and must never race
+        # Cloudflare's publisher or publish the same scheduled post twice.
+        if os.getenv("SKIP_SCHEDULED_PUBLISHING", "") != "1":
+            publish_due_scheduled(state)
     else:
         poll_blogger(state)
     save_state(state)
