@@ -2666,26 +2666,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "86dac5f09ccb0455",
+      "key": "3bdc75e99c8938db",
       "mode": "field",
-      "started_at": 1797704780660,
-      "last_activity_at": 1797704785717,
-      "menu_message_id": 1570,
+      "started_at": 1797704818634,
+      "last_activity_at": 1797704818634,
+      "menu_message_id": 1576,
       "draft": {},
       "draft_base": {
-        "title": "Naruto Shippuden Ultimate Ninja Storm 3 Full Burst",
-        "version": "BLUS31350",
+        "title": "Harry potter and the other of the Phoenix",
+        "version": "BLES00070",
         "format": "PKG",
         "platform": "PS3",
-        "size": "6.96GB",
+        "size": "4.19GB",
         "password": "RX6",
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIGJGsmzFeLE0A-uRNHJofH667YshZWAAIiEGsb3Yw5UbqBNPcMZgieAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -2693,11 +2691,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "post_edited",
-      "target": "15c1506e6d0d0f6e"
-    },
     {
       "actor": "1399796450",
       "action": "publish_approved",
@@ -4121,6 +4114,14 @@
       "target": "86dac5f09ccb0455",
       "details": "",
       "timestamp": 1797704806630
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "3bdc75e99c8938db",
+      "details": "",
+      "timestamp": 1797704818634
     }
   ],
   "known_users": {
