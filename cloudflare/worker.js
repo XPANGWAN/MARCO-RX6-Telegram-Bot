@@ -698,15 +698,29 @@ async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownSta
     });
   }
 
-  await mutateReviewState(env, (current) => {
-    current.admin_panel_messages = current.admin_panel_messages || {};
-    current.admin_panel_messages[chatKey] = [Number(sent.message_id)];
-    current.queue_messages = current.queue_messages || {};
-    current.notification_messages = current.notification_messages || {};
-    delete current.queue_messages[chatKey];
-    delete current.notification_messages[chatKey];
-    return { changed: true, result: true };
-  }, "chore: reuse Telegram admin navigation message");
+  // The Telegram panel is the user-facing result; GitHub pointer tracking is
+  // secondary. Never make a visible navigation action fail just because the
+  // repository API is rate-limited or temporarily unavailable.
+  try {
+    await mutateReviewState(env, (current) => {
+      current.admin_panel_messages = current.admin_panel_messages || {};
+      current.queue_messages = current.queue_messages || {};
+      current.notification_messages = current.notification_messages || {};
+      const nextId = Number(sent.message_id);
+      const previous = Array.isArray(current.admin_panel_messages[chatKey])
+        ? current.admin_panel_messages[chatKey].map(Number) : [];
+      const alreadyTracked = previous.length === 1 && previous[0] === nextId &&
+        !Object.prototype.hasOwnProperty.call(current.queue_messages, chatKey) &&
+        !Object.prototype.hasOwnProperty.call(current.notification_messages, chatKey);
+      if (alreadyTracked) return { changed: false, result: true };
+      current.admin_panel_messages[chatKey] = [nextId];
+      delete current.queue_messages[chatKey];
+      delete current.notification_messages[chatKey];
+      return { changed: true, result: true };
+    }, "chore: reuse Telegram admin navigation message");
+  } catch (error) {
+    console.error("Admin panel was delivered but its GitHub pointer could not be saved:", error?.message || String(error));
+  }
 
   // Remove only stale duplicates after the replacement surface is safely
   // tracked. Never delete the message that now contains the active panel.
@@ -2397,17 +2411,28 @@ async function processFastCommand(env, message) {
     }
     const queue = queueView(operatingState.state, "all", 0, "newest");
     const sent = await sendAdminPanelMessage(env, userId, queue.text, queue.keyboard);
-    await mutateReviewState(env, (state) => {
-      state.queue_messages = state.queue_messages || {};
-      state.queue_filters = state.queue_filters || {};
-      state.queue_messages[String(userId)] = Number(sent.message_id);
-      state.queue_filters[String(userId)] = "all";
-      state.queue_pages = state.queue_pages || {};
-      state.queue_sorts = state.queue_sorts || {};
-      state.queue_pages[String(userId)] = 0;
-      state.queue_sorts[String(userId)] = "newest";
-      return { changed: true, result: true };
-    });
+    try {
+      await mutateReviewState(env, (state) => {
+        const chatKey = String(userId);
+        state.queue_messages = state.queue_messages || {};
+        state.queue_filters = state.queue_filters || {};
+        state.queue_pages = state.queue_pages || {};
+        state.queue_sorts = state.queue_sorts || {};
+        const nextId = Number(sent.message_id);
+        const changed = Number(state.queue_messages[chatKey] || 0) !== nextId ||
+          state.queue_filters[chatKey] !== "all" ||
+          Number(state.queue_pages[chatKey] || 0) !== 0 ||
+          state.queue_sorts[chatKey] !== "newest";
+        if (!changed) return { changed: false, result: true };
+        state.queue_messages[chatKey] = nextId;
+        state.queue_filters[chatKey] = "all";
+        state.queue_pages[chatKey] = 0;
+        state.queue_sorts[chatKey] = "newest";
+        return { changed: true, result: true };
+      });
+    } catch (error) {
+      console.error("Pending queue was delivered but its GitHub pointer could not be saved:", error?.message || String(error));
+    }
     return true;
   }
 
