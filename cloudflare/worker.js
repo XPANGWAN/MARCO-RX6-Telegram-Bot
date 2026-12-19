@@ -612,11 +612,7 @@ async function sendOrEditTrackedMessage(env, chatId, message, replyMarkup, state
     console.error("Tracked Telegram message save failed:", error?.message || String(error));
   }
   if (trackedPreviousId > 0 && trackedPreviousId !== Number(sent.message_id)) {
-    try {
-      await telegram(env, "deleteMessage", { chat_id: chatId, message_id: trackedPreviousId });
-    } catch {
-      // Stale messages are harmless; cleanup must never block the current reply.
-    }
+    await deleteTelegramMessages(env, [{ chat_id: chatId, message_id: trackedPreviousId }]);
   }
   return sent;
 }
@@ -1342,9 +1338,9 @@ async function processReviewCallback(env, query) {
         );
         if (openedPost) {
           const [openedKey, opened] = openedPost;
-          for (const item of opened.review_messages.filter((entry) => String(entry?.chat_id) === String(chatId))) {
-            try { await telegram(env, "deleteMessage", { chat_id: chatId, message_id: Number(item.message_id) }); } catch {}
-          }
+          await deleteTelegramMessages(env, opened.review_messages
+            .filter((entry) => String(entry?.chat_id) === String(chatId))
+            .map((item) => ({ chat_id: chatId, message_id: Number(item.message_id) })));
           await mutateReviewState(env, (state) => {
             const current = state.pending?.[openedKey];
             if (!current || !Array.isArray(current.review_messages)) return { changed: false, result: false };
@@ -1353,7 +1349,7 @@ async function processReviewCallback(env, query) {
             return { changed: current.review_messages.length !== before, result: true };
           });
         } else {
-          try { await telegram(env, "deleteMessage", { chat_id: chatId, message_id: query.message.message_id }); } catch {}
+          await deleteTelegramMessages(env, [{ chat_id: chatId, message_id: query.message.message_id }]);
         }
         const view = queueView(access.state, filter, 0, "newest");
         const sent = await sendAdminPanelMessage(env, chatId, view.text, view.keyboard);
@@ -1444,7 +1440,7 @@ async function processReviewCallback(env, query) {
     return;
   }
   if (action === "detailsless") {
-    try { await telegram(env, "deleteMessage", { chat_id: chatId, message_id: Number(query.message.message_id) }); } catch {}
+    await deleteTelegramMessages(env, [{ chat_id: chatId, message_id: Number(query.message.message_id) }]);
     await mutateReviewState(env, (state) => {
       const post = state.pending?.[key];
       if (!post || !Array.isArray(post.review_messages)) return { changed: false, result: false };
@@ -1470,13 +1466,9 @@ async function processReviewCallback(env, query) {
     const currentPost = access.state.pending?.[key];
     const ownedMessages = (Array.isArray(currentPost?.review_messages) ? currentPost.review_messages : [])
       .filter((item) => String(item?.chat_id) === String(chatId));
-    for (const item of ownedMessages) {
-      try {
-        await telegram(env, "deleteMessage", { chat_id: chatId, message_id: Number(item.message_id) });
-      } catch {
-        // Stale review previews must not interrupt navigation.
-      }
-    }
+    await deleteTelegramMessages(env, ownedMessages.map((item) => ({
+      chat_id: chatId, message_id: Number(item.message_id),
+    })));
     await mutateReviewState(env, (state) => {
       const post = state.pending?.[key];
       if (!post || !Array.isArray(post.review_messages)) return { changed: false, result: false };
@@ -1852,9 +1844,9 @@ async function processReviewCallback(env, query) {
     // Keep other admins' cards untouched and remove their old tracking entries.
     const oldMessages = (Array.isArray(finished.post.review_messages) ? finished.post.review_messages : [])
       .filter((item) => String(item?.chat_id) === String(chatId));
-    for (const item of oldMessages) {
-      try { await telegram(env, "deleteMessage", { chat_id: chatId, message_id: Number(item.message_id) }); } catch {}
-    }
+    await deleteTelegramMessages(env, oldMessages.map((item) => ({
+      chat_id: chatId, message_id: Number(item.message_id),
+    })));
     await mutateReviewState(env, (state) => {
       const current = state.pending?.[key];
       if (!current || !Array.isArray(current.review_messages)) return { changed: false, result: false };
@@ -2283,14 +2275,9 @@ async function processFastCommand(env, message) {
   if (command === "/start" && homeButtonTap && message.message_id) {
     // Remove only the reply-keyboard tap text. The normal /start flow below
     // sends a fresh home message with the persistent keyboard attached.
-    try {
-      await telegram(env, "deleteMessage", {
-        chat_id: message.chat.id,
-        message_id: message.message_id,
-      });
-    } catch {
-      // The user's tap may already be unavailable for deletion.
-    }
+    await deleteTelegramMessages(env, [{
+      chat_id: message.chat.id, message_id: message.message_id,
+    }]);
   }
 
   const helpText =
@@ -2756,13 +2743,9 @@ async function processReviewEditMessage(env, message) {
     // The image ID and review-message cleanup were committed atomically above.
     // Preview refresh is best-effort and cannot turn a successful save into a
     // misleading storage failure.
-    for (const item of saved.old_messages || []) {
-      try {
-        await telegram(env, "deleteMessage", { chat_id: senderId, message_id: Number(item.message_id) });
-      } catch {
-        // Already removed review cards are harmless.
-      }
-    }
+    await deleteTelegramMessages(env, (saved.old_messages || []).map((item) => ({
+      chat_id: senderId, message_id: Number(item.message_id),
+    })));
     try {
       const caption = formatApprovedPost(updated);
       if (caption.length > 1024) throw new Error("Review caption exceeds Telegram's 1024-character photo caption limit.");
