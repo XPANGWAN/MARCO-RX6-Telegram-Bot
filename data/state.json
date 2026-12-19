@@ -2537,26 +2537,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "481dbea6ac742340",
+      "key": "6e9706760e81754f",
       "mode": "field",
-      "started_at": 1797702862474,
-      "last_activity_at": 1797702866085,
-      "menu_message_id": 1551,
+      "started_at": 1797702990473,
+      "last_activity_at": 1797702990473,
+      "menu_message_id": 1558,
       "draft": {},
       "draft_base": {
-        "title": "Naruto Shippuden Ultimate Ninja Storm Revolution",
-        "version": "BLES02014",
+        "title": "G-FORCE",
+        "version": "BLES00574",
         "format": "PKG",
         "platform": "PS3",
-        "size": "13.07GB",
+        "size": "3.39GB",
         "password": "RX6",
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIGEmsmxN2dcxSdN8TI2O3ZTol1P0MEAAL-D2sb3Yw5UTRu84nKdqAFAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -2564,11 +2562,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "post_edited",
-      "target": "09fcb2c49a23a9f7"
-    },
     {
       "actor": "1399796450",
       "action": "publish_approved",
@@ -3947,6 +3940,14 @@
       "target": "481dbea6ac742340",
       "details": "",
       "timestamp": 1797702889155
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "6e9706760e81754f",
+      "details": "",
+      "timestamp": 1797702990473
     }
   ],
   "known_users": {
