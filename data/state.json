@@ -2313,7 +2313,7 @@
       "platform": "PS3",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/wwe-smackdown-vs-raw-2011.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1Egp8cGEpplxASNKllCXSK9rLmmHrkB_j",
+      "image_url": "",
       "size": "8.90GB",
       "version": "BLUS30621",
       "format": "PKG",
@@ -2331,7 +2331,9 @@
           "chat_id": 1399796450,
           "message_id": 1525
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIF92smw5nzenaq64Pss3MFbtK2vllPAAKzE2sb3YwxUSCszz3DVDDdAQADAgADdwADPQQ",
+      "updated_at": 1797702555264
     },
     "e3959d40cfacc228": {
       "key": "e3959d40cfacc228",
@@ -2478,9 +2480,9 @@
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIF92smw5nzenaq64Pss3MFbtK2vllPAAKzE2sb3YwxUSCszz3DVDDdAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3738,6 +3740,14 @@
       "target": "f3a0f36f141f6bd4",
       "details": "",
       "timestamp": 1797702546636
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "f3a0f36f141f6bd4",
+      "details": "",
+      "timestamp": 1797702555264
     }
   ],
   "known_users": {
