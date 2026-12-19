@@ -65,6 +65,7 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
   const updateLedger = options.updateLedger || makeUpdateLedgerBinding();
   let blobSha = "state-blob-1";
   let writeNumber = 1;
+  let stateReadCount = 0;
   let simulatedConflicts = 0;
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (input, init = {}) => {
@@ -110,6 +111,7 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
         blobSha = "state-blob-" + (++writeNumber);
         return Response.json({ content: { sha: blobSha } });
       }
+      stateReadCount += 1;
       return Response.json({
         sha: blobSha,
         content: Buffer.from(JSON.stringify(currentState), "utf8").toString("base64"),
@@ -147,7 +149,7 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
       } : {}),
     });
     assert.equal(response.status, 200);
-    return { state: currentState, calls, updateLedger, aiModel: options.aiModel, aiMessages: options.aiMessages };
+    return { state: currentState, calls, updateLedger, aiModel: options.aiModel, aiMessages: options.aiMessages, stateReadCount };
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -456,6 +458,14 @@ test("natural Arabic requests open the queue and admin center in private chat", 
   assert.ok(adminPanel.payload.reply_markup.inline_keyboard.flat().some((button) =>
     String(button.callback_data || "").startsWith("system:")
   ));
+});
+
+test("opening admin center reuses its initial state snapshot", async () => {
+  const state = makeState();
+  const result = await invokeMessage(state, "⚙️ مركز الإدارة");
+  assert.equal(result.stateReadCount, 2,
+    "opening the admin panel should need only one state read plus the required read before its state write");
+  assert.ok(result.calls.some((call) => call.method === "sendMessage" || call.method === "editMessageText"));
 });
 
 test("tapping the persistent admin-center button recreates a deleted panel", async () => {
