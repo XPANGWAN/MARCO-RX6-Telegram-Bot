@@ -101,7 +101,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-5401099899273747041",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1366843998751035406",
     "tag:blogger.com,1999:blog-3161574057841580756.post-368931016432414174",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-3383871055320417681"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-3383871055320417681",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-2833149852343018605"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2430,6 +2431,24 @@
         "1399796450",
         "5939816344"
       ]
+    },
+    "481dbea6ac742340": {
+      "key": "481dbea6ac742340",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-2833149852343018605",
+      "title": "Naruto Shippuden Ultimate Ninja Storm Revolution",
+      "platform": "PS3",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/naruto-shippuden-ultimate-ninja-storm_0382868812.html",
+      "image_url": "https://lh3.googleusercontent.com/d/19ZSxCex1xPnJ7kOXPNKwnM82mQ15TIGW",
+      "size": "13.07GB",
+      "version": "BLES02014",
+      "format": "PKG",
+      "language": "English",
+      "password": "RX6",
+      "rights": "RX6",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": []
     }
   },
   "edit_mode": {},
@@ -3968,7 +3987,8 @@
     "https://marcorx6.blogspot.com/2026/12/wwe-2k15.html",
     "https://marcorx6.blogspot.com/2026/12/g-force.html",
     "https://marcorx6.blogspot.com/2026/12/terminator-salvation.html",
-    "https://marcorx6.blogspot.com/2026/12/naruto-shippuden-ultimate-ninja-storm.html"
+    "https://marcorx6.blogspot.com/2026/12/naruto-shippuden-ultimate-ninja-storm.html",
+    "https://marcorx6.blogspot.com/2026/12/naruto-shippuden-ultimate-ninja-storm_0382868812.html"
   ],
   "queue_filters": {
     "1399796450": "all"
