@@ -2640,6 +2640,12 @@
       "notification_status": "pending",
       "notification_sent_to": [
         "5939816344"
+      ],
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 1570
+        }
       ]
     }
   },
