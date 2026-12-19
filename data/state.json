@@ -2392,7 +2392,7 @@
       "language": "English",
       "password": "RX6",
       "rights": "RX6",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -2409,7 +2409,8 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIGA2smxAK4Ey1-zk_SHTXDaHHTk_RbAAL3D2sb3Yw5UbPsoAXaZHcYAQADAgADdwADPQQ",
-      "updated_at": 1797702659973
+      "updated_at": 1797702659973,
+      "publishing_at": 1797702664799
     },
     "6e9706760e81754f": {
       "key": "6e9706760e81754f",
@@ -3862,6 +3863,14 @@
       "target": "c5b7dbe81a2bc8f2",
       "details": "",
       "timestamp": 1797702659973
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "publish_approved",
+      "target": "c5b7dbe81a2bc8f2",
+      "details": "",
+      "timestamp": 1797702664799
     }
   ],
   "known_users": {
