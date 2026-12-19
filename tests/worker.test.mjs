@@ -421,6 +421,10 @@ test("assistant responds naturally to greetings and thanks without changing admi
     call.method === "sendMessage" && String(call.payload.text).includes("أهلاً وسهلاً بك")
   );
   assert.ok(reply, "a greeting should receive a friendly Arabic reply");
+  assert.equal(greeting.stateReadCount, 2,
+    "one message should reuse its loaded state snapshot instead of performing duplicate GitHub reads");
+  assert.equal(greeting.state.reply_keyboard_version, undefined,
+    "reply-keyboard visibility must not create a GitHub state mutation on every response");
   assert.equal(greeting.state.pending.abc123.title, "Test game");
   assert.deepEqual(greeting.state.admins, ["200"]);
 
