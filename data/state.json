@@ -2651,26 +2651,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "085d0ab637678270",
+      "key": "86dac5f09ccb0455",
       "mode": "field",
-      "started_at": 1797703026337,
-      "last_activity_at": 1797703030103,
-      "menu_message_id": 1564,
+      "started_at": 1797704780660,
+      "last_activity_at": 1797704780660,
+      "menu_message_id": 1570,
       "draft": {},
       "draft_base": {
-        "title": "Terminator Salvation",
-        "version": "BLES00537",
+        "title": "Naruto Shippuden Ultimate Ninja Storm 3 Full Burst",
+        "version": "BLUS31350",
         "format": "PKG",
         "platform": "PS3",
-        "size": "7.33GB",
+        "size": "6.96GB",
         "password": "RX6",
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIGHmsmxYPa31OP2v1b9bawQ_HeqKyJAAIEEGsb3Yw5UeWg9INj7nZEAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -2678,11 +2676,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "publish_approved",
-      "target": "b6cb927762e5aae1"
-    },
     {
       "actor": "1399796450",
       "action": "image_change_started",
@@ -4091,6 +4084,14 @@
       "target": "085d0ab637678270",
       "details": "",
       "timestamp": 1797703053509
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "86dac5f09ccb0455",
+      "details": "",
+      "timestamp": 1797704780660
     }
   ],
   "known_users": {
