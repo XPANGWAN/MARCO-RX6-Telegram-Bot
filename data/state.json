@@ -2632,7 +2632,7 @@
       "language": "English",
       "password": "RX6",
       "rights": "RX6",
-      "status": "publishing",
+      "status": "published",
       "notification_status": "sent",
       "notification_sent_to": [
         "5939816344",
@@ -2641,10 +2641,10 @@
       "review_messages": [],
       "image_file_id": "AgACAgQAAxkBAAIGNmsmzO72kxR2W09Q_nq4i3CCiv5EAAImEGsb3Yw5USNbuOKFz9e-AQADAgADdwADPQQ",
       "updated_at": 1797717472024,
-      "scheduled_at": "2026-12-19T21:29:15.212Z",
-      "publishing_token": "76db7928-cc6f-4a87-acb1-e4626a8c5912",
-      "publishing_started_at": "2026-12-19T21:57:52.024Z",
-      "publish_attempted_at": "2026-12-19T21:57:52.024Z"
+      "publish_attempted_at": "2026-12-19T21:57:52.024Z",
+      "published_at": "2026-12-19T21:58:03.072Z",
+      "published_channel": "@MARCO_RX1",
+      "telegram_message_id": 1005
     },
     "86dac5f09ccb0455": {
       "key": "86dac5f09ccb0455",
@@ -2688,11 +2688,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "7efad59abc077c16"
-    },
     {
       "actor": "1399796450",
       "action": "post_edited",
@@ -4167,6 +4162,14 @@
       "target": "ef80ad0c7ab14dc9",
       "details": "@MARCO_RX1",
       "timestamp": 1797717479752
+    },
+    {
+      "actor": "scheduler",
+      "actor_name": "",
+      "action": "scheduled_post_published",
+      "target": "c279d7318be30823",
+      "details": "@MARCO_RX1",
+      "timestamp": 1797717483072
     }
   ],
   "known_users": {
