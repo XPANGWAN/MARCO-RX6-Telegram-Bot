@@ -72,7 +72,7 @@ In Cloudflare Worker **Settings → Variables and Secrets**, configure:
 - `TELEGRAM_BOT_TOKEN`: the same bot token used by GitHub Actions.
 - `TELEGRAM_WEBHOOK_SECRET`: a random Telegram webhook secret token (letters, numbers, underscores, and hyphens).
 - `SETUP_SECRET`: a separate strong secret used only to protect webhook registration.
-- `GITHUB_TOKEN`: a fine-grained GitHub token restricted to this repository with **Contents: Read and write** and **Actions: Read and write** permissions. The Worker uses it to update `data/state.json` and send `repository_dispatch` events.
+- `GITHUB_TOKEN`: a fine-grained GitHub token restricted to this repository with **Contents: Read and write** permission. The Worker uses it to read and update `data/state.json`; no GitHub Actions permission is required for bot runtime.
 
 ### Registering the webhook
 
@@ -82,7 +82,7 @@ In Cloudflare Worker **Settings → Variables and Secrets**, configure:
 4. Confirm the Worker root URL returns `{"service":"MARCO RX6 Telegram Webhook","status":"ready"}`.
 5. Test safe review actions before approving a post.
 
-Do not enable Telegram long polling while the webhook is active. The Cloudflare Worker handles supported private commands, review buttons, and active post edits directly; unrelated text and group messages are acknowledged and ignored instead of creating unnecessary GitHub Actions runs. GitHub Actions remains responsible for the scheduled publishing safety cycle, while Cloudflare Durable Objects monitor Blogger independently every 30 seconds.
+Do not enable Telegram long polling while the webhook is active. Cloudflare owns the live bot runtime: Telegram webhook updates, private commands, review buttons, post edits, Blogger monitoring, and scheduled publishing. The Worker checks scheduled posts every minute, while its Blogger Durable Object polls the feed every 30 seconds. GitHub Actions is used only to run repository tests after code changes; it is not required for bot responses, Blogger polling, or publishing. The operational state remains in `data/state.json` on GitHub so storage stays free; the Worker accesses it with the repository-scoped Contents token. Scheduled cover images remain available through their saved Telegram `file_id` values in that state file.
 
 ## Development and tests
 
