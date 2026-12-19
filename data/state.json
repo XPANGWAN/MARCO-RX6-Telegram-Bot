@@ -2632,16 +2632,7 @@
         "5939816344",
         "1399796450"
       ],
-      "review_messages": [
-        {
-          "chat_id": 1399796450,
-          "message_id": 1588
-        },
-        {
-          "chat_id": "1399796450",
-          "message_id": 1591
-        }
-      ],
+      "review_messages": [],
       "image_file_id": "AgACAgQAAxkBAAIGNmsmzO72kxR2W09Q_nq4i3CCiv5EAAImEGsb3Yw5USNbuOKFz9e-AQADAgADdwADPQQ",
       "updated_at": 1797704955455,
       "scheduled_at": "2026-12-19T21:29:15.212Z"
