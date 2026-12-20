@@ -2748,7 +2748,7 @@
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-miles-morales.html",
       "image_url": "",
-      "status": "publishing",
+      "status": "published",
       "notification_status": "sent",
       "notification_sent_to": [
         "5939816344",
@@ -2765,10 +2765,10 @@
       "rediscovered_at": "2026-12-20T00:20:06.704Z",
       "image_file_id": "AgACAgQAAxkBAAIG2GsnH8Xna6XjhVMJYcJQm-0t_g04AAI-E2sbB584USv2bEYpkEuuAQADAgADdwADPQQ",
       "updated_at": 1797729772069,
-      "scheduled_at": "2026-12-20T01:22:47.084Z",
-      "publishing_token": "e44aebd0-93dc-4107-ad4e-ffad39253e76",
-      "publishing_started_at": "2026-12-20T01:22:52.069Z",
-      "publish_attempted_at": "2026-12-20T01:22:52.069Z"
+      "publish_attempted_at": "2026-12-20T01:22:52.069Z",
+      "published_at": "2026-12-20T01:22:54.649Z",
+      "published_channel": "@MARCO_RX9",
+      "telegram_message_id": 16
     },
     "7c02b8e2f1bf1f78": {
       "key": "7c02b8e2f1bf1f78",
@@ -2860,14 +2860,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_published",
-      "target": "e348975413a63f28",
-      "details": "",
-      "timestamp": 1797114373200
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4456,6 +4448,14 @@
       "target": "5cd158cb8f7b7949",
       "details": "@MARCO_RX1",
       "timestamp": 1797728453884
+    },
+    {
+      "actor": "scheduler",
+      "actor_name": "",
+      "action": "scheduled_post_published",
+      "target": "f6fbb09f9d43a6b2",
+      "details": "@MARCO_RX9",
+      "timestamp": 1797729774649
     }
   ],
   "known_users": {
