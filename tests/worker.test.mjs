@@ -941,15 +941,14 @@ test("Cloudflare cron publishes a due scheduled post once and records the Telegr
 });
 
 
-test("bot restart dispatches Blogger polling to GitHub while scheduled publishing stays on Cloudflare", async () => {
+test("bot restart resumes Blogger monitoring without manually publishing scheduled posts", async () => {
   const result = await invokeCallback(makeState(), "system:restart");
-  assert.ok(result.calls.some((call) =>
-    call.method === "repository_dispatch" && call.payload.event_type === "blogger_poll"),
-    "restart must queue Blogger polling on GitHub Actions");
-  assert.equal(result.calls.some((call) => call.method === "poller_start"), false,
-    "restart must not start a Cloudflare Blogger poller");
+  assert.ok(result.calls.some((call) => call.method === "poller_start"),
+    "restart must resume Blogger monitoring");
+  assert.equal(result.calls.some((call) => call.method === "repository_dispatch"), false,
+    "the live bot remains on its active webhook runtime until GitHub runners are available");
   assert.ok(result.calls.some((call) => call.method === "sendMessage" &&
-    String(call.payload.text).includes("سيبقى النشر المجدول على Cloudflare")));
+    String(call.payload.text).includes("النشر المجدول")));
 });
 
 test("unhandled Telegram messages never fall back to GitHub Actions", async () => {
