@@ -645,6 +645,21 @@ test("pending queue is recreated from the home keyboard after its saved message 
   assert.equal(result.state.notification_messages["100"], undefined);
 });
 
+test("opening admin navigation removes the previous temporary bot reply", async () => {
+  const state = makeState();
+  state.last_bot_reply_messages = { "100": 88 };
+  const result = await invokeMessage(state, "⚙️ مركز الإدارة");
+  assert.ok(result.calls.some((call) =>
+    call.method === "deleteMessage" &&
+    String(call.payload.chat_id) === "100" &&
+    Number(call.payload.message_id) === 88
+  ), "the old temporary reply should be removed after the admin panel is delivered and tracked");
+  assert.equal(result.state.last_bot_reply_messages["100"], undefined,
+    "the temporary reply pointer should be cleared after navigation replaces it");
+  assert.equal(result.state.admin_panel_messages["100"][0], 900,
+    "the new admin panel remains tracked as the active navigation message");
+});
+
 test("ordinary help window is recreated after the previous bot reply was deleted", async () => {
   const state = makeState();
   state.last_bot_reply_messages = { "100": 88 };
