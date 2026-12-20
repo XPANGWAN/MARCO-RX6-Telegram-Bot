@@ -18,7 +18,7 @@ test("Telegram transport blocks empty and invisible-only messages before sending
     });
   };
   try {
-    for (const text of ["", "   ", "\\u2063", "\\u2063\\u2063", "\\u200B\\uFEFF"]) {
+    for (const text of ["", "   ", "\u2063", "\u2063\u2063", "\u200B\uFEFF"]) {
       await assert.rejects(
         telegram({ TELEGRAM_BOT_TOKEN: "test" }, "sendMessage", { chat_id: 100, text }),
         /Blocked empty or invisible-only Telegram message/,
