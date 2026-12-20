@@ -476,6 +476,8 @@ test("restarting the bot conversation restores only the welcome message and keyb
   state.last_bot_reply_messages = { "100": 899 };
   const result = await invokeMessage(state, "/start");
   assert.equal(result.state.last_bot_reply_messages["100"], 900);
+  assert.equal(result.state.home_keyboard_messages["100"], 900,
+    "the welcome message must be tracked separately as the keyboard owner");
   assert.ok(result.calls.some((call) =>
     call.method === "deleteMessage" &&
     String(call.payload.chat_id) === "100" &&
@@ -704,6 +706,37 @@ test("opening admin navigation cleans the old reply without sending an empty key
     "the previous temporary reply pointer should be cleared after navigation replaces it");
   assert.equal(result.state.admin_panel_messages["100"][0], 900,
     "the new admin panel remains tracked as the active navigation message");
+});
+
+test("admin navigation preserves the home message that owns the persistent bottom keyboard", async () => {
+  const state = makeState();
+  state.last_bot_reply_messages = { "100": 88 };
+  state.home_keyboard_messages = { "100": 88 };
+  const result = await invokeMessage(state, "⚙️ مركز الإدارة");
+  assert.equal(result.state.home_keyboard_messages["100"], 88);
+  assert.equal(result.state.last_bot_reply_messages["100"], undefined);
+  assert.equal(result.calls.some((call) =>
+    call.method === "deleteMessage" &&
+    String(call.payload.chat_id) === "100" &&
+    Number(call.payload.message_id) === 88
+  ), false, "navigation must never delete the home keyboard owner message");
+  assert.ok(result.calls.some((call) =>
+    call.method === "sendMessage" &&
+    Array.isArray(call.payload.reply_markup?.inline_keyboard)
+  ), "the admin panel must still open normally");
+});
+
+test("ordinary replies use a separate message and preserve the home keyboard owner", async () => {
+  const state = makeState();
+  state.last_bot_reply_messages = { "100": 88 };
+  state.home_keyboard_messages = { "100": 88 };
+  const result = await invokeMessage(state, "مساعدة");
+  assert.equal(result.state.home_keyboard_messages["100"], 88);
+  assert.notEqual(result.state.last_bot_reply_messages["100"], 88);
+  assert.equal(result.calls.some((call) =>
+    call.method === "deleteMessage" &&
+    Number(call.payload.message_id) === 88
+  ), false, "ordinary replies must not delete the message that owns the bottom keyboard");
 });
 
 test("ordinary help window is recreated after the previous bot reply was deleted", async () => {
