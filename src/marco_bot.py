@@ -62,13 +62,13 @@ def extract_fields(markup: str) -> dict[str, str]:
     soup = BeautifulSoup(markup or "", "html.parser")
     candidates: list[str] = []
     for item in soup.find_all(["li", "p", "tr", "td", "div", "span"]):
-        text = " ".join(item.stripped_strings).replace("\\u200f", "").replace("\\u200e", "")
-        normalized = re.sub(r"\\s+", " ", text).strip()
+        text = " ".join(item.stripped_strings).replace("\u200f", "").replace("\u200e", "")
+        normalized = re.sub(r"\s+", " ", text).strip()
         if normalized:
             candidates.append(normalized)
     candidates.extend(
-        re.sub(r"\\s+", " ", line).strip()
-        for line in soup.get_text("\\n", strip=True).splitlines()
+        re.sub(r"\s+", " ", line).strip()
+        for line in soup.get_text("\n", strip=True).splitlines()
         if line.strip()
     )
 
@@ -79,7 +79,7 @@ def extract_fields(markup: str) -> dict[str, str]:
                 continue
             for label in labels:
                 match = re.match(
-                    rf"^\\s*{re.escape(label)}\\s*[:：=\\-]\\s*(.*?)\\s*$",
+                    rf"^\s*{re.escape(label)}\s*[:：=\-]\s*(.*?)\s*$",
                     normalized,
                     re.I,
                 )
