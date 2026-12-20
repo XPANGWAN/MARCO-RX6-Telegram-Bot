@@ -664,7 +664,7 @@ async function ownerMessage(env, chatId, message, replyMarkup) {
 }
 
 // Track only navigation and control messages; previews and editing prompts use their own tracking.
-async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownState = null) {
+async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownState = null, reuseQueueMessage = false) {
   const chatKey = String(chatId);
   let state = knownState;
   if (!state) {
@@ -676,12 +676,12 @@ async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownSta
     }
   }
 
-  const candidates = [...new Set([
+  const candidates = reuseQueueMessage ? [...new Set([
+    Number(state?.queue_messages?.[chatKey] || 0),
     ...(Array.isArray(state?.admin_panel_messages?.[chatKey])
       ? state.admin_panel_messages[chatKey].map(Number) : []),
-    Number(state?.queue_messages?.[chatKey] || 0),
     Number(state?.notification_messages?.[chatKey] || 0),
-  ].filter((id) => Number.isInteger(id) && id > 0))];
+  ].filter((id) => Number.isInteger(id) && id > 0))] : [];
   const payload = {
     chat_id: chatId,
     text: String(message || "").slice(0, 4096),
@@ -2595,7 +2595,7 @@ async function processFastCommand(env, message) {
       return true;
     }
     const queue = queueView(operatingState.state, "all", 0, "newest");
-    const sent = await sendAdminPanelMessage(env, userId, queue.text, queue.keyboard);
+    const sent = await sendAdminPanelMessage(env, userId, queue.text, queue.keyboard, operatingState.state, true);
     try {
       await mutateReviewState(env, (state) => {
         const chatKey = String(userId);
