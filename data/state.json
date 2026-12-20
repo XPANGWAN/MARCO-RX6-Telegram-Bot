@@ -2836,8 +2836,11 @@
       "password": "RX6",
       "rights": "RX6",
       "status": "pending",
-      "notification_status": "pending",
-      "notification_sent_to": [],
+      "notification_status": "sent",
+      "notification_sent_to": [
+        "1399796450",
+        "5939816344"
+      ],
       "article_page_checked_at": "2026-12-20T00:56:26.417Z"
     }
   },
