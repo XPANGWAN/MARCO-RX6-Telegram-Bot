@@ -2177,6 +2177,14 @@ async function testOldBloggerArticle(env, requestedBy, articleUrl) {
   }
   if (!matched) throw new Error("المقال غير موجود ضمن Blogger Feed الحالي. تحقق من الرابط أو إعداد BLOGGER_FEED_URL. لم تُرسل أي معاينة.");
 
+  try {
+    matched = await enrichBloggerArticle(matched);
+  } catch (error) {
+    matched.article_enrichment_error = String(error?.message || error).slice(0, 300);
+    matched.article_page_checked_at = new Date().toISOString();
+    console.warn("Manual Blogger article enrichment failed:", matched.article_url, matched.article_enrichment_error);
+  }
+
   const manualKey = matched.key + "-test-" + Date.now().toString(36);
   matched.key = manualKey;
   matched.manual_test = true;
@@ -2238,7 +2246,7 @@ async function rediscoverSpiderManPosts(env, requestedBy) {
     const identity = normalizeArticleIdentity(post.article_url);
     if (targets.some((target) => identity.endsWith(target))) {
       try {
-        parsed.push(await enrichSpiderManArticle(post));
+        parsed.push(await enrichBloggerArticle(post));
       } catch (error) {
         console.warn("Spider-Man article page enrichment failed:", identity, error?.message || String(error));
         parsed.push(post);
@@ -3384,7 +3392,7 @@ function plainHtml(value) {
     .trim();
 }
 
-function extractAtomFields(markup) {
+export function extractAtomFields(markup) {
   const labels = {
     size: ["الحجم", "حجم اللعبة", "size"],
     version: ["رقم النسخة", "النسخة", "الإصدار", "الاصدار", "version", "cusa"],
@@ -3393,27 +3401,27 @@ function extractAtomFields(markup) {
     password: ["كلمة السر", "كلمة المرور", "password", "pass"],
     rights: ["الحقوق", "الناشر", "credits", "rights"],
   };
-  const source = String(markup || "");
+  const source = decodeFeedText(markup).replace(/<br\s*\/?\s*>/gi, "\n");
   const blocks = [
-    ...source.matchAll(/<(?:li|p|tr)\b[^>]*>([\s\S]*?)<\/(?:li|p|tr)>/gi),
-    ...source.matchAll(/<(?:div|span)\b[^>]*>([^<>]{1,500})<\/(?:div|span)>/gi),
+    ...source.matchAll(/<(?:li|p|tr|td|div|span)\b[^>]*>([\s\S]*?)<\/(?:li|p|tr|td|div|span)>/gi),
   ];
+  const plain = plainHtml(source);
+  const candidates = [...blocks.map((item) => plainHtml(item[1])), ...plain.split(/[\n|•]+/)];
   const fields = {};
-  for (const item of blocks) {
-    const value = plainHtml(item[1]).replace(/[：]/g, ":").trim();
+  for (const raw of candidates) {
+    const value = String(raw || "").replace(/[：]/g, ":").replace(/\s+/g, " ").trim();
     if (!value) continue;
     for (const [key, names] of Object.entries(labels)) {
       if (fields[key]) continue;
       const labelPattern = names.join("|");
-      const match = value.match(new RegExp("^\\s*(?:" + labelPattern + ")\\s*[:：-]\\s*(.*?)\\s*$", "i"));
-      if (match && match[1] && !/^(?:[-—:：]|n\/?a)$/i.test(match[1].trim())) {
+      const match = value.match(new RegExp("^\\s*(?:" + labelPattern + ")\\s*[:：=-]\\s*(.*?)\\s*$", "i"));
+      if (match && match[1] && !/^(?:[-—:：]|n\/?a|غير محدد|unknown)$/i.test(match[1].trim())) {
         fields[key] = match[1].trim();
       }
     }
   }
   return fields;
 }
-
 function articleMetaValue(html, key) {
   for (const match of String(html || "").matchAll(/<meta\b[^>]*>/gi)) {
     const attrs = atomAttributes(match[0]);
@@ -3425,33 +3433,44 @@ function articleMetaValue(html, key) {
   return "";
 }
 
-async function enrichSpiderManArticle(post) {
-  const response = await fetch(post.article_url, {
+export async function enrichBloggerArticle(post) {
+  const articleUrl = new URL(String(post?.article_url || ""));
+  const allowedHosts = new Set(["marcorx6.blogspot.com", "www.marcorx6.blogspot.com"]);
+  if (!["http:", "https:"].includes(articleUrl.protocol) || !allowedHosts.has(articleUrl.hostname.toLowerCase())) {
+    throw new Error("رابط المقال ليس من مدونة MARCO RX6.");
+  }
+  const response = await fetch(articleUrl.toString(), {
     headers: { accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" },
   });
-  if (!response.ok) throw new Error("تعذر فتح المقال " + post.article_url + " (HTTP " + response.status + ").");
+  if (!response.ok) throw new Error("تعذر فتح مقال Blogger (HTTP " + response.status + ").");
+  if (response.url) {
+    const finalUrl = new URL(response.url);
+    if (!allowedHosts.has(finalUrl.hostname.toLowerCase())) throw new Error("تم تحويل رابط المقال إلى نطاق غير مسموح.");
+  }
   const html = await response.text();
   const title = articleMetaValue(html, "og:title") ||
+    articleMetaValue(html, "twitter:title") ||
     plainHtml((html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "") ||
     plainHtml((html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "");
-  const bodyMatch = html.match(/<div\b[^>]*class=["'][^"']*(?:post-body|entry-content)[^"']*["'][^>]*>([\s\S]*?)<\/div>/i);
   const imageCandidates = [
     articleMetaValue(html, "og:image"),
     articleMetaValue(html, "twitter:image"),
-    extractAtomImage(bodyMatch ? bodyMatch[1] : html),
     extractAtomImage(html),
+    ...[...html.matchAll(/<media:thumbnail\b[^>]*>/gi)].map((match) => atomAttributes(match[0]).url || ""),
   ];
-  const image = imageCandidates.find(isUsablePostImage) || "";
+  const image = imageCandidates.find(isUsablePostImage) ||
+    (isUsablePostImage(post.image_url) ? post.image_url : "");
   const fields = extractAtomFields(html);
-  return {
-    ...post,
-    ...(title ? { title } : {}),
-    image_url: image,
-    ...Object.fromEntries(Object.entries(fields).filter(([, value]) => String(value || "").trim())),
-    article_page_checked_at: new Date().toISOString(),
-  };
+  const enriched = { ...post };
+  if (!String(enriched.title || "").trim() && title) enriched.title = title;
+  if (!isUsablePostImage(enriched.image_url) && image) enriched.image_url = image;
+  for (const [key, value] of Object.entries(fields)) {
+    if (!String(enriched[key] || "").trim() && String(value || "").trim()) enriched[key] = value;
+  }
+  enriched.article_page_checked_at = new Date().toISOString();
+  delete enriched.article_enrichment_error;
+  return enriched;
 }
-
 function extractAtomImage(markup) {
   const html = decodeFeedText(markup);
   for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
@@ -3565,13 +3584,40 @@ export async function pollBloggerOnWorker(env) {
   }
 
   const parsed = [];
+  const pendingByArticle = new Map(Object.values(state.pending || {})
+    .filter((item) => item && item.article_url)
+    .map((item) => [normalizeArticleIdentity(item.article_url), item]));
+  const seenIds = new Set(Array.isArray(state.seen) ? state.seen : []);
+  const seenUrls = new Set((Array.isArray(state.seen_urls) ? state.seen_urls : [])
+    .map(normalizeArticleIdentity));
   for (const raw of rawEntries) {
-    const post = await parseAtomEntry(raw);
-    if (post) parsed.push(post);
+    let post = await parseAtomEntry(raw);
+    if (!post) continue;
+    const identity = normalizeArticleIdentity(post.article_url);
+    const existing = pendingByArticle.get(identity);
+    const isNew = !seenIds.has(post.post_id) && !seenUrls.has(identity) && !existing;
+    const checkedAt = Date.parse(String(existing?.article_page_checked_at || ""));
+    const needsRetry = existing?.status === "pending" && missingPostFields(existing).length > 0 &&
+      (!Number.isFinite(checkedAt) || Date.now() - checkedAt >= 10 * 60_000);
+    if (!isNew && !needsRetry) continue;
+    if (existing) {
+      post = { ...post };
+      for (const field of ["title", "platform", "version", "format", "size", "password", "image_url", "image_file_id", "language", "rights"]) {
+        if (String(existing[field] || "").trim() && !String(post[field] || "").trim()) post[field] = existing[field];
+      }
+    }
+    try {
+      post = await enrichBloggerArticle(post);
+    } catch (error) {
+      post.article_enrichment_error = String(error?.message || error).slice(0, 300);
+      post.article_page_checked_at = new Date().toISOString();
+      console.warn("Blogger article enrichment failed:", identity || post.post_id, post.article_enrichment_error);
+    }
+    parsed.push(post);
   }
 
-  // Persist all newly discovered posts in one GitHub state commit. The old
-  // per-post loop caused one full read/commit cycle per feed entry.
+  // Persist new articles and refresh incomplete pending articles from Blogger
+  // without overwriting values already entered or corrected by an admin.
   const insertedKeys = await mutateReviewState(env, (current) => {
     current.seen = Array.isArray(current.seen) ? current.seen : [];
     current.seen_urls = Array.isArray(current.seen_urls) ? current.seen_urls : [];
@@ -3580,13 +3626,40 @@ export async function pollBloggerOnWorker(env) {
     let stateChanged = false;
     for (const post of parsed.slice().reverse()) {
       const articleIdentity = normalizeArticleIdentity(post.article_url);
-      const alreadySeen = current.seen.includes(post.post_id);
       const existingPosts = Object.values(current.pending).filter(Boolean);
-      const alreadyPending = existingPosts.some((item) => item.post_id === post.post_id);
-      const alreadySameArticle = Boolean(articleIdentity) && (
-        current.seen_urls.includes(articleIdentity) ||
-        existingPosts.some((item) => normalizeArticleIdentity(item.article_url) === articleIdentity)
+      const existingPost = existingPosts.find((item) =>
+        articleIdentity && normalizeArticleIdentity(item.article_url) === articleIdentity
       );
+      const alreadySeen = current.seen.includes(post.post_id);
+      const alreadyPending = existingPosts.some((item) => item.post_id === post.post_id);
+      const alreadySameArticle = Boolean(articleIdentity) && current.seen_urls.includes(articleIdentity);
+      if (existingPost && existingPost.status === "pending" && missingPostFields(existingPost).length > 0) {
+        let refreshed = false;
+        for (const field of ["title", "platform", "version", "format", "size", "password", "image_url", "language", "rights"]) {
+          const candidate = field === "image_url" && !isUsablePostImage(post[field]) ? "" : String(post[field] || "").trim();
+          if (!String(existingPost[field] || "").trim() && candidate) {
+            existingPost[field] = candidate;
+            refreshed = true;
+          }
+        }
+        if (!existingPost.image_file_id && !isUsablePostImage(existingPost.image_url) && isUsablePostImage(post.image_url)) {
+          existingPost.image_url = post.image_url;
+          refreshed = true;
+        }
+        if (post.article_page_checked_at) existingPost.article_page_checked_at = post.article_page_checked_at;
+        if (post.article_enrichment_error) existingPost.article_enrichment_error = post.article_enrichment_error;
+        else delete existingPost.article_enrichment_error;
+        if (refreshed) {
+          existingPost.updated_at = new Date().toISOString();
+          stateChanged = true;
+        }
+        if (!alreadySeen) { current.seen.push(post.post_id); stateChanged = true; }
+        if (articleIdentity && !current.seen_urls.includes(articleIdentity)) {
+          current.seen_urls.push(articleIdentity);
+          stateChanged = true;
+        }
+        continue;
+      }
       if (alreadySeen || alreadyPending || alreadySameArticle) {
         if (!alreadySeen) { current.seen.push(post.post_id); stateChanged = true; }
         if (articleIdentity && !current.seen_urls.includes(articleIdentity)) {
