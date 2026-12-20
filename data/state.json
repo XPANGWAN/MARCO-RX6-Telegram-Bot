@@ -2738,27 +2738,6 @@
           "message_id": 1609
         }
       ]
-    },
-    "7775d7f92caf6c13": {
-      "key": "7775d7f92caf6c13",
-      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-9098186543250064838",
-      "title": "",
-      "platform": "PS5",
-      "is_arabic_ps3": false,
-      "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-remastered.html",
-      "image_url": "",
-      "status": "pending",
-      "notification_status": "sent",
-      "notification_sent_to": [
-        "5939816344"
-      ],
-      "review_messages": [
-        {
-          "chat_id": 1399796450,
-          "message_id": 1736
-        }
-      ],
-      "rediscovered_at": "2026-12-20T00:14:58.421Z"
     }
   },
   "edit_mode": {},
@@ -2767,11 +2746,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "4b285eef78cebd15"
-    },
     {
       "actor": "1399796450",
       "action": "post_edited",
@@ -4294,6 +4268,14 @@
       "target": "7c02b8e2f1bf1f78",
       "details": "",
       "timestamp": 1797725734509
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_deleted_from_queue",
+      "target": "7775d7f92caf6c13",
+      "details": "",
+      "timestamp": 1797725743129
     }
   ],
   "known_users": {
