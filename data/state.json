@@ -2835,7 +2835,7 @@
       "language": "English",
       "password": "RX6",
       "rights": "RX6",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -2844,8 +2844,11 @@
       "article_page_checked_at": "2026-12-20T00:56:26.417Z",
       "review_messages": [],
       "image_file_id": "AgACAgQAAxkBAAIG52snJ9vt-jd0zppflqDojS1Ab_O6AAKSE2sbMnk4UWLs0jUJjT65AQADAgADdwADPQQ",
-      "updated_at": 1797728332206,
-      "scheduled_at": "2026-12-20T01:00:00.000Z"
+      "updated_at": 1797728452091,
+      "scheduled_at": "2026-12-20T01:00:00.000Z",
+      "publishing_token": "d7eb34a7-a17f-4b5e-bad8-cb209aa2cfed",
+      "publishing_started_at": "2026-12-20T01:00:52.091Z",
+      "publish_attempted_at": "2026-12-20T01:00:52.091Z"
     }
   },
   "edit_mode": {},
