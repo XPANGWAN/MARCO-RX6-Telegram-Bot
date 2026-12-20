@@ -2,7 +2,7 @@ name: MARCO RX6 GitHub bot runtime
 
 on:
   repository_dispatch:
-    types: [telegram_update]
+    types: [telegram_update, blogger_poll]
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
@@ -32,7 +32,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
           BLOGGER_FEED_URL: ${{ vars.BLOGGER_FEED_URL }}
-          MARCO_TASK: ${{ github.event_name == 'repository_dispatch' && 'telegram_update' || 'blogger_poll' }}
-          TELEGRAM_UPDATE_JSON: ${{ github.event_name == 'repository_dispatch' && toJSON(github.event.client_payload.update) || '' }}
-          TELEGRAM_CALLBACK_ANSWERED: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.callback_answered && '1' || '0' }}
+          MARCO_TASK: ${{ github.event.action == 'telegram_update' && 'telegram_update' || 'blogger_poll' }}
+          TELEGRAM_UPDATE_JSON: ${{ github.event.action == 'telegram_update' && toJSON(github.event.client_payload.update) || '' }}
+          TELEGRAM_CALLBACK_ANSWERED: ${{ github.event.action == 'telegram_update' && github.event.client_payload.callback_answered && '1' || '0' }}
         run: node scripts/run_bot_task.mjs
