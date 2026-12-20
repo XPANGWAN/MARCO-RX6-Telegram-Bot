@@ -2778,7 +2778,7 @@
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-2.html",
       "image_url": "",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "sent",
       "notification_sent_to": [
         "5939816344",
@@ -2794,8 +2794,11 @@
       "review_messages": [],
       "rediscovered_at": "2026-12-20T00:20:06.704Z",
       "image_file_id": "AgACAgQAAxkBAAIG4WsnIAjiAAE9FraeChTiUCCEKSEsDQACPxNrGwefOFGDvigG1xYU5AEAAwIAA3cAAz0E",
-      "updated_at": 1797726233463,
-      "scheduled_at": "2026-12-20T01:23:52.811Z"
+      "updated_at": 1797729845327,
+      "scheduled_at": "2026-12-20T01:23:52.811Z",
+      "publishing_token": "c7e43ad6-41ce-4dbf-9f58-2899693b4d6c",
+      "publishing_started_at": "2026-12-20T01:24:05.327Z",
+      "publish_attempted_at": "2026-12-20T01:24:05.327Z"
     },
     "7775d7f92caf6c13": {
       "key": "7775d7f92caf6c13",
