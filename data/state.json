@@ -2748,8 +2748,10 @@
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-miles-morales.html",
       "image_url": "https://marcorx6.blogspot.com/",
       "status": "pending",
-      "notification_status": "pending",
-      "notification_sent_to": [],
+      "notification_status": "sent",
+      "notification_sent_to": [
+        "5939816344"
+      ],
       "size": "49GB",
       "version": "PPSAO1417",
       "format": "PKG",
@@ -2769,8 +2771,10 @@
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-2.html",
       "image_url": "https://marcorx6.blogspot.com/",
       "status": "pending",
-      "notification_status": "pending",
-      "notification_sent_to": [],
+      "notification_status": "sent",
+      "notification_sent_to": [
+        "5939816344"
+      ],
       "size": "106.49GB",
       "version": "PPSAO3016",
       "format": "PKG",
@@ -2790,8 +2794,10 @@
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-remastered.html",
       "image_url": "https://marcorx6.blogspot.com/",
       "status": "pending",
-      "notification_status": "pending",
-      "notification_sent_to": [],
+      "notification_status": "sent",
+      "notification_sent_to": [
+        "5939816344"
+      ],
       "size": "64GB",
       "version": "PPSA01470",
       "format": "PKG",
