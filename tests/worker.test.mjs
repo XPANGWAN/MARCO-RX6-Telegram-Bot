@@ -731,12 +731,13 @@ test("ordinary replies use a separate message and preserve the home keyboard own
   state.last_bot_reply_messages = { "100": 88 };
   state.home_keyboard_messages = { "100": 88 };
   const result = await invokeMessage(state, "مساعدة");
-  assert.equal(result.state.home_keyboard_messages["100"], 88);
-  assert.notEqual(result.state.last_bot_reply_messages["100"], 88);
-  assert.equal(result.calls.some((call) =>
+  assert.equal(result.state.home_keyboard_messages["100"], 900,
+    "the newest visible reply-keyboard message becomes the keyboard owner");
+  assert.equal(result.state.last_bot_reply_messages["100"], 900);
+  assert.ok(result.calls.some((call) =>
     call.method === "deleteMessage" &&
     Number(call.payload.message_id) === 88
-  ), false, "ordinary replies must not delete the message that owns the bottom keyboard");
+  ), "the old keyboard owner may be removed only after its replacement is delivered and tracked");
 });
 
 test("ordinary help window is recreated after the previous bot reply was deleted", async () => {
