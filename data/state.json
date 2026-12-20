@@ -2811,7 +2811,12 @@
       "password": "RX6",
       "rights": "RX6",
       "article_page_checked_at": "2026-12-20T00:20:06.468Z",
-      "review_messages": [],
+      "review_messages": [
+        {
+          "chat_id": "1399796450",
+          "message_id": 1757
+        }
+      ],
       "rediscovered_at": "2026-12-20T00:20:06.704Z",
       "image_file_id": "AgACAgQAAxkBAAIG0msnH4pxRFLgUt4e65YFS6RwiqIJAAI9E2sbB584UTJ1g-1f8zZJAQADAgADdwADPQQ",
       "updated_at": 1797726178282
