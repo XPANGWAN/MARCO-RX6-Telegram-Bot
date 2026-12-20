@@ -3829,8 +3829,24 @@ export class TelegramUpdateLedger {
 
   async fetch(request) {
     const url = new URL(request.url);
-    if (request.method !== "POST" || !["/claim", "/claim-action", "/complete", "/release"].includes(url.pathname)) {
+    if (request.method !== "POST" || !["/claim", "/claim-action", "/complete", "/release", "/cleanup"].includes(url.pathname)) {
       return new Response("Not found", { status: 404 });
+    }
+    if (url.pathname === "/cleanup") {
+      return this.ctx.blockConcurrencyWhile(async () => {
+        const now = Date.now();
+        let removed = 0;
+        for (const prefix of ["update:", "action:"]) {
+          const entries = await this.ctx.storage.list({ prefix });
+          for (const [entryKey, entry] of entries) {
+            if (!entry || Number(entry.expires_at || 0) <= now) {
+              await this.ctx.storage.delete(entryKey);
+              removed += 1;
+            }
+          }
+        }
+        return Response.json({ ok: true, removed });
+      });
     }
     let body;
     try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
@@ -3841,11 +3857,6 @@ export class TelegramUpdateLedger {
     const key = "update:" + updateId;
     return this.ctx.blockConcurrencyWhile(async () => {
       const now = Date.now();
-      // Clean expired records on a timer rather than scanning the entire
-      // ledger on every webhook request.
-      if (!(await this.ctx.storage.getAlarm())) {
-        await this.ctx.storage.setAlarm(now + 6 * 60 * 60_000);
-      }
       if (url.pathname === "/claim-action") {
         const actionKey = String(body?.action_key || "").slice(0, 512);
         if (!actionKey) return Response.json({ error: "Invalid action_key" }, { status: 400 });
@@ -3890,19 +3901,6 @@ export class TelegramUpdateLedger {
       return Response.json({ ok: true, completed: true });
     });
   }
-
-  async alarm() {
-    await this.ctx.blockConcurrencyWhile(async () => {
-      const now = Date.now();
-      for (const prefix of ["update:", "action:"]) {
-        const entries = await this.ctx.storage.list({ prefix });
-        for (const [entryKey, entry] of entries) {
-          if (!entry || Number(entry.expires_at || 0) <= now) await this.ctx.storage.delete(entryKey);
-        }
-      }
-      await this.ctx.storage.setAlarm(now + 6 * 60 * 60_000);
-    });
-  }
 }
 
 export class TelegramBloggerPoller {
@@ -3936,6 +3934,16 @@ export class TelegramBloggerPoller {
       await this.ctx.storage.put("lastBloggerPoll", now);
       tasks.push(pollBloggerOnWorker(this.env).catch(error => {
         console.error("Cloudflare Blogger 30-second poll failed:", error?.message || String(error));
+      }));
+    }
+    const lastLedgerCleanup = Number(await this.ctx.storage.get("lastLedgerCleanup") || 0);
+    if (this.env.UPDATE_LEDGER && (!lastLedgerCleanup || now - lastLedgerCleanup >= 6 * 60 * 60_000)) {
+      await this.ctx.storage.put("lastLedgerCleanup", now);
+      const ledger = this.env.UPDATE_LEDGER.get(this.env.UPDATE_LEDGER.idFromName("telegram-updates"));
+      tasks.push(ledger.fetch("https://update-ledger/cleanup", { method: "POST" }).then(response => {
+        if (!response.ok) throw new Error("Telegram update ledger cleanup failed: " + response.status);
+      }).catch(error => {
+        console.error("Telegram update ledger cleanup failed:", error?.message || String(error));
       }));
     }
     try {
