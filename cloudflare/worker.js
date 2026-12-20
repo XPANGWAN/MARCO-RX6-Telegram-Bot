@@ -863,6 +863,7 @@ function adminPanelKeyboard(state = null, isOwner = false) {
     [{ text: "الإحصائيات", callback_data: "panel:stats" }, { text: "سجل المنشورات", callback_data: "panel:history" }],
     [{ text: "نشاط المشرفين", callback_data: "panel:audit" }],
     ...(isOwner ? [
+      [{ text: "قائمة المشرفين", callback_data: "cmdmenu:admins" }],
       [{ text: "إضافة مشرف", callback_data: "cmdmenu:addadmin" }, { text: "حذف مشرف", callback_data: "cmdmenu:removeadmin" }],
       [{ text: state?.bot_enabled === false ? "تشغيل البوت" : "إيقاف البوت", callback_data: state?.bot_enabled === false ? "system:resume" : "system:pause" }, { text: "إعادة تشغيل", callback_data: "system:restart" }],
     ] : []),
@@ -2158,6 +2159,34 @@ async function processCommandMenuCallback(env, query) {
   }
   if (["admins", "addadmin", "removeadmin"].includes(action) && !isOwner) {
     await ownerMessage(env, chatId, "⛔ هذا الأمر متاح للمالك فقط.");
+    return true;
+  }
+  if (action === "admins") {
+    const knownUsers = Object.values(current.state.known_users || {});
+    const ownerProfile = knownUsers.find((item) => String(item?.id || "") === ownerId) || {};
+    const ownerName = [ownerProfile.first_name, ownerProfile.last_name].filter(Boolean).join(" ").trim();
+    const ownerLabel = ownerProfile.username
+      ? "@" + String(ownerProfile.username).replace(/^@/, "")
+      : (ownerName || "المالك");
+    const rows = [
+      "👑 المالك",
+      `• ${ownerLabel} — ID: ${ownerId || "غير محدد"}`,
+      "",
+      `🛡 المشرفون (${admins.length})`,
+      ...admins.map((id, index) => {
+        const profile = knownUsers.find((item) => String(item?.id || "") === id) || {};
+        const username = String(profile.username || "").trim().replace(/^@/, "");
+        const name = [profile.first_name, profile.last_name].filter(Boolean).join(" ").trim();
+        const label = username ? "@" + username : (name || "مشرف بدون اسم");
+        return `${index + 1}. ${label} — ID: ${id}`;
+      }),
+    ];
+    const rosterText = rows.join("\\n");
+    await editAdminPanelMessage(
+      env, chatId, query.message.message_id,
+      rosterText.length > 3800 ? rosterText.slice(0, 3700) + "\\n… تم اختصار القائمة." : rosterText,
+      adminPanelKeyboard(current.state, true),
+    );
     return true;
   }
   if (action === "queue") {
