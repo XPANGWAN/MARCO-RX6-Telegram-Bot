@@ -9,7 +9,7 @@ async function telegram(env, method, payload) {
   // one-character keyboard-anchor message.
   if (method === "sendMessage") {
     const visibleText = String(payload?.text ?? "")
-      .replace(/[\\s\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u206F\\uFEFF]/g, "");
+      .replace(/[\s\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, "");
     if (!visibleText) {
       throw new Error("Blocked empty or invisible-only Telegram message.");
     }
