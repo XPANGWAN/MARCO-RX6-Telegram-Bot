@@ -3112,7 +3112,7 @@ async function relayTelegramUpdate(request, env) {
   return json({ ok: true, relayed: true });
 }
 
-async function receiveUpdate(request, env) {
+async function receiveUpdate(request, env, ctx) {
   if (!env.TELEGRAM_WEBHOOK_SECRET ||
       request.headers.get("x-telegram-bot-api-secret-token") !== env.TELEGRAM_WEBHOOK_SECRET) {
     return json({ ok: false, error: "Unauthorized webhook request" }, 401);
@@ -3152,75 +3152,99 @@ async function receiveUpdate(request, env) {
     if (!claimToken) return json({ ok: false, error: "Update claim was not issued" }, 503);
   }
 
-  try {
-    const callback = update.callback_query;
-    if (ledgerStub && callback?.id) {
-      const data = String(callback.data || "");
-      const action = data.split(":", 1)[0];
-      const isNavigation = action === "panel" || action === "cmdmenu" || [
-        "view", "detailsmore", "detailsless", "reviewnext", "reviewprev",
-      ].includes(action);
-      if (isNavigation) {
-        const actionKey = [
-          String(callback.from?.id || ""),
-          String(callback.message?.chat?.id || ""),
-          String(callback.message?.message_id || ""),
-          data,
-        ].join("|");
-        const actionResponse = await ledgerStub.fetch("https://update-ledger/claim-action", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ update_id: updateId, action_key: actionKey }),
-        });
-        if (!actionResponse.ok) throw new Error("Callback action guard unavailable");
-        const actionClaim = await actionResponse.json();
-        if (actionClaim.status === "duplicate") {
-          try {
-            await telegram(env, "answerCallbackQuery", {
-              callback_query_id: callback.id,
-              text: "القائمة قيد التحديث، انتظر لحظة.",
-            });
-          } catch {}
-          const completed = await ledgerStub.fetch("https://update-ledger/complete", {
+  const processInBackground = async () => {
+    try {
+      const callback = update.callback_query;
+      if (ledgerStub && callback?.id) {
+        const data = String(callback.data || "");
+        const action = data.split(":", 1)[0];
+        const isNavigation = action === "panel" || action === "cmdmenu" || [
+          "view", "detailsmore", "detailsless", "reviewnext", "reviewprev",
+        ].includes(action);
+        if (isNavigation) {
+          const actionKey = [
+            String(callback.from?.id || ""),
+            String(callback.message?.chat?.id || ""),
+            String(callback.message?.message_id || ""),
+            data,
+          ].join("|");
+          const actionResponse = await ledgerStub.fetch("https://update-ledger/claim-action", {
             method: "POST",
             headers: { "content-type": "application/json" },
+            body: JSON.stringify({ update_id: updateId, action_key: actionKey }),
+          });
+          if (!actionResponse.ok) throw new Error("Callback action guard unavailable");
+          const actionClaim = await actionResponse.json();
+          if (actionClaim.status === "duplicate") {
+            try {
+              await telegram(env, "answerCallbackQuery", {
+                callback_query_id: callback.id,
+                text: "القائمة قيد التحديث، انتظر لحظة.",
+              });
+            } catch {}
+            if (ledgerStub && claimToken) {
+              const completed = await ledgerStub.fetch("https://update-ledger/complete", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ update_id: updateId, token: claimToken }),
+              });
+              if (!completed.ok) console.error("Duplicate navigation update could not be marked completed.");
+            }
+            return;
+          }
+        }
+      }
+
+      let callbackAnswered = false;
+      if (callback?.id) {
+        try {
+          await telegram(env, "answerCallbackQuery", {
+            callback_query_id: callback.id,
+            text: "تم استلام طلبك، جارٍ المعالجة…",
+          });
+          callbackAnswered = true;
+        } catch (error) {
+          console.warn("Immediate callback acknowledgement failed:", error?.message || String(error));
+        }
+      }
+
+      const response = await processTelegramUpdate(update, env, callbackAnswered);
+      if (ledgerStub && claimToken) {
+        if (response.status >= 500) {
+          await ledgerStub.fetch("https://update-ledger/release", {
+            method: "POST",
             body: JSON.stringify({ update_id: updateId, token: claimToken }),
           });
-          if (!completed.ok) console.error("Duplicate navigation update could not be marked completed.");
-          return json({ ok: true, duplicate_action: true });
+        } else {
+          const completed = await ledgerStub.fetch("https://update-ledger/complete", {
+            method: "POST",
+            body: JSON.stringify({ update_id: updateId, token: claimToken }),
+          });
+          if (!completed.ok) console.error("Telegram update processed but completion marker failed; lease will recover it.");
         }
       }
-    }
-    const response = await processTelegramUpdate(update, env);
-    if (ledgerStub && claimToken) {
-      if (response.status >= 500) {
-        await ledgerStub.fetch("https://update-ledger/release", {
-          method: "POST",
-          body: JSON.stringify({ update_id: updateId, token: claimToken }),
-        });
-      } else {
-        const completed = await ledgerStub.fetch("https://update-ledger/complete", {
-          method: "POST",
-          body: JSON.stringify({ update_id: updateId, token: claimToken }),
-        });
-        if (!completed.ok) {
-          console.error("Telegram update processed but completion marker failed; lease will recover it.");
-        }
+    } catch (error) {
+      if (ledgerStub && claimToken) {
+        try {
+          await ledgerStub.fetch("https://update-ledger/release", {
+            method: "POST",
+            body: JSON.stringify({ update_id: updateId, token: claimToken }),
+          });
+        } catch {}
       }
+      console.error("Telegram update processing failed:", error?.message || String(error));
     }
-    return response;
-  } catch (error) {
-    if (ledgerStub && claimToken) {
-      try {
-        await ledgerStub.fetch("https://update-ledger/release", {
-          method: "POST",
-          body: JSON.stringify({ update_id: updateId, token: claimToken }),
-        });
-      } catch {}
-    }
-    console.error("Telegram update processing failed:", error?.message || String(error));
-    return json({ ok: false, error: "Update processing failed; retry permitted" }, 500);
+  };
+
+  // Acknowledge Telegram immediately after the durable update claim. The
+  // update lease prevents duplicate side effects while waitUntil keeps the
+  // bot work alive after the webhook response.
+  if (ctx?.waitUntil) {
+    ctx.waitUntil(processInBackground());
+    return json({ ok: true, accepted: true });
   }
+  await processInBackground();
+  return json({ ok: true, accepted: true });
 }
 
 export async function runTelegramUpdate(update, env, callbackAlreadyAnswered = false) {
@@ -3817,13 +3841,14 @@ export class TelegramUpdateLedger {
     const key = "update:" + updateId;
     return this.ctx.blockConcurrencyWhile(async () => {
       const now = Date.now();
+      // Clean expired records on a timer rather than scanning the entire
+      // ledger on every webhook request.
+      if (!(await this.ctx.storage.getAlarm())) {
+        await this.ctx.storage.setAlarm(now + 6 * 60 * 60_000);
+      }
       if (url.pathname === "/claim-action") {
         const actionKey = String(body?.action_key || "").slice(0, 512);
         if (!actionKey) return Response.json({ error: "Invalid action_key" }, { status: 400 });
-        const actionEntries = await this.ctx.storage.list({ prefix: "action:" });
-        for (const [entryKey, entry] of actionEntries) {
-          if (!entry || Number(entry.expires_at || 0) <= now) await this.ctx.storage.delete(entryKey);
-        }
         const actionStorageKey = "action:" + actionKey;
         const existingAction = await this.ctx.storage.get(actionStorageKey);
         if (existingAction && Number(existingAction.expires_at || 0) > now) {
@@ -3833,10 +3858,6 @@ export class TelegramUpdateLedger {
         return Response.json({ status: "claimed" });
       }
       if (url.pathname === "/claim") {
-        const entries = await this.ctx.storage.list({ prefix: "update:" });
-        for (const [entryKey, entry] of entries) {
-          if (!entry || Number(entry.expires_at || 0) <= now) await this.ctx.storage.delete(entryKey);
-        }
         const existing = await this.ctx.storage.get(key);
         if (existing?.status === "completed" && Number(existing.expires_at || 0) > now) {
           return Response.json({ status: "completed" });
@@ -3869,6 +3890,19 @@ export class TelegramUpdateLedger {
       return Response.json({ ok: true, completed: true });
     });
   }
+
+  async alarm() {
+    await this.ctx.blockConcurrencyWhile(async () => {
+      const now = Date.now();
+      for (const prefix of ["update:", "action:"]) {
+        const entries = await this.ctx.storage.list({ prefix });
+        for (const [entryKey, entry] of entries) {
+          if (!entry || Number(entry.expires_at || 0) <= now) await this.ctx.storage.delete(entryKey);
+        }
+      }
+      await this.ctx.storage.setAlarm(now + 6 * 60 * 60_000);
+    });
+  }
 }
 
 export class TelegramBloggerPoller {
@@ -3882,21 +3916,32 @@ export class TelegramBloggerPoller {
     const started = await this.ctx.storage.get("started");
     const lastTick = await this.ctx.storage.get("lastTick");
     const alarm = await this.ctx.storage.getAlarm();
-    if (!started || (!alarm && (!lastTick || Date.now() - lastTick > 90_000))) {
+    if (!started || !alarm) {
       await this.ctx.storage.put("started", true);
       await this.ctx.storage.setAlarm(Date.now() + 1_000);
     }
-    return Response.json({ ok: true, intervalSeconds: 30, alarmScheduled: true });
+    return Response.json({ ok: true, schedulerIntervalSeconds: 15, bloggerIntervalSeconds: 30, alarmScheduled: true });
   }
 
   async alarm() {
-    await this.ctx.storage.put("lastTick", Date.now());
+    const now = Date.now();
+    await this.ctx.storage.put("lastTick", now);
+    const tasks = [
+      publishDueScheduledOnWorker(this.env).catch(error => {
+        console.error("Cloudflare 15-second scheduled publishing failed:", error?.message || String(error));
+      }),
+    ];
+    const lastBloggerPoll = Number(await this.ctx.storage.get("lastBloggerPoll") || 0);
+    if (!lastBloggerPoll || now - lastBloggerPoll >= 30_000) {
+      await this.ctx.storage.put("lastBloggerPoll", now);
+      tasks.push(pollBloggerOnWorker(this.env).catch(error => {
+        console.error("Cloudflare Blogger 30-second poll failed:", error?.message || String(error));
+      }));
+    }
     try {
-      await pollBloggerOnWorker(this.env);
-    } catch (error) {
-      console.error("Cloudflare Blogger 30-second poll failed:", error?.message || String(error));
+      await Promise.all(tasks);
     } finally {
-      await this.ctx.storage.setAlarm(Date.now() + 30_000);
+      await this.ctx.storage.setAlarm(Date.now() + 15_000);
     }
   }
 }
@@ -3928,15 +3973,15 @@ async function ensureActiveTelegramWebhook(env) {
 export default {
   async scheduled(controller, env, ctx) {
     ctx.waitUntil(Promise.all([
-      publishDueScheduledOnWorker(env).catch(error => {
-        console.error("Cloudflare scheduled Telegram publishing failed:", error?.message || String(error));
+      startTelegramBloggerPoller(env).catch(error => {
+        console.error("Cloudflare scheduler alarm could not be started:", error?.message || String(error));
       }),
       ensureActiveTelegramWebhook(env).catch(error => {
         console.error("Telegram webhook check failed:", error?.message || String(error));
       }),
     ]));
   },
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/privacy") {
       return privacyPage();
@@ -3954,7 +3999,7 @@ export default {
       return relayTelegramUpdate(request, env);
     }
     if (request.method === "POST" && url.pathname === "/telegram") {
-      return receiveUpdate(request, env);
+      return receiveUpdate(request, env, ctx);
     }
     return json({ ok: false, error: "Not found" }, 404);
   },
