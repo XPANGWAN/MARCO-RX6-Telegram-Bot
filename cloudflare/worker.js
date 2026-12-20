@@ -2516,6 +2516,14 @@ async function processFastCommand(env, message) {
     } catch (error) {
       console.error("Welcome delivered but its message pointer could not be saved:", error?.message || String(error));
     }
+    // Remove only the old tracked admin/navigation surfaces. Post previews,
+    // edit prompts, approval/publishing confirmations and channel posts are
+    // deliberately not part of this cleanup.
+    try {
+      await clearAdminPanelMessages(env, userId);
+    } catch (error) {
+      console.warn("Could not clear old admin navigation messages on /start:", error?.message || String(error));
+    }
     const previousId = Number(state.last_bot_reply_messages?.[userId] || 0);
     if (previousId > 0 && previousId !== Number(sent.message_id)) {
       await deleteTelegramMessages(env, [{ chat_id: userId, message_id: previousId }]);
@@ -2626,6 +2634,9 @@ async function processFastCommand(env, message) {
     const state = operatingState.state;
     const admins = Array.isArray(state.admins) ? state.admins.map(String) : [];
     if (userId === String(state.owner_id || "") || admins.includes(userId)) {
+      // Reopening the admin center starts with a clean navigation surface.
+      // Important post previews and editing/publishing messages are preserved.
+      await clearAdminPanelMessages(env, userId);
       await showPanel(env, userId, state);
       return true;
     }
@@ -3289,6 +3300,7 @@ export async function processTelegramUpdate(update, env, callbackAlreadyAnswered
         if (update.callback_query?.id) {
           await telegram(env, "answerCallbackQuery", { callback_query_id: update.callback_query.id, text: "البوت متوقف مؤقتاً." });
         }
+        if (update.message) await cleanupIncomingPrivateMessage(env, update.message);
         return json({ ok: true, paused: true });
       }
     } catch {
@@ -3336,11 +3348,15 @@ export async function processTelegramUpdate(update, env, callbackAlreadyAnswered
         } catch {}
       }
       console.error("Review edit message failed:", JSON.stringify({ message: error?.message || String(error), stack: error?.stack || "", persistedImage, stagedImage, timestamp: new Date().toISOString() }));
+      await cleanupIncomingPrivateMessage(env, update.message);
       return json({ ok: true, processed: "post_edit_error_acknowledged" });
     }
   }
   // Keep group chatter and unsupported message types out of GitHub Actions.
   if (update.message) {
+    // Keep the private admin chat tidy even when a message is not a command
+    // or an active edit value. Group messages are never deleted by this helper.
+    await cleanupIncomingPrivateMessage(env, update.message);
     return json({ ok: true, ignored: true, reason: "unhandled_message" });
   }
 
