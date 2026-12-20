@@ -405,15 +405,33 @@ test("compact admin keyboard keeps the home screen focused", () => {
   assert.equal(keyboard.includes("👥 إدارة المشرفين"), false);
 });
 
-test("admin center avoids a duplicate moderator-management entry", () => {
+test("admin center exposes the owner-only moderator roster button", () => {
   const start = source.indexOf("function adminPanelKeyboard(");
   const end = source.indexOf(String.fromCharCode(10) + "}" + String.fromCharCode(10), start) + 2;
   const keyboard = source.slice(start, end);
-  assert.equal(keyboard.includes("cmdmenu:admins"), false);
+  assert.ok(keyboard.includes("cmdmenu:admins"));
   assert.ok(keyboard.includes("cmdmenu:addadmin"));
   assert.ok(keyboard.includes("cmdmenu:removeadmin"));
   assert.ok(keyboard.includes("system:pause"));
   assert.ok(keyboard.includes("system:restart"));
+});
+
+test("owner can view the moderator roster with names and Telegram IDs", async () => {
+  const state = makeState();
+  state.known_users = {
+    owner: { id: "100", username: "marco_owner", first_name: "Marco" },
+    moderator: { id: "200", username: "mod_user", first_name: "Moderator" },
+  };
+  const result = await invokeCallback(state, "cmdmenu:admins");
+  const panel = result.calls.find((call) => call.method === "editMessageText");
+  assert.ok(panel, "the existing admin panel should be updated in place");
+  assert.match(panel.payload.text, /@marco_owner/);
+  assert.match(panel.payload.text, /ID: 100/);
+  assert.match(panel.payload.text, /@mod_user/);
+  assert.match(panel.payload.text, /ID: 200/);
+  assert.ok(panel.payload.reply_markup.inline_keyboard.flat().some((button) =>
+    button.callback_data === "cmdmenu:admins"
+  ));
 });
 
 test("admin center leaves the pending queue on the persistent home keyboard", () => {
