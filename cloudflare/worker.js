@@ -724,6 +724,19 @@ async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownSta
     sent = await telegram(env, "sendMessage", payload);
   }
 
+  // Keep the reply keyboard on its own tiny anchor message because Telegram
+  // cannot combine ReplyKeyboardMarkup with the inline navigation buttons.
+  // Send it before the single state write so panel and keyboard pointers are
+  // committed together and old keyboard anchors can be safely deleted.
+  const userId = String(chatId);
+  const admins = Array.isArray(state?.admins) ? state.admins.map(String) : [];
+  const isOwner = userId === String(state?.owner_id || "");
+  const keyboardAnchor = await telegram(env, "sendMessage", {
+    chat_id: chatId,
+    text: "\u2063",
+    reply_markup: mainReplyKeyboard(isOwner || admins.includes(userId), isOwner),
+  });
+
   let tracked = false;
   try {
     await mutateReviewState(env, (current) => {
@@ -732,6 +745,7 @@ async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownSta
       current.notification_messages = current.notification_messages || {};
       current.last_bot_reply_messages = current.last_bot_reply_messages || {};
       current.admin_panel_messages[chatKey] = [Number(sent.message_id)];
+      current.last_bot_reply_messages[chatKey] = Number(keyboardAnchor.message_id);
       if (reusedId && Number(current.queue_messages[chatKey] || 0) === reusedId) {
         // Keep the queue pointer: the same message is still the live queue.
       } else if (!reusedId || Number(current.queue_messages[chatKey] || 0) !== Number(sent.message_id)) {
@@ -750,15 +764,10 @@ async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownSta
     await deleteTelegramMessages(env, staleNavigationIds
       .filter((messageId) => messageId !== Number(sent.message_id))
       .map((message_id) => ({ chat_id: chatId, message_id })));
-
-    // Inline navigation messages cannot carry Telegram's persistent reply
-    // keyboard. Recreate a minimal keyboard anchor after cleaning the old
-    // temporary reply; otherwise Telegram clients may hide the home buttons.
-    // The invisible separator keeps the chat visually clean.
-    const userId = String(chatId);
-    const admins = Array.isArray(state?.admins) ? state.admins.map(String) : [];
-    const isOwner = userId === String(state?.owner_id || "");
-    await ownerMessage(env, chatId, "\u2063", mainReplyKeyboard(isOwner || admins.includes(userId), isOwner));
+  } else {
+    // Do not leave an untracked keyboard anchor behind if state persistence
+    // failed; the next navigation must be able to clean every known message.
+    await deleteTelegramMessages(env, [{ chat_id: chatId, message_id: keyboardAnchor.message_id }]);
   }
   return sent;
 }
