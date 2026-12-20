@@ -629,6 +629,7 @@ async function sendOrEditTrackedMessage(env, chatId, message, replyMarkup, state
   });
   let trackedPreviousId = previousMessageId;
   let trackedPreviousHomeId = 0;
+  let trackingSaved = false;
   const sendsReplyKeyboard = Array.isArray(replyMarkup?.keyboard);
   try {
     const tracked = await mutateReviewState(env, (state) => {
@@ -645,6 +646,7 @@ async function sendOrEditTrackedMessage(env, chatId, message, replyMarkup, state
       return { changed: previous !== Number(sent.message_id) || sendsReplyKeyboard, result: previous };
     }, commitMessage);
     trackedPreviousId = tracked;
+    trackingSaved = true;
   } catch (error) {
     console.error("Tracked Telegram message save failed:", error?.message || String(error));
   }
@@ -652,7 +654,8 @@ async function sendOrEditTrackedMessage(env, chatId, message, replyMarkup, state
     trackedPreviousId,
     trackedPreviousHomeId,
   ].filter((id) => Number.isInteger(id) && id > 0 &&
-    id !== Number(sent.message_id) && id !== homeKeyboardMessageId))];
+    id !== Number(sent.message_id) &&
+    (id !== homeKeyboardMessageId || (sendsReplyKeyboard && trackingSaved))))];
   if (obsoleteIds.length) {
     await deleteTelegramMessages(env, obsoleteIds.map((message_id) => ({ chat_id: chatId, message_id })));
   }
