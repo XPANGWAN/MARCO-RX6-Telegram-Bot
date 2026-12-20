@@ -4,9 +4,68 @@ import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../cloudflare/worker.js", import.meta.url), "utf8");
 assert.doesNotMatch(source, /\\\\n/, "Telegram message strings must use real newline escapes, not literal \\n text");
-const { default: worker, TelegramBloggerPoller, TelegramUpdateLedger } = await import(
+const { default: worker, TelegramBloggerPoller, TelegramUpdateLedger, extractAtomFields, enrichBloggerArticle } = await import(
   "data:text/javascript;base64," + Buffer.from(source, "utf8").toString("base64")
 );
+
+test("Blogger article field extraction handles nested formatting and Arabic labels", () => {
+  const fields = extractAtomFields(`
+    <ul>
+      <li><strong>الحجم:</strong> 63GB</li>
+      <li><strong>النسخة:</strong> CUSA12345</li>
+      <li><strong>الصيغة:</strong> PKG</li>
+      <li><strong>كلمة السر:</strong> RX6</li>
+    </ul>
+  `);
+  assert.equal(fields.size, "63GB");
+  assert.equal(fields.version, "CUSA12345");
+  assert.equal(fields.format, "PKG");
+  assert.equal(fields.password, "RX6");
+});
+
+test("Blogger enrichment fills missing fields and cover from the article page", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(`
+    <html>
+      <head>
+        <meta property="og:title" content="Test Blogger Game" />
+        <meta property="og:image" content="https://blogger.googleusercontent.com/img/s1600/test-cover.jpg" />
+      </head>
+      <body><div class="post-body">
+        <ul>
+          <li><b>الحجم:</b> 63GB</li>
+          <li><b>النسخة:</b> CUSA12345</li>
+          <li><b>الصيغة:</b> PKG</li>
+          <li><b>كلمة السر:</b> RX6</li>
+        </ul>
+      </div></body>
+    </html>
+  `, { status: 200 });
+  try {
+    const post = await enrichBloggerArticle({
+      article_url: "https://marcorx6.blogspot.com/2026/12/test-game.html",
+      title: "",
+      platform: "PS4",
+      image_url: "",
+    });
+    assert.equal(post.title, "Test Blogger Game");
+    assert.equal(post.size, "63GB");
+    assert.equal(post.version, "CUSA12345");
+    assert.equal(post.format, "PKG");
+    assert.equal(post.password, "RX6");
+    assert.equal(post.image_url, "https://blogger.googleusercontent.com/img/s1600/test-cover.jpg");
+    assert.ok(post.article_page_checked_at);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Blogger enrichment refuses article URLs outside the MARCO blog", async () => {
+  await assert.rejects(
+    enrichBloggerArticle({ article_url: "https://example.com/fake.html" }),
+    /مدونة MARCO RX6/,
+  );
+});
 
 async function runTelegramBloggerPoll(env) {
   const poller = new TelegramBloggerPoller({ storage: {
