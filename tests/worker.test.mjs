@@ -664,7 +664,7 @@ test("pending queue is recreated from the home keyboard after its saved message 
   assert.equal(result.state.notification_messages["100"], undefined);
 });
 
-test("opening admin navigation cleans the old reply and restores the persistent home keyboard", async () => {
+test("opening admin navigation cleans the old reply without sending an empty keyboard message", async () => {
   const state = makeState();
   state.last_bot_reply_messages = { "100": 88 };
   const result = await invokeMessage(state, "⚙️ مركز الإدارة");
@@ -673,14 +673,11 @@ test("opening admin navigation cleans the old reply and restores the persistent 
     String(call.payload.chat_id) === "100" &&
     Number(call.payload.message_id) === 88
   ), "the old temporary reply should be removed after the admin panel is delivered and tracked");
-  const keyboardAnchor = result.calls.find((call) =>
-    call.method === "sendMessage" &&
-    Array.isArray(call.payload.reply_markup?.keyboard)
-  );
-  assert.ok(keyboardAnchor, "navigation must re-send the persistent reply keyboard after cleaning the previous anchor");
-  assert.equal(keyboardAnchor.payload.reply_markup.is_persistent, true);
-  assert.equal(result.state.last_bot_reply_messages["100"], keyboardAnchor.payload.message_id,
-    "the fresh keyboard anchor must remain tracked");
+  assert.equal(result.calls.filter((call) =>
+    call.method === "sendMessage" && String(call.payload.text || "").trim() === ""
+  ).length, 0, "navigation must never send an empty keyboard-anchor message");
+  assert.equal(result.state.last_bot_reply_messages["100"], undefined,
+    "the previous temporary reply pointer should be cleared after navigation replaces it");
   assert.equal(result.state.admin_panel_messages["100"][0], 900,
     "the new admin panel remains tracked as the active navigation message");
 });
