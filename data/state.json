@@ -2795,28 +2795,7 @@
       ]
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "7775d7f92caf6c13",
-      "mode": "field",
-      "started_at": 1797724845560,
-      "last_activity_at": 1797724845560,
-      "menu_message_id": 1708,
-      "draft": {},
-      "draft_base": {
-        "title": "",
-        "version": "",
-        "format": "",
-        "platform": "PS5",
-        "size": "",
-        "password": "",
-        "language": "",
-        "rights": "",
-        "selected_channel": "",
-        "image_file_id": ""
-      }
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
