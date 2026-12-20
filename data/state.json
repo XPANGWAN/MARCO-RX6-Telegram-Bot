@@ -2748,8 +2748,11 @@
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-remastered.html",
       "image_url": "",
       "status": "pending",
-      "notification_status": "pending",
-      "notification_sent_to": []
+      "notification_status": "sent",
+      "notification_sent_to": [
+        "1399796450",
+        "5939816344"
+      ]
     },
     "7c02b8e2f1bf1f78": {
       "key": "7c02b8e2f1bf1f78",
@@ -2760,8 +2763,11 @@
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-2.html",
       "image_url": "",
       "status": "pending",
-      "notification_status": "pending",
-      "notification_sent_to": []
+      "notification_status": "sent",
+      "notification_sent_to": [
+        "1399796450",
+        "5939816344"
+      ]
     },
     "f6fbb09f9d43a6b2": {
       "key": "f6fbb09f9d43a6b2",
@@ -2772,8 +2778,11 @@
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-miles-morales.html",
       "image_url": "",
       "status": "pending",
-      "notification_status": "pending",
-      "notification_sent_to": []
+      "notification_status": "sent",
+      "notification_sent_to": [
+        "1399796450",
+        "5939816344"
+      ]
     }
   },
   "edit_mode": {},
