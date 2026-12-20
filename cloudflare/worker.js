@@ -347,12 +347,27 @@ function bestTelegramPhoto(message) {
   return ranked[0]?.file_id || "";
 }
 
+function isUsablePostImage(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return false;
+  try {
+    const url = new URL(raw);
+    if (!["https:", "http:"].includes(url.protocol)) return false;
+    if (!url.hostname || url.pathname === "/" || url.pathname === "") return false;
+    if (/^(?:marcorx6\.blogspot\.com|www\.marcorx6\.blogspot\.com)$/i.test(url.hostname) &&
+        (url.pathname === "/" || url.pathname === "")) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function missingPostFields(post) {
   const required = ["title", "version", "format", "platform", "size", "password", "article_url"];
   const missing = required.filter((field) => !String(post?.[field] ?? "").trim());
   const platform = String(post?.platform || "").trim().toUpperCase();
   if (platform && !["PS3", "PS4", "PS5"].includes(platform) && !missing.includes("platform")) missing.push("platform");
-  if (!post?.image_url && !post?.image_file_id) missing.push("image_url");
+  if (!post?.image_file_id && !isUsablePostImage(post?.image_url)) missing.push("image_url");
   return missing;
 }
 
@@ -2251,6 +2266,10 @@ async function rediscoverSpiderManPosts(env, requestedBy) {
       );
       const previous = existing.map(([, item]) => item).find(Boolean) || {};
       for (const field of ["title", "platform", "version", "format", "size", "password", "image_url", "image_file_id", "language", "rights"]) {
+        if (field === "image_url") {
+          if (!isUsablePostImage(post.image_url)) post.image_url = "";
+          if (!isUsablePostImage(previous.image_url)) previous.image_url = "";
+        }
         if (!String(post[field] || "").trim() && String(previous[field] || "").trim()) post[field] = previous[field];
       }
       const hasCompleteOrProcessed = existing.some(([, item]) =>
@@ -2278,6 +2297,9 @@ async function rediscoverSpiderManPosts(env, requestedBy) {
   }, "chore: rediscover Spider-Man Blogger posts");
 
   const fresh = (await readReviewState(env)).state;
+  // Refresh any already-open queue in place; otherwise the admin keeps seeing
+  // the old list and assumes rediscovery did not change anything.
+  await refreshAdminQueueMessages(env, fresh);
   const recipients = adminRecipients(fresh);
   const delivered = [];
   for (const key of result.queued) {
@@ -2314,7 +2336,21 @@ async function rediscoverSpiderManPosts(env, requestedBy) {
       return { changed, result: true };
     }, "chore: record Spider-Man rediscovery notifications");
   }
-  return { queued: result.queued.length, skipped: result.skipped.length, missing: missingSlugs.length };
+  const refreshedState = (await readReviewState(env)).state;
+  const summaries = result.queued.map((key) => {
+    const post = refreshedState.pending?.[key] || {};
+    return {
+      title: String(post.title || "بلا عنوان"),
+      missing: missingPostFields(post),
+      image_ok: Boolean(post.image_file_id || isUsablePostImage(post.image_url)),
+    };
+  });
+  return {
+    queued: result.queued.length,
+    skipped: result.skipped.length,
+    missing: missingSlugs.length,
+    summaries,
+  };
 }
 
 async function processFastCommand(env, message) {
@@ -2483,11 +2519,16 @@ async function processFastCommand(env, message) {
     try {
       const result = await rediscoverSpiderManPosts(env, userId);
       await ownerMessage(env, userId,
-        "🔄 انتهت إعادة فحص منشورات Spider-Man.\n" +
-        "أُعيدت إلى قائمة المراجعة: " + result.queued +
-        "\nتُركت دون تغيير لأنها مكتملة أو سبق التعامل معها: " + result.skipped +
+        "🔄 انتهى فحص منشورات Spider-Man وتحديث القائمة.\n" +
+        "تم تحديث بيانات: " + result.queued +
+        "\nتم تجاهل: " + result.skipped +
         "\nلم يعثر عليها Blogger Feed: " + result.missing +
-        "\nلم يتم نشر أي منشور تلقائياً.");
+        (result.summaries || []).map((item) =>
+          "\n\n🎮 " + item.title +
+          "\nالحقول الناقصة: " + (item.missing.length ? item.missing.join("، ") : "لا توجد") +
+          "\nصورة الغلاف: " + (item.image_ok ? "صالحة" : "غير متوفرة")
+        ).join("") +
+        "\n\nتم تحديث قائمة الانتظار المفتوحة إن وُجدت. لم يتم نشر أي منشور تلقائياً.");
     } catch (error) {
       await ownerMessage(env, userId, "تعذرت إعادة اكتشاف المنشورات: " + String(error?.message || error).slice(0, 350));
     }
@@ -3393,13 +3434,19 @@ async function enrichSpiderManArticle(post) {
   const title = articleMetaValue(html, "og:title") ||
     plainHtml((html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "") ||
     plainHtml((html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "");
-  const image = articleMetaValue(html, "og:image") ||
-    articleMetaValue(html, "twitter:image") || extractAtomImage(html);
+  const bodyMatch = html.match(/<div\b[^>]*class=["'][^"']*(?:post-body|entry-content)[^"']*["'][^>]*>([\s\S]*?)<\/div>/i);
+  const imageCandidates = [
+    articleMetaValue(html, "og:image"),
+    articleMetaValue(html, "twitter:image"),
+    extractAtomImage(bodyMatch ? bodyMatch[1] : html),
+    extractAtomImage(html),
+  ];
+  const image = imageCandidates.find(isUsablePostImage) || "";
   const fields = extractAtomFields(html);
   return {
     ...post,
     ...(title ? { title } : {}),
-    ...(image ? { image_url: image } : {}),
+    image_url: image,
     ...Object.fromEntries(Object.entries(fields).filter(([, value]) => String(value || "").trim())),
     article_page_checked_at: new Date().toISOString(),
   };
@@ -3413,12 +3460,12 @@ function extractAtomImage(markup) {
     const anchors = [...before.matchAll(/<a\b[^>]*>/gi)];
     const lastAnchor = anchors.at(-1);
     const anchorEnd = before.toLowerCase().lastIndexOf("</a>");
-    let candidate = "";
-    if (lastAnchor && lastAnchor.index > anchorEnd) {
-      candidate = atomAttributes(lastAnchor[0]).href || "";
+    const linkedImage = lastAnchor && lastAnchor.index > anchorEnd
+      ? atomAttributes(lastAnchor[0]).href || "" : "";
+    const candidates = [linkedImage, attrs.src, attrs["data-src"], attrs["data-original"]];
+    for (const candidate of candidates) {
+      if (isUsablePostImage(candidate)) return candidate.replace(/\/s\d+(-c)?\//, "/s1600/");
     }
-    candidate = candidate || attrs.src || attrs["data-src"] || "";
-    if (/^https?:\/\//i.test(candidate)) return candidate.replace(/\/s\d+(-c)?\//, "/s1600/");
   }
   return "";
 }
