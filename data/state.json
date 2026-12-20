@@ -2748,8 +2748,10 @@
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-miles-morales.html",
       "image_url": "",
       "status": "pending",
-      "notification_status": "pending",
-      "notification_sent_to": [],
+      "notification_status": "sent",
+      "notification_sent_to": [
+        "5939816344"
+      ],
       "review_messages": [],
       "rediscovered_at": "2026-12-20T00:12:14.166Z"
     },
@@ -2762,8 +2764,10 @@
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-2.html",
       "image_url": "",
       "status": "pending",
-      "notification_status": "pending",
-      "notification_sent_to": [],
+      "notification_status": "sent",
+      "notification_sent_to": [
+        "5939816344"
+      ],
       "review_messages": [],
       "rediscovered_at": "2026-12-20T00:12:14.166Z"
     },
@@ -2776,8 +2780,10 @@
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-remastered.html",
       "image_url": "",
       "status": "pending",
-      "notification_status": "pending",
-      "notification_sent_to": [],
+      "notification_status": "sent",
+      "notification_sent_to": [
+        "5939816344"
+      ],
       "review_messages": [],
       "rediscovered_at": "2026-12-20T00:12:14.166Z"
     }
