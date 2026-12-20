@@ -162,7 +162,7 @@ async function registerWebhook(request, env) {
   if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET) {
     return json({ ok: false, error: "Missing Telegram Worker secrets" }, 500);
   }
-  const webhookUrl = new URL("/telegram", request.url).toString();
+  const webhookUrl = new URL("/telegram-relay", request.url).toString();
   try {
     const result = await telegram(env, "setWebhook", {
       url: webhookUrl,
@@ -2851,6 +2851,49 @@ async function processReviewEditMessage(env, message) {
   return true;
 }
 
+async function relayTelegramUpdate(request, env) {
+  if (!env.TELEGRAM_WEBHOOK_SECRET ||
+      request.headers.get("x-telegram-bot-api-secret-token") !== env.TELEGRAM_WEBHOOK_SECRET) {
+    return json({ ok: false, error: "Unauthorized webhook request" }, 401);
+  }
+  if (!env.GITHUB_TOKEN || !env.TELEGRAM_BOT_TOKEN) {
+    return json({ ok: false, error: "Worker relay secrets are incomplete" }, 500);
+  }
+  let update;
+  try { update = await request.json(); }
+  catch { return json({ ok: false, error: "Invalid JSON" }, 400); }
+  if (!update || (!update.message && !update.callback_query)) return json({ ok: true, ignored: true });
+  let callbackAnswered = false;
+  if (update.callback_query?.id) {
+    try {
+      await telegram(env, "answerCallbackQuery", {
+        callback_query_id: update.callback_query.id,
+        text: "تم استلام طلبك، جارٍ المعالجة…",
+      });
+      callbackAnswered = true;
+    } catch (error) {
+      console.warn("Immediate callback acknowledgement failed:", error?.message || String(error));
+    }
+  }
+  const response = await fetch("https://api.github.com/repos/" + GITHUB_REPO + "/dispatches", {
+    method: "POST",
+    headers: {
+      "accept": "application/vnd.github+json",
+      "authorization": "Bearer " + env.GITHUB_TOKEN,
+      "content-type": "application/json",
+      "x-github-api-version": "2022-11-28",
+      "user-agent": "MARCO-RX6-Telegram-Relay",
+    },
+    body: JSON.stringify({ event_type: "telegram_update", client_payload: { update, callback_answered: callbackAnswered } }),
+  });
+  if (response.status !== 204) {
+    const detail = await response.text().catch(() => "");
+    console.error("GitHub Telegram dispatch failed:", response.status, detail.slice(0, 400));
+    return json({ ok: false, error: "GitHub Actions dispatch failed; Telegram may retry" }, 503);
+  }
+  return json({ ok: true, relayed: true });
+}
+
 async function receiveUpdate(request, env) {
   if (!env.TELEGRAM_WEBHOOK_SECRET ||
       request.headers.get("x-telegram-bot-api-secret-token") !== env.TELEGRAM_WEBHOOK_SECRET) {
@@ -2962,7 +3005,7 @@ async function receiveUpdate(request, env) {
   }
 }
 
-async function processTelegramUpdate(update, env) {
+export async function processTelegramUpdate(update, env, callbackAlreadyAnswered = false) {
   if (update.message && await processFastCommand(env, update.message)) {
     await cleanupIncomingPrivateMessage(env, update.message);
     return json({ ok: true, processed: "command" });
@@ -3041,7 +3084,7 @@ async function processTelegramUpdate(update, env) {
 
   if (update.callback_query?.id) {
     try {
-      await telegram(env, "answerCallbackQuery", {
+      if (!callbackAlreadyAnswered) await telegram(env, "answerCallbackQuery", {
         callback_query_id: update.callback_query.id,
         text: "تم استلام طلبك، جارٍ المعالجة…",
       });
@@ -3229,7 +3272,7 @@ function adminRecipients(state) {
   ].filter(Boolean))];
 }
 
-async function pollBloggerOnWorker(env) {
+export async function pollBloggerOnWorker(env) {
   if (!env.GITHUB_TOKEN || !env.TELEGRAM_BOT_TOKEN) {
     throw new Error("Blogger polling requires GITHUB_TOKEN and TELEGRAM_BOT_TOKEN.");
   }
@@ -3492,14 +3535,9 @@ export class TelegramBloggerPoller {
 
 export default {
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(Promise.all([
-      publishDueScheduledOnWorker(env).catch(error => {
-        console.error("Cloudflare scheduled Telegram publishing failed:", error?.message || String(error));
-      }),
-      startTelegramBloggerPoller(env).catch(error => {
-        console.error("Unable to start Telegram Blogger poller:", error?.message || String(error));
-      }),
-    ]));
+    ctx.waitUntil(publishDueScheduledOnWorker(env).catch(error => {
+      console.error("Cloudflare scheduled Telegram publishing failed:", error?.message || String(error));
+    }));
   },
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -3514,6 +3552,9 @@ export default {
     }
     if (request.method === "POST" && url.pathname === "/setup") {
       return registerWebhook(request, env);
+    }
+    if (request.method === "POST" && url.pathname === "/telegram-relay") {
+      return relayTelegramUpdate(request, env);
     }
     if (request.method === "POST" && url.pathname === "/telegram") {
       return receiveUpdate(request, env);
