@@ -15,7 +15,12 @@ const env = {
 };
 
 const task = process.env.MARCO_TASK || "blogger_poll";
-if (task === "telegram_update") {
+if (task === "validate") {
+  if (typeof runtime.runTelegramUpdate !== "function" || typeof runtime.pollBloggerOnWorker !== "function") {
+    throw new Error("The GitHub bot runtime exports are incomplete.");
+  }
+  process.stdout.write("MARCO RX6 GitHub runtime module loaded successfully.\\n");
+} else if (task === "telegram_update") {
   let update;
   try {
     update = JSON.parse(process.env.TELEGRAM_UPDATE_JSON || "");
