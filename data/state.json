@@ -2817,17 +2817,33 @@
       "rediscovered_at": "2026-12-20T00:20:06.704Z"
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "f6fbb09f9d43a6b2",
+      "mode": "field",
+      "started_at": 1797726075543,
+      "last_activity_at": 1797726075543,
+      "menu_message_id": 1744,
+      "draft": {},
+      "draft_base": {
+        "title": "Marvel's Spider-Man Miles Morales",
+        "version": "PPSAO1417",
+        "format": "PKG",
+        "platform": "PS5",
+        "size": "49GB",
+        "password": "RX6",
+        "language": "English",
+        "rights": "RX6",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "post_edited",
-      "target": "0a81b5c3c838cb4d"
-    },
     {
       "actor": "1399796450",
       "action": "publish_approved",
@@ -4371,6 +4387,14 @@
       "target": "7775d7f92caf6c13",
       "details": "",
       "timestamp": 1797726006704
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "f6fbb09f9d43a6b2",
+      "details": "",
+      "timestamp": 1797726075543
     }
   ],
   "known_users": {
