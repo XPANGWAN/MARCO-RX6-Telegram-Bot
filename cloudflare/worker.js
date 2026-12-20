@@ -4,6 +4,16 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 
 async function telegram(env, method, payload) {
+  // Never send an empty or invisible-only chat message. This is a final
+  // transport-level safeguard so no command path can recreate the old
+  // one-character keyboard-anchor message.
+  if (method === "sendMessage") {
+    const visibleText = String(payload?.text ?? "")
+      .replace(/[\\s\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u206F\\uFEFF]/g, "");
+    if (!visibleText) {
+      throw new Error("Blocked empty or invisible-only Telegram message.");
+    }
+  }
   const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
