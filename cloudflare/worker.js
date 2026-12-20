@@ -857,14 +857,14 @@ function reviewKeyboard(key, post) {
 
 
 function adminPanelKeyboard(state = null, isOwner = false) {
-  // The pending queue already has a permanent home-screen button; keep this
-  // panel focused on statistics, history, activity, and owner controls.
+  // Keep the control surface compact and group related actions consistently.
+  // The pending queue remains available from the persistent home keyboard.
   return { inline_keyboard: [
-    [{ text: "📊 الإحصائيات", callback_data: "panel:stats" }, { text: "🗂 السجل", callback_data: "panel:history" }],
-    [{ text: "🧾 نشاط المشرفين", callback_data: "panel:audit" }],
+    [{ text: "الإحصائيات", callback_data: "panel:stats" }, { text: "سجل المنشورات", callback_data: "panel:history" }],
+    [{ text: "نشاط المشرفين", callback_data: "panel:audit" }],
     ...(isOwner ? [
-      [{ text: "➕ إضافة مشرف", callback_data: "cmdmenu:addadmin" }, { text: "➖ حذف مشرف", callback_data: "cmdmenu:removeadmin" }],
-      [{ text: state?.bot_enabled === false ? "▶️ تشغيل البوت" : "⏸ إيقاف البوت", callback_data: state?.bot_enabled === false ? "system:resume" : "system:pause" }, { text: "🔄 إعادة تشغيل", callback_data: "system:restart" }],
+      [{ text: "إضافة مشرف", callback_data: "cmdmenu:addadmin" }, { text: "حذف مشرف", callback_data: "cmdmenu:removeadmin" }],
+      [{ text: state?.bot_enabled === false ? "تشغيل البوت" : "إيقاف البوت", callback_data: state?.bot_enabled === false ? "system:resume" : "system:pause" }, { text: "إعادة تشغيل", callback_data: "system:restart" }],
     ] : []),
   ] };
 }
@@ -877,8 +877,10 @@ function postCounts(state) {
 
 function panelSummary(state) {
   const c = postCounts(state);
-  return "🎛 مركز إدارة MARCO RX6\n\n" +
-    `📥 بانتظار المراجعة: ${c.pending}\n⏳ قيد النشر: ${c.publishing}\n✅ منشورة: ${c.published}\n❌ مرفوضة: ${c.rejected}\n⚠️ فاشلة: ${c.failed}`;
+  return "MARCO RX6 | لوحة التحكم\\n" +
+    "━━━━━━━━━━━━━━━━\\n" +
+    `قيد المراجعة: ${c.pending}\\nقيد النشر: ${c.publishing}\\n\\n` +
+    `منشورة: ${c.published}   •   مرفوضة: ${c.rejected}\\nتحتاج مراجعة: ${c.failed}`;
 }
 
 function reviewNavigationRow(state, currentKey) {
