@@ -3553,11 +3553,40 @@ export class TelegramBloggerPoller {
   }
 }
 
+async function ensureRelayWebhook(env) {
+  if (!env.TELEGRAM_WEBHOOK_SECRET || !env.TELEGRAM_BOT_TOKEN) return;
+  const info = await telegram(env, "getWebhookInfo", {});
+  const current = String(info?.url || "");
+  if (!current) return;
+  let target;
+  try {
+    target = new URL(current);
+    target.pathname = "/telegram-relay";
+    target.search = "";
+    target.hash = "";
+  } catch {
+    throw new Error("Telegram returned an invalid existing webhook URL.");
+  }
+  if (current === target.toString()) return;
+  await telegram(env, "setWebhook", {
+    url: target.toString(),
+    secret_token: env.TELEGRAM_WEBHOOK_SECRET,
+    allowed_updates: ["message", "callback_query"],
+    drop_pending_updates: false,
+  });
+  console.log("Telegram webhook moved to the GitHub Actions relay endpoint.");
+}
+
 export default {
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(publishDueScheduledOnWorker(env).catch(error => {
-      console.error("Cloudflare scheduled Telegram publishing failed:", error?.message || String(error));
-    }));
+    ctx.waitUntil(Promise.all([
+      publishDueScheduledOnWorker(env).catch(error => {
+        console.error("Cloudflare scheduled Telegram publishing failed:", error?.message || String(error));
+      }),
+      ensureRelayWebhook(env).catch(error => {
+        console.error("Telegram relay webhook check failed:", error?.message || String(error));
+      }),
+    ]));
   },
   async fetch(request, env) {
     const url = new URL(request.url);
