@@ -3560,7 +3560,7 @@ export class TelegramBloggerPoller {
   }
 }
 
-async function ensureRelayWebhook(env) {
+async function ensureActiveTelegramWebhook(env) {
   if (!env.TELEGRAM_WEBHOOK_SECRET || !env.TELEGRAM_BOT_TOKEN) return;
   const info = await telegram(env, "getWebhookInfo", {});
   const current = String(info?.url || "");
@@ -3590,8 +3590,8 @@ export default {
       publishDueScheduledOnWorker(env).catch(error => {
         console.error("Cloudflare scheduled Telegram publishing failed:", error?.message || String(error));
       }),
-      ensureRelayWebhook(env).catch(error => {
-        console.error("Telegram relay webhook check failed:", error?.message || String(error));
+      ensureActiveTelegramWebhook(env).catch(error => {
+        console.error("Telegram webhook check failed:", error?.message || String(error));
       }),
     ]));
   },
