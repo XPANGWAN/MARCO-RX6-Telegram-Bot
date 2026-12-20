@@ -65,7 +65,7 @@ function privacyPage() {
   <h2>2. كيف تُستخدم المعلومات</h2>
   <p>تُستخدم المعلومات لتشغيل البوت، وإدارة حسابات المشرفين، واستقبال المنشورات ومراجعتها، وتنفيذ النشر الذي يوافق عليه مشرف مخوّل، وجدولة المنشورات ومتابعة حالتها.</p>
   <h2>3. التخزين والخدمات الخارجية</h2>
-  <p>يعتمد تشغيل البوت ومعالجة رسائل Telegram والجدولة على Telegram وCloudflare Worker. يُستخدم مستودع GitHub لحفظ بيانات المنشورات وحالة المراجعة وتحديثات المشروع، كما تُستخدم GitHub Actions لاختبارات الكود فقط. وقد تُعالج أو تُخزّن بعض المعلومات، مثل معرّفات المستخدمين وبيانات المنشورات، في مستودع المشروع أو سجلات التشغيل اللازمة لتقديم الخدمة. كما تخضع الرسائل التي يرسلها المستخدم إلى معالجة Telegram وفق سياسات Telegram.</p>
+  <p>يعتمد البوت على Telegram وGitHub Actions وCloudflare Worker. يستقبل Worker تحديثات Telegram ويمررها إلى GitHub Actions لمعالجة الأوامر وأزرار الإدارة وتعديل المنشورات ومراقبة Blogger، بينما ينفذ Worker النشر المجدول فقط. تُحفظ بيانات المنشورات وحالة المراجعة ومعرّفات صور Telegram في مستودع GitHub، ولا تُنقل بيانات المنشورات أو الصور إلى تخزين Cloudflare. كما تخضع الرسائل التي يرسلها المستخدم إلى معالجة Telegram وفق سياسات Telegram.</p>
   <h2>4. مشاركة المعلومات</h2>
   <p>لا يبيع MARCO RX6 البيانات الشخصية. تُرسل المعلومات إلى الخدمات التقنية المذكورة بالقدر اللازم لتشغيل البوت. وقد يصبح محتوى المنشور ومعلوماته متاحاً للجمهور عند الموافقة على نشره في القناة المحددة.</p>
   <h2>5. الاحتفاظ والحماية</h2>
@@ -3604,7 +3604,7 @@ export default {
       return setupPage();
     }
     if (request.method === "GET" && url.pathname === "/") {
-      return json({ service: "MARCO RX6 Telegram Webhook", status: "ready", build: "cloudflare-scheduled-publisher-2026-12-19", intervalSeconds: 30 });
+      return json({ service: "MARCO RX6 Telegram Webhook", status: "ready", build: "github-bot-runtime-cloudflare-scheduler-2026-12-20", intervalSeconds: 60 });
     }
     if (request.method === "POST" && url.pathname === "/setup") {
       return registerWebhook(request, env);
