@@ -162,7 +162,7 @@ async function registerWebhook(request, env) {
   if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET) {
     return json({ ok: false, error: "Missing Telegram Worker secrets" }, 500);
   }
-  const webhookUrl = new URL("/telegram-relay", request.url).toString();
+  const webhookUrl = new URL("/telegram", request.url).toString();
   try {
     const result = await telegram(env, "setWebhook", {
       url: webhookUrl,
@@ -3568,7 +3568,7 @@ async function ensureRelayWebhook(env) {
   let target;
   try {
     target = new URL(current);
-    target.pathname = "/telegram-relay";
+    target.pathname = "/telegram";
     target.search = "";
     target.hash = "";
   } catch {
@@ -3581,7 +3581,7 @@ async function ensureRelayWebhook(env) {
     allowed_updates: ["message", "callback_query"],
     drop_pending_updates: false,
   });
-  console.log("Telegram webhook moved to the GitHub Actions relay endpoint.");
+  console.log("Telegram webhook confirmed on the active bot endpoint.");
 }
 
 export default {
@@ -3604,7 +3604,7 @@ export default {
       return setupPage();
     }
     if (request.method === "GET" && url.pathname === "/") {
-      return json({ service: "MARCO RX6 Telegram Webhook", status: "ready", build: "github-bot-runtime-cloudflare-scheduler-2026-12-20", intervalSeconds: 60 });
+      return json({ service: "MARCO RX6 Telegram Webhook", status: "ready", build: "marco-rx6-telegram-runtime-2026-12-20", intervalSeconds: 60 });
     }
     if (request.method === "POST" && url.pathname === "/setup") {
       return registerWebhook(request, env);
