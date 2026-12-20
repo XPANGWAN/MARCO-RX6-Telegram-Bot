@@ -228,13 +228,13 @@ function validateReviewState(state) {
     throw new Error("Review state is not a JSON object; refusing to overwrite saved data.");
   }
   const defaults = {
-    seen: [], admins: [], audit_log: [], pending: {}, edit_mode: {}, known_users: {},
+    seen: [], admins: [], audit_log: [], pending: {}, edit_mode: {}, known_users: {}, processed_update_ids: [],
   };
   for (const [field, fallback] of Object.entries(defaults)) {
     if (!(field in state)) state[field] = fallback;
   }
   const expected = {
-    seen: "array", admins: "array", audit_log: "array",
+    seen: "array", admins: "array", audit_log: "array", processed_update_ids: "array",
     pending: "object", edit_mode: "object", known_users: "object",
   };
   for (const [field, type] of Object.entries(expected)) {
@@ -3003,6 +3003,26 @@ async function receiveUpdate(request, env) {
     console.error("Telegram update processing failed:", error?.message || String(error));
     return json({ ok: false, error: "Update processing failed; retry permitted" }, 500);
   }
+}
+
+export async function runTelegramUpdate(update, env, callbackAlreadyAnswered = false) {
+  if (!update || typeof update !== "object") throw new Error("Invalid Telegram update payload.");
+  const updateId = Number(update.update_id);
+  if (Number.isSafeInteger(updateId) && updateId >= 0) {
+    const existing = (await readReviewState(env)).state.processed_update_ids || [];
+    if (existing.includes(updateId)) return json({ ok: true, duplicate: true });
+  }
+  const response = await processTelegramUpdate(update, env, callbackAlreadyAnswered);
+  if (response.status >= 500) throw new Error("Telegram update processing returned HTTP " + response.status);
+  if (Number.isSafeInteger(updateId) && updateId >= 0) {
+    await mutateReviewState(env, (state) => {
+      const ids = Array.isArray(state.processed_update_ids) ? state.processed_update_ids : [];
+      if (ids.includes(updateId)) return { changed: false, result: false };
+      state.processed_update_ids = [...ids, updateId].slice(-2000);
+      return { changed: true, result: true };
+    }, "chore: record processed Telegram update");
+  }
+  return response;
 }
 
 export async function processTelegramUpdate(update, env, callbackAlreadyAnswered = false) {
