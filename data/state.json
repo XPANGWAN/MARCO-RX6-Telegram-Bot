@@ -2820,17 +2820,19 @@
       "rediscovered_at": "2026-12-20T00:20:06.704Z"
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "7775d7f92caf6c13",
+      "mode": "image",
+      "started_at": 1797726173563,
+      "last_activity_at": 1797726173563
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "schedule_started",
-      "target": "0253b7ecb26b2c4f"
-    },
     {
       "actor": "1399796450",
       "action": "publish_approved",
@@ -4407,6 +4409,14 @@
       "target": "f6fbb09f9d43a6b2",
       "details": "after_60_minutes",
       "timestamp": 1797726167326
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "image_change_started",
+      "target": "7775d7f92caf6c13",
+      "details": "",
+      "timestamp": 1797726173563
     }
   ],
   "known_users": {
