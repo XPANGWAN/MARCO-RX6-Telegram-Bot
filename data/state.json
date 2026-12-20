@@ -2860,9 +2860,7 @@
     "1399796450": {
       "key": "5cd158cb8f7b7949",
       "mode": "schedule",
-      "menu_message_id": 1768,
-      "started_at": 1797728229637,
-      "last_activity_at": 1797728234580
+      "menu_message_id": 1768
     }
   },
   "initialized": true,
