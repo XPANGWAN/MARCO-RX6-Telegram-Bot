@@ -2773,7 +2773,7 @@
       "platform": "PS5",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-2.html",
-      "image_url": "https://lh3.googleusercontent.com/d/14rxMMqwrinwiyL67JXdv5ZuJmK3MgWcb",
+      "image_url": "",
       "status": "pending",
       "notification_status": "sent",
       "notification_sent_to": [
@@ -2793,7 +2793,9 @@
           "message_id": 1759
         }
       ],
-      "rediscovered_at": "2026-12-20T00:20:06.704Z"
+      "rediscovered_at": "2026-12-20T00:20:06.704Z",
+      "image_file_id": "AgACAgQAAxkBAAIG4WsnIAjiAAE9FraeChTiUCCEKSEsDQACPxNrGwefOFGDvigG1xYU5AEAAwIAA3cAAz0E",
+      "updated_at": 1797726217611
     },
     "7775d7f92caf6c13": {
       "key": "7775d7f92caf6c13",
@@ -2841,9 +2843,9 @@
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIG4WsnIAjiAAE9FraeChTiUCCEKSEsDQACPxNrGwefOFGDvigG1xYU5AEAAwIAA3cAAz0E"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -2852,14 +2854,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_cancelled",
-      "target": "77d0411dee0b1c03",
-      "details": "",
-      "timestamp": 1797114093361
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4448,6 +4442,14 @@
       "target": "7c02b8e2f1bf1f78",
       "details": "",
       "timestamp": 1797726213487
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "7c02b8e2f1bf1f78",
+      "details": "",
+      "timestamp": 1797726217611
     }
   ],
   "known_users": {
