@@ -4,9 +4,33 @@ import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../cloudflare/worker.js", import.meta.url), "utf8");
 assert.doesNotMatch(source, /\\\\n/, "Telegram message strings must use real newline escapes, not literal \\n text");
-const { default: worker, TelegramBloggerPoller, TelegramUpdateLedger, extractAtomFields, enrichBloggerArticle } = await import(
+const { default: worker, TelegramBloggerPoller, TelegramUpdateLedger, extractAtomFields, enrichBloggerArticle, telegram } = await import(
   "data:text/javascript;base64," + Buffer.from(source, "utf8").toString("base64")
 );
+
+test("Telegram transport blocks empty and invisible-only messages before sending", async () => {
+  const originalFetch = globalThis.fetch;
+  let fetchCalls = 0;
+  globalThis.fetch = async () => {
+    fetchCalls++;
+    return new Response(JSON.stringify({ ok: true, result: { message_id: 1 } }), {
+      headers: { "content-type": "application/json" },
+    });
+  };
+  try {
+    for (const text of ["", "   ", "\\u2063", "\\u2063\\u2063", "\\u200B\\uFEFF"]) {
+      await assert.rejects(
+        telegram({ TELEGRAM_BOT_TOKEN: "test" }, "sendMessage", { chat_id: 100, text }),
+        /Blocked empty or invisible-only Telegram message/,
+      );
+    }
+    assert.equal(fetchCalls, 0, "invisible-only messages must never reach Telegram");
+    await telegram({ TELEGRAM_BOT_TOKEN: "test" }, "sendMessage", { chat_id: 100, text: "Visible message" });
+    assert.equal(fetchCalls, 1, "normal visible messages must continue to work");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
 
 test("Blogger article field extraction handles nested formatting and Arabic labels", () => {
   const fields = extractAtomFields(`
