@@ -681,6 +681,9 @@ async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownSta
     ...(Array.isArray(state?.admin_panel_messages?.[chatKey])
       ? state.admin_panel_messages[chatKey].map(Number) : []),
     Number(state?.notification_messages?.[chatKey] || 0),
+    // Temporary bot replies (help, confirmations and prompts) are replaced
+    // by the new navigation screen so the private chat stays uncluttered.
+    Number(state?.last_bot_reply_messages?.[chatKey] || 0),
   ].filter((id) => Number.isInteger(id) && id > 0))];
   // Queue navigation may edit the current live surface in place. Other
   // navigation entry points always send a fresh message, then remove stale
@@ -727,6 +730,7 @@ async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownSta
       current.admin_panel_messages = current.admin_panel_messages || {};
       current.queue_messages = current.queue_messages || {};
       current.notification_messages = current.notification_messages || {};
+      current.last_bot_reply_messages = current.last_bot_reply_messages || {};
       current.admin_panel_messages[chatKey] = [Number(sent.message_id)];
       if (reusedId && Number(current.queue_messages[chatKey] || 0) === reusedId) {
         // Keep the queue pointer: the same message is still the live queue.
@@ -734,6 +738,7 @@ async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownSta
         delete current.queue_messages[chatKey];
       }
       delete current.notification_messages[chatKey];
+      delete current.last_bot_reply_messages[chatKey];
       return { changed: true, result: true };
     }, "chore: track Telegram admin navigation message");
     tracked = true;
