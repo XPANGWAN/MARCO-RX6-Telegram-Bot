@@ -1268,14 +1268,11 @@ async function processReviewCallback(env, query) {
       }
       if (key === "restart") {
         try {
-          await Promise.all([
-            startTelegramBloggerPoller(env),
-            publishDueScheduledOnWorker(env),
-          ]);
-          await ownerMessage(env, chatId, "🔄 تمت إعادة تشغيل دورة البوت عبر Cloudflare مباشرة. عادت مراقبة Blogger وفُحصت المنشورات المجدولة المستحقة.");
+          await dispatchGitHubRuntime(env, "blogger_poll");
+          await ownerMessage(env, chatId, "🔄 تمت إعادة تشغيل البوت. أُرسلت مهمة مراقبة Blogger إلى GitHub، وسيبقى النشر المجدول على Cloudflare.");
         } catch (error) {
           console.error("Cloudflare restart cycle failed:", error?.message || String(error));
-          await ownerMessage(env, chatId, "تم تفعيل البوت، لكن تعذر إكمال دورة Cloudflare الفورية. سيستمر التشغيل المجدول تلقائياً، ولم نستخدم GitHub Actions.");
+          await ownerMessage(env, chatId, "تم تفعيل البوت، لكن تعذر إرسال مهمة Blogger إلى GitHub. ستُعاد المحاولة في دورة المراقبة المجدولة.");
         }
         return;
       }
@@ -2851,6 +2848,26 @@ async function processReviewEditMessage(env, message) {
   return true;
 }
 
+async function dispatchGitHubRuntime(env, eventType, clientPayload = {}) {
+  if (!env.GITHUB_TOKEN) throw new Error("GitHub dispatch requires GITHUB_TOKEN.");
+  const response = await fetch("https://api.github.com/repos/" + GITHUB_REPO + "/dispatches", {
+    method: "POST",
+    headers: {
+      "accept": "application/vnd.github+json",
+      "authorization": "Bearer " + env.GITHUB_TOKEN,
+      "content-type": "application/json",
+      "x-github-api-version": "2022-11-28",
+      "user-agent": "MARCO-RX6-Telegram-Relay",
+    },
+    body: JSON.stringify({ event_type: eventType, client_payload: clientPayload }),
+  });
+  if (response.status !== 204) {
+    const detail = await response.text().catch(() => "");
+    throw new Error("GitHub Actions dispatch failed (" + response.status + "): " + detail.slice(0, 300));
+  }
+  return true;
+}
+
 async function relayTelegramUpdate(request, env) {
   if (!env.TELEGRAM_WEBHOOK_SECRET ||
       request.headers.get("x-telegram-bot-api-secret-token") !== env.TELEGRAM_WEBHOOK_SECRET) {
@@ -2875,20 +2892,10 @@ async function relayTelegramUpdate(request, env) {
       console.warn("Immediate callback acknowledgement failed:", error?.message || String(error));
     }
   }
-  const response = await fetch("https://api.github.com/repos/" + GITHUB_REPO + "/dispatches", {
-    method: "POST",
-    headers: {
-      "accept": "application/vnd.github+json",
-      "authorization": "Bearer " + env.GITHUB_TOKEN,
-      "content-type": "application/json",
-      "x-github-api-version": "2022-11-28",
-      "user-agent": "MARCO-RX6-Telegram-Relay",
-    },
-    body: JSON.stringify({ event_type: "telegram_update", client_payload: { update, callback_answered: callbackAnswered } }),
-  });
-  if (response.status !== 204) {
-    const detail = await response.text().catch(() => "");
-    console.error("GitHub Telegram dispatch failed:", response.status, detail.slice(0, 400));
+  try {
+    await dispatchGitHubRuntime(env, "telegram_update", { update, callback_answered: callbackAnswered });
+  } catch (error) {
+    console.error("GitHub Telegram dispatch failed:", error?.message || String(error));
     return json({ ok: false, error: "GitHub Actions dispatch failed; Telegram may retry" }, 503);
   }
   return json({ ok: true, relayed: true });
