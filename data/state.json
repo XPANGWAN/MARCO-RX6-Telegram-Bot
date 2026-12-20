@@ -2795,17 +2795,33 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "7775d7f92caf6c13",
+      "mode": "field",
+      "started_at": 1797724845560,
+      "last_activity_at": 1797724845560,
+      "menu_message_id": 1708,
+      "draft": {},
+      "draft_base": {
+        "title": "",
+        "version": "",
+        "format": "",
+        "platform": "PS5",
+        "size": "",
+        "password": "",
+        "language": "",
+        "rights": "",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "a9d0a983547477ac"
-    },
     {
       "actor": "1399796450",
       "action": "post_edited",
@@ -4289,6 +4305,14 @@
       "target": "86dac5f09ccb0455-test-mxuzjlr9",
       "details": "",
       "timestamp": 1797719152844
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "7775d7f92caf6c13",
+      "details": "",
+      "timestamp": 1797724845560
     }
   ],
   "known_users": {
