@@ -2181,10 +2181,10 @@ async function processCommandMenuCallback(env, query) {
         return `${index + 1}. ${label} — ID: ${id}`;
       }),
     ];
-    const rosterText = rows.join("\\n");
+    const rosterText = rows.join("\n");
     await editAdminPanelMessage(
       env, chatId, query.message.message_id,
-      rosterText.length > 3800 ? rosterText.slice(0, 3700) + "\\n… تم اختصار القائمة." : rosterText,
+      rosterText.length > 3800 ? rosterText.slice(0, 3700) + "\n… تم اختصار القائمة." : rosterText,
       adminPanelKeyboard(current.state, true),
     );
     return true;
