@@ -877,10 +877,10 @@ function postCounts(state) {
 
 function panelSummary(state) {
   const c = postCounts(state);
-  return "MARCO RX6 | لوحة التحكم\\n" +
-    "━━━━━━━━━━━━━━━━\\n" +
-    `قيد المراجعة: ${c.pending}\\nقيد النشر: ${c.publishing}\\n\\n` +
-    `منشورة: ${c.published}   •   مرفوضة: ${c.rejected}\\nتحتاج مراجعة: ${c.failed}`;
+  return "MARCO RX6 | لوحة التحكم\n" +
+    "━━━━━━━━━━━━━━━━\n" +
+    `قيد المراجعة: ${c.pending}\nقيد النشر: ${c.publishing}\n\n` +
+    `منشورة: ${c.published}   •   مرفوضة: ${c.rejected}\nتحتاج مراجعة: ${c.failed}`;
 }
 
 function reviewNavigationRow(state, currentKey) {
