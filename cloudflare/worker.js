@@ -598,8 +598,13 @@ async function sendOrEditTrackedMessage(env, chatId, message, replyMarkup, state
   // messages are worse than asking Telegram to retry the operation.
   const snapshot = knownSnapshot || await readReviewState(env);
   const previousMessageId = Number(snapshot.state?.[stateField]?.[chatKey] || 0);
+  // Keep the actual /start message that owns the persistent reply keyboard.
+  // Editing/deleting it during normal navigation caused Telegram clients to
+  // hide the bottom menu. Temporary replies must use a separate message.
+  const homeKeyboardMessageId = Number(snapshot.state?.home_keyboard_messages?.[chatKey] || 0);
+  const previousIsHomeKeyboard = previousMessageId > 0 && previousMessageId === homeKeyboardMessageId;
 
-  if (previousMessageId > 0 && (!replyMarkup || Array.isArray(replyMarkup.inline_keyboard))) {
+  if (previousMessageId > 0 && !previousIsHomeKeyboard && (!replyMarkup || Array.isArray(replyMarkup.inline_keyboard))) {
     try {
       await telegram(env, "editMessageText", {
         chat_id: chatId,
@@ -634,7 +639,8 @@ async function sendOrEditTrackedMessage(env, chatId, message, replyMarkup, state
   } catch (error) {
     console.error("Tracked Telegram message save failed:", error?.message || String(error));
   }
-  if (trackedPreviousId > 0 && trackedPreviousId !== Number(sent.message_id)) {
+  if (trackedPreviousId > 0 && trackedPreviousId !== Number(sent.message_id) &&
+      trackedPreviousId !== homeKeyboardMessageId) {
     await deleteTelegramMessages(env, [{ chat_id: chatId, message_id: trackedPreviousId }]);
   }
   return sent;
@@ -694,7 +700,8 @@ async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownSta
     // Temporary bot replies (help, confirmations and prompts) are replaced
     // by the new navigation screen so the private chat stays uncluttered.
     Number(state?.last_bot_reply_messages?.[chatKey] || 0),
-  ].filter((id) => Number.isInteger(id) && id > 0))];
+  ].filter((id) => Number.isInteger(id) && id > 0 &&
+    id !== Number(state?.home_keyboard_messages?.[chatKey] || 0)))];
   // Queue navigation may edit the current live surface in place. Other
   // navigation entry points always send a fresh message, then remove stale
   // navigation surfaces after the replacement has been safely tracked.
@@ -2559,16 +2566,23 @@ async function processFastCommand(env, message) {
         }
         current.last_bot_reply_messages = current.last_bot_reply_messages &&
           typeof current.last_bot_reply_messages === "object" ? current.last_bot_reply_messages : {};
-        const previousId = Number(current.last_bot_reply_messages[userId] || 0);
+        current.home_keyboard_messages = current.home_keyboard_messages &&
+          typeof current.home_keyboard_messages === "object" ? current.home_keyboard_messages : {};
+        const previousTemporaryId = Number(current.last_bot_reply_messages[userId] || 0);
+        const previousHomeId = Number(current.home_keyboard_messages[userId] || 0);
         current.last_bot_reply_messages[userId] = Number(sent.message_id);
-        return { changed: true, result: previousId };
+        current.home_keyboard_messages[userId] = Number(sent.message_id);
+        return { changed: true, result: { previousTemporaryId, previousHomeId } };
       }, "fix: persist freshly delivered Telegram welcome screen");
     } catch (error) {
       console.error("Welcome delivered but its message pointer could not be saved:", error?.message || String(error));
     }
-    const previousId = Number(state.last_bot_reply_messages?.[userId] || 0);
-    if (previousId > 0 && previousId !== Number(sent.message_id)) {
-      await deleteTelegramMessages(env, [{ chat_id: userId, message_id: previousId }]);
+    const previousIds = [...new Set([
+      Number(state.last_bot_reply_messages?.[userId] || 0),
+      Number(state.home_keyboard_messages?.[userId] || 0),
+    ].filter((id) => Number.isInteger(id) && id > 0 && id !== Number(sent.message_id)))];
+    if (previousIds.length) {
+      await deleteTelegramMessages(env, previousIds.map((message_id) => ({ chat_id: userId, message_id })));
     }
     return true;
   }
