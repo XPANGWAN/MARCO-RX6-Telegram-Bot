@@ -3352,42 +3352,18 @@ function extractAtomFields(markup) {
     password: ["كلمة السر", "كلمة المرور", "password", "pass"],
     rights: ["الحقوق", "الناشر", "credits", "rights"],
   };
-  const fields = {};
+  const source = String(markup || "");
   const blocks = [
-    ...String(markup || "").matchAll(/<(?:li|p|tr)\b[^>]*>([\s\S]*?)<\/(?:li|p|tr)>/gi),
-    ...String(markup || "").matchAll(/<(?:div|span)\b[^>]*>([^<>]{1,500})<\/(?:div|span)>/gi),
+    ...source.matchAll(/<(?:li|p|tr)\b[^>]*>([\s\S]*?)<\/(?:li|p|tr)>/gi),
+    ...source.matchAll(/<(?:div|span)\b[^>]*>([^<>]{1,500})<\/(?:div|span)>/gi),
   ];
-  const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\function extractAtomFields(markup) {
-  const labels = {
-    size: ["الحجم", "حجم اللعبة", "size"],
-    version: ["رقم النسخة", "النسخة", "الإصدار", "الاصدار", "version", "cusa"],
-    format: ["الصيغة", "التنسيق", "format"],
-    language: ["اللغة", "اللغات", "language"],
-    password: ["كلمة السر", "كلمة المرور", "password", "pass"],
-    rights: ["الحقوق", "الناشر", "credits", "rights"],
-  };
   const fields = {};
-  for (const item of String(markup || "").matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)) {
-    const text = plainHtml(item[1]);
-    for (const [key, names] of Object.entries(labels)) {
-      if (fields[key]) continue;
-      for (const label of names) {
-        const match = text.match(new RegExp("^\s*" + label + "\s*[:：-]?\s*(.*?)\s*$", "i"));
-        if (match && match[1]) {
-          fields[key] = match[1].trim();
-          break;
-        }
-      }
-    }
-  }
-  return fields;
-}");
   for (const item of blocks) {
     const value = plainHtml(item[1]).replace(/[：]/g, ":").trim();
     if (!value) continue;
     for (const [key, names] of Object.entries(labels)) {
       if (fields[key]) continue;
-      const labelPattern = names.map(escapeRegExp).join("|");
+      const labelPattern = names.join("|");
       const match = value.match(new RegExp("^\\s*(?:" + labelPattern + ")\\s*[:：-]\\s*(.*?)\\s*$", "i"));
       if (match && match[1] && !/^(?:[-—:：]|n\/?a)$/i.test(match[1].trim())) {
         fields[key] = match[1].trim();
@@ -3398,38 +3374,12 @@ function extractAtomFields(markup) {
 }
 
 function articleMetaValue(html, key) {
-  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\function extractAtomFields(markup) {
-  const labels = {
-    size: ["الحجم", "حجم اللعبة", "size"],
-    version: ["رقم النسخة", "النسخة", "الإصدار", "الاصدار", "version", "cusa"],
-    format: ["الصيغة", "التنسيق", "format"],
-    language: ["اللغة", "اللغات", "language"],
-    password: ["كلمة السر", "كلمة المرور", "password", "pass"],
-    rights: ["الحقوق", "الناشر", "credits", "rights"],
-  };
-  const fields = {};
-  for (const item of String(markup || "").matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)) {
-    const text = plainHtml(item[1]);
-    for (const [key, names] of Object.entries(labels)) {
-      if (fields[key]) continue;
-      for (const label of names) {
-        const match = text.match(new RegExp("^\s*" + label + "\s*[:：-]?\s*(.*?)\s*$", "i"));
-        if (match && match[1]) {
-          fields[key] = match[1].trim();
-          break;
-        }
-      }
+  for (const match of String(html || "").matchAll(/<meta\b[^>]*>/gi)) {
+    const attrs = atomAttributes(match[0]);
+    if (String(attrs.property || attrs.name || "").toLowerCase() === String(key).toLowerCase()) {
+      const value = plainHtml(attrs.content || "");
+      if (value) return value;
     }
-  }
-  return fields;
-}");
-  const patterns = [
-    new RegExp("<meta\\b[^>]*(?:property|name)=['\\\"]" + escaped + "['\\\"][^>]*content=['\\\"]([^'\\\"]+)['\\\"][^>]*>", "i"),
-    new RegExp("<meta\\b[^>]*content=['\\\"]([^'\\\"]+)['\\\"][^>]*(?:property|name)=['\\\"]" + escaped + "['\\\"][^>]*>", "i"),
-  ];
-  for (const pattern of patterns) {
-    const match = String(html || "").match(pattern);
-    if (match) return plainHtml(match[1]);
   }
   return "";
 }
