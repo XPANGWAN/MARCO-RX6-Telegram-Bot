@@ -2825,17 +2825,33 @@
       "rediscovered_at": "2026-12-20T00:20:06.704Z"
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "7775d7f92caf6c13",
+      "mode": "field",
+      "started_at": 1797726125469,
+      "last_activity_at": 1797726125469,
+      "menu_message_id": 1749,
+      "draft": {},
+      "draft_base": {
+        "title": "Marvel's Spider-Man Remastered",
+        "version": "PPSA01470",
+        "format": "PKG",
+        "platform": "PS5",
+        "size": "64GB",
+        "password": "RX6",
+        "language": "English",
+        "rights": "RX6",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "5d86121fba4d73f1"
-    },
     {
       "actor": "1399796450",
       "action": "image_change_started",
@@ -4394,6 +4410,14 @@
       "target": "f6fbb09f9d43a6b2",
       "details": "after_60_minutes",
       "timestamp": 1797726105563
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "7775d7f92caf6c13",
+      "details": "",
+      "timestamp": 1797726125469
     }
   ],
   "known_users": {
