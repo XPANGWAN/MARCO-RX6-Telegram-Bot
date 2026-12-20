@@ -758,7 +758,7 @@ async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownSta
     const userId = String(chatId);
     const admins = Array.isArray(state?.admins) ? state.admins.map(String) : [];
     const isOwner = userId === String(state?.owner_id || "");
-    await ownerMessage(env, chatId, "\\u2063", mainReplyKeyboard(isOwner || admins.includes(userId), isOwner));
+    await ownerMessage(env, chatId, "\u2063", mainReplyKeyboard(isOwner || admins.includes(userId), isOwner));
   }
   return sent;
 }
