@@ -60,20 +60,35 @@ def display_platform(platform: str) -> str:
 
 def extract_fields(markup: str) -> dict[str, str]:
     soup = BeautifulSoup(markup or "", "html.parser")
+    candidates: list[str] = []
+    for item in soup.find_all(["li", "p", "tr", "td", "div", "span"]):
+        text = " ".join(item.stripped_strings).replace("\\u200f", "").replace("\\u200e", "")
+        normalized = re.sub(r"\\s+", " ", text).strip()
+        if normalized:
+            candidates.append(normalized)
+    candidates.extend(
+        re.sub(r"\\s+", " ", line).strip()
+        for line in soup.get_text("\\n", strip=True).splitlines()
+        if line.strip()
+    )
+
     fields: dict[str, str] = {}
-    for item in soup.find_all("li"):
-        text = " ".join(item.stripped_strings).replace("\u200f", "").replace("\u200e", "")
-        normalized = re.sub(r"\s+", " ", text).strip()
+    for normalized in candidates:
         for key, labels in FIELD_LABELS.items():
-            for label in labels:
-                match = re.match(rf"^\s*{re.escape(label)}\s*[:：\-]?\s*(.*?)\s*$", normalized, re.I)
-                if match and match.group(1):
-                    fields[key] = match.group(1).strip()
-                    break
             if key in fields:
                 continue
+            for label in labels:
+                match = re.match(
+                    rf"^\\s*{re.escape(label)}\\s*[:：=\\-]\\s*(.*?)\\s*$",
+                    normalized,
+                    re.I,
+                )
+                if match and match.group(1) and match.group(1).strip().lower() not in {
+                    "n/a", "na", "unknown", "غير محدد", "-"
+                }:
+                    fields[key] = match.group(1).strip()
+                    break
     return fields
-
 
 def extract_image(markup: str) -> str:
     soup = BeautifulSoup(markup or "", "html.parser")
