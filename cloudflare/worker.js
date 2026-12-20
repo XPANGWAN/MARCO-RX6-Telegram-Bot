@@ -2199,6 +2199,113 @@ async function testOldBloggerArticle(env, requestedBy, articleUrl) {
   return { key: manualKey, title: matched.title, notified: sent.length, missing: missing.length };
 }
 
+
+async function rediscoverSpiderManPosts(env, requestedBy) {
+  const targets = [
+    "/2026/12/marvels-spider-man-remastered.html",
+    "/2026/12/marvels-spider-man-2.html",
+    "/2026/12/marvels-spider-man-miles-morales.html",
+  ];
+  const feedUrl = String(env.BLOGGER_FEED_URL ||
+    "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=100").trim();
+  const response = await fetch(feedUrl, {
+    headers: { accept: "application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8" },
+  });
+  if (!response.ok) throw new Error("تعذر جلب Blogger Feed (HTTP " + response.status + "). لم تتغير قائمة الانتظار.");
+  const xml = await response.text();
+  const entries = atomEntries(xml);
+  if (!entries.length && !/<feed\\b/i.test(xml)) throw new Error("تعذر قراءة Blogger Feed. لم تتغير قائمة الانتظار.");
+
+  const parsed = [];
+  for (const raw of entries) {
+    const post = await parseAtomEntry(raw);
+    if (!post) continue;
+    const identity = normalizeArticleIdentity(post.article_url);
+    if (targets.some((target) => identity.endsWith(target))) parsed.push(post);
+  }
+  const matchedByUrl = new Map(parsed.map((post) => [normalizeArticleIdentity(post.article_url), post]));
+  const missingSlugs = targets.filter((target) =>
+    ![...matchedByUrl.keys()].some((identity) => identity.endsWith(target))
+  );
+  if (!parsed.length) {
+    throw new Error("لم تظهر أي من مقالات Spider-Man الثلاثة في Blogger Feed. لم تتغير قائمة الانتظار.");
+  }
+
+  const result = await mutateReviewState(env, (state) => {
+    state.pending = state.pending && typeof state.pending === "object" ? state.pending : {};
+    state.seen = Array.isArray(state.seen) ? state.seen : [];
+    state.seen_urls = Array.isArray(state.seen_urls) ? state.seen_urls : [];
+    const queued = [];
+    const skipped = [];
+    for (const post of parsed) {
+      const identity = normalizeArticleIdentity(post.article_url);
+      const existing = Object.entries(state.pending).filter(([, item]) =>
+        item && normalizeArticleIdentity(item.article_url) === identity
+      );
+      const hasCompleteOrProcessed = existing.some(([, item]) =>
+        item.status !== "pending" || missingPostFields(item).length === 0 || item.scheduled_at
+      );
+      if (hasCompleteOrProcessed) {
+        skipped.push(post.title || identity);
+        continue;
+      }
+      for (const [key] of existing) delete state.pending[key];
+      state.seen = state.seen.filter((id) => id !== post.post_id);
+      state.seen_urls = state.seen_urls.filter((url) => normalizeArticleIdentity(url) !== identity);
+      post.status = "pending";
+      post.notification_status = "pending";
+      post.notification_sent_to = [];
+      post.review_messages = [];
+      post.rediscovered_at = new Date().toISOString();
+      state.pending[post.key] = post;
+      state.seen.push(post.post_id);
+      state.seen_urls.push(identity);
+      queued.push(post.key);
+      appendAudit(state, requestedBy, "spiderman_post_rediscovered", post.key);
+    }
+    return { changed: queued.length > 0, result: { queued, skipped } };
+  }, "chore: rediscover Spider-Man Blogger posts");
+
+  const fresh = (await readReviewState(env)).state;
+  const recipients = adminRecipients(fresh);
+  const delivered = [];
+  for (const key of result.queued) {
+    const post = fresh.pending?.[key];
+    if (!post) continue;
+    const missing = missingPostFields(post);
+    for (const recipient of recipients) {
+      try {
+        const delivery = await sendReviewNotification(
+          env,
+          recipient,
+          "🔄 إعادة اكتشاف منشور من Blogger\\n" +
+            String(post.title || "منشور بلا عنوان").slice(0, 180) + "\\n" +
+            "Operating System: " + ({"PS2":"Playstation 2","PS3":"Playstation 3","PS4":"Playstation 4","PS5":"Playstation 5"}[String(post.platform || "").toUpperCase()] || "Not specified") +
+            "\\n" + (missing.length ? "يحتاج استكمال بيانات" : "جاهز للمراجعة"),
+          { inline_keyboard: [[{ text: "فتح قائمة الانتظار", callback_data: "panel:queue" }]] },
+        );
+        if (!delivery?.deferred) delivered.push({ key, recipient });
+      } catch (error) {
+        console.error("Spider-Man rediscovery notification failed:", key, recipient, error?.message || String(error));
+      }
+    }
+  }
+  if (delivered.length) {
+    await mutateReviewState(env, (state) => {
+      let changed = false;
+      for (const item of delivered) {
+        const post = state.pending?.[item.key];
+        if (!post) continue;
+        post.notification_sent_to = [...new Set([...(post.notification_sent_to || []).map(String), item.recipient])];
+        post.notification_status = "sent";
+        changed = true;
+      }
+      return { changed, result: true };
+    }, "chore: record Spider-Man rediscovery notifications");
+  }
+  return { queued: result.queued.length, skipped: result.skipped.length, missing: missingSlugs.length };
+}
+
 async function processFastCommand(env, message) {
   if (message.chat?.type !== "private") return false;
   let incoming = String(message.text || "").trim();
@@ -2352,6 +2459,26 @@ async function processFastCommand(env, message) {
 
   if (["/adminhelp", "/help"].includes(command)) {
     await ownerMessage(env, userId, helpText);
+    return true;
+  }
+  if (command === "/rediscover_spiderman") {
+    const isOwner = userId === String(operatingState.state.owner_id || "");
+    const admins = Array.isArray(operatingState.state.admins) ? operatingState.state.admins.map(String) : [];
+    if (!isOwner && !admins.includes(userId)) {
+      await ownerMessage(env, userId, "⛔ إعادة اكتشاف المنشورات متاحة للمالك والمشرفين فقط.");
+      return true;
+    }
+    try {
+      const result = await rediscoverSpiderManPosts(env, userId);
+      await ownerMessage(env, userId,
+        "🔄 انتهت إعادة فحص منشورات Spider-Man.\\n" +
+        "أُعيدت إلى قائمة المراجعة: " + result.queued +
+        "\\nتُركت دون تغيير لأنها مكتملة أو سبق التعامل معها: " + result.skipped +
+        "\\nلم يعثر عليها Blogger Feed: " + result.missing +
+        "\\nلم يتم نشر أي منشور تلقائياً.");
+    } catch (error) {
+      await ownerMessage(env, userId, "تعذرت إعادة اكتشاف المنشورات: " + String(error?.message || error).slice(0, 350));
+    }
     return true;
   }
   if (command === "/testarticle") {
