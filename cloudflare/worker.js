@@ -665,17 +665,12 @@ async function ownerMessage(env, chatId, message, replyMarkup) {
 
 // Track only navigation and control messages; previews and editing prompts use their own tracking.
 async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownState = null) {
-  // Always create a fresh visible navigation surface for a direct menu action.
-  // Saved Telegram message IDs are only cleanup hints: they may be stale,
-  // deleted manually, or point to a message Telegram can no longer edit.
   const chatKey = String(chatId);
   let state = knownState;
   if (!state) {
     try {
       state = (await readReviewState(env)).state;
     } catch (error) {
-      // A failed pointer lookup must never prevent the actual panel from being
-      // delivered. Tracking is attempted independently after Telegram confirms.
       console.warn("Could not load prior admin panel pointers:", error?.message || String(error));
       state = null;
     }
@@ -687,14 +682,40 @@ async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownSta
     Number(state?.queue_messages?.[chatKey] || 0),
     Number(state?.notification_messages?.[chatKey] || 0),
   ].filter((id) => Number.isInteger(id) && id > 0))];
-
-  // Send first. Never let a stale message pointer or edit failure swallow a
-  // user's press on the persistent keyboard.
-  const sent = await telegram(env, "sendMessage", {
+  const payload = {
     chat_id: chatId,
     text: String(message || "").slice(0, 4096),
     ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
-  });
+  };
+
+  // Reuse the currently visible navigation message whenever Telegram still
+  // allows editing it. This avoids duplicate queue/admin windows on every tap.
+  let sent = null;
+  let reusedId = 0;
+  for (const candidate of candidates) {
+    try {
+      await telegram(env, "editMessageText", { ...payload, message_id: candidate });
+      sent = { message_id: candidate, reused: true };
+      reusedId = candidate;
+      break;
+    } catch (error) {
+      const detail = String(error?.message || error).toLowerCase();
+      if (detail.includes("message is not modified")) {
+        sent = { message_id: candidate, reused: true };
+        reusedId = candidate;
+        break;
+      }
+      // Stale/deleted pointers are expected after manual chat cleanup. Try the
+      // next tracked surface, then fall back to a fresh message if none work.
+      if (!isReplaceableTelegramMessageError(error)) {
+        console.warn("Could not reuse Telegram navigation message:", candidate, error?.message || String(error));
+      }
+    }
+  }
+
+  if (!sent) {
+    sent = await telegram(env, "sendMessage", payload);
+  }
 
   let tracked = false;
   try {
@@ -703,17 +724,19 @@ async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownSta
       current.queue_messages = current.queue_messages || {};
       current.notification_messages = current.notification_messages || {};
       current.admin_panel_messages[chatKey] = [Number(sent.message_id)];
-      delete current.queue_messages[chatKey];
+      if (reusedId && Number(current.queue_messages[chatKey] || 0) === reusedId) {
+        // Keep the queue pointer: the same message is still the live queue.
+      } else if (!reusedId || Number(current.queue_messages[chatKey] || 0) !== Number(sent.message_id)) {
+        delete current.queue_messages[chatKey];
+      }
       delete current.notification_messages[chatKey];
       return { changed: true, result: true };
-    }, "chore: track fresh Telegram admin navigation message");
+    }, "chore: track Telegram admin navigation message");
     tracked = true;
   } catch (error) {
     console.error("Admin panel was delivered but its GitHub pointer could not be saved:", error?.message || String(error));
   }
 
-  // Only remove older surfaces after the new one is safely recorded. If GitHub
-  // is unavailable, leave the old messages alone; the fresh panel is visible.
   if (tracked) {
     await deleteTelegramMessages(env, candidates
       .filter((messageId) => messageId !== Number(sent.message_id))
@@ -3346,7 +3369,7 @@ function decodeFeedText(value) {
 }
 
 function atomTag(entry, name) {
-  const match = entry.match(new RegExp("<" + name + "\\b[^>]*>([\s\\S]*?)<\\/" + name + ">", "i"));
+  const match = entry.match(new RegExp("<" + name + "\\b[^>]*>([\\s\\S]*?)<\\/" + name + ">", "i"));
   return match ? decodeFeedText(match[1]).trim() : "";
 }
 
