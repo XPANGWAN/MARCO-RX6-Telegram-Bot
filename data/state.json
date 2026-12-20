@@ -132,9 +132,9 @@
     "https://marcorx6.blogspot.com/2026/12/harry-potter-and-deathly-hallows-part-2.html",
     "https://marcorx6.blogspot.com/2026/12/harry-potter-and-deathly-hallows-part-1.html",
     "https://marcorx6.blogspot.com/2026/12/naruto-shippuden-ultimate-ninja-storm-3.html",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-9098186543250064838",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1891044667031730945",
     "tag:blogger.com,1999:blog-3161574057841580756.post-2459737869183388242",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-1891044667031730945"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-9098186543250064838"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2739,56 +2739,68 @@
         }
       ]
     },
-    "7775d7f92caf6c13": {
-      "key": "7775d7f92caf6c13",
-      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-9098186543250064838",
-      "title": "",
+    "f6fbb09f9d43a6b2": {
+      "key": "f6fbb09f9d43a6b2",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-1891044667031730945",
+      "title": "Marvel's Spider-Man Miles Morales",
       "platform": "PS5",
       "is_arabic_ps3": false,
-      "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-remastered.html",
-      "image_url": "",
+      "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-miles-morales.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1rxlfuZZCd6bmxq2z7i8fevcrBHH2-eni",
       "status": "pending",
-      "notification_status": "sent",
-      "notification_sent_to": [
-        "1399796450",
-        "5939816344"
-      ],
-      "review_messages": [
-        {
-          "chat_id": 1399796450,
-          "message_id": 1741
-        }
-      ]
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "size": "49GB",
+      "version": "PPSAO1417",
+      "format": "PKG",
+      "language": "English",
+      "password": "RX6",
+      "rights": "RX6",
+      "article_page_checked_at": "2026-12-20T00:20:04.666Z",
+      "review_messages": [],
+      "rediscovered_at": "2026-12-20T00:20:06.704Z"
     },
     "7c02b8e2f1bf1f78": {
       "key": "7c02b8e2f1bf1f78",
       "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-2459737869183388242",
-      "title": "",
+      "title": "Marvel's Spider-Man 2",
       "platform": "PS5",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-2.html",
-      "image_url": "",
+      "image_url": "https://lh3.googleusercontent.com/d/14rxMMqwrinwiyL67JXdv5ZuJmK3MgWcb",
       "status": "pending",
-      "notification_status": "sent",
-      "notification_sent_to": [
-        "1399796450",
-        "5939816344"
-      ]
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "size": "106.49GB",
+      "version": "PPSAO3016",
+      "format": "PKG",
+      "language": "English",
+      "password": "RX6",
+      "rights": "RX6",
+      "article_page_checked_at": "2026-12-20T00:20:05.565Z",
+      "review_messages": [],
+      "rediscovered_at": "2026-12-20T00:20:06.704Z"
     },
-    "f6fbb09f9d43a6b2": {
-      "key": "f6fbb09f9d43a6b2",
-      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-1891044667031730945",
-      "title": "",
+    "7775d7f92caf6c13": {
+      "key": "7775d7f92caf6c13",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-9098186543250064838",
+      "title": "Marvel's Spider-Man Remastered",
       "platform": "PS5",
       "is_arabic_ps3": false,
-      "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-miles-morales.html",
-      "image_url": "",
+      "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-remastered.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1N4czZAP6OCtNjo0dr2MMcJxElrErferi",
       "status": "pending",
-      "notification_status": "sent",
-      "notification_sent_to": [
-        "1399796450",
-        "5939816344"
-      ]
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "size": "64GB",
+      "version": "PPSA01470",
+      "format": "PKG",
+      "language": "English",
+      "password": "RX6",
+      "rights": "RX6",
+      "article_page_checked_at": "2026-12-20T00:20:06.468Z",
+      "review_messages": [],
+      "rediscovered_at": "2026-12-20T00:20:06.704Z"
     }
   },
   "edit_mode": {},
@@ -2797,21 +2809,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "post_edited",
-      "target": "c0dd08997d99650d"
-    },
-    {
-      "actor": "1399796450",
-      "action": "publish_approved",
-      "target": "c0dd08997d99650d"
-    },
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "0a81b5c3c838cb4d"
-    },
     {
       "actor": "1399796450",
       "action": "post_edited",
@@ -4336,6 +4333,30 @@
       "target": "7775d7f92caf6c13",
       "details": "",
       "timestamp": 1797725751599
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "spiderman_post_rediscovered",
+      "target": "f6fbb09f9d43a6b2",
+      "details": "",
+      "timestamp": 1797726006704
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "spiderman_post_rediscovered",
+      "target": "7c02b8e2f1bf1f78",
+      "details": "",
+      "timestamp": 1797726006704
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "spiderman_post_rediscovered",
+      "target": "7775d7f92caf6c13",
+      "details": "",
+      "timestamp": 1797726006704
     }
   ],
   "known_users": {
@@ -4643,9 +4664,9 @@
     "https://marcorx6.blogspot.com/2026/12/harry-potter-and-deathly-hallows-part-2.html",
     "https://marcorx6.blogspot.com/2026/12/harry-potter-and-deathly-hallows-part-1.html",
     "https://marcorx6.blogspot.com/2026/12/naruto-shippuden-ultimate-ninja-storm-3.html",
-    "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-remastered.html",
+    "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-miles-morales.html",
     "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-2.html",
-    "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-miles-morales.html"
+    "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-remastered.html"
   ],
   "queue_filters": {
     "1399796450": "all"
