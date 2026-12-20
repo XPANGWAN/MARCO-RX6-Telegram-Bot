@@ -134,7 +134,8 @@
     "https://marcorx6.blogspot.com/2026/12/naruto-shippuden-ultimate-ninja-storm-3.html",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1891044667031730945",
     "tag:blogger.com,1999:blog-3161574057841580756.post-2459737869183388242",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-9098186543250064838"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-9098186543250064838",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1754795480087184613"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2819,6 +2820,25 @@
       "image_file_id": "AgACAgQAAxkBAAIG0msnH4pxRFLgUt4e65YFS6RwiqIJAAI9E2sbB584UTJ1g-1f8zZJAQADAgADdwADPQQ",
       "updated_at": 1797726192834,
       "scheduled_at": "2026-12-20T01:23:12.207Z"
+    },
+    "5cd158cb8f7b7949": {
+      "key": "5cd158cb8f7b7949",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-1754795480087184613",
+      "title": "Density",
+      "platform": "PS3",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/density.html",
+      "image_url": "https://lh3.googleusercontent.com/d/19nUaT_-6UBC0MzHUsNtSURZWZsOO86bb",
+      "size": "20.06GB",
+      "version": "BLUS31181",
+      "format": "PKG",
+      "language": "English",
+      "password": "RX6",
+      "rights": "RX6",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-20T00:56:26.417Z"
     }
   },
   "edit_mode": {},
@@ -4732,7 +4752,8 @@
     "https://marcorx6.blogspot.com/2026/12/naruto-shippuden-ultimate-ninja-storm-3.html",
     "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-miles-morales.html",
     "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-2.html",
-    "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-remastered.html"
+    "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-remastered.html",
+    "https://marcorx6.blogspot.com/2026/12/density.html"
   ],
   "queue_filters": {
     "1399796450": "all"
