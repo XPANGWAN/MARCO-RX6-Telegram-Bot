@@ -3929,14 +3929,18 @@ export class TelegramBloggerPoller {
         console.error("Cloudflare 15-second scheduled publishing failed:", error?.message || String(error));
       }),
     ];
-    const lastBloggerPoll = Number(await this.ctx.storage.get("lastBloggerPoll") || 0);
+    const lastBloggerPoll = typeof this.ctx.storage.get === "function"
+      ? Number(await this.ctx.storage.get("lastBloggerPoll") || 0)
+      : 0;
     if (!lastBloggerPoll || now - lastBloggerPoll >= 30_000) {
       await this.ctx.storage.put("lastBloggerPoll", now);
       tasks.push(pollBloggerOnWorker(this.env).catch(error => {
         console.error("Cloudflare Blogger 30-second poll failed:", error?.message || String(error));
       }));
     }
-    const lastLedgerCleanup = Number(await this.ctx.storage.get("lastLedgerCleanup") || 0);
+    const lastLedgerCleanup = typeof this.ctx.storage.get === "function"
+      ? Number(await this.ctx.storage.get("lastLedgerCleanup") || 0)
+      : 0;
     if (this.env.UPDATE_LEDGER && (!lastLedgerCleanup || now - lastLedgerCleanup >= 6 * 60 * 60_000)) {
       await this.ctx.storage.put("lastLedgerCleanup", now);
       const ledger = this.env.UPDATE_LEDGER.get(this.env.UPDATE_LEDGER.idFromName("telegram-updates"));
