@@ -3391,8 +3391,8 @@ async function enrichSpiderManArticle(post) {
   if (!response.ok) throw new Error("تعذر فتح المقال " + post.article_url + " (HTTP " + response.status + ").");
   const html = await response.text();
   const title = articleMetaValue(html, "og:title") ||
-    plainHtml((html.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i) || [])[1] || "") ||
-    plainHtml((html.match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title>/i) || [])[1] || "");
+    plainHtml((html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "") ||
+    plainHtml((html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "");
   const image = articleMetaValue(html, "og:image") ||
     articleMetaValue(html, "twitter:image") || extractAtomImage(html);
   const fields = extractAtomFields(html);
