@@ -2214,7 +2214,7 @@ async function rediscoverSpiderManPosts(env, requestedBy) {
   if (!response.ok) throw new Error("تعذر جلب Blogger Feed (HTTP " + response.status + "). لم تتغير قائمة الانتظار.");
   const xml = await response.text();
   const entries = atomEntries(xml);
-  if (!entries.length && !/<feed\\b/i.test(xml)) throw new Error("تعذر قراءة Blogger Feed. لم تتغير قائمة الانتظار.");
+  if (!entries.length && !/<feed\b/i.test(xml)) throw new Error("تعذر قراءة Blogger Feed. لم تتغير قائمة الانتظار.");
 
   const parsed = [];
   for (const raw of entries) {
