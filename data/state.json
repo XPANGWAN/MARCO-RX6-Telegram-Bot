@@ -2832,25 +2832,10 @@
   "edit_mode": {
     "1399796450": {
       "key": "7c02b8e2f1bf1f78",
-      "mode": "field",
-      "started_at": 1797726205570,
-      "last_activity_at": 1797726211612,
-      "menu_message_id": 1759,
-      "draft": {},
-      "draft_base": {
-        "title": "Marvel's Spider-Man 2",
-        "version": "PPSAO3016",
-        "format": "PKG",
-        "platform": "PS5",
-        "size": "106.49GB",
-        "password": "RX6",
-        "language": "English",
-        "rights": "RX6",
-        "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIG4WsnIAjiAAE9FraeChTiUCCEKSEsDQACPxNrGwefOFGDvigG1xYU5AEAAwIAA3cAAz0E"
-      },
-      "image_pending": false,
-      "field": ""
+      "mode": "schedule",
+      "menu_message_id": 1762,
+      "started_at": 1797726223474,
+      "last_activity_at": 1797726223474
     }
   },
   "initialized": true,
@@ -2858,14 +2843,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "schedule_started",
-      "target": "77d0411dee0b1c03",
-      "details": "",
-      "timestamp": 1797114098890
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4454,6 +4431,14 @@
       "target": "7c02b8e2f1bf1f78",
       "details": "",
       "timestamp": 1797726217611
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "7c02b8e2f1bf1f78",
+      "details": "",
+      "timestamp": 1797726223474
     }
   ],
   "known_users": {
