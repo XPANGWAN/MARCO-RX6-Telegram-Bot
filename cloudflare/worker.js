@@ -1268,11 +1268,11 @@ async function processReviewCallback(env, query) {
       }
       if (key === "restart") {
         try {
-          await dispatchGitHubRuntime(env, "blogger_poll");
-          await ownerMessage(env, chatId, "🔄 تمت إعادة تشغيل البوت. أُرسلت مهمة مراقبة Blogger إلى GitHub، وسيبقى النشر المجدول على Cloudflare.");
+          await startTelegramBloggerPoller(env);
+          await ownerMessage(env, chatId, "🔄 تمت إعادة تشغيل مراقبة Blogger. سيبقى النشر المجدول منفصلاً ويعمل عبر Cloudflare عند حلول الموعد.");
         } catch (error) {
           console.error("Cloudflare restart cycle failed:", error?.message || String(error));
-          await ownerMessage(env, chatId, "تم تفعيل البوت، لكن تعذر إرسال مهمة Blogger إلى GitHub. ستُعاد المحاولة في دورة المراقبة المجدولة.");
+          await ownerMessage(env, chatId, "تم تفعيل البوت، لكن تعذر إعادة تشغيل مراقبة Blogger. ستُعاد المحاولة في دورة التشغيل التالية.");
         }
         return;
       }
