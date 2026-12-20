@@ -3510,13 +3510,24 @@ async function parseAtomEntry(entry) {
   for (const candidate of ["PS2", "PS3", "PS4", "PS5"]) {
     const digit = candidate.slice(-1);
     const aliases = [candidate.toLowerCase(), "playstation" + digit];
-    const arabicName = new RegExp("(?:بلاي\s*ستيشن|بلايستيشن|بلاى\s*ستيشن)\s*" + digit);
+    const arabicName = new RegExp("(?:بلاي\\s*ستيشن|بلايستيشن|بلاى\\s*ستيشن)\\s*" + digit);
     if (compactCategories.some((tag) => aliases.some((alias) => tag.includes(alias))) || arabicName.test(categoryText)) {
       platform = candidate;
       break;
     }
   }
-  const arabicSignals = normalizeDigits([title, categoryText, plainHtml(content)].join(" ")).toLowerCase();
+  const platformSignals = normalizeDigits([title, categoryText, plainHtml(content)].join(" ")).toLowerCase();
+  if (!platform) {
+    for (const candidate of ["PS2", "PS3", "PS4", "PS5"]) {
+      const digit = candidate.slice(-1);
+      const aliases = new RegExp("\\b(?:ps" + digit + "|playstation\\s*" + digit + ")\\b|بلاي\\s*ستيشن\\s*" + digit + "|بلايستيشن\\s*" + digit, "i");
+      if (aliases.test(platformSignals)) {
+        platform = candidate;
+        break;
+      }
+    }
+  }
+  const arabicSignals = platformSignals;
   const isArabicPs3 = platform === "PS3" && /معرب|مترجم|تعريب|عربي|arabic|translated|translation/.test(arabicSignals);
   const postId = id || articleUrl || title;
   if (!postId) return null;
@@ -3646,9 +3657,17 @@ export async function pollBloggerOnWorker(env) {
           existingPost.image_url = post.image_url;
           refreshed = true;
         }
-        if (post.article_page_checked_at) existingPost.article_page_checked_at = post.article_page_checked_at;
-        if (post.article_enrichment_error) existingPost.article_enrichment_error = post.article_enrichment_error;
-        else delete existingPost.article_enrichment_error;
+        if (post.article_page_checked_at && existingPost.article_page_checked_at !== post.article_page_checked_at) {
+          existingPost.article_page_checked_at = post.article_page_checked_at;
+          stateChanged = true;
+        }
+        if (post.article_enrichment_error) {
+          if (existingPost.article_enrichment_error !== post.article_enrichment_error) stateChanged = true;
+          existingPost.article_enrichment_error = post.article_enrichment_error;
+        } else if (existingPost.article_enrichment_error) {
+          delete existingPost.article_enrichment_error;
+          stateChanged = true;
+        }
         if (refreshed) {
           existingPost.updated_at = new Date().toISOString();
           stateChanged = true;
