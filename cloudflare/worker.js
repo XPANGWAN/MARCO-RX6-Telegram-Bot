@@ -750,6 +750,15 @@ async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownSta
     await deleteTelegramMessages(env, staleNavigationIds
       .filter((messageId) => messageId !== Number(sent.message_id))
       .map((message_id) => ({ chat_id: chatId, message_id })));
+
+    // Inline navigation messages cannot carry Telegram's persistent reply
+    // keyboard. Recreate a minimal keyboard anchor after cleaning the old
+    // temporary reply; otherwise Telegram clients may hide the home buttons.
+    // The invisible separator keeps the chat visually clean.
+    const userId = String(chatId);
+    const admins = Array.isArray(state?.admins) ? state.admins.map(String) : [];
+    const isOwner = userId === String(state?.owner_id || "");
+    await ownerMessage(env, chatId, "\\u2063", mainReplyKeyboard(isOwner || admins.includes(userId), isOwner));
   }
   return sent;
 }
