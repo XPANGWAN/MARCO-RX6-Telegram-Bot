@@ -15,7 +15,7 @@ A dedicated Telegram publishing bot for the MARCO RX6 Blogger library. It detect
 
 ## Review flow
 
-1. Cloudflare Worker checks the public Blogger Atom feed every minute, independently of GitHub Actions.
+1. GitHub Actions checks the public Blogger Atom feed every five minutes and saves discovered posts and review state in GitHub.
 2. The first run records the existing feed entries as a baseline and does not send them for review.
 3. New posts are parsed and one short queue notification is sent privately to the owner and registered admins.
 4. The everyday Telegram keyboard stays compact: **Home**, **Pending posts**, and **Admin center**. The owner opens moderator management from the Admin center; it no longer occupies the home keyboard.
@@ -82,7 +82,7 @@ In Cloudflare Worker **Settings → Variables and Secrets**, configure:
 4. Confirm the Worker root URL returns `{"service":"MARCO RX6 Telegram Webhook","status":"ready"}`.
 5. Test safe review actions before approving a post.
 
-Do not enable Telegram long polling while the webhook is active. Cloudflare owns the live bot runtime: Telegram webhook updates, private commands, review buttons, post edits, Blogger monitoring, and scheduled publishing. The Worker checks scheduled posts every minute, while its Blogger Durable Object polls the feed every 30 seconds. GitHub Actions is used only to run repository tests after code changes; it is not required for bot responses, Blogger polling, or publishing. The operational state remains in `data/state.json` on GitHub so storage stays free; the Worker accesses it with the repository-scoped Contents token. Scheduled cover images remain available through their saved Telegram `file_id` values in that state file.
+Do not enable Telegram long polling while the webhook is active. The Cloudflare Worker is now limited to two infrastructure tasks: forwarding Telegram webhook updates to GitHub Actions and publishing posts when their scheduled time arrives. GitHub Actions runs the bot's command, admin-panel, review-button, image-editing, and Blogger-monitoring logic. Blogger polling runs every five minutes (GitHub's supported scheduled-workflow cadence); scheduled publishing remains on the Cloudflare one-minute cron and is not duplicated by GitHub. The operational state and saved Telegram image `file_id` values remain in `data/state.json` on GitHub; no post or image data is moved to Cloudflare storage. The Worker uses its repository-scoped token to relay updates and access the state needed by the scheduled publisher.
 
 ## Development and tests
 
@@ -100,5 +100,5 @@ The tests run automatically on pushes to `main` and pull requests targeting `mai
 - The Blogger Atom feed must be publicly readable. The Worker uses `BLOGGER_FEED_URL` when configured as a Cloudflare Worker variable; otherwise it uses the MARCO RX6 default Atom feed.
 - Blogger labels must identify PS3, PS4, or PS5 for automatic routing. Unsupported or missing platform data blocks publication.
 - The bot must be an administrator in all three destination channels with permission to publish messages.
-- Cloudflare Cron checks Blogger once per minute; temporary feed or Telegram API failures are retried on the next scheduled poll.
-- A failed or delayed GitHub run can delay private message processing; callback buttons are handled directly by the Worker.
+- GitHub Actions checks Blogger every five minutes; temporary feed or Telegram API failures are retried on the next scheduled poll.
+- A failed or delayed GitHub run can delay private message processing; callback taps are acknowledged immediately by the Worker before the update is queued for GitHub.
