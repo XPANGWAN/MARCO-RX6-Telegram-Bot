@@ -125,6 +125,7 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
   let blobSha = "state-blob-1";
   let writeNumber = 1;
   let stateReadCount = 0;
+  let nextTelegramMessageId = 900;
   let simulatedConflicts = 0;
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (input, init = {}) => {
@@ -160,7 +161,7 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
       }
       const previousReplyId = Number(currentState.last_bot_reply_messages?.["100"] || 0);
       const result = ["sendMessage", "sendPhoto"].includes(method)
-        ? { message_id: Math.max(900, previousReplyId + 1) }
+        ? { message_id: Math.max(nextTelegramMessageId++, previousReplyId + 1) }
         : true;
       return Response.json({ ok: true, result });
     }
