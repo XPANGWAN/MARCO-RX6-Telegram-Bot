@@ -2859,25 +2859,10 @@
   "edit_mode": {
     "1399796450": {
       "key": "5cd158cb8f7b7949",
-      "mode": "field",
-      "started_at": 1797728203565,
-      "last_activity_at": 1797728214172,
-      "menu_message_id": 1765,
-      "draft": {},
-      "draft_base": {
-        "title": "Density",
-        "version": "BLUS31181",
-        "format": "PKG",
-        "platform": "PS3",
-        "size": "20.06GB",
-        "password": "RX6",
-        "language": "English",
-        "rights": "RX6",
-        "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIG52snJ9vt-jd0zppflqDojS1Ab_O6AAKSE2sbMnk4UWLs0jUJjT65AQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+      "mode": "schedule",
+      "menu_message_id": 1768,
+      "started_at": 1797728229637,
+      "last_activity_at": 1797728229637
     }
   },
   "initialized": true,
@@ -2885,14 +2870,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "e348975413a63f28",
-      "details": "",
-      "timestamp": 1797114192915
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4481,6 +4458,14 @@
       "target": "5cd158cb8f7b7949",
       "details": "",
       "timestamp": 1797728221390
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "5cd158cb8f7b7949",
+      "details": "",
+      "timestamp": 1797728229637
     }
   ],
   "known_users": {
