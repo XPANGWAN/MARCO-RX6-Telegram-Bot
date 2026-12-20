@@ -2278,10 +2278,10 @@ async function rediscoverSpiderManPosts(env, requestedBy) {
         const delivery = await sendReviewNotification(
           env,
           recipient,
-          "🔄 إعادة اكتشاف منشور من Blogger\\n" +
-            String(post.title || "منشور بلا عنوان").slice(0, 180) + "\\n" +
+          "🔄 إعادة اكتشاف منشور من Blogger\n" +
+            String(post.title || "منشور بلا عنوان").slice(0, 180) + "\n" +
             "Operating System: " + ({"PS2":"Playstation 2","PS3":"Playstation 3","PS4":"Playstation 4","PS5":"Playstation 5"}[String(post.platform || "").toUpperCase()] || "Not specified") +
-            "\\n" + (missing.length ? "يحتاج استكمال بيانات" : "جاهز للمراجعة"),
+            "\n" + (missing.length ? "يحتاج استكمال بيانات" : "جاهز للمراجعة"),
           { inline_keyboard: [[{ text: "فتح قائمة الانتظار", callback_data: "panel:queue" }]] },
         );
         if (!delivery?.deferred) delivered.push({ key, recipient });
@@ -2471,11 +2471,11 @@ async function processFastCommand(env, message) {
     try {
       const result = await rediscoverSpiderManPosts(env, userId);
       await ownerMessage(env, userId,
-        "🔄 انتهت إعادة فحص منشورات Spider-Man.\\n" +
+        "🔄 انتهت إعادة فحص منشورات Spider-Man.\n" +
         "أُعيدت إلى قائمة المراجعة: " + result.queued +
-        "\\nتُركت دون تغيير لأنها مكتملة أو سبق التعامل معها: " + result.skipped +
-        "\\nلم يعثر عليها Blogger Feed: " + result.missing +
-        "\\nلم يتم نشر أي منشور تلقائياً.");
+        "\nتُركت دون تغيير لأنها مكتملة أو سبق التعامل معها: " + result.skipped +
+        "\nلم يعثر عليها Blogger Feed: " + result.missing +
+        "\nلم يتم نشر أي منشور تلقائياً.");
     } catch (error) {
       await ownerMessage(env, userId, "تعذرت إعادة اكتشاف المنشورات: " + String(error?.message || error).slice(0, 350));
     }
