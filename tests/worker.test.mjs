@@ -88,6 +88,10 @@ async function invokeMessage(state, text, extraMessageFields = {}, options = {})
     if (url.includes("api.frankfurter.dev")) {
       return Response.json(options.exchange || { date: "2026-12-14", rates: { MAD: 10.5 } });
     }
+    if (url.includes("api.github.com/repos/XPANGWAN/MARCO-RX6-Telegram-Bot/dispatches")) {
+      calls.push({ method: "repository_dispatch", payload });
+      return new Response(null, { status: 204 });
+    }
     if (url.includes("api.telegram.org/")) {
       const method = url.split("/").pop();
       calls.push({ method, payload });
@@ -937,14 +941,15 @@ test("Cloudflare cron publishes a due scheduled post once and records the Telegr
 });
 
 
-test("bot restart starts Cloudflare poller and publisher without GitHub Actions dispatch", async () => {
+test("bot restart dispatches Blogger polling to GitHub while scheduled publishing stays on Cloudflare", async () => {
   const result = await invokeCallback(makeState(), "system:restart");
-  assert.ok(result.calls.some((call) => call.method === "poller_start"),
-    "restart must resume the Cloudflare Blogger poller");
-  assert.equal(result.calls.some((call) => call.method === "repository_dispatch"), false,
-    "restart must not launch GitHub Actions");
+  assert.ok(result.calls.some((call) =>
+    call.method === "repository_dispatch" && call.payload.event_type === "blogger_poll"),
+    "restart must queue Blogger polling on GitHub Actions");
+  assert.equal(result.calls.some((call) => call.method === "poller_start"), false,
+    "restart must not start a Cloudflare Blogger poller");
   assert.ok(result.calls.some((call) => call.method === "sendMessage" &&
-    String(call.payload.text).includes("عبر Cloudflare مباشرة")));
+    String(call.payload.text).includes("سيبقى النشر المجدول على Cloudflare")));
 });
 
 test("unhandled Telegram messages never fall back to GitHub Actions", async () => {
