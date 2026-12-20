@@ -2805,7 +2805,7 @@
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-remastered.html",
       "image_url": "",
-      "status": "publishing",
+      "status": "published",
       "notification_status": "sent",
       "notification_sent_to": [
         "5939816344",
@@ -2822,10 +2822,10 @@
       "rediscovered_at": "2026-12-20T00:20:06.704Z",
       "image_file_id": "AgACAgQAAxkBAAIG0msnH4pxRFLgUt4e65YFS6RwiqIJAAI9E2sbB584UTJ1g-1f8zZJAQADAgADdwADPQQ",
       "updated_at": 1797729793209,
-      "scheduled_at": "2026-12-20T01:23:12.207Z",
-      "publishing_token": "14560c40-9154-4907-9b73-c698f2c02f87",
-      "publishing_started_at": "2026-12-20T01:23:13.209Z",
-      "publish_attempted_at": "2026-12-20T01:23:13.209Z"
+      "publish_attempted_at": "2026-12-20T01:23:13.209Z",
+      "published_at": "2026-12-20T01:23:16.680Z",
+      "published_channel": "@MARCO_RX9",
+      "telegram_message_id": 17
     },
     "5cd158cb8f7b7949": {
       "key": "5cd158cb8f7b7949",
@@ -2863,14 +2863,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "78fd868db9dc96fe",
-      "details": "",
-      "timestamp": 1797115048663
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4459,6 +4451,14 @@
       "target": "f6fbb09f9d43a6b2",
       "details": "@MARCO_RX9",
       "timestamp": 1797729774649
+    },
+    {
+      "actor": "scheduler",
+      "actor_name": "",
+      "action": "scheduled_post_published",
+      "target": "7775d7f92caf6c13",
+      "details": "@MARCO_RX9",
+      "timestamp": 1797729796680
     }
   ],
   "known_users": {
