@@ -676,12 +676,16 @@ async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownSta
     }
   }
 
-  const candidates = reuseQueueMessage ? [...new Set([
+  const staleNavigationIds = [...new Set([
     Number(state?.queue_messages?.[chatKey] || 0),
     ...(Array.isArray(state?.admin_panel_messages?.[chatKey])
       ? state.admin_panel_messages[chatKey].map(Number) : []),
     Number(state?.notification_messages?.[chatKey] || 0),
-  ].filter((id) => Number.isInteger(id) && id > 0))] : [];
+  ].filter((id) => Number.isInteger(id) && id > 0))];
+  // Queue navigation may edit the current live surface in place. Other
+  // navigation entry points always send a fresh message, then remove stale
+  // navigation surfaces after the replacement has been safely tracked.
+  const candidates = reuseQueueMessage ? staleNavigationIds : [];
   const payload = {
     chat_id: chatId,
     text: String(message || "").slice(0, 4096),
@@ -738,7 +742,7 @@ async function sendAdminPanelMessage(env, chatId, message, replyMarkup, knownSta
   }
 
   if (tracked) {
-    await deleteTelegramMessages(env, candidates
+    await deleteTelegramMessages(env, staleNavigationIds
       .filter((messageId) => messageId !== Number(sent.message_id))
       .map((message_id) => ({ chat_id: chatId, message_id })));
   }
@@ -2516,14 +2520,6 @@ async function processFastCommand(env, message) {
     } catch (error) {
       console.error("Welcome delivered but its message pointer could not be saved:", error?.message || String(error));
     }
-    // Remove only the old tracked admin/navigation surfaces. Post previews,
-    // edit prompts, approval/publishing confirmations and channel posts are
-    // deliberately not part of this cleanup.
-    try {
-      await clearAdminPanelMessages(env, userId);
-    } catch (error) {
-      console.warn("Could not clear old admin navigation messages on /start:", error?.message || String(error));
-    }
     const previousId = Number(state.last_bot_reply_messages?.[userId] || 0);
     if (previousId > 0 && previousId !== Number(sent.message_id)) {
       await deleteTelegramMessages(env, [{ chat_id: userId, message_id: previousId }]);
@@ -2634,9 +2630,6 @@ async function processFastCommand(env, message) {
     const state = operatingState.state;
     const admins = Array.isArray(state.admins) ? state.admins.map(String) : [];
     if (userId === String(state.owner_id || "") || admins.includes(userId)) {
-      // Reopening the admin center starts with a clean navigation surface.
-      // Important post previews and editing/publishing messages are preserved.
-      await clearAdminPanelMessages(env, userId);
       await showPanel(env, userId, state);
       return true;
     }
