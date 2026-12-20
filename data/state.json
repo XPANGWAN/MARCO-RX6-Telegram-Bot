@@ -2828,7 +2828,7 @@
       "platform": "PS3",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/density.html",
-      "image_url": "https://lh3.googleusercontent.com/d/19nUaT_-6UBC0MzHUsNtSURZWZsOO86bb",
+      "image_url": "",
       "size": "20.06GB",
       "version": "BLUS31181",
       "format": "PKG",
@@ -2847,7 +2847,9 @@
           "chat_id": 1399796450,
           "message_id": 1765
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIG52snJ9vt-jd0zppflqDojS1Ab_O6AAKSE2sbMnk4UWLs0jUJjT65AQADAgADdwADPQQ",
+      "updated_at": 1797728221390
     }
   },
   "edit_mode": {
@@ -2868,9 +2870,9 @@
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIG52snJ9vt-jd0zppflqDojS1Ab_O6AAKSE2sbMnk4UWLs0jUJjT65AQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -2879,14 +2881,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_published",
-      "target": "77d0411dee0b1c03",
-      "details": "",
-      "timestamp": 1797114175609
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4475,6 +4469,14 @@
       "target": "5cd158cb8f7b7949",
       "details": "",
       "timestamp": 1797728216142
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "5cd158cb8f7b7949",
+      "details": "",
+      "timestamp": 1797728221390
     }
   ],
   "known_users": {
