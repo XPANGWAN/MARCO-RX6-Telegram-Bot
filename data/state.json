@@ -2746,7 +2746,7 @@
       "platform": "PS5",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-miles-morales.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1rxlfuZZCd6bmxq2z7i8fevcrBHH2-eni",
+      "image_url": "",
       "status": "pending",
       "notification_status": "sent",
       "notification_sent_to": [
@@ -2766,7 +2766,9 @@
           "message_id": 1744
         }
       ],
-      "rediscovered_at": "2026-12-20T00:20:06.704Z"
+      "rediscovered_at": "2026-12-20T00:20:06.704Z",
+      "image_file_id": "AgACAgQAAxkBAAIG0msnH4pxRFLgUt4e65YFS6RwiqIJAAI9E2sbB584UTJ1g-1f8zZJAQADAgADdwADPQQ",
+      "updated_at": 1797726091526
     },
     "7c02b8e2f1bf1f78": {
       "key": "7c02b8e2f1bf1f78",
@@ -2835,9 +2837,9 @@
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIG0msnH4pxRFLgUt4e65YFS6RwiqIJAAI9E2sbB584UTJ1g-1f8zZJAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -2846,11 +2848,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "34be6e1fe418dcc4"
-    },
     {
       "actor": "1399796450",
       "action": "post_edited",
@@ -4400,6 +4397,14 @@
       "target": "f6fbb09f9d43a6b2",
       "details": "",
       "timestamp": 1797726080905
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "f6fbb09f9d43a6b2",
+      "details": "",
+      "timestamp": 1797726091526
     }
   ],
   "known_users": {
