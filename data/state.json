@@ -2748,17 +2748,10 @@
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-miles-morales.html",
       "image_url": "",
       "status": "pending",
-      "notification_status": "sent",
-      "notification_sent_to": [
-        "5939816344"
-      ],
-      "review_messages": [
-        {
-          "chat_id": 1399796450,
-          "message_id": 1728
-        }
-      ],
-      "rediscovered_at": "2026-12-20T00:12:14.166Z"
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "review_messages": [],
+      "rediscovered_at": "2026-12-20T00:13:03.633Z"
     },
     "7c02b8e2f1bf1f78": {
       "key": "7c02b8e2f1bf1f78",
@@ -2769,12 +2762,10 @@
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-2.html",
       "image_url": "",
       "status": "pending",
-      "notification_status": "sent",
-      "notification_sent_to": [
-        "5939816344"
-      ],
+      "notification_status": "pending",
+      "notification_sent_to": [],
       "review_messages": [],
-      "rediscovered_at": "2026-12-20T00:12:14.166Z"
+      "rediscovered_at": "2026-12-20T00:13:03.633Z"
     },
     "7775d7f92caf6c13": {
       "key": "7775d7f92caf6c13",
@@ -2785,12 +2776,10 @@
       "article_url": "https://marcorx6.blogspot.com/2026/12/marvels-spider-man-remastered.html",
       "image_url": "",
       "status": "pending",
-      "notification_status": "sent",
-      "notification_sent_to": [
-        "5939816344"
-      ],
+      "notification_status": "pending",
+      "notification_sent_to": [],
       "review_messages": [],
-      "rediscovered_at": "2026-12-20T00:12:14.166Z"
+      "rediscovered_at": "2026-12-20T00:13:03.633Z"
     }
   },
   "edit_mode": {},
@@ -2799,21 +2788,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "action": "publish_approved",
-      "target": "4fcb4019c105e056"
-    },
-    {
-      "actor": "1399796450",
-      "action": "post_rejected",
-      "target": "6b522306f4a3f920"
-    },
-    {
-      "actor": "1399796450",
-      "action": "image_change_started",
-      "target": "7a593bd297176229"
-    },
     {
       "actor": "1399796450",
       "action": "post_edited",
@@ -4302,6 +4276,30 @@
       "target": "7775d7f92caf6c13",
       "details": "",
       "timestamp": 1797725534166
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "spiderman_post_rediscovered",
+      "target": "f6fbb09f9d43a6b2",
+      "details": "",
+      "timestamp": 1797725583633
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "spiderman_post_rediscovered",
+      "target": "7c02b8e2f1bf1f78",
+      "details": "",
+      "timestamp": 1797725583633
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "spiderman_post_rediscovered",
+      "target": "7775d7f92caf6c13",
+      "details": "",
+      "timestamp": 1797725583633
     }
   ],
   "known_users": {
