@@ -3629,11 +3629,12 @@ export async function pollBloggerOnWorker(env) {
 
   // Persist new articles and refresh incomplete pending articles from Blogger
   // without overwriting values already entered or corrected by an admin.
-  const insertedKeys = await mutateReviewState(env, (current) => {
+  const insertionResult = await mutateReviewState(env, (current) => {
     current.seen = Array.isArray(current.seen) ? current.seen : [];
     current.seen_urls = Array.isArray(current.seen_urls) ? current.seen_urls : [];
     current.pending = current.pending && typeof current.pending === "object" ? current.pending : {};
     const inserted = [];
+    let refreshedCount = 0;
     let stateChanged = false;
     for (const post of parsed.slice().reverse()) {
       const articleIdentity = normalizeArticleIdentity(post.article_url);
@@ -3659,17 +3660,18 @@ export async function pollBloggerOnWorker(env) {
         }
         if (post.article_page_checked_at && existingPost.article_page_checked_at !== post.article_page_checked_at) {
           existingPost.article_page_checked_at = post.article_page_checked_at;
-          stateChanged = true;
+          refreshed = true;
         }
         if (post.article_enrichment_error) {
-          if (existingPost.article_enrichment_error !== post.article_enrichment_error) stateChanged = true;
+          if (existingPost.article_enrichment_error !== post.article_enrichment_error) refreshed = true;
           existingPost.article_enrichment_error = post.article_enrichment_error;
         } else if (existingPost.article_enrichment_error) {
           delete existingPost.article_enrichment_error;
-          stateChanged = true;
+          refreshed = true;
         }
         if (refreshed) {
           existingPost.updated_at = new Date().toISOString();
+          refreshedCount += 1;
           stateChanged = true;
         }
         if (!alreadySeen) { current.seen.push(post.post_id); stateChanged = true; }
@@ -3698,8 +3700,10 @@ export async function pollBloggerOnWorker(env) {
     current.seen = [...new Set(current.seen)].slice(-1000);
     current.seen_urls = [...new Set(current.seen_urls)].slice(-1000);
     if (current.seen.length !== previousSeenLength || current.seen_urls.length !== previousUrlsLength) stateChanged = true;
-    return { changed: stateChanged, result: inserted };
+    return { changed: stateChanged, result: { inserted, refreshed: refreshedCount } };
   }, "chore: batch queue new Blogger posts for review");
+  const insertedKeys = insertionResult.inserted || [];
+  const refreshedExisting = insertionResult.refreshed || 0;
   const discovered = insertedKeys.length;
 
   let notified = 0;
@@ -3757,7 +3761,7 @@ export async function pollBloggerOnWorker(env) {
       return { changed, result: true };
     }, "chore: batch record Blogger notification deliveries");
   }
-  if (discovered > 0) await refreshAdminQueueMessages(env);
+  if (discovered > 0 || refreshedExisting > 0) await refreshAdminQueueMessages(env);
   if (deliveryErrors.length) {
     console.warn("Cloudflare Blogger notification retries pending:", JSON.stringify(deliveryErrors));
   }
