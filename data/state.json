@@ -2750,7 +2750,8 @@
       "status": "pending",
       "notification_status": "sent",
       "notification_sent_to": [
-        "5939816344"
+        "5939816344",
+        "1399796450"
       ],
       "size": "49GB",
       "version": "PPSAO1417",
@@ -2773,7 +2774,8 @@
       "status": "pending",
       "notification_status": "sent",
       "notification_sent_to": [
-        "5939816344"
+        "5939816344",
+        "1399796450"
       ],
       "size": "106.49GB",
       "version": "PPSAO3016",
@@ -2796,7 +2798,8 @@
       "status": "pending",
       "notification_status": "sent",
       "notification_sent_to": [
-        "5939816344"
+        "5939816344",
+        "1399796450"
       ],
       "size": "64GB",
       "version": "PPSA01470",
