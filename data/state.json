@@ -2752,7 +2752,12 @@
       "notification_sent_to": [
         "5939816344"
       ],
-      "review_messages": [],
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 1731
+        }
+      ],
       "rediscovered_at": "2026-12-20T00:13:03.633Z"
     },
     "7c02b8e2f1bf1f78": {
