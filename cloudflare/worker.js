@@ -3973,6 +3973,12 @@ async function ensureActiveTelegramWebhook(env) {
 export default {
   async scheduled(controller, env, ctx) {
     ctx.waitUntil(Promise.all([
+      // Keep the one-minute cron as a recovery/fallback path. The Durable
+      // Object alarm also checks every 15 seconds, and the publish lease
+      // prevents both paths from sending the same scheduled post twice.
+      publishDueScheduledOnWorker(env).catch(error => {
+        console.error("Cloudflare scheduled Telegram publishing failed:", error?.message || String(error));
+      }),
       startTelegramBloggerPoller(env).catch(error => {
         console.error("Cloudflare scheduler alarm could not be started:", error?.message || String(error));
       }),
@@ -3990,7 +3996,7 @@ export default {
       return setupPage();
     }
     if (request.method === "GET" && url.pathname === "/") {
-      return json({ service: "MARCO RX6 Telegram Webhook", status: "ready", build: "marco-rx6-telegram-runtime-2026-12-20", intervalSeconds: 60 });
+      return json({ service: "MARCO RX6 Telegram Webhook", status: "ready", build: "marco-rx6-telegram-runtime-2026-12-20", intervalSeconds: 60, schedulerIntervalSeconds: 15, bloggerIntervalSeconds: 30 });
     }
     if (request.method === "POST" && url.pathname === "/setup") {
       return registerWebhook(request, env);
