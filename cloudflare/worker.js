@@ -2221,7 +2221,14 @@ async function rediscoverSpiderManPosts(env, requestedBy) {
     const post = await parseAtomEntry(raw);
     if (!post) continue;
     const identity = normalizeArticleIdentity(post.article_url);
-    if (targets.some((target) => identity.endsWith(target))) parsed.push(post);
+    if (targets.some((target) => identity.endsWith(target))) {
+      try {
+        parsed.push(await enrichSpiderManArticle(post));
+      } catch (error) {
+        console.warn("Spider-Man article page enrichment failed:", identity, error?.message || String(error));
+        parsed.push(post);
+      }
+    }
   }
   const matchedByUrl = new Map(parsed.map((post) => [normalizeArticleIdentity(post.article_url), post]));
   const missingSlugs = targets.filter((target) =>
@@ -2242,6 +2249,10 @@ async function rediscoverSpiderManPosts(env, requestedBy) {
       const existing = Object.entries(state.pending).filter(([, item]) =>
         item && normalizeArticleIdentity(item.article_url) === identity
       );
+      const previous = existing.map(([, item]) => item).find(Boolean) || {};
+      for (const field of ["title", "platform", "version", "format", "size", "password", "image_url", "image_file_id", "language", "rights"]) {
+        if (!String(post[field] || "").trim() && String(previous[field] || "").trim()) post[field] = previous[field];
+      }
       const hasCompleteOrProcessed = existing.some(([, item]) =>
         item.status !== "pending" || missingPostFields(item).length === 0 || item.scheduled_at
       );
@@ -3342,6 +3353,20 @@ function extractAtomFields(markup) {
     rights: ["الحقوق", "الناشر", "credits", "rights"],
   };
   const fields = {};
+  const blocks = [
+    ...String(markup || "").matchAll(/<(?:li|p|tr)\b[^>]*>([\s\S]*?)<\/(?:li|p|tr)>/gi),
+    ...String(markup || "").matchAll(/<(?:div|span)\b[^>]*>([^<>]{1,500})<\/(?:div|span)>/gi),
+  ];
+  const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\function extractAtomFields(markup) {
+  const labels = {
+    size: ["الحجم", "حجم اللعبة", "size"],
+    version: ["رقم النسخة", "النسخة", "الإصدار", "الاصدار", "version", "cusa"],
+    format: ["الصيغة", "التنسيق", "format"],
+    language: ["اللغة", "اللغات", "language"],
+    password: ["كلمة السر", "كلمة المرور", "password", "pass"],
+    rights: ["الحقوق", "الناشر", "credits", "rights"],
+  };
+  const fields = {};
   for (const item of String(markup || "").matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)) {
     const text = plainHtml(item[1]);
     for (const [key, names] of Object.entries(labels)) {
@@ -3356,6 +3381,78 @@ function extractAtomFields(markup) {
     }
   }
   return fields;
+}");
+  for (const item of blocks) {
+    const value = plainHtml(item[1]).replace(/[：]/g, ":").trim();
+    if (!value) continue;
+    for (const [key, names] of Object.entries(labels)) {
+      if (fields[key]) continue;
+      const labelPattern = names.map(escapeRegExp).join("|");
+      const match = value.match(new RegExp("^\\s*(?:" + labelPattern + ")\\s*[:：-]\\s*(.*?)\\s*$", "i"));
+      if (match && match[1] && !/^(?:[-—:：]|n\/?a)$/i.test(match[1].trim())) {
+        fields[key] = match[1].trim();
+      }
+    }
+  }
+  return fields;
+}
+
+function articleMetaValue(html, key) {
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\function extractAtomFields(markup) {
+  const labels = {
+    size: ["الحجم", "حجم اللعبة", "size"],
+    version: ["رقم النسخة", "النسخة", "الإصدار", "الاصدار", "version", "cusa"],
+    format: ["الصيغة", "التنسيق", "format"],
+    language: ["اللغة", "اللغات", "language"],
+    password: ["كلمة السر", "كلمة المرور", "password", "pass"],
+    rights: ["الحقوق", "الناشر", "credits", "rights"],
+  };
+  const fields = {};
+  for (const item of String(markup || "").matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)) {
+    const text = plainHtml(item[1]);
+    for (const [key, names] of Object.entries(labels)) {
+      if (fields[key]) continue;
+      for (const label of names) {
+        const match = text.match(new RegExp("^\s*" + label + "\s*[:：-]?\s*(.*?)\s*$", "i"));
+        if (match && match[1]) {
+          fields[key] = match[1].trim();
+          break;
+        }
+      }
+    }
+  }
+  return fields;
+}");
+  const patterns = [
+    new RegExp("<meta\\b[^>]*(?:property|name)=['\\\"]" + escaped + "['\\\"][^>]*content=['\\\"]([^'\\\"]+)['\\\"][^>]*>", "i"),
+    new RegExp("<meta\\b[^>]*content=['\\\"]([^'\\\"]+)['\\\"][^>]*(?:property|name)=['\\\"]" + escaped + "['\\\"][^>]*>", "i"),
+  ];
+  for (const pattern of patterns) {
+    const match = String(html || "").match(pattern);
+    if (match) return plainHtml(match[1]);
+  }
+  return "";
+}
+
+async function enrichSpiderManArticle(post) {
+  const response = await fetch(post.article_url, {
+    headers: { accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" },
+  });
+  if (!response.ok) throw new Error("تعذر فتح المقال " + post.article_url + " (HTTP " + response.status + ").");
+  const html = await response.text();
+  const title = articleMetaValue(html, "og:title") ||
+    plainHtml((html.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i) || [])[1] || "") ||
+    plainHtml((html.match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title>/i) || [])[1] || "");
+  const image = articleMetaValue(html, "og:image") ||
+    articleMetaValue(html, "twitter:image") || extractAtomImage(html);
+  const fields = extractAtomFields(html);
+  return {
+    ...post,
+    ...(title ? { title } : {}),
+    ...(image ? { image_url: image } : {}),
+    ...Object.fromEntries(Object.entries(fields).filter(([, value]) => String(value || "").trim())),
+    article_page_checked_at: new Date().toISOString(),
+  };
 }
 
 function extractAtomImage(markup) {
