@@ -2803,11 +2803,6 @@
   "audit_log": [
     {
       "actor": "1399796450",
-      "action": "post_edited",
-      "target": "a9d0a983547477ac"
-    },
-    {
-      "actor": "1399796450",
       "action": "publish_approved",
       "target": "a9d0a983547477ac"
     },
@@ -4292,6 +4287,14 @@
       "target": "7775d7f92caf6c13",
       "details": "",
       "timestamp": 1797724845560
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "bot_restarted",
+      "target": "system",
+      "details": "",
+      "timestamp": 1797725297547
     }
   ],
   "known_users": {
