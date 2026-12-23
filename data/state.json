@@ -2973,10 +2973,23 @@
   "edit_mode": {
     "1399796450": {
       "key": "31034590a9d0abc5",
-      "mode": "schedule",
+      "mode": "field",
+      "started_at": 1798021615521,
+      "last_activity_at": 1798021615521,
       "menu_message_id": 1862,
-      "started_at": 1798021612801,
-      "last_activity_at": 1798021612801
+      "draft": {},
+      "draft_base": {
+        "title": "SpongeBob SquarePants Battle for Bikini Bottom Rehydrated",
+        "version": "CUSA14909",
+        "format": "PKG",
+        "platform": "PS4",
+        "size": "15GB",
+        "password": "Arabic in View",
+        "language": "ARABIC",
+        "rights": "GAMER4I",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -2984,14 +2997,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "9d242e9c83e21faf",
-      "details": "",
-      "timestamp": 1797197386447
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4583,6 +4588,14 @@
       "target": "31034590a9d0abc5",
       "details": "",
       "timestamp": 1798021612801
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "31034590a9d0abc5",
+      "details": "",
+      "timestamp": 1798021615521
     }
   ],
   "known_users": {
