@@ -2948,7 +2948,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/spongebob-squarepants-battle-for-bikini.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1f1oc_PFI6uZt2Hgrxwn0UghuGllEW1Ce",
+      "image_url": "",
       "size": "15GB",
       "version": "CUSA14909",
       "format": "PKG",
@@ -2967,7 +2967,9 @@
           "chat_id": 1399796450,
           "message_id": 1862
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHSWsrogKY87vVHv5454EvSzodt1vyAAIUEGsbQ8BgUbXXZPRvvD0uAQADAgADdwADPQQ",
+      "updated_at": 1798021653482
     }
   },
   "edit_mode": {
@@ -2988,9 +2990,9 @@
         "language": "ARABIC",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHSWsrogKY87vVHv5454EvSzodt1vyAAIUEGsbQ8BgUbXXZPRvvD0uAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -2999,14 +3001,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_cancelled",
-      "target": "9d242e9c83e21faf",
-      "details": "",
-      "timestamp": 1797197855633
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4598,6 +4592,14 @@
       "target": "31034590a9d0abc5",
       "details": "",
       "timestamp": 1798021648869
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "31034590a9d0abc5",
+      "details": "",
+      "timestamp": 1798021653482
     }
   ],
   "known_users": {
