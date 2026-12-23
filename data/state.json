@@ -2921,7 +2921,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/absolver.html",
-      "image_url": "https://lh3.googleusercontent.com/d/10HQLZvBBeYTzOS2m-sH4VG11MSEZRiJv",
+      "image_url": "",
       "size": "14.55GB",
       "version": "CUSA06282",
       "format": "PKG",
@@ -2940,7 +2940,9 @@
           "chat_id": 1399796450,
           "message_id": 1857
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHQ2sroNOYTjIoVs_ZNSuZ_PjN-9eVAAISEGsbQ8BgUW_yaadrnpIrAQADAgADdwADPQQ",
+      "updated_at": 1798021332484
     }
   },
   "edit_mode": {
@@ -2961,9 +2963,9 @@
         "language": "ARABIC",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHQ2sroNOYTjIoVs_ZNSuZ_PjN-9eVAAISEGsbQ8BgUW_yaadrnpIrAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -2972,14 +2974,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_finished",
-      "target": "c525d30aa6eb54b8",
-      "details": "",
-      "timestamp": 1797142613369
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4571,6 +4565,14 @@
       "target": "8d0ea2490c812c8d",
       "details": "",
       "timestamp": 1798021327821
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "8d0ea2490c812c8d",
+      "details": "",
+      "timestamp": 1798021332484
     }
   ],
   "known_users": {
