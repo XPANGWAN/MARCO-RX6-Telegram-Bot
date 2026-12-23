@@ -3189,20 +3189,33 @@
       "article_page_checked_at": "2026-12-23T11:42:50.646Z"
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "b016609a4464d5dd",
+      "mode": "field",
+      "started_at": 1798026199984,
+      "last_activity_at": 1798026199984,
+      "menu_message_id": 1901,
+      "draft": {},
+      "draft_base": {
+        "title": "Amnesia: The Bunker",
+        "version": "CUSA40994",
+        "format": "PKG",
+        "platform": "PS4",
+        "size": "8.32GB",
+        "password": "Arabic in View",
+        "language": "ARABIC",
+        "rights": "GAMER4I",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "f83cc1759e944a56",
-      "details": "",
-      "timestamp": 1797282846227
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4794,6 +4807,14 @@
       "target": "e02c51b9d9d0a9c1",
       "details": "@MARCO_RX3",
       "timestamp": 1798025508207
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "b016609a4464d5dd",
+      "details": "",
+      "timestamp": 1798026199984
     }
   ],
   "known_users": {
