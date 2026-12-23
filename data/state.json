@@ -3060,25 +3060,10 @@
   "edit_mode": {
     "1399796450": {
       "key": "b5c91fb667e5813b",
-      "mode": "field",
-      "started_at": 1798022607105,
-      "last_activity_at": 1798022611207,
-      "menu_message_id": 1880,
-      "draft": {},
-      "draft_base": {
-        "title": "WRC Generations: The FIA WRC Official Game",
-        "version": "CUSA033609",
-        "format": "PKG",
-        "platform": "PS4",
-        "size": "40GB",
-        "password": "Arabic in View",
-        "language": "ARABIC",
-        "rights": "GAMER4I",
-        "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIHWmsrpdudhwzWPB0GKNT50RaeQIF_AAIsEGsbQ8BgUZVnCno_C4_CAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+      "mode": "schedule",
+      "menu_message_id": 1883,
+      "started_at": 1798022624750,
+      "last_activity_at": 1798022624750
     }
   },
   "initialized": true,
@@ -3086,14 +3071,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_finished",
-      "target": "47fbbe1c3bec6d44",
-      "details": "",
-      "timestamp": 1797201802693
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4685,6 +4662,14 @@
       "target": "b5c91fb667e5813b",
       "details": "",
       "timestamp": 1798022620418
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "b5c91fb667e5813b",
+      "details": "",
+      "timestamp": 1798022624750
     }
   ],
   "known_users": {
