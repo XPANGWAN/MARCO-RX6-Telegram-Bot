@@ -3081,10 +3081,23 @@
   "edit_mode": {
     "1399796450": {
       "key": "fe292a5f1b48702d",
-      "mode": "schedule",
+      "mode": "field",
+      "started_at": 1798023311076,
+      "last_activity_at": 1798023311076,
       "menu_message_id": 1885,
-      "started_at": 1798023308087,
-      "last_activity_at": 1798023308087
+      "draft": {},
+      "draft_base": {
+        "title": "Naruto x Boruto: Ultimate Ninja Storm Connections (Ultimate Edition)",
+        "version": "CUSA32837",
+        "format": "PKG",
+        "platform": "PS4",
+        "size": "34.09GB",
+        "password": "Arabic in View",
+        "language": "ARABIC",
+        "rights": "GAMER4I",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -3092,14 +3105,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_rejected",
-      "target": "8ef6a2f994d563dd",
-      "details": "",
-      "timestamp": 1797204591338
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4691,6 +4696,14 @@
       "target": "fe292a5f1b48702d",
       "details": "",
       "timestamp": 1798023308087
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "fe292a5f1b48702d",
+      "details": "",
+      "timestamp": 1798023311076
     }
   ],
   "known_users": {
