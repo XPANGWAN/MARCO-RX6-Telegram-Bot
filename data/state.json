@@ -3219,25 +3219,10 @@
   "edit_mode": {
     "1399796450": {
       "key": "786d2efd3cec9468",
-      "mode": "field",
-      "started_at": 1798026319714,
-      "last_activity_at": 1798026331532,
-      "menu_message_id": 1911,
-      "draft": {},
-      "draft_base": {
-        "title": "Batman: The Telltale Series",
-        "version": "CUSA09238",
-        "format": "PKG",
-        "platform": "PS4",
-        "size": "27.21GB",
-        "password": "Arabic in View",
-        "language": "ARABIC",
-        "rights": "GAMER4I",
-        "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIHemsrtGHfzb2pS-HQXmS4csJ5WNTcAAI8EGsbQ8BgUZa7tIbv8Y3TAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+      "mode": "schedule",
+      "menu_message_id": 1915,
+      "started_at": 1798026348513,
+      "last_activity_at": 1798026348513
     }
   },
   "initialized": true,
@@ -3245,14 +3230,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "9ca937c05ddda37a",
-      "details": "",
-      "timestamp": 1797296332402
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4844,6 +4821,14 @@
       "target": "786d2efd3cec9468",
       "details": "",
       "timestamp": 1798026338500
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "786d2efd3cec9468",
+      "details": "",
+      "timestamp": 1798026348513
     }
   ],
   "known_users": {
