@@ -3029,7 +3029,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/wrc-generations-fia-wrc-official-game.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1bJZW4PyRT7AyCh63HmLlNj__13ego4q6",
+      "image_url": "",
       "size": "40GB",
       "version": "CUSA033609",
       "format": "PKG",
@@ -3048,7 +3048,9 @@
           "chat_id": 1399796450,
           "message_id": 1880
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHWmsrpdudhwzWPB0GKNT50RaeQIF_AAIsEGsbQ8BgUZVnCno_C4_CAQADAgADdwADPQQ",
+      "updated_at": 1798022620418
     }
   },
   "edit_mode": {
@@ -3069,9 +3071,9 @@
         "language": "ARABIC",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHWmsrpdudhwzWPB0GKNT50RaeQIF_AAIsEGsbQ8BgUZVnCno_C4_CAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3080,14 +3082,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_staged",
-      "target": "47fbbe1c3bec6d44",
-      "details": "",
-      "timestamp": 1797201792207
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4679,6 +4673,14 @@
       "target": "b5c91fb667e5813b",
       "details": "",
       "timestamp": 1798022613206
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "b5c91fb667e5813b",
+      "details": "",
+      "timestamp": 1798022620418
     }
   ],
   "known_users": {
