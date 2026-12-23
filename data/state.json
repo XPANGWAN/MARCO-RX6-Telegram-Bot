@@ -2943,20 +2943,33 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "8d0ea2490c812c8d",
+      "mode": "field",
+      "started_at": 1798021319012,
+      "last_activity_at": 1798021319012,
+      "menu_message_id": 1857,
+      "draft": {},
+      "draft_base": {
+        "title": "Absolver",
+        "version": "CUSA06282",
+        "format": "PKG",
+        "platform": "PS4",
+        "size": "14.55GB",
+        "password": "Arabic in View",
+        "language": "ARABIC",
+        "rights": "GAMER4I",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "field_edit_started",
-      "target": "version",
-      "details": "",
-      "timestamp": 1797142602602
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4548,6 +4561,14 @@
       "target": "e9148561c5d240a2",
       "details": "after_60_minutes",
       "timestamp": 1798021303234
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "8d0ea2490c812c8d",
+      "details": "",
+      "timestamp": 1798021319012
     }
   ],
   "known_users": {
