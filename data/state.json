@@ -3104,7 +3104,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/amnesia-bunker.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1K0jpjSlm2-ABkgkUDJnZmpw69jmeKxRP",
+      "image_url": "",
       "size": "8.32GB",
       "version": "CUSA40994",
       "format": "PKG",
@@ -3123,7 +3123,9 @@
           "chat_id": 1399796450,
           "message_id": 1901
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHcWsrs-oB0pAKAqS4yirBO6vgFWk2AAI7EGsbQ8BgUSRcz91j20fYAQADAgADdwADPQQ",
+      "updated_at": 1798026219131
     },
     "786d2efd3cec9468": {
       "key": "786d2efd3cec9468",
@@ -3210,9 +3212,9 @@
         "language": "ARABIC",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHcWsrs-oB0pAKAqS4yirBO6vgFWk2AAI7EGsbQ8BgUSRcz91j20fYAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3221,14 +3223,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_finished",
-      "target": "f83cc1759e944a56",
-      "details": "",
-      "timestamp": 1797282868572
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4820,6 +4814,14 @@
       "target": "ab057042c215b87b",
       "details": "@MARCO_RX3",
       "timestamp": 1798026212906
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "b016609a4464d5dd",
+      "details": "",
+      "timestamp": 1798026219131
     }
   ],
   "known_users": {
