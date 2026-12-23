@@ -143,7 +143,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-415634614710066545",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1517279319864599060",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5966925465648958088",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-6500224985139322803"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-6500224985139322803",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7212183957001683160"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -3089,6 +3090,25 @@
       "image_file_id": "AgACAgQAAxkBAAIHX2srqJsKh4sWDdQQDOmgOM8nLXHqAAI2EGsbQ8BgUROG1df3kkA7AQADAgADdwADPQQ",
       "updated_at": 1798023343668,
       "scheduled_at": "2026-12-23T11:55:43.371Z"
+    },
+    "b016609a4464d5dd": {
+      "key": "b016609a4464d5dd",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-7212183957001683160",
+      "title": "Amnesia: The Bunker",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/amnesia-bunker.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1K0jpjSlm2-ABkgkUDJnZmpw69jmeKxRP",
+      "size": "8.32GB",
+      "version": "CUSA40994",
+      "format": "PKG",
+      "language": "ARABIC",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-23T11:35:03.499Z"
     }
   },
   "edit_mode": {},
@@ -5012,7 +5032,8 @@
     "https://marcorx6.blogspot.com/2026/12/little-nightmares.html",
     "https://marcorx6.blogspot.com/2026/12/soulcalibur-vi.html",
     "https://marcorx6.blogspot.com/2026/12/wrc-generations-fia-wrc-official-game.html",
-    "https://marcorx6.blogspot.com/2026/12/naruto-x-boruto-ultimate-ninja-storm.html"
+    "https://marcorx6.blogspot.com/2026/12/naruto-x-boruto-ultimate-ninja-storm.html",
+    "https://marcorx6.blogspot.com/2026/12/amnesia-bunker.html"
   ],
   "queue_filters": {
     "1399796450": "all"
