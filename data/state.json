@@ -3235,7 +3235,7 @@
       "platform": "PS3",
       "is_arabic_ps3": true,
       "article_url": "https://marcorx6.blogspot.com/2026/12/red-dead-redemption.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1hPeIxNcOSGFbpXa5NRi6E6vVMxwIY69l",
+      "image_url": "",
       "size": "6.72GB",
       "version": "BLUS30418",
       "format": "ZIP",
@@ -3254,7 +3254,9 @@
           "chat_id": 1399796450,
           "message_id": 1936
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHkmsr-mvsJM6-J6txwXDxPga1aXjAAAKqEGsbQ8BgUdYePvK0BfXZAQADAgADdwADPQQ",
+      "updated_at": 1798044268640
     }
   },
   "edit_mode": {
@@ -3275,9 +3277,9 @@
         "language": "Arabic",
         "rights": "SKZEZO",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHkmsr-mvsJM6-J6txwXDxPga1aXjAAAKqEGsbQ8BgUdYePvK0BfXZAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3286,14 +3288,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_image_saved",
-      "target": "337aa7461181a119",
-      "details": "",
-      "timestamp": 1797408515796
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4885,6 +4879,14 @@
       "target": "3b607283fafc1453",
       "details": "",
       "timestamp": 1798044256245
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "3b607283fafc1453",
+      "details": "",
+      "timestamp": 1798044268640
     }
   ],
   "known_users": {
