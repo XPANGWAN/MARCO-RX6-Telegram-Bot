@@ -145,7 +145,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-5966925465648958088",
     "tag:blogger.com,1999:blog-3161574057841580756.post-6500224985139322803",
     "tag:blogger.com,1999:blog-3161574057841580756.post-7212183957001683160",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-2042541785314244551"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-2042541785314244551",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7776298560869277370"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -3135,6 +3136,25 @@
         "5939816344"
       ],
       "article_page_checked_at": "2026-12-23T11:37:16.473Z"
+    },
+    "d41c87ead0ae8c20": {
+      "key": "d41c87ead0ae8c20",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-7776298560869277370",
+      "title": "Batman: Arkham Asylum",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/batman-arkham-asylum.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1f56zRK1XvYBQUG-HUvbFJbeszgpjfhc9",
+      "size": "20GB",
+      "version": "CUSA04607",
+      "format": "PKG",
+      "language": "ARABIC",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-23T11:40:37.108Z"
     }
   },
   "edit_mode": {},
@@ -5060,7 +5080,8 @@
     "https://marcorx6.blogspot.com/2026/12/wrc-generations-fia-wrc-official-game.html",
     "https://marcorx6.blogspot.com/2026/12/naruto-x-boruto-ultimate-ninja-storm.html",
     "https://marcorx6.blogspot.com/2026/12/amnesia-bunker.html",
-    "https://marcorx6.blogspot.com/2026/12/batman-telltale-series.html"
+    "https://marcorx6.blogspot.com/2026/12/batman-telltale-series.html",
+    "https://marcorx6.blogspot.com/2026/12/batman-arkham-asylum.html"
   ],
   "queue_filters": {
     "1399796450": "all"
