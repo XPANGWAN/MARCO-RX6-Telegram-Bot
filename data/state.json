@@ -3064,8 +3064,11 @@
       "password": "Arabic in View",
       "rights": "GAMER4I",
       "status": "pending",
-      "notification_status": "pending",
-      "notification_sent_to": [],
+      "notification_status": "sent",
+      "notification_sent_to": [
+        "1399796450",
+        "5939816344"
+      ],
       "article_page_checked_at": "2026-12-23T10:53:26.503Z"
     }
   },
