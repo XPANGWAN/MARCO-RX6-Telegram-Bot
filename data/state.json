@@ -2989,16 +2989,7 @@
         "5939816344"
       ],
       "article_page_checked_at": "2026-12-23T10:30:28.545Z",
-      "review_messages": [
-        {
-          "chat_id": 1399796450,
-          "message_id": 1870
-        },
-        {
-          "chat_id": "1399796450",
-          "message_id": 1873
-        }
-      ],
+      "review_messages": [],
       "image_file_id": "AgACAgQAAxkBAAIHUGsrov3PzGu8L3yL-k7DsyAszSdPAAIpEGsbQ8BgUXvlPxg9e9_SAQADAgADdwADPQQ",
       "updated_at": 1798021899405,
       "scheduled_at": "2026-12-23T11:31:38.715Z"
