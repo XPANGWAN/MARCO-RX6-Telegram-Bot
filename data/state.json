@@ -3242,7 +3242,7 @@
       "language": "Arabic",
       "password": "SKZEZO",
       "rights": "SKZEZO",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -3260,7 +3260,8 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIHkmsr-mvsJM6-J6txwXDxPga1aXjAAAKqEGsbQ8BgUdYePvK0BfXZAQADAgADdwADPQQ",
-      "updated_at": 1798044268640
+      "updated_at": 1798044268640,
+      "publishing_at": 1798044275119
     }
   },
   "edit_mode": {
@@ -3292,14 +3293,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "publish_approved",
-      "target": "337aa7461181a119",
-      "details": "",
-      "timestamp": 1797408519959
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4891,6 +4884,14 @@
       "target": "3b607283fafc1453",
       "details": "",
       "timestamp": 1798044268640
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "publish_approved",
+      "target": "3b607283fafc1453",
+      "details": "",
+      "timestamp": 1798044275119
     }
   ],
   "known_users": {
