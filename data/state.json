@@ -3006,25 +3006,10 @@
   "edit_mode": {
     "1399796450": {
       "key": "e02c51b9d9d0a9c1",
-      "mode": "field",
-      "started_at": 1798021868780,
-      "last_activity_at": 1798021872611,
-      "menu_message_id": 1870,
-      "draft": {},
-      "draft_base": {
-        "title": "Little Nightmares",
-        "version": "CUSA05952",
-        "format": "PKG",
-        "platform": "PS4",
-        "size": "4GB",
-        "password": "Arabic in View",
-        "language": "ARABIC",
-        "rights": "GAMER4I",
-        "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIHUGsrov3PzGu8L3yL-k7DsyAszSdPAAIpEGsbQ8BgUXvlPxg9e9_SAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+      "mode": "schedule",
+      "menu_message_id": 1873,
+      "started_at": 1798021892480,
+      "last_activity_at": 1798021892480
     }
   },
   "initialized": true,
@@ -3032,14 +3017,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_staged",
-      "target": "db5852cb9baf8a8d",
-      "details": "",
-      "timestamp": 1797198863082
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4631,6 +4608,14 @@
       "target": "e02c51b9d9d0a9c1",
       "details": "",
       "timestamp": 1798021886276
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "e02c51b9d9d0a9c1",
+      "details": "",
+      "timestamp": 1798021892480
     }
   ],
   "known_users": {
