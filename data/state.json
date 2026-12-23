@@ -3016,7 +3016,13 @@
         "1399796450",
         "5939816344"
       ],
-      "article_page_checked_at": "2026-12-23T10:40:02.371Z"
+      "article_page_checked_at": "2026-12-23T10:40:02.371Z",
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 1875
+        }
+      ]
     },
     "b5c91fb667e5813b": {
       "key": "b5c91fb667e5813b",
