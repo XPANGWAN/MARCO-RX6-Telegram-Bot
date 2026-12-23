@@ -2869,7 +2869,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/cuphead.html",
-      "image_url": "https://lh3.googleusercontent.com/d/13ddXBu-c4GoxFa0UTaGxeSlPZzMkItcn",
+      "image_url": "",
       "size": "5.30GB",
       "version": "CUSA36996",
       "format": "PKG",
@@ -2888,7 +2888,9 @@
           "chat_id": 1399796450,
           "message_id": 1847
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHOWsroE6130QsU-VKnoq-x82pT6iWAAIQEGsbQ8BgUZ3xA4A5tKsBAQADAgADdwADPQQ",
+      "updated_at": 1798021199221
     },
     "e9148561c5d240a2": {
       "key": "e9148561c5d240a2",
@@ -2953,9 +2955,9 @@
         "language": "العربية",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHOWsroE6130QsU-VKnoq-x82pT6iWAAIQEGsbQ8BgUZ3xA4A5tKsBAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -2964,14 +2966,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_scheduled",
-      "target": "78fd868db9dc96fe",
-      "details": "after_60_minutes",
-      "timestamp": 1797115349235
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4560,6 +4554,14 @@
       "target": "29698958e2b0aa46",
       "details": "",
       "timestamp": 1798021187288
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "29698958e2b0aa46",
+      "details": "",
+      "timestamp": 1798021199221
     }
   ],
   "known_users": {
