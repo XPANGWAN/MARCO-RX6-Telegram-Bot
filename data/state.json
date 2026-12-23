@@ -3214,20 +3214,33 @@
       "article_page_checked_at": "2026-12-23T11:42:50.646Z"
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "d41c87ead0ae8c20",
+      "mode": "field",
+      "started_at": 1798026374885,
+      "last_activity_at": 1798026374885,
+      "menu_message_id": 1917,
+      "draft": {},
+      "draft_base": {
+        "title": "Batman: Arkham Asylum",
+        "version": "CUSA04607",
+        "format": "PKG",
+        "platform": "PS4",
+        "size": "20GB",
+        "password": "Arabic in View",
+        "language": "ARABIC",
+        "rights": "GAMER4I",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_staged",
-      "target": "9ca937c05ddda37a",
-      "details": "",
-      "timestamp": 1797296343716
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4819,6 +4832,14 @@
       "target": "786d2efd3cec9468",
       "details": "after_60_minutes",
       "timestamp": 1798026356537
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "d41c87ead0ae8c20",
+      "details": "",
+      "timestamp": 1798026374885
     }
   ],
   "known_users": {
