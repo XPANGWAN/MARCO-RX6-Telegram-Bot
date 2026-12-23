@@ -3257,20 +3257,33 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "3b607283fafc1453",
+      "mode": "field",
+      "started_at": 1798044248506,
+      "last_activity_at": 1798044248506,
+      "menu_message_id": 1936,
+      "draft": {},
+      "draft_base": {
+        "title": "Red Dead Redemption",
+        "version": "BLUS30418",
+        "format": "ZIP",
+        "platform": "PS3",
+        "size": "6.72GB",
+        "password": "SKZEZO",
+        "language": "Arabic",
+        "rights": "SKZEZO",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "337aa7461181a119",
-      "details": "",
-      "timestamp": 1797408501164
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4862,6 +4875,14 @@
       "target": "584e0e97256fcbd1",
       "details": "@MARCO_RX3",
       "timestamp": 1798030069412
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "3b607283fafc1453",
+      "details": "",
+      "timestamp": 1798044248506
     }
   ],
   "known_users": {
