@@ -3056,25 +3056,10 @@
   "edit_mode": {
     "1399796450": {
       "key": "ab057042c215b87b",
-      "mode": "field",
-      "started_at": 1798022553543,
-      "last_activity_at": 1798022567970,
-      "menu_message_id": 1875,
-      "draft": {},
-      "draft_base": {
-        "title": "SOULCALIBUR VI",
-        "version": "CUSA09903",
-        "format": "PKG",
-        "platform": "PS4",
-        "size": "19.71GB",
-        "password": "Arabic in View",
-        "language": "ARABIC",
-        "rights": "GAMER4I",
-        "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIHVWsrpbO8cj-MheN_kaCh11M2555gAAIrEGsbQ8BgUfFcTJDkKgAB0wEAAwIAA3cAAz0E"
-      },
-      "image_pending": false,
-      "field": ""
+      "mode": "schedule",
+      "menu_message_id": 1878,
+      "started_at": 1798022586604,
+      "last_activity_at": 1798022586604
     }
   },
   "initialized": true,
@@ -3082,14 +3067,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_staged",
-      "target": "9d242e9c83e21faf",
-      "details": "",
-      "timestamp": 1797199288842
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4681,6 +4658,14 @@
       "target": "ab057042c215b87b",
       "details": "",
       "timestamp": 1798022580853
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "ab057042c215b87b",
+      "details": "",
+      "timestamp": 1798022586604
     }
   ],
   "known_users": {
