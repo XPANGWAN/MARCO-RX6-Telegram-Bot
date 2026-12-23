@@ -3212,26 +3212,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "b016609a4464d5dd",
+      "key": "786d2efd3cec9468",
       "mode": "field",
-      "started_at": 1798026199984,
-      "last_activity_at": 1798026206068,
-      "menu_message_id": 1901,
+      "started_at": 1798026319714,
+      "last_activity_at": 1798026319714,
+      "menu_message_id": 1911,
       "draft": {},
       "draft_base": {
-        "title": "Amnesia: The Bunker",
-        "version": "CUSA40994",
+        "title": "Batman: The Telltale Series",
+        "version": "CUSA09238",
         "format": "PKG",
         "platform": "PS4",
-        "size": "8.32GB",
+        "size": "27.21GB",
         "password": "Arabic in View",
         "language": "ARABIC",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIHcWsrs-oB0pAKAqS4yirBO6vgFWk2AAI7EGsbQ8BgUSRcz91j20fYAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -3239,14 +3237,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "9ca937c05ddda37a",
-      "details": "",
-      "timestamp": 1797295763460
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4838,6 +4828,14 @@
       "target": "b5c91fb667e5813b",
       "details": "@MARCO_RX3",
       "timestamp": 1798026236792
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "786d2efd3cec9468",
+      "details": "",
+      "timestamp": 1798026319714
     }
   ],
   "known_users": {
