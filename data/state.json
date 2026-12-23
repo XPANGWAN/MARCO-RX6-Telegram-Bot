@@ -2948,25 +2948,10 @@
   "edit_mode": {
     "1399796450": {
       "key": "e9148561c5d240a2",
-      "mode": "field",
-      "started_at": 1798021227293,
-      "last_activity_at": 1798021231173,
-      "menu_message_id": 1852,
-      "draft": {},
-      "draft_base": {
-        "title": "LEGO WORLDS",
-        "version": "CUSA06262",
-        "format": "PKG",
-        "platform": "PS4",
-        "size": "2.62GB",
-        "password": "Arabic in View",
-        "language": "Arabic",
-        "rights": "GAMER4I",
-        "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIHPmsroH1Io_jDhSKYK222ioQJnl56AAIREGsbQ8BgUX0Ku1BKnnQ1AQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+      "mode": "schedule",
+      "menu_message_id": 1855,
+      "started_at": 1798021270152,
+      "last_activity_at": 1798021270152
     }
   },
   "initialized": true,
@@ -2974,14 +2959,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "c525d30aa6eb54b8",
-      "details": "",
-      "timestamp": 1797142517860
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4573,6 +4550,14 @@
       "target": "e9148561c5d240a2",
       "details": "",
       "timestamp": 1798021246127
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "e9148561c5d240a2",
+      "details": "",
+      "timestamp": 1798021270152
     }
   ],
   "known_users": {
