@@ -2939,17 +2939,33 @@
       "article_page_checked_at": "2026-12-23T10:16:29.815Z"
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "e9148561c5d240a2",
+      "mode": "field",
+      "started_at": 1798021227293,
+      "last_activity_at": 1798021227293,
+      "menu_message_id": 1852,
+      "draft": {},
+      "draft_base": {
+        "title": "LEGO WORLDS",
+        "version": "CUSA06262",
+        "format": "PKG",
+        "platform": "PS4",
+        "size": "2.62GB",
+        "password": "Arabic in View",
+        "language": "Arabic",
+        "rights": "GAMER4I",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "scheduler",
-      "action": "scheduled_post_published",
-      "target": "78fd868db9dc96fe"
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4541,6 +4557,14 @@
       "target": "29698958e2b0aa46",
       "details": "after_60_minutes",
       "timestamp": 1798021215090
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "e9148561c5d240a2",
+      "details": "",
+      "timestamp": 1798021227293
     }
   ],
   "known_users": {
