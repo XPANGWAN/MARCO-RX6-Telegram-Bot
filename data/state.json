@@ -3144,7 +3144,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/batman-telltale-series.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1zlr1l3oT7unEdpv8k3vTnFQw1wf-3nC8",
+      "image_url": "",
       "size": "27.21GB",
       "version": "CUSA09238",
       "format": "PKG",
@@ -3163,7 +3163,9 @@
           "chat_id": 1399796450,
           "message_id": 1911
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHemsrtGHfzb2pS-HQXmS4csJ5WNTcAAI8EGsbQ8BgUZa7tIbv8Y3TAQADAgADdwADPQQ",
+      "updated_at": 1798026338500
     },
     "d41c87ead0ae8c20": {
       "key": "d41c87ead0ae8c20",
@@ -3228,9 +3230,9 @@
         "language": "ARABIC",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHemsrtGHfzb2pS-HQXmS4csJ5WNTcAAI8EGsbQ8BgUZa7tIbv8Y3TAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3239,14 +3241,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "9ca937c05ddda37a",
-      "details": "",
-      "timestamp": 1797296097224
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4838,6 +4832,14 @@
       "target": "786d2efd3cec9468",
       "details": "",
       "timestamp": 1798026333257
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "786d2efd3cec9468",
+      "details": "",
+      "timestamp": 1798026338500
     }
   ],
   "known_users": {
