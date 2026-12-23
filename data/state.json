@@ -3111,7 +3111,7 @@
       "language": "ARABIC",
       "password": "Arabic in View",
       "rights": "GAMER4I",
-      "status": "publishing",
+      "status": "published",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -3130,7 +3130,9 @@
       ],
       "image_file_id": "AgACAgQAAxkBAAIHcWsrs-oB0pAKAqS4yirBO6vgFWk2AAI7EGsbQ8BgUSRcz91j20fYAQADAgADdwADPQQ",
       "updated_at": 1798026219131,
-      "publishing_at": 1798026226679
+      "telegram_message_id": 232,
+      "published_channel": "@MARCO_RX3",
+      "published_at": 1798026229088
     },
     "786d2efd3cec9468": {
       "key": "786d2efd3cec9468",
@@ -3228,14 +3230,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_published",
-      "target": "f83cc1759e944a56",
-      "details": "",
-      "timestamp": 1797282882146
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4827,6 +4821,14 @@
       "target": "b016609a4464d5dd",
       "details": "",
       "timestamp": 1798026226679
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_published",
+      "target": "b016609a4464d5dd",
+      "details": "",
+      "timestamp": 1798026229088
     }
   ],
   "known_users": {
