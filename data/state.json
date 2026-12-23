@@ -3003,7 +3003,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/soulcalibur-vi.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1_8bDSOl4ZdkBC3o2bZuleaFOthBXWQYP",
+      "image_url": "",
       "size": "19.71GB",
       "version": "CUSA09903",
       "format": "PKG",
@@ -3022,7 +3022,9 @@
           "chat_id": 1399796450,
           "message_id": 1875
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHVWsrpbO8cj-MheN_kaCh11M2555gAAIrEGsbQ8BgUfFcTJDkKgAB0wEAAwIAA3cAAz0E",
+      "updated_at": 1798022580853
     },
     "b5c91fb667e5813b": {
       "key": "b5c91fb667e5813b",
@@ -3065,9 +3067,9 @@
         "language": "ARABIC",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHVWsrpbO8cj-MheN_kaCh11M2555gAAIrEGsbQ8BgUfFcTJDkKgAB0wEAAwIAA3cAAz0E"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3076,14 +3078,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "9d242e9c83e21faf",
-      "details": "",
-      "timestamp": 1797199284767
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4675,6 +4669,14 @@
       "target": "ab057042c215b87b",
       "details": "",
       "timestamp": 1798022571984
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "ab057042c215b87b",
+      "details": "",
+      "timestamp": 1798022580853
     }
   ],
   "known_users": {
