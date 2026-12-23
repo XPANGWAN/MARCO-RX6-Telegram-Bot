@@ -3170,7 +3170,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/batman-arkham-asylum.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1f56zRK1XvYBQUG-HUvbFJbeszgpjfhc9",
+      "image_url": "",
       "size": "20GB",
       "version": "CUSA04607",
       "format": "PKG",
@@ -3189,7 +3189,9 @@
           "chat_id": 1399796450,
           "message_id": 1917
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHf2srtJYlDaNnzNC0hUkG4pV-kn53AAI9EGsbQ8BgUdiojl4OV3jBAQADAgADdwADPQQ",
+      "updated_at": 1798026392447
     },
     "584e0e97256fcbd1": {
       "key": "584e0e97256fcbd1",
@@ -3232,9 +3234,9 @@
         "language": "ARABIC",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHf2srtJYlDaNnzNC0hUkG4pV-kn53AAI9EGsbQ8BgUdiojl4OV3jBAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3243,14 +3245,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_published",
-      "target": "9ca937c05ddda37a",
-      "details": "",
-      "timestamp": 1797296370742
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4842,6 +4836,14 @@
       "target": "d41c87ead0ae8c20",
       "details": "",
       "timestamp": 1798026390467
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "d41c87ead0ae8c20",
+      "details": "",
+      "timestamp": 1798026392447
     }
   ],
   "known_users": {
