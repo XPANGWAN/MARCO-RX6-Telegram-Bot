@@ -2909,16 +2909,7 @@
         "5939816344"
       ],
       "article_page_checked_at": "2026-12-23T09:57:57.276Z",
-      "review_messages": [
-        {
-          "chat_id": 1399796450,
-          "message_id": 1852
-        },
-        {
-          "chat_id": "1399796450",
-          "message_id": 1855
-        }
-      ],
+      "review_messages": [],
       "image_file_id": "AgACAgQAAxkBAAIHPmsroH1Io_jDhSKYK222ioQJnl56AAIREGsbQ8BgUX0Ku1BKnnQ1AQADAgADdwADPQQ",
       "updated_at": 1798021303234,
       "scheduled_at": "2026-12-23T11:21:42.831Z"
