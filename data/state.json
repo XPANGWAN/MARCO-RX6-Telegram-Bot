@@ -3058,8 +3058,8 @@
       "key": "ab057042c215b87b",
       "mode": "schedule",
       "menu_message_id": 1878,
-      "started_at": 1798022586604,
-      "last_activity_at": 1798022586604
+      "started_at": 1798022588736,
+      "last_activity_at": 1798022588736
     }
   },
   "initialized": true,
@@ -3067,14 +3067,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_finished",
-      "target": "9d242e9c83e21faf",
-      "details": "",
-      "timestamp": 1797199295905
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4666,6 +4658,14 @@
       "target": "ab057042c215b87b",
       "details": "",
       "timestamp": 1798022586604
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "ab057042c215b87b",
+      "details": "",
+      "timestamp": 1798022588736
     }
   ],
   "known_users": {
