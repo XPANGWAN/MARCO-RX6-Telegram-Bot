@@ -3245,14 +3245,6 @@
       "action": "image_change_started",
       "target": "9ca937c05ddda37a",
       "details": "",
-      "timestamp": 1797295777030
-    },
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "9ca937c05ddda37a",
-      "details": "",
       "timestamp": 1797296097224
     },
     {
@@ -4838,6 +4830,14 @@
       "target": "786d2efd3cec9468",
       "details": "",
       "timestamp": 1798026325951
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "image_change_started",
+      "target": "786d2efd3cec9468",
+      "details": "",
+      "timestamp": 1798026333257
     }
   ],
   "known_users": {
