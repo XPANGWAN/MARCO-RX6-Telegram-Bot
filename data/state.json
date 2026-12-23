@@ -140,7 +140,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-5823599634340093358",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1643731866617383995",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5634097547511570305",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-415634614710066545"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-415634614710066545",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1517279319864599060"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2993,6 +2994,25 @@
       "image_file_id": "AgACAgQAAxkBAAIHUGsrov3PzGu8L3yL-k7DsyAszSdPAAIpEGsbQ8BgUXvlPxg9e9_SAQADAgADdwADPQQ",
       "updated_at": 1798021899405,
       "scheduled_at": "2026-12-23T11:31:38.715Z"
+    },
+    "ab057042c215b87b": {
+      "key": "ab057042c215b87b",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-1517279319864599060",
+      "title": "SOULCALIBUR VI",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/soulcalibur-vi.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1_8bDSOl4ZdkBC3o2bZuleaFOthBXWQYP",
+      "size": "19.71GB",
+      "version": "CUSA09903",
+      "format": "PKG",
+      "language": "ARABIC",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-23T10:40:02.371Z"
     }
   },
   "edit_mode": {},
@@ -4915,7 +4935,8 @@
     "https://marcorx6.blogspot.com/2026/12/lego-worlds.html",
     "https://marcorx6.blogspot.com/2026/12/absolver.html",
     "https://marcorx6.blogspot.com/2026/12/spongebob-squarepants-battle-for-bikini.html",
-    "https://marcorx6.blogspot.com/2026/12/little-nightmares.html"
+    "https://marcorx6.blogspot.com/2026/12/little-nightmares.html",
+    "https://marcorx6.blogspot.com/2026/12/soulcalibur-vi.html"
   ],
   "queue_filters": {
     "1399796450": "all"
