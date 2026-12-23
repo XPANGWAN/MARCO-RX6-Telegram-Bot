@@ -3056,7 +3056,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/naruto-x-boruto-ultimate-ninja-storm.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1WbCBcIYDZhhhDc5habAJRlAJitcA1bmw",
+      "image_url": "",
       "size": "34.09GB",
       "version": "CUSA32837",
       "format": "PKG",
@@ -3075,7 +3075,9 @@
           "chat_id": 1399796450,
           "message_id": 1885
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHX2srqJsKh4sWDdQQDOmgOM8nLXHqAAI2EGsbQ8BgUROG1df3kkA7AQADAgADdwADPQQ",
+      "updated_at": 1798023324983
     }
   },
   "edit_mode": {
@@ -3096,9 +3098,9 @@
         "language": "ARABIC",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHX2srqJsKh4sWDdQQDOmgOM8nLXHqAAI2EGsbQ8BgUROG1df3kkA7AQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3107,14 +3109,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_rejected",
-      "target": "f5e0268e39a4e772",
-      "details": "",
-      "timestamp": 1797215901196
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4706,6 +4700,14 @@
       "target": "fe292a5f1b48702d",
       "details": "",
       "timestamp": 1798023317329
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "fe292a5f1b48702d",
+      "details": "",
+      "timestamp": 1798023324983
     }
   ],
   "known_users": {
