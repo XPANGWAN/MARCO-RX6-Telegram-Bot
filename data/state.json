@@ -144,7 +144,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-1517279319864599060",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5966925465648958088",
     "tag:blogger.com,1999:blog-3161574057841580756.post-6500224985139322803",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-7212183957001683160"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7212183957001683160",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-2042541785314244551"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -3112,6 +3113,25 @@
         "5939816344"
       ],
       "article_page_checked_at": "2026-12-23T11:35:03.499Z"
+    },
+    "786d2efd3cec9468": {
+      "key": "786d2efd3cec9468",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-2042541785314244551",
+      "title": "Batman: The Telltale Series",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/batman-telltale-series.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1zlr1l3oT7unEdpv8k3vTnFQw1wf-3nC8",
+      "size": "27.21GB",
+      "version": "CUSA09238",
+      "format": "PKG",
+      "language": "ARABIC",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-23T11:37:16.473Z"
     }
   },
   "edit_mode": {},
@@ -5036,7 +5056,8 @@
     "https://marcorx6.blogspot.com/2026/12/soulcalibur-vi.html",
     "https://marcorx6.blogspot.com/2026/12/wrc-generations-fia-wrc-official-game.html",
     "https://marcorx6.blogspot.com/2026/12/naruto-x-boruto-ultimate-ninja-storm.html",
-    "https://marcorx6.blogspot.com/2026/12/amnesia-bunker.html"
+    "https://marcorx6.blogspot.com/2026/12/amnesia-bunker.html",
+    "https://marcorx6.blogspot.com/2026/12/batman-telltale-series.html"
   ],
   "queue_filters": {
     "1399796450": "all"
