@@ -2970,20 +2970,20 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "31034590a9d0abc5",
+      "mode": "schedule",
+      "menu_message_id": 1862,
+      "started_at": 1798021612801,
+      "last_activity_at": 1798021612801
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_deleted_from_queue",
-      "target": "eeec2932aff6bc64",
-      "details": "",
-      "timestamp": 1797147812915
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4575,6 +4575,14 @@
       "target": "8d0ea2490c812c8d",
       "details": "after_60_minutes",
       "timestamp": 1798021344128
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "31034590a9d0abc5",
+      "details": "",
+      "timestamp": 1798021612801
     }
   ],
   "known_users": {
