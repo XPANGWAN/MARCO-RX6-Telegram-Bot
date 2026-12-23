@@ -3218,20 +3218,33 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "584e0e97256fcbd1",
+      "mode": "field",
+      "started_at": 1798026428425,
+      "last_activity_at": 1798026428425,
+      "menu_message_id": 1923,
+      "draft": {},
+      "draft_base": {
+        "title": "Cyberpunk 2077",
+        "version": "60GB",
+        "format": "PKG",
+        "platform": "PS4",
+        "size": "CUSA16596",
+        "password": "Arabic in View",
+        "language": "ARABIC",
+        "rights": "GAMER4I",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "3ec2c161b14e6df8",
-      "details": "",
-      "timestamp": 1797403076974
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4823,6 +4836,14 @@
       "target": "d41c87ead0ae8c20",
       "details": "after_60_minutes",
       "timestamp": 1798026408912
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "584e0e97256fcbd1",
+      "details": "",
+      "timestamp": 1798026428425
     }
   ],
   "known_users": {
