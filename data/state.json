@@ -2952,25 +2952,10 @@
   "edit_mode": {
     "1399796450": {
       "key": "8d0ea2490c812c8d",
-      "mode": "field",
-      "started_at": 1798021319012,
-      "last_activity_at": 1798021325511,
-      "menu_message_id": 1857,
-      "draft": {},
-      "draft_base": {
-        "title": "Absolver",
-        "version": "CUSA06282",
-        "format": "PKG",
-        "platform": "PS4",
-        "size": "14.55GB",
-        "password": "Arabic in View",
-        "language": "ARABIC",
-        "rights": "GAMER4I",
-        "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIHQ2sroNOYTjIoVs_ZNSuZ_PjN-9eVAAISEGsbQ8BgUW_yaadrnpIrAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+      "mode": "schedule",
+      "menu_message_id": 1860,
+      "started_at": 1798021338917,
+      "last_activity_at": 1798021338917
     }
   },
   "initialized": true,
@@ -2978,14 +2963,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_rejected",
-      "target": "c525d30aa6eb54b8",
-      "details": "Manually recovered stuck review item after owner confirmation",
-      "timestamp": 1797142897859
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4577,6 +4554,14 @@
       "target": "8d0ea2490c812c8d",
       "details": "",
       "timestamp": 1798021332484
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "8d0ea2490c812c8d",
+      "details": "",
+      "timestamp": 1798021338917
     }
   ],
   "known_users": {
