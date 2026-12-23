@@ -147,7 +147,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-7212183957001683160",
     "tag:blogger.com,1999:blog-3161574057841580756.post-2042541785314244551",
     "tag:blogger.com,1999:blog-3161574057841580756.post-7776298560869277370",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-8485793030642358518"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-8485793030642358518",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5408569798481187940"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -3226,6 +3227,25 @@
       "published_at": "2026-12-23T12:47:49.412Z",
       "published_channel": "@MARCO_RX3",
       "telegram_message_id": 237
+    },
+    "3b607283fafc1453": {
+      "key": "3b607283fafc1453",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-5408569798481187940",
+      "title": "Red Dead Redemption",
+      "platform": "PS3",
+      "is_arabic_ps3": true,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/red-dead-redemption.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1hPeIxNcOSGFbpXa5NRi6E6vVMxwIY69l",
+      "size": "6.72GB",
+      "version": "BLUS30418",
+      "format": "ZIP",
+      "language": "Arabic",
+      "password": "SKZEZO",
+      "rights": "SKZEZO",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-23T16:43:49.924Z"
     }
   },
   "edit_mode": {},
@@ -5155,7 +5175,8 @@
     "https://marcorx6.blogspot.com/2026/12/amnesia-bunker.html",
     "https://marcorx6.blogspot.com/2026/12/batman-telltale-series.html",
     "https://marcorx6.blogspot.com/2026/12/batman-arkham-asylum.html",
-    "https://marcorx6.blogspot.com/2026/12/cyberpunk-2077.html"
+    "https://marcorx6.blogspot.com/2026/12/cyberpunk-2077.html",
+    "https://marcorx6.blogspot.com/2026/12/red-dead-redemption.html"
   ],
   "queue_filters": {
     "1399796450": "all"
