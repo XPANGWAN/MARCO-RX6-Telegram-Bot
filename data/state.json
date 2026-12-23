@@ -138,7 +138,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-1754795480087184613",
     "tag:blogger.com,1999:blog-3161574057841580756.post-3860237307298289036",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5823599634340093358",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-1643731866617383995"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1643731866617383995",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5634097547511570305"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2939,6 +2940,25 @@
       "image_file_id": "AgACAgQAAxkBAAIHQ2sroNOYTjIoVs_ZNSuZ_PjN-9eVAAISEGsbQ8BgUW_yaadrnpIrAQADAgADdwADPQQ",
       "updated_at": 1798021344128,
       "scheduled_at": "2026-12-23T11:22:23.866Z"
+    },
+    "31034590a9d0abc5": {
+      "key": "31034590a9d0abc5",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-5634097547511570305",
+      "title": "SpongeBob SquarePants Battle for Bikini Bottom Rehydrated",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/spongebob-squarepants-battle-for-bikini.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1f1oc_PFI6uZt2Hgrxwn0UghuGllEW1Ce",
+      "size": "15GB",
+      "version": "CUSA14909",
+      "format": "PKG",
+      "language": "ARABIC",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-23T10:26:38.393Z"
     }
   },
   "edit_mode": {},
@@ -4859,7 +4879,8 @@
     "https://marcorx6.blogspot.com/2026/12/density.html",
     "https://marcorx6.blogspot.com/2026/12/cuphead.html",
     "https://marcorx6.blogspot.com/2026/12/lego-worlds.html",
-    "https://marcorx6.blogspot.com/2026/12/absolver.html"
+    "https://marcorx6.blogspot.com/2026/12/absolver.html",
+    "https://marcorx6.blogspot.com/2026/12/spongebob-squarepants-battle-for-bikini.html"
   ],
   "queue_filters": {
     "1399796450": "all"
