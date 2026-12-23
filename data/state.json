@@ -2975,7 +2975,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/little-nightmares.html",
-      "image_url": "https://lh3.googleusercontent.com/d/16h8Pf59D6BP2RiX6yqJbLhT20nEAFk8d",
+      "image_url": "",
       "size": "4GB",
       "version": "CUSA05952",
       "format": "PKG",
@@ -2994,7 +2994,9 @@
           "chat_id": 1399796450,
           "message_id": 1870
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHUGsrov3PzGu8L3yL-k7DsyAszSdPAAIpEGsbQ8BgUXvlPxg9e9_SAQADAgADdwADPQQ",
+      "updated_at": 1798021886276
     }
   },
   "edit_mode": {
@@ -3015,9 +3017,9 @@
         "language": "ARABIC",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHUGsrov3PzGu8L3yL-k7DsyAszSdPAAIpEGsbQ8BgUXvlPxg9e9_SAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3026,14 +3028,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "db5852cb9baf8a8d",
-      "details": "",
-      "timestamp": 1797198856917
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4625,6 +4619,14 @@
       "target": "e02c51b9d9d0a9c1",
       "details": "",
       "timestamp": 1798021874732
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "e02c51b9d9d0a9c1",
+      "details": "",
+      "timestamp": 1798021886276
     }
   ],
   "known_users": {
