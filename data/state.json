@@ -3196,7 +3196,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/cyberpunk-2077.html",
-      "image_url": "https://lh3.googleusercontent.com/d/17BkwZRKRdCkcGwBcMPHMELKk5rCBpSOY",
+      "image_url": "",
       "size": "CUSA16596",
       "version": "60GB",
       "format": "PKG",
@@ -3215,7 +3215,9 @@
           "chat_id": 1399796450,
           "message_id": 1923
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHhWsrtMuPdN8-8Mp4d3dQbwOSCUVNAAI-EGsbQ8BgUd9ktSVpf3CkAQADAgADdwADPQQ",
+      "updated_at": 1798026444194
     }
   },
   "edit_mode": {
@@ -3236,9 +3238,9 @@
         "language": "ARABIC",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHhWsrtMuPdN8-8Mp4d3dQbwOSCUVNAAI-EGsbQ8BgUd9ktSVpf3CkAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3247,14 +3249,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "publish_approved",
-      "target": "3ec2c161b14e6df8",
-      "details": "",
-      "timestamp": 1797403099461
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4846,6 +4840,14 @@
       "target": "584e0e97256fcbd1",
       "details": "",
       "timestamp": 1798026435200
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "584e0e97256fcbd1",
+      "details": "",
+      "timestamp": 1798026444194
     }
   ],
   "known_users": {
