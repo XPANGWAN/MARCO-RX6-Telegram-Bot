@@ -139,7 +139,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-3860237307298289036",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5823599634340093358",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1643731866617383995",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-5634097547511570305"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5634097547511570305",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-415634614710066545"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -2966,6 +2967,25 @@
       "image_file_id": "AgACAgQAAxkBAAIHSWsrogKY87vVHv5454EvSzodt1vyAAIUEGsbQ8BgUbXXZPRvvD0uAQADAgADdwADPQQ",
       "updated_at": 1798021670910,
       "scheduled_at": "2026-12-23T11:27:50.291Z"
+    },
+    "e02c51b9d9d0a9c1": {
+      "key": "e02c51b9d9d0a9c1",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-415634614710066545",
+      "title": "Little Nightmares",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/little-nightmares.html",
+      "image_url": "https://lh3.googleusercontent.com/d/16h8Pf59D6BP2RiX6yqJbLhT20nEAFk8d",
+      "size": "4GB",
+      "version": "CUSA05952",
+      "format": "PKG",
+      "language": "ARABIC",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-23T10:30:28.545Z"
     }
   },
   "edit_mode": {},
@@ -4887,7 +4907,8 @@
     "https://marcorx6.blogspot.com/2026/12/cuphead.html",
     "https://marcorx6.blogspot.com/2026/12/lego-worlds.html",
     "https://marcorx6.blogspot.com/2026/12/absolver.html",
-    "https://marcorx6.blogspot.com/2026/12/spongebob-squarepants-battle-for-bikini.html"
+    "https://marcorx6.blogspot.com/2026/12/spongebob-squarepants-battle-for-bikini.html",
+    "https://marcorx6.blogspot.com/2026/12/little-nightmares.html"
   ],
   "queue_filters": {
     "1399796450": "all"
