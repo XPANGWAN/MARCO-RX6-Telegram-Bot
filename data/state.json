@@ -141,7 +141,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-1643731866617383995",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5634097547511570305",
     "tag:blogger.com,1999:blog-3161574057841580756.post-415634614710066545",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-1517279319864599060"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1517279319864599060",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5966925465648958088"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -3016,6 +3017,25 @@
         "5939816344"
       ],
       "article_page_checked_at": "2026-12-23T10:40:02.371Z"
+    },
+    "b5c91fb667e5813b": {
+      "key": "b5c91fb667e5813b",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-5966925465648958088",
+      "title": "WRC Generations: The FIA WRC Official Game",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/wrc-generations-fia-wrc-official-game.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1bJZW4PyRT7AyCh63HmLlNj__13ego4q6",
+      "size": "40GB",
+      "version": "CUSA033609",
+      "format": "PKG",
+      "language": "ARABIC",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-23T10:42:16.101Z"
     }
   },
   "edit_mode": {},
@@ -4939,7 +4959,8 @@
     "https://marcorx6.blogspot.com/2026/12/absolver.html",
     "https://marcorx6.blogspot.com/2026/12/spongebob-squarepants-battle-for-bikini.html",
     "https://marcorx6.blogspot.com/2026/12/little-nightmares.html",
-    "https://marcorx6.blogspot.com/2026/12/soulcalibur-vi.html"
+    "https://marcorx6.blogspot.com/2026/12/soulcalibur-vi.html",
+    "https://marcorx6.blogspot.com/2026/12/wrc-generations-fia-wrc-official-game.html"
   ],
   "queue_filters": {
     "1399796450": "all"
