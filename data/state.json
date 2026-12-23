@@ -2895,7 +2895,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/lego-worlds.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1J5MaKBlkk6oR6R70sguPr900SAl5SWm7",
+      "image_url": "",
       "size": "2.62GB",
       "version": "CUSA06262",
       "format": "PKG",
@@ -2914,7 +2914,9 @@
           "chat_id": 1399796450,
           "message_id": 1852
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHPmsroH1Io_jDhSKYK222ioQJnl56AAIREGsbQ8BgUX0Ku1BKnnQ1AQADAgADdwADPQQ",
+      "updated_at": 1798021246127
     },
     "8d0ea2490c812c8d": {
       "key": "8d0ea2490c812c8d",
@@ -2957,9 +2959,9 @@
         "language": "Arabic",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHPmsroH1Io_jDhSKYK222ioQJnl56AAIREGsbQ8BgUX0Ku1BKnnQ1AQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -2968,14 +2970,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_rejected",
-      "target": "fd34c292e8a05fa9",
-      "details": "",
-      "timestamp": 1797142432072
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4567,6 +4561,14 @@
       "target": "e9148561c5d240a2",
       "details": "",
       "timestamp": 1798021233037
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "e9148561c5d240a2",
+      "details": "",
+      "timestamp": 1798021246127
     }
   ],
   "known_users": {
