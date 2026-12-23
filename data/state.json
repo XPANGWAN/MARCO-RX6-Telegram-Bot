@@ -2935,20 +2935,33 @@
       "article_page_checked_at": "2026-12-23T10:16:29.815Z"
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "29698958e2b0aa46",
+      "mode": "field",
+      "started_at": 1798021180848,
+      "last_activity_at": 1798021180848,
+      "menu_message_id": 1847,
+      "draft": {},
+      "draft_base": {
+        "title": "Cuphead",
+        "version": "CUSA36996",
+        "format": "PKG",
+        "platform": "PS4",
+        "size": "5.30GB",
+        "password": "Arabic in View",
+        "language": "العربية",
+        "rights": "GAMER4I",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "schedule_started",
-      "target": "78fd868db9dc96fe",
-      "details": "",
-      "timestamp": 1797115074478
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4537,6 +4550,14 @@
       "target": "7c02b8e2f1bf1f78",
       "details": "@MARCO_RX9",
       "timestamp": 1797729848185
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "29698958e2b0aa46",
+      "details": "",
+      "timestamp": 1798021180848
     }
   ],
   "known_users": {
