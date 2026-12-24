@@ -3273,7 +3273,7 @@
       "platform": "PS3",
       "is_arabic_ps3": true,
       "article_url": "https://marcorx6.blogspot.com/2026/12/batman-arkham-asylum-goty.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1OgzlIjn40nTlg5GnkVDauJ7TemRM1yso",
+      "image_url": "",
       "size": "9.41GB",
       "version": "BLES00827",
       "format": "ISO",
@@ -3291,7 +3291,9 @@
           "chat_id": 1399796450,
           "message_id": 1942
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHmGss4QtFyVBhI6mJc9-2YxSGciIbAAKnEmsbMcNpUUPR1bkKw_kHAQADAgADdwADPQQ",
+      "updated_at": 1798103308104
     }
   },
   "edit_mode": {
@@ -3312,9 +3314,9 @@
         "language": "Arabic",
         "rights": "Majd Arabization",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHmGss4QtFyVBhI6mJc9-2YxSGciIbAAKnEmsbMcNpUUPR1bkKw_kHAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3323,14 +3325,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_image_saved",
-      "target": "8e87874e56c8cb64",
-      "details": "",
-      "timestamp": 1797409906426
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4922,6 +4916,14 @@
       "target": "027efe27564638c6",
       "details": "",
       "timestamp": 1798103300089
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "027efe27564638c6",
+      "details": "",
+      "timestamp": 1798103308104
     }
   ],
   "known_users": {
