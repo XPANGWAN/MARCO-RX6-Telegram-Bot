@@ -3313,7 +3313,9 @@
         "rights": "Majd Arabization",
         "selected_channel": "",
         "image_file_id": ""
-      }
+      },
+      "image_pending": true,
+      "field": ""
     }
   },
   "initialized": true,
@@ -3321,14 +3323,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "8e87874e56c8cb64",
-      "details": "",
-      "timestamp": 1797409898582
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4920,6 +4914,14 @@
       "target": "027efe27564638c6",
       "details": "",
       "timestamp": 1798103289146
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "image_change_started",
+      "target": "027efe27564638c6",
+      "details": "",
+      "timestamp": 1798103300089
     }
   ],
   "known_users": {
