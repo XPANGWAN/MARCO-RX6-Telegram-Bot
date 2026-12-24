@@ -3350,7 +3350,9 @@
         "rights": "DLPSGAME",
         "selected_channel": "",
         "image_file_id": ""
-      }
+      },
+      "image_pending": true,
+      "field": ""
     }
   },
   "initialized": true,
@@ -3358,14 +3360,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_published",
-      "target": "8e87874e56c8cb64",
-      "details": "",
-      "timestamp": 1797409937641
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4957,6 +4951,14 @@
       "target": "0cd9fb04c2773011",
       "details": "",
       "timestamp": 1798104241206
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "image_change_started",
+      "target": "0cd9fb04c2773011",
+      "details": "",
+      "timestamp": 1798104246905
     }
   ],
   "known_users": {
