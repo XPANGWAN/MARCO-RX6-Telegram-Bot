@@ -3317,7 +3317,7 @@
       "language": "English",
       "password": "(DLPSGAME.COM)",
       "rights": "DLPSGAME",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "pending",
       "notification_sent_to": [
         "5939816344"
@@ -3334,7 +3334,8 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIHnmss5L2jNBXcRRyBUZBWVcLId95ZAAKtEmsbMcNpUX-WC0mpSLPnAQADAgADdwADPQQ",
-      "updated_at": 1798104254718
+      "updated_at": 1798104254718,
+      "publishing_at": 1798104262075
     }
   },
   "edit_mode": {
@@ -3366,14 +3367,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "f3a0f36f141f6bd4",
-      "details": "",
-      "timestamp": 1797702546636
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4965,6 +4958,14 @@
       "target": "0cd9fb04c2773011",
       "details": "",
       "timestamp": 1798104254718
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "publish_approved",
+      "target": "0cd9fb04c2773011",
+      "details": "",
+      "timestamp": 1798104262075
     }
   ],
   "known_users": {
