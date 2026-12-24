@@ -3317,7 +3317,7 @@
       "language": "English",
       "password": "(DLPSGAME.COM)",
       "rights": "DLPSGAME",
-      "status": "publishing",
+      "status": "published",
       "notification_status": "pending",
       "notification_sent_to": [
         "5939816344"
@@ -3335,7 +3335,9 @@
       ],
       "image_file_id": "AgACAgQAAxkBAAIHnmss5L2jNBXcRRyBUZBWVcLId95ZAAKtEmsbMcNpUX-WC0mpSLPnAQADAgADdwADPQQ",
       "updated_at": 1798104254718,
-      "publishing_at": 1798104262075
+      "telegram_message_id": 19,
+      "published_channel": "@MARCO_RX9",
+      "published_at": 1798104264307
     }
   },
   "edit_mode": {
@@ -3367,14 +3369,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_image_saved",
-      "target": "f3a0f36f141f6bd4",
-      "details": "",
-      "timestamp": 1797702555264
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4966,6 +4960,14 @@
       "target": "0cd9fb04c2773011",
       "details": "",
       "timestamp": 1798104262075
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_published",
+      "target": "0cd9fb04c2773011",
+      "details": "",
+      "timestamp": 1798104264307
     }
   ],
   "known_users": {
