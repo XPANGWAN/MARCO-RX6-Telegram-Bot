@@ -149,7 +149,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-7776298560869277370",
     "tag:blogger.com,1999:blog-3161574057841580756.post-8485793030642358518",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5408569798481187940",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-8498265311780771701"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-8498265311780771701",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-4496474131267575965"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -3301,6 +3302,25 @@
       "telegram_message_id": 1013,
       "published_channel": "@MARCO_RX1",
       "published_at": 1798103317892
+    },
+    "0cd9fb04c2773011": {
+      "key": "0cd9fb04c2773011",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-4496474131267575965",
+      "title": "Phantom Blade Zero Deluxe Edition",
+      "platform": "PS5",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/phantom-blade-zero-deluxe-edition.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1eI4VAWvnEHmcFA5vWiwVdS4vaNE8nuVn",
+      "size": "125GB",
+      "version": "PPSA34579",
+      "format": "FPKG",
+      "language": "English",
+      "password": "(DLPSGAME.COM)",
+      "rights": "DLPSGAME",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-24T09:23:50.789Z"
     }
   },
   "edit_mode": {
@@ -5255,7 +5275,8 @@
     "https://marcorx6.blogspot.com/2026/12/batman-arkham-asylum.html",
     "https://marcorx6.blogspot.com/2026/12/cyberpunk-2077.html",
     "https://marcorx6.blogspot.com/2026/12/red-dead-redemption.html",
-    "https://marcorx6.blogspot.com/2026/12/batman-arkham-asylum-goty.html"
+    "https://marcorx6.blogspot.com/2026/12/batman-arkham-asylum-goty.html",
+    "https://marcorx6.blogspot.com/2026/12/phantom-blade-zero-deluxe-edition.html"
   ],
   "queue_filters": {
     "1399796450": "all"
