@@ -3280,7 +3280,7 @@
       "language": "Arabic",
       "password": "غير موجود",
       "rights": "Majd Arabization",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "pending",
       "notification_sent_to": [
         "5939816344"
@@ -3297,7 +3297,8 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIHmGss4QtFyVBhI6mJc9-2YxSGciIbAAKnEmsbMcNpUUPR1bkKw_kHAQADAgADdwADPQQ",
-      "updated_at": 1798103308104
+      "updated_at": 1798103308104,
+      "publishing_at": 1798103315248
     }
   },
   "edit_mode": {
@@ -3329,14 +3330,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "8e87874e56c8cb64",
-      "details": "",
-      "timestamp": 1797409912928
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4928,6 +4921,14 @@
       "target": "027efe27564638c6",
       "details": "",
       "timestamp": 1798103308104
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "publish_approved",
+      "target": "027efe27564638c6",
+      "details": "",
+      "timestamp": 1798103315248
     }
   ],
   "known_users": {
