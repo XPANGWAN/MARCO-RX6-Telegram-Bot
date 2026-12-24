@@ -148,7 +148,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-2042541785314244551",
     "tag:blogger.com,1999:blog-3161574057841580756.post-7776298560869277370",
     "tag:blogger.com,1999:blog-3161574057841580756.post-8485793030642358518",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-5408569798481187940"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5408569798481187940",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-8498265311780771701"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -3264,6 +3265,25 @@
       "telegram_message_id": 1011,
       "published_channel": "@MARCO_RX1",
       "published_at": 1798044278154
+    },
+    "027efe27564638c6": {
+      "key": "027efe27564638c6",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-8498265311780771701",
+      "title": "Batman Arkham Asylum GOTY",
+      "platform": "PS3",
+      "is_arabic_ps3": true,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/batman-arkham-asylum-goty.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1OgzlIjn40nTlg5GnkVDauJ7TemRM1yso",
+      "size": "9.41GB",
+      "version": "BLES00827",
+      "format": "ISO",
+      "language": "Arabic",
+      "password": "غير موجود",
+      "rights": "Majd Arabization",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-24T09:07:50.113Z"
     }
   },
   "edit_mode": {
@@ -5217,7 +5237,8 @@
     "https://marcorx6.blogspot.com/2026/12/batman-telltale-series.html",
     "https://marcorx6.blogspot.com/2026/12/batman-arkham-asylum.html",
     "https://marcorx6.blogspot.com/2026/12/cyberpunk-2077.html",
-    "https://marcorx6.blogspot.com/2026/12/red-dead-redemption.html"
+    "https://marcorx6.blogspot.com/2026/12/red-dead-redemption.html",
+    "https://marcorx6.blogspot.com/2026/12/batman-arkham-asylum-goty.html"
   ],
   "queue_filters": {
     "1399796450": "all"
