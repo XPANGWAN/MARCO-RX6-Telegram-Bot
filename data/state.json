@@ -3296,26 +3296,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "3b607283fafc1453",
+      "key": "027efe27564638c6",
       "mode": "field",
-      "started_at": 1798044248506,
-      "last_activity_at": 1798044254079,
-      "menu_message_id": 1936,
+      "started_at": 1798103289146,
+      "last_activity_at": 1798103289146,
+      "menu_message_id": 1942,
       "draft": {},
       "draft_base": {
-        "title": "Red Dead Redemption",
-        "version": "BLUS30418",
-        "format": "ZIP",
+        "title": "Batman Arkham Asylum GOTY",
+        "version": "BLES00827",
+        "format": "ISO",
         "platform": "PS3",
-        "size": "6.72GB",
-        "password": "SKZEZO",
+        "size": "9.41GB",
+        "password": "غير موجود",
         "language": "Arabic",
-        "rights": "SKZEZO",
+        "rights": "Majd Arabization",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIHkmsr-mvsJM6-J6txwXDxPga1aXjAAAKqEGsbQ8BgUdYePvK0BfXZAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -3323,14 +3321,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "8e87874e56c8cb64",
-      "details": "",
-      "timestamp": 1797409891938
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4922,6 +4912,14 @@
       "target": "3b607283fafc1453",
       "details": "",
       "timestamp": 1798044278154
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "027efe27564638c6",
+      "details": "",
+      "timestamp": 1798103289146
     }
   ],
   "known_users": {
