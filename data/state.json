@@ -3333,26 +3333,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "027efe27564638c6",
+      "key": "0cd9fb04c2773011",
       "mode": "field",
-      "started_at": 1798103289146,
-      "last_activity_at": 1798103297903,
-      "menu_message_id": 1942,
+      "started_at": 1798104241206,
+      "last_activity_at": 1798104241206,
+      "menu_message_id": 1948,
       "draft": {},
       "draft_base": {
-        "title": "Batman Arkham Asylum GOTY",
-        "version": "BLES00827",
-        "format": "ISO",
-        "platform": "PS3",
-        "size": "9.41GB",
-        "password": "غير موجود",
-        "language": "Arabic",
-        "rights": "Majd Arabization",
+        "title": "Phantom Blade Zero Deluxe Edition",
+        "version": "PPSA34579",
+        "format": "FPKG",
+        "platform": "PS5",
+        "size": "125GB",
+        "password": "(DLPSGAME.COM)",
+        "language": "English",
+        "rights": "DLPSGAME",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIHmGss4QtFyVBhI6mJc9-2YxSGciIbAAKnEmsbMcNpUUPR1bkKw_kHAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -3360,14 +3358,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "publish_approved",
-      "target": "8e87874e56c8cb64",
-      "details": "",
-      "timestamp": 1797409935356
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4959,6 +4949,14 @@
       "target": "027efe27564638c6",
       "details": "",
       "timestamp": 1798103317892
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "0cd9fb04c2773011",
+      "details": "",
+      "timestamp": 1798104241206
     }
   ],
   "known_users": {
