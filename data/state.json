@@ -3310,7 +3310,7 @@
       "platform": "PS5",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/phantom-blade-zero-deluxe-edition.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1eI4VAWvnEHmcFA5vWiwVdS4vaNE8nuVn",
+      "image_url": "",
       "size": "125GB",
       "version": "PPSA34579",
       "format": "FPKG",
@@ -3328,7 +3328,9 @@
           "chat_id": 1399796450,
           "message_id": 1948
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHnmss5L2jNBXcRRyBUZBWVcLId95ZAAKtEmsbMcNpUX-WC0mpSLPnAQADAgADdwADPQQ",
+      "updated_at": 1798104254718
     }
   },
   "edit_mode": {
@@ -3349,9 +3351,9 @@
         "language": "English",
         "rights": "DLPSGAME",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHnmss5L2jNBXcRRyBUZBWVcLId95ZAAKtEmsbMcNpUX-WC0mpSLPnAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3360,14 +3362,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "f3a0f36f141f6bd4",
-      "details": "",
-      "timestamp": 1797702538603
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4959,6 +4953,14 @@
       "target": "0cd9fb04c2773011",
       "details": "",
       "timestamp": 1798104246905
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "0cd9fb04c2773011",
+      "details": "",
+      "timestamp": 1798104254718
     }
   ],
   "known_users": {
