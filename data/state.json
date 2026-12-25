@@ -3398,7 +3398,13 @@
       "notification_sent_to": [
         "5939816344"
       ],
-      "article_page_checked_at": "2026-12-25T11:28:18.646Z"
+      "article_page_checked_at": "2026-12-25T11:28:18.646Z",
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 1960
+        }
+      ]
     },
     "54ba694a68026c27": {
       "key": "54ba694a68026c27",
