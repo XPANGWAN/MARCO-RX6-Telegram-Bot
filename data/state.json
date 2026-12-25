@@ -3422,7 +3422,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/dark-souls-iii-fire-fades-edition.html",
-      "image_url": "https://lh3.googleusercontent.com/d/123yw_nfjRxI5JvKzAZp5-NXDSGGjWT-z",
+      "image_url": "",
       "size": "20GB",
       "version": "CUSA07439",
       "format": "PKG",
@@ -3440,7 +3440,9 @@
           "chat_id": 1399796450,
           "message_id": 1966
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHsGsuVBMC7Bw8yBfb2b5LlFYfljpbAAL8EGsbMcN5UdVv7bWwmFsgAQADAgADdwADPQQ",
+      "updated_at": 1798198292328
     }
   },
   "edit_mode": {
@@ -3461,9 +3463,9 @@
         "language": "Arabic",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHsGsuVBMC7Bw8yBfb2b5LlFYfljpbAAL8EGsbMcN5UdVv7bWwmFsgAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3472,14 +3474,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "70a457a8b7c519a6",
-      "details": "",
-      "timestamp": 1797702797019
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5071,6 +5065,14 @@
       "target": "54ba694a68026c27",
       "details": "",
       "timestamp": 1798198288597
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "54ba694a68026c27",
+      "details": "",
+      "timestamp": 1798198292328
     }
   ],
   "known_users": {
