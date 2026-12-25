@@ -3508,7 +3508,7 @@
       "version": "غير معروف",
       "format": "RAR",
       "language": "Arabic",
-      "password": "لا يوجد",
+      "password": "عرب",
       "rights": "GASTATION",
       "status": "pending",
       "notification_status": "pending",
@@ -3527,7 +3527,7 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIHtmsu1P3sfzkJUbqZMwXtN6etTsy2AALuEWsbMcN5UWoGEmuRj7agAQADAgADdwADPQQ",
-      "updated_at": 1798231294608
+      "updated_at": 1798231321293
     }
   },
   "edit_mode": {
@@ -3544,13 +3544,13 @@
         "format": "RAR",
         "platform": "PS3",
         "size": "12.65GB",
-        "password": "لا يوجد",
+        "password": "عرب",
         "language": "Arabic",
         "rights": "GASTATION",
         "selected_channel": "",
         "image_file_id": "AgACAgQAAxkBAAIHtmsu1P3sfzkJUbqZMwXtN6etTsy2AALuEWsbMcN5UWoGEmuRj7agAQADAgADdwADPQQ"
       },
-      "field": "password"
+      "field": ""
     }
   },
   "initialized": true,
@@ -3558,14 +3558,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_published",
-      "target": "481dbea6ac742340",
-      "details": "",
-      "timestamp": 1797702889155
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5157,6 +5149,14 @@
       "target": "password",
       "details": "",
       "timestamp": 1798231310270
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_field_saved",
+      "target": "f78715813e71f356",
+      "details": "",
+      "timestamp": 1798231321293
     }
   ],
   "known_users": {
