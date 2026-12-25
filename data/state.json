@@ -3575,7 +3575,9 @@
         "rights": "GSTATION",
         "selected_channel": "",
         "image_file_id": ""
-      }
+      },
+      "image_pending": true,
+      "field": ""
     }
   },
   "initialized": true,
@@ -3583,14 +3585,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_published",
-      "target": "085d0ab637678270",
-      "details": "",
-      "timestamp": 1797703053509
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5182,6 +5176,14 @@
       "target": "eb3dd2034e0392cd",
       "details": "",
       "timestamp": 1798231467207
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "image_change_started",
+      "target": "eb3dd2034e0392cd",
+      "details": "",
+      "timestamp": 1798231472853
     }
   ],
   "known_users": {
