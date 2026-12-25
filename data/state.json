@@ -3371,26 +3371,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "0cd9fb04c2773011",
+      "key": "09bf2bc62d9ac3e9",
       "mode": "field",
-      "started_at": 1798104241206,
-      "last_activity_at": 1798104245209,
-      "menu_message_id": 1948,
+      "started_at": 1798197721608,
+      "last_activity_at": 1798197721608,
+      "menu_message_id": 1954,
       "draft": {},
       "draft_base": {
-        "title": "Phantom Blade Zero Deluxe Edition",
-        "version": "PPSA34579",
-        "format": "FPKG",
-        "platform": "PS5",
-        "size": "125GB",
-        "password": "(DLPSGAME.COM)",
-        "language": "English",
-        "rights": "DLPSGAME",
+        "title": "Dark Souls 2: Scholar of the First Sin",
+        "version": "CUSA01760",
+        "format": "PKG",
+        "platform": "PS4",
+        "size": "10.72GB",
+        "password": "Arabic in View",
+        "language": "Arabic",
+        "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIHnmss5L2jNBXcRRyBUZBWVcLId95ZAAKtEmsbMcNpUX-WC0mpSLPnAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -3398,14 +3396,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "publish_approved",
-      "target": "f3a0f36f141f6bd4",
-      "details": "",
-      "timestamp": 1797702559322
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -4997,6 +4987,14 @@
       "target": "0cd9fb04c2773011",
       "details": "",
       "timestamp": 1798104264307
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "09bf2bc62d9ac3e9",
+      "details": "",
+      "timestamp": 1798197721608
     }
   ],
   "known_users": {
