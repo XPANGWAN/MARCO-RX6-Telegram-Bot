@@ -3541,20 +3541,33 @@
       "published_at": 1798231345883
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "42f46c7b093ac66c",
+      "mode": "field",
+      "started_at": 1798231376402,
+      "last_activity_at": 1798231376402,
+      "menu_message_id": 1981,
+      "draft": {},
+      "draft_base": {
+        "title": "Devil May Cry 4",
+        "version": "غير معروف",
+        "format": "PKG",
+        "platform": "PS3",
+        "size": "7.87GB",
+        "password": "لا يوجد",
+        "language": "Arabic",
+        "rights": "GASTATION",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "publish_approved",
-      "target": "6e9706760e81754f",
-      "details": "",
-      "timestamp": 1797703008526
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5146,6 +5159,14 @@
       "target": "f78715813e71f356",
       "details": "",
       "timestamp": 1798231345883
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "42f46c7b093ac66c",
+      "details": "",
+      "timestamp": 1798231376402
     }
   ],
   "known_users": {
