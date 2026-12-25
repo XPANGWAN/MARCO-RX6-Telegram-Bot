@@ -3483,7 +3483,7 @@
       "platform": "PS3",
       "is_arabic_ps3": true,
       "article_url": "https://marcorx6.blogspot.com/2026/12/devil-may-cry-4.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1XcXKGl_VAkORCcFaXsGaP1fNt3yCa56q",
+      "image_url": "",
       "size": "7.87GB",
       "version": "غير معروف",
       "format": "PKG",
@@ -3502,7 +3502,9 @@
           "chat_id": 1399796450,
           "message_id": 1981
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHv2su1VxJSaFtrYGvSyaG_yVgbC38AALwEWsbMcN5USw_zpVJGV7lAQADAgADdwADPQQ",
+      "updated_at": 1798231390602
     },
     "f78715813e71f356": {
       "key": "f78715813e71f356",
@@ -3559,9 +3561,9 @@
         "language": "Arabic",
         "rights": "GASTATION",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHv2su1VxJSaFtrYGvSyaG_yVgbC38AALwEWsbMcN5USw_zpVJGV7lAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3570,14 +3572,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "085d0ab637678270",
-      "details": "",
-      "timestamp": 1797703026337
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5169,6 +5163,14 @@
       "target": "42f46c7b093ac66c",
       "details": "",
       "timestamp": 1798231382211
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "42f46c7b093ac66c",
+      "details": "",
+      "timestamp": 1798231390602
     }
   ],
   "known_users": {
