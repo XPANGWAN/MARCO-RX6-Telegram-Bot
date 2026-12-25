@@ -3558,26 +3558,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "42f46c7b093ac66c",
+      "key": "eb3dd2034e0392cd",
       "mode": "field",
-      "started_at": 1798231376402,
-      "last_activity_at": 1798231380288,
-      "menu_message_id": 1981,
+      "started_at": 1798231467207,
+      "last_activity_at": 1798231467207,
+      "menu_message_id": 1987,
       "draft": {},
       "draft_base": {
-        "title": "Devil May Cry 4",
-        "version": "غير معروف",
+        "title": "Jet Li - Rise to Honour",
+        "version": "SCUS97279",
         "format": "PKG",
         "platform": "PS3",
-        "size": "7.87GB",
-        "password": "لا يوجد",
+        "size": "2.7GB",
+        "password": "لايوجد",
         "language": "Arabic",
-        "rights": "GASTATION",
+        "rights": "GSTATION",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIHv2su1VxJSaFtrYGvSyaG_yVgbC38AALwEWsbMcN5USw_zpVJGV7lAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -3585,14 +3583,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "publish_approved",
-      "target": "085d0ab637678270",
-      "details": "",
-      "timestamp": 1797703048987
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5184,6 +5174,14 @@
       "target": "42f46c7b093ac66c",
       "details": "",
       "timestamp": 1798231400139
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "eb3dd2034e0392cd",
+      "details": "",
+      "timestamp": 1798231467207
     }
   ],
   "known_users": {
