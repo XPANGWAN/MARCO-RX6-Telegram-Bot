@@ -3386,7 +3386,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/dark-souls-remastered.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1SKwRRy2qqbCyvdWIb_AzQqy_w4ms8UxI",
+      "image_url": "",
       "size": "6.8GB",
       "version": "CUSA08495",
       "format": "PKG",
@@ -3404,7 +3404,9 @@
           "chat_id": 1399796450,
           "message_id": 1960
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHqmsuU_Z2L46C5yQYOKNWVUoCb9kSAAL6EGsbMcN5Ub3e71Ns3zugAQADAgADdwADPQQ",
+      "updated_at": 1798198264236
     },
     "54ba694a68026c27": {
       "key": "54ba694a68026c27",
@@ -3446,9 +3448,9 @@
         "language": "English",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHqmsuU_Z2L46C5yQYOKNWVUoCb9kSAAL6EGsbMcN5Ub3e71Ns3zugAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3457,14 +3459,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "c5b7dbe81a2bc8f2",
-      "details": "",
-      "timestamp": 1797702653849
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5056,6 +5050,14 @@
       "target": "02d6a200940479aa",
       "details": "",
       "timestamp": 1798198248271
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "02d6a200940479aa",
+      "details": "",
+      "timestamp": 1798198264236
     }
   ],
   "known_users": {
