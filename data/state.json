@@ -3381,25 +3381,10 @@
   "edit_mode": {
     "1399796450": {
       "key": "09bf2bc62d9ac3e9",
-      "mode": "field",
-      "started_at": 1798197721608,
-      "last_activity_at": 1798197725206,
-      "menu_message_id": 1954,
-      "draft": {},
-      "draft_base": {
-        "title": "Dark Souls 2: Scholar of the First Sin",
-        "version": "CUSA01760",
-        "format": "PKG",
-        "platform": "PS4",
-        "size": "10.72GB",
-        "password": "Arabic in View",
-        "language": "Arabic",
-        "rights": "GAMER4I",
-        "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIHpGsuUejRahhZ8J2oyIREOLMLxBPoAAL4EGsbMcN5UZqqQcdVZKpWAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+      "mode": "schedule",
+      "menu_message_id": 1957,
+      "started_at": 1798197750773,
+      "last_activity_at": 1798197750773
     }
   },
   "initialized": true,
@@ -3407,14 +3392,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "publish_approved",
-      "target": "e3959d40cfacc228",
-      "details": "",
-      "timestamp": 1797702631909
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5006,6 +4983,14 @@
       "target": "09bf2bc62d9ac3e9",
       "details": "",
       "timestamp": 1798197746325
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "09bf2bc62d9ac3e9",
+      "details": "",
+      "timestamp": 1798197750773
     }
   ],
   "known_users": {
