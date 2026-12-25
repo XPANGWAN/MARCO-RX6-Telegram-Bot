@@ -151,7 +151,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-5408569798481187940",
     "tag:blogger.com,1999:blog-3161574057841580756.post-8498265311780771701",
     "tag:blogger.com,1999:blog-3161574057841580756.post-4496474131267575965",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-1494950161980763946"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1494950161980763946",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7278056817351235025"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -3376,6 +3377,25 @@
       "telegram_message_id": 240,
       "published_channel": "@MARCO_RX3",
       "published_at": 1798197746325
+    },
+    "02d6a200940479aa": {
+      "key": "02d6a200940479aa",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-7278056817351235025",
+      "title": "Dark Souls Remastered",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/dark-souls-remastered.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1SKwRRy2qqbCyvdWIb_AzQqy_w4ms8UxI",
+      "size": "6.8GB",
+      "version": "CUSA08495",
+      "format": "PKG",
+      "language": "English",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-25T11:28:18.646Z"
     }
   },
   "edit_mode": {
@@ -5317,7 +5337,8 @@
     "https://marcorx6.blogspot.com/2026/12/red-dead-redemption.html",
     "https://marcorx6.blogspot.com/2026/12/batman-arkham-asylum-goty.html",
     "https://marcorx6.blogspot.com/2026/12/phantom-blade-zero-deluxe-edition.html",
-    "https://marcorx6.blogspot.com/2026/12/dark-souls-2-scholar-of-first-sin.html"
+    "https://marcorx6.blogspot.com/2026/12/dark-souls-2-scholar-of-first-sin.html",
+    "https://marcorx6.blogspot.com/2026/12/dark-souls-remastered.html"
   ],
   "queue_filters": {
     "1399796450": "all"
