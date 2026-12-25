@@ -3461,7 +3461,7 @@
       "platform": "PS3",
       "is_arabic_ps3": true,
       "article_url": "https://marcorx6.blogspot.com/2026/12/jet-li-rise-to-honour.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1isrEqUFVfPRnIKZ5nLY8jev471vfgBno",
+      "image_url": "",
       "size": "2.7GB",
       "version": "SCUS97279",
       "format": "PKG",
@@ -3480,7 +3480,9 @@
           "chat_id": 1399796450,
           "message_id": 1987
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHxWsu1bdiYBR1m9GL6l3kY-uEJOhnAALxEWsbMcN5UbLn9AxlNPmkAQADAgADdwADPQQ",
+      "updated_at": 1798231480560
     },
     "42f46c7b093ac66c": {
       "key": "42f46c7b093ac66c",
@@ -3574,9 +3576,9 @@
         "language": "Arabic",
         "rights": "GSTATION",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHxWsu1bdiYBR1m9GL6l3kY-uEJOhnAALxEWsbMcN5UbLn9AxlNPmkAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3585,14 +3587,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "86dac5f09ccb0455",
-      "details": "",
-      "timestamp": 1797704780660
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5184,6 +5178,14 @@
       "target": "eb3dd2034e0392cd",
       "details": "",
       "timestamp": 1798231472853
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "eb3dd2034e0392cd",
+      "details": "",
+      "timestamp": 1798231480560
     }
   ],
   "known_users": {
