@@ -150,7 +150,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-8485793030642358518",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5408569798481187940",
     "tag:blogger.com,1999:blog-3161574057841580756.post-8498265311780771701",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-4496474131267575965"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-4496474131267575965",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1494950161980763946"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -3338,6 +3339,25 @@
       "telegram_message_id": 19,
       "published_channel": "@MARCO_RX9",
       "published_at": 1798104264307
+    },
+    "09bf2bc62d9ac3e9": {
+      "key": "09bf2bc62d9ac3e9",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-1494950161980763946",
+      "title": "Dark Souls 2: Scholar of the First Sin",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/dark-souls-2-scholar-of-first-sin.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1qQmgF_PeuZ9ly6JuZe6ULB6rbpErjews",
+      "size": "10.72GB",
+      "version": "CUSA01760",
+      "format": "PKG",
+      "language": "Arabic",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-25T11:18:37.802Z"
     }
   },
   "edit_mode": {
@@ -5293,7 +5313,8 @@
     "https://marcorx6.blogspot.com/2026/12/cyberpunk-2077.html",
     "https://marcorx6.blogspot.com/2026/12/red-dead-redemption.html",
     "https://marcorx6.blogspot.com/2026/12/batman-arkham-asylum-goty.html",
-    "https://marcorx6.blogspot.com/2026/12/phantom-blade-zero-deluxe-edition.html"
+    "https://marcorx6.blogspot.com/2026/12/phantom-blade-zero-deluxe-edition.html",
+    "https://marcorx6.blogspot.com/2026/12/dark-souls-2-scholar-of-first-sin.html"
   ],
   "queue_filters": {
     "1399796450": "all"
