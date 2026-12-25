@@ -3490,7 +3490,7 @@
       "language": "Arabic",
       "password": "لا يوجد",
       "rights": "GASTATION",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "sent",
       "notification_sent_to": [
         "5939816344",
@@ -3508,7 +3508,8 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIHv2su1VxJSaFtrYGvSyaG_yVgbC38AALwEWsbMcN5USw_zpVJGV7lAQADAgADdwADPQQ",
-      "updated_at": 1798231390602
+      "updated_at": 1798231390602,
+      "publishing_at": 1798231398140
     },
     "f78715813e71f356": {
       "key": "f78715813e71f356",
@@ -3576,14 +3577,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "085d0ab637678270",
-      "details": "",
-      "timestamp": 1797703032716
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5175,6 +5168,14 @@
       "target": "42f46c7b093ac66c",
       "details": "",
       "timestamp": 1798231390602
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "publish_approved",
+      "target": "42f46c7b093ac66c",
+      "details": "",
+      "timestamp": 1798231398140
     }
   ],
   "known_users": {
