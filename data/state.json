@@ -3445,26 +3445,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "02d6a200940479aa",
+      "key": "54ba694a68026c27",
       "mode": "field",
-      "started_at": 1798198242132,
-      "last_activity_at": 1798198245746,
-      "menu_message_id": 1960,
+      "started_at": 1798198282342,
+      "last_activity_at": 1798198282342,
+      "menu_message_id": 1966,
       "draft": {},
       "draft_base": {
-        "title": "Dark Souls Remastered",
-        "version": "CUSA08495",
+        "title": "Dark Souls III: The Fire Fades Edition",
+        "version": "CUSA07439",
         "format": "PKG",
         "platform": "PS4",
-        "size": "6.8GB",
+        "size": "20GB",
         "password": "Arabic in View",
-        "language": "English",
+        "language": "Arabic",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIHqmsuU_Z2L46C5yQYOKNWVUoCb9kSAAL6EGsbMcN5Ub3e71Ns3zugAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -3472,14 +3470,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_published",
-      "target": "c5b7dbe81a2bc8f2",
-      "details": "",
-      "timestamp": 1797702669179
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5071,6 +5061,14 @@
       "target": "02d6a200940479aa",
       "details": "",
       "timestamp": 1798198274757
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "54ba694a68026c27",
+      "details": "",
+      "timestamp": 1798198282342
     }
   ],
   "known_users": {
