@@ -3503,7 +3503,7 @@
       "platform": "PS3",
       "is_arabic_ps3": true,
       "article_url": "https://marcorx6.blogspot.com/2026/12/max-payne-3.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1qunsm_F_mRMlEtT2FWgrkP0-sS4SMpjN",
+      "image_url": "",
       "size": "12.65GB",
       "version": "غير معروف",
       "format": "RAR",
@@ -3521,7 +3521,9 @@
           "chat_id": 1399796450,
           "message_id": 1972
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIHtmsu1P3sfzkJUbqZMwXtN6etTsy2AALuEWsbMcN5UWoGEmuRj7agAQADAgADdwADPQQ",
+      "updated_at": 1798231294608
     }
   },
   "edit_mode": {
@@ -3542,9 +3544,9 @@
         "language": "Arabic",
         "rights": "GASTATION",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIHtmsu1P3sfzkJUbqZMwXtN6etTsy2AALuEWsbMcN5UWoGEmuRj7agAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3553,14 +3555,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "481dbea6ac742340",
-      "details": "",
-      "timestamp": 1797702867805
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5152,6 +5146,14 @@
       "target": "f78715813e71f356",
       "details": "",
       "timestamp": 1798231273939
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "f78715813e71f356",
+      "details": "",
+      "timestamp": 1798231294608
     }
   ],
   "known_users": {
