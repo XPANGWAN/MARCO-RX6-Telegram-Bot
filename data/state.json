@@ -3394,7 +3394,9 @@
       "rights": "GAMER4I",
       "status": "pending",
       "notification_status": "pending",
-      "notification_sent_to": [],
+      "notification_sent_to": [
+        "5939816344"
+      ],
       "article_page_checked_at": "2026-12-25T11:28:18.646Z"
     }
   },
