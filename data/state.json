@@ -3549,7 +3549,8 @@
         "rights": "GASTATION",
         "selected_channel": "",
         "image_file_id": "AgACAgQAAxkBAAIHtmsu1P3sfzkJUbqZMwXtN6etTsy2AALuEWsbMcN5UWoGEmuRj7agAQADAgADdwADPQQ"
-      }
+      },
+      "field": "password"
     }
   },
   "initialized": true,
@@ -3557,14 +3558,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "publish_approved",
-      "target": "481dbea6ac742340",
-      "details": "",
-      "timestamp": 1797702887325
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5156,6 +5149,14 @@
       "target": "f78715813e71f356",
       "details": "",
       "timestamp": 1798231303679
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "field_edit_started",
+      "target": "password",
+      "details": "",
+      "timestamp": 1798231310270
     }
   ],
   "known_users": {
