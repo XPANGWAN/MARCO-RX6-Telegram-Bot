@@ -3515,7 +3515,13 @@
       "notification_sent_to": [
         "5939816344"
       ],
-      "article_page_checked_at": "2026-12-25T20:40:28.127Z"
+      "article_page_checked_at": "2026-12-25T20:40:28.127Z",
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 1972
+        }
+      ]
     }
   },
   "edit_mode": {
