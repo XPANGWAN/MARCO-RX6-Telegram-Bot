@@ -3490,7 +3490,9 @@
       "rights": "GASTATION",
       "status": "pending",
       "notification_status": "pending",
-      "notification_sent_to": [],
+      "notification_sent_to": [
+        "5939816344"
+      ],
       "article_page_checked_at": "2026-12-25T20:38:10.820Z"
     }
   },
