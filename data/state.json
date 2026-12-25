@@ -3430,11 +3430,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "09bf2bc62d9ac3e9",
-      "mode": "schedule",
-      "menu_message_id": 1957,
-      "started_at": 1798197750773,
-      "last_activity_at": 1798197750773
+      "key": "02d6a200940479aa",
+      "mode": "field",
+      "started_at": 1798198242132,
+      "last_activity_at": 1798198242132,
+      "menu_message_id": 1960,
+      "draft": {},
+      "draft_base": {
+        "title": "Dark Souls Remastered",
+        "version": "CUSA08495",
+        "format": "PKG",
+        "platform": "PS4",
+        "size": "6.8GB",
+        "password": "Arabic in View",
+        "language": "English",
+        "rights": "GAMER4I",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -3442,14 +3455,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_published",
-      "target": "e3959d40cfacc228",
-      "details": "",
-      "timestamp": 1797702636065
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5041,6 +5046,14 @@
       "target": "09bf2bc62d9ac3e9",
       "details": "",
       "timestamp": 1798197750773
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "02d6a200940479aa",
+      "details": "",
+      "timestamp": 1798198242132
     }
   ],
   "known_users": {
