@@ -3534,9 +3534,9 @@
     "1399796450": {
       "key": "f78715813e71f356",
       "mode": "field",
-      "started_at": 1798231260265,
-      "last_activity_at": 1798231271976,
-      "menu_message_id": 1972,
+      "started_at": 1798231303679,
+      "last_activity_at": 1798231303679,
+      "menu_message_id": 1975,
       "draft": {},
       "draft_base": {
         "title": "Max Payne 3",
@@ -3549,9 +3549,7 @@
         "rights": "GASTATION",
         "selected_channel": "",
         "image_file_id": "AgACAgQAAxkBAAIHtmsu1P3sfzkJUbqZMwXtN6etTsy2AALuEWsbMcN5UWoGEmuRj7agAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+      }
     }
   },
   "initialized": true,
@@ -3559,14 +3557,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_image_saved",
-      "target": "481dbea6ac742340",
-      "details": "",
-      "timestamp": 1797702878352
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5158,6 +5148,14 @@
       "target": "f78715813e71f356",
       "details": "",
       "timestamp": 1798231294608
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "f78715813e71f356",
+      "details": "",
+      "timestamp": 1798231303679
     }
   ],
   "known_users": {
