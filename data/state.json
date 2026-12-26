@@ -3657,25 +3657,10 @@
   "edit_mode": {
     "1399796450": {
       "key": "0d4ebadaee40f38b",
-      "mode": "field",
-      "started_at": 1798318965776,
-      "last_activity_at": 1798318974801,
-      "menu_message_id": 2003,
-      "draft": {},
-      "draft_base": {
-        "title": "Gran Turismo 7",
-        "version": "CUSA-24769",
-        "format": "PKG",
-        "platform": "PS4",
-        "size": "101.9GB",
-        "password": "Arabic in View",
-        "language": "Arabic",
-        "rights": "GAMER4I",
-        "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIH1WswK47XeLGKEhdGZzrikk9aGidcAAKgEmsbsCiBUVr_bClU3ZB9AQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+      "mode": "schedule",
+      "menu_message_id": 2006,
+      "started_at": 1798318999575,
+      "last_activity_at": 1798318999575
     }
   },
   "initialized": true,
@@ -3683,14 +3668,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "c279d7318be30823",
-      "details": "",
-      "timestamp": 1797704932985
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5282,6 +5259,14 @@
       "target": "0d4ebadaee40f38b",
       "details": "",
       "timestamp": 1798318991948
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "0d4ebadaee40f38b",
+      "details": "",
+      "timestamp": 1798318999575
     }
   ],
   "known_users": {
