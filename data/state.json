@@ -159,7 +159,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-6602660277804218520",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5282940291774418531",
     "tag:blogger.com,1999:blog-3161574057841580756.post-6445797016787835461",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-2238738551034346672"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-2238738551034346672",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-3656411865454777669"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -3644,6 +3645,25 @@
       "image_file_id": "AgACAgQAAxkBAAIHy2swKzek_ZU7vkSnZRxMy_armcAeAAKeEmsbsCiBUaQplnUEHj13AQADAgADdwADPQQ",
       "updated_at": 1798318918281,
       "scheduled_at": "2026-12-27T00:01:58.052Z"
+    },
+    "80971617290da997": {
+      "key": "80971617290da997",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-3656411865454777669",
+      "title": "Detroit: Become Human",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/detroit-become-human.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1t8S4-lj56g_V5znZNISkWRRHgiu3D83f",
+      "size": "40GB",
+      "version": "CUSA09417",
+      "format": "PKG",
+      "language": "Arabic",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-26T21:06:30.916Z"
     }
   },
   "edit_mode": {},
@@ -5585,7 +5605,8 @@
     "https://marcorx6.blogspot.com/2026/12/max-payne-3.html",
     "https://marcorx6.blogspot.com/2026/12/hogwarts-legacy_0556942598.html",
     "https://marcorx6.blogspot.com/2026/12/gran-turismo-7.html",
-    "https://marcorx6.blogspot.com/2026/12/pt.html"
+    "https://marcorx6.blogspot.com/2026/12/pt.html",
+    "https://marcorx6.blogspot.com/2026/12/detroit-become-human.html"
   ],
   "queue_filters": {
     "1399796450": "all"
