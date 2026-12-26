@@ -3698,7 +3698,7 @@
       "language": "English",
       "password": "RX6",
       "rights": "RX6",
-      "status": "publishing",
+      "status": "published",
       "notification_status": "pending",
       "notification_sent_to": [
         "5939816344"
@@ -3716,7 +3716,9 @@
       ],
       "image_file_id": "AgACAgQAAxkBAAIH5mswUgGHagJm149xd5botlR2u7FpAAKlHGsbsCiJUdsNqJ9iy2mAAQADAgADdwADPQQ",
       "updated_at": 1798328834869,
-      "publishing_at": 1798328843422
+      "telegram_message_id": 247,
+      "published_channel": "@MARCO_RX3",
+      "published_at": 1798328845705
     }
   },
   "edit_mode": {
@@ -3748,14 +3750,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "spiderman_post_rediscovered",
-      "target": "f6fbb09f9d43a6b2",
-      "details": "",
-      "timestamp": 1797725583633
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5347,6 +5341,14 @@
       "target": "f44f4de86a28ea13",
       "details": "",
       "timestamp": 1798328843422
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_published",
+      "target": "f44f4de86a28ea13",
+      "details": "",
+      "timestamp": 1798328845705
     }
   ],
   "known_users": {
