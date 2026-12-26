@@ -3600,7 +3600,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/gran-turismo-7.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1zTQd2HtHYZD-fi57Hcda5sk6Q35UjYtd",
+      "image_url": "",
       "size": "101.9GB",
       "version": "CUSA-24769",
       "format": "PKG",
@@ -3619,7 +3619,9 @@
           "chat_id": 1399796450,
           "message_id": 2003
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIH1WswK47XeLGKEhdGZzrikk9aGidcAAKgEmsbsCiBUVr_bClU3ZB9AQADAgADdwADPQQ",
+      "updated_at": 1798318991948
     },
     "ddaf8525cf64fd7c": {
       "key": "ddaf8525cf64fd7c",
@@ -3666,9 +3668,9 @@
         "language": "Arabic",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIH1WswK47XeLGKEhdGZzrikk9aGidcAAKgEmsbsCiBUVr_bClU3ZB9AQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3677,14 +3679,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "c279d7318be30823",
-      "details": "",
-      "timestamp": 1797704926438
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5276,6 +5270,14 @@
       "target": "0d4ebadaee40f38b",
       "details": "",
       "timestamp": 1798318976559
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "0d4ebadaee40f38b",
+      "details": "",
+      "timestamp": 1798318991948
     }
   ],
   "known_users": {
