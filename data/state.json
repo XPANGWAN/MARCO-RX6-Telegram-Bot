@@ -3691,7 +3691,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/nightcap.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1O02P8Qi2-4EQApbb40tCpLEVcz9oiM6j",
+      "image_url": "",
       "size": "45.31",
       "version": "NCPS00002",
       "format": "PKG",
@@ -3709,7 +3709,9 @@
           "chat_id": 1399796450,
           "message_id": 2014
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIH4GswUbXCdlgevp7E7MzgvhqnFcRoAAKjHGsbsCiJUZ9MRItKWeoSAQADAgADdwADPQQ",
+      "updated_at": 1798328757990
     }
   },
   "edit_mode": {
@@ -3730,9 +3732,9 @@
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIH4GswUbXCdlgevp7E7MzgvhqnFcRoAAKjHGsbsCiJUZ9MRItKWeoSAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3741,14 +3743,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "7775d7f92caf6c13",
-      "details": "",
-      "timestamp": 1797724845560
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5340,6 +5334,14 @@
       "target": "f44f4de86a28ea13",
       "details": "",
       "timestamp": 1798328752429
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "f44f4de86a28ea13",
+      "details": "",
+      "timestamp": 1798328757990
     }
   ],
   "known_users": {
