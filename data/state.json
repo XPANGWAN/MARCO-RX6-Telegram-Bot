@@ -157,7 +157,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-7668020672127012980",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1443974437655914840",
     "tag:blogger.com,1999:blog-3161574057841580756.post-6602660277804218520",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-5282940291774418531"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5282940291774418531",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-6445797016787835461"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -3586,6 +3587,25 @@
         "5939816344"
       ],
       "article_page_checked_at": "2026-12-26T20:55:31.632Z"
+    },
+    "0d4ebadaee40f38b": {
+      "key": "0d4ebadaee40f38b",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-6445797016787835461",
+      "title": "Gran Turismo 7",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/gran-turismo-7.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1zTQd2HtHYZD-fi57Hcda5sk6Q35UjYtd",
+      "size": "101.9GB",
+      "version": "CUSA-24769",
+      "format": "PKG",
+      "language": "Arabic",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-26T20:57:45.588Z"
     }
   },
   "edit_mode": {
@@ -5548,7 +5568,8 @@
     "https://marcorx6.blogspot.com/2026/12/jet-li-rise-to-honour.html",
     "https://marcorx6.blogspot.com/2026/12/devil-may-cry-4.html",
     "https://marcorx6.blogspot.com/2026/12/max-payne-3.html",
-    "https://marcorx6.blogspot.com/2026/12/hogwarts-legacy_0556942598.html"
+    "https://marcorx6.blogspot.com/2026/12/hogwarts-legacy_0556942598.html",
+    "https://marcorx6.blogspot.com/2026/12/gran-turismo-7.html"
   ],
   "queue_filters": {
     "1399796450": "all"
