@@ -3722,9 +3722,9 @@
     "1399796450": {
       "key": "f44f4de86a28ea13",
       "mode": "field",
-      "started_at": 1798328745653,
-      "last_activity_at": 1798328750558,
-      "menu_message_id": 2014,
+      "started_at": 1798328805246,
+      "last_activity_at": 1798328805246,
+      "menu_message_id": 2017,
       "draft": {},
       "draft_base": {
         "title": "Nightcap",
@@ -3737,9 +3737,7 @@
         "rights": "RX6",
         "selected_channel": "",
         "image_file_id": "AgACAgQAAxkBAAIH4GswUbXCdlgevp7E7MzgvhqnFcRoAAKjHGsbsCiJUZ9MRItKWeoSAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+      }
     }
   },
   "initialized": true,
@@ -3747,14 +3745,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "bot_restarted",
-      "target": "system",
-      "details": "",
-      "timestamp": 1797725297547
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5346,6 +5336,14 @@
       "target": "f44f4de86a28ea13",
       "details": "",
       "timestamp": 1798328757990
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "f44f4de86a28ea13",
+      "details": "",
+      "timestamp": 1798328805246
     }
   ],
   "known_users": {
