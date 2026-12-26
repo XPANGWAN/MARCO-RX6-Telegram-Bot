@@ -3618,6 +3618,10 @@
         {
           "chat_id": 1399796450,
           "message_id": 2003
+        },
+        {
+          "chat_id": "1399796450",
+          "message_id": 2006
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIH1WswK47XeLGKEhdGZzrikk9aGidcAAKgEmsbsCiBUVr_bClU3ZB9AQADAgADdwADPQQ",
