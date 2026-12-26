@@ -3675,20 +3675,33 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "80971617290da997",
+      "mode": "field",
+      "started_at": 1798319279138,
+      "last_activity_at": 1798319279138,
+      "menu_message_id": 2008,
+      "draft": {},
+      "draft_base": {
+        "title": "Detroit: Become Human",
+        "version": "CUSA09417",
+        "format": "PKG",
+        "platform": "PS4",
+        "size": "40GB",
+        "password": "Arabic in View",
+        "language": "Arabic",
+        "rights": "GAMER4I",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "schedule_started",
-      "target": "c279d7318be30823",
-      "details": "",
-      "timestamp": 1797704947906
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5280,6 +5293,14 @@
       "target": "0d4ebadaee40f38b",
       "details": "after_180_minutes",
       "timestamp": 1798319007350
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "80971617290da997",
+      "details": "",
+      "timestamp": 1798319279138
     }
   ],
   "known_users": {
