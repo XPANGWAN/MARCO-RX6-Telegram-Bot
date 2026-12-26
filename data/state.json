@@ -3644,20 +3644,33 @@
       "scheduled_at": "2026-12-27T00:01:58.052Z"
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "b50f2a1bd503b266",
+      "mode": "field",
+      "started_at": 1798318930593,
+      "last_activity_at": 1798318930593,
+      "menu_message_id": 1998,
+      "draft": {},
+      "draft_base": {
+        "title": "Hogwarts Legacy",
+        "version": "CUSA12824",
+        "format": "PKG",
+        "platform": "PS4",
+        "size": "66.18GB",
+        "password": "Arabic in View",
+        "language": "Arabic",
+        "rights": "GAMER4I",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "schedule_started",
-      "target": "3bdc75e99c8938db",
-      "details": "",
-      "timestamp": 1797704854013
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5249,6 +5262,14 @@
       "target": "ddaf8525cf64fd7c",
       "details": "after_180_minutes",
       "timestamp": 1798318918281
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "b50f2a1bd503b266",
+      "details": "",
+      "timestamp": 1798318930593
     }
   ],
   "known_users": {
