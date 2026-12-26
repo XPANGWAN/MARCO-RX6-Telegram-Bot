@@ -3694,7 +3694,9 @@
         "rights": "GAMER4I",
         "selected_channel": "",
         "image_file_id": ""
-      }
+      },
+      "image_pending": true,
+      "field": ""
     }
   },
   "initialized": true,
@@ -3702,14 +3704,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_scheduled",
-      "target": "c279d7318be30823",
-      "details": "after_180_minutes",
-      "timestamp": 1797704955455
-    },
     {
       "actor": "scheduler",
       "actor_name": "",
@@ -5301,6 +5295,14 @@
       "target": "80971617290da997",
       "details": "",
       "timestamp": 1798319279138
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "image_change_started",
+      "target": "80971617290da997",
+      "details": "",
+      "timestamp": 1798319288163
     }
   ],
   "known_users": {
