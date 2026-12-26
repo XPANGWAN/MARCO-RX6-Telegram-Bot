@@ -3625,7 +3625,8 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIH1WswK47XeLGKEhdGZzrikk9aGidcAAKgEmsbsCiBUVr_bClU3ZB9AQADAgADdwADPQQ",
-      "updated_at": 1798318991948
+      "updated_at": 1798319007350,
+      "scheduled_at": "2026-12-27T00:03:26.685Z"
     },
     "ddaf8525cf64fd7c": {
       "key": "ddaf8525cf64fd7c",
@@ -3654,28 +3655,12 @@
       "scheduled_at": "2026-12-27T00:01:58.052Z"
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "0d4ebadaee40f38b",
-      "mode": "schedule",
-      "menu_message_id": 2006,
-      "started_at": 1798318999575,
-      "last_activity_at": 1798319004407
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_image_saved",
-      "target": "c279d7318be30823",
-      "details": "",
-      "timestamp": 1797704943975
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5267,6 +5252,14 @@
       "target": "0d4ebadaee40f38b",
       "details": "",
       "timestamp": 1798318999575
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_scheduled",
+      "target": "0d4ebadaee40f38b",
+      "details": "after_180_minutes",
+      "timestamp": 1798319007350
     }
   ],
   "known_users": {
