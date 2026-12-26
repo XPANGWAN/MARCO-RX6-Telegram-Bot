@@ -3649,25 +3649,10 @@
   "edit_mode": {
     "1399796450": {
       "key": "ddaf8525cf64fd7c",
-      "mode": "field",
-      "started_at": 1798318877714,
-      "last_activity_at": 1798318882646,
-      "menu_message_id": 1993,
-      "draft": {},
-      "draft_base": {
-        "title": "P.T.",
-        "version": "CUSA01127",
-        "format": "PKG",
-        "platform": "PS4",
-        "size": "1GB",
-        "password": "Arabic in View",
-        "language": "Arabic",
-        "rights": "GAMER4I",
-        "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIHy2swKzek_ZU7vkSnZRxMy_armcAeAAKeEmsbsCiBUaQplnUEHj13AQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+      "mode": "schedule",
+      "menu_message_id": 1996,
+      "started_at": 1798318911343,
+      "last_activity_at": 1798318911343
     }
   },
   "initialized": true,
@@ -3675,14 +3660,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "3bdc75e99c8938db",
-      "details": "",
-      "timestamp": 1797704838265
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5274,6 +5251,14 @@
       "target": "ddaf8525cf64fd7c",
       "details": "",
       "timestamp": 1798318904163
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "schedule_started",
+      "target": "ddaf8525cf64fd7c",
+      "details": "",
+      "timestamp": 1798318911343
     }
   ],
   "known_users": {
