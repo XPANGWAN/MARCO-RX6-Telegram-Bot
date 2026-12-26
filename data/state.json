@@ -3574,7 +3574,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/hogwarts-legacy_0556942598.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1vdfO_eWybpL3vs4MVfcAnJ7qobf1Yjg2",
+      "image_url": "",
       "size": "66.18GB",
       "version": "CUSA12824",
       "format": "PKG",
@@ -3593,7 +3593,9 @@
           "chat_id": 1399796450,
           "message_id": 1998
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIH0GswK1yOummNGJquhjOKBvqeZz_LAAKfEmsbsCiBUTWE_SCLet1LAQADAgADdwADPQQ",
+      "updated_at": 1798318942016
     },
     "0d4ebadaee40f38b": {
       "key": "0d4ebadaee40f38b",
@@ -3662,9 +3664,9 @@
         "language": "Arabic",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIH0GswK1yOummNGJquhjOKBvqeZz_LAAKfEmsbsCiBUTWE_SCLet1LAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3673,14 +3675,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "ef80ad0c7ab14dc9",
-      "details": "",
-      "timestamp": 1797704880727
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5272,6 +5266,14 @@
       "target": "b50f2a1bd503b266",
       "details": "",
       "timestamp": 1798318936610
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "b50f2a1bd503b266",
+      "details": "",
+      "timestamp": 1798318942016
     }
   ],
   "known_users": {
