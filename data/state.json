@@ -3706,16 +3706,12 @@
       "article_page_checked_at": "2026-12-26T23:44:46.000Z",
       "review_messages": [
         {
-          "chat_id": 1399796450,
-          "message_id": 2014
-        },
-        {
           "chat_id": "1399796450",
           "message_id": 2017
         }
       ],
-      "image_file_id": "AgACAgQAAxkBAAIH4GswUbXCdlgevp7E7MzgvhqnFcRoAAKjHGsbsCiJUZ9MRItKWeoSAQADAgADdwADPQQ",
-      "updated_at": 1798328757990
+      "image_file_id": "AgACAgQAAxkBAAIH5mswUgGHagJm149xd5botlR2u7FpAAKlHGsbsCiJUdsNqJ9iy2mAAQADAgADdwADPQQ",
+      "updated_at": 1798328834869
     }
   },
   "edit_mode": {
@@ -3736,9 +3732,9 @@
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIH4GswUbXCdlgevp7E7MzgvhqnFcRoAAKjHGsbsCiJUZ9MRItKWeoSAQADAgADdwADPQQ"
+        "image_file_id": "AgACAgQAAxkBAAIH5mswUgGHagJm149xd5botlR2u7FpAAKlHGsbsCiJUdsNqJ9iy2mAAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3747,14 +3743,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "spiderman_post_rediscovered",
-      "target": "7c02b8e2f1bf1f78",
-      "details": "",
-      "timestamp": 1797725534166
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5346,6 +5334,14 @@
       "target": "f44f4de86a28ea13",
       "details": "",
       "timestamp": 1798328812439
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "f44f4de86a28ea13",
+      "details": "",
+      "timestamp": 1798328834869
     }
   ],
   "known_users": {
