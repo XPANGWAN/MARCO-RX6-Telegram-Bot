@@ -3703,7 +3703,13 @@
       "notification_sent_to": [
         "5939816344"
       ],
-      "article_page_checked_at": "2026-12-26T23:44:46.000Z"
+      "article_page_checked_at": "2026-12-26T23:44:46.000Z",
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 2014
+        }
+      ]
     }
   },
   "edit_mode": {
