@@ -3642,26 +3642,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "eb3dd2034e0392cd",
+      "key": "ddaf8525cf64fd7c",
       "mode": "field",
-      "started_at": 1798231467207,
-      "last_activity_at": 1798231471171,
-      "menu_message_id": 1987,
+      "started_at": 1798318877714,
+      "last_activity_at": 1798318877714,
+      "menu_message_id": 1993,
       "draft": {},
       "draft_base": {
-        "title": "Jet Li - Rise to Honour",
-        "version": "SCUS97279",
+        "title": "P.T.",
+        "version": "CUSA01127",
         "format": "PKG",
-        "platform": "PS3",
-        "size": "2.7GB",
-        "password": "لايوجد",
+        "platform": "PS4",
+        "size": "1GB",
+        "password": "Arabic in View",
         "language": "Arabic",
-        "rights": "GSTATION",
+        "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIHxWsu1bdiYBR1m9GL6l3kY-uEJOhnAALxEWsbMcN5UbLn9AxlNPmkAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -3669,14 +3667,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "publish_approved",
-      "target": "86dac5f09ccb0455",
-      "details": "",
-      "timestamp": 1797704804657
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5268,6 +5258,14 @@
       "target": "eb3dd2034e0392cd",
       "details": "",
       "timestamp": 1798231486505
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "ddaf8525cf64fd7c",
+      "details": "",
+      "timestamp": 1798318877714
     }
   ],
   "known_users": {
