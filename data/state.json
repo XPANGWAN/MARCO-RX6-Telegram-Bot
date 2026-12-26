@@ -158,7 +158,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-1443974437655914840",
     "tag:blogger.com,1999:blog-3161574057841580756.post-6602660277804218520",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5282940291774418531",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-6445797016787835461"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-6445797016787835461",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-2238738551034346672"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -3609,6 +3610,25 @@
         "5939816344"
       ],
       "article_page_checked_at": "2026-12-26T20:57:45.588Z"
+    },
+    "ddaf8525cf64fd7c": {
+      "key": "ddaf8525cf64fd7c",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-2238738551034346672",
+      "title": "P.T.",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/pt.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1WyHMq2HZktzAqPP1vUUDU6XfFGIjHtI9",
+      "size": "1GB",
+      "version": "CUSA01127",
+      "format": "PKG",
+      "language": "Arabic",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-26T21:00:00.851Z"
     }
   },
   "edit_mode": {
@@ -5572,7 +5592,8 @@
     "https://marcorx6.blogspot.com/2026/12/devil-may-cry-4.html",
     "https://marcorx6.blogspot.com/2026/12/max-payne-3.html",
     "https://marcorx6.blogspot.com/2026/12/hogwarts-legacy_0556942598.html",
-    "https://marcorx6.blogspot.com/2026/12/gran-turismo-7.html"
+    "https://marcorx6.blogspot.com/2026/12/gran-turismo-7.html",
+    "https://marcorx6.blogspot.com/2026/12/pt.html"
   ],
   "queue_filters": {
     "1399796450": "all"
