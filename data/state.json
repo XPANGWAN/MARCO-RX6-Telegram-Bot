@@ -3653,7 +3653,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/detroit-become-human.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1t8S4-lj56g_V5znZNISkWRRHgiu3D83f",
+      "image_url": "",
       "size": "40GB",
       "version": "CUSA09417",
       "format": "PKG",
@@ -3672,7 +3672,9 @@
           "chat_id": 1399796450,
           "message_id": 2008
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIH2mswLMKdMNBPvEAR3Of0Gh-MOGO4AAKmEmsbsCiBUawCu5oKtFGcAQADAgADdwADPQQ",
+      "updated_at": 1798319299550
     }
   },
   "edit_mode": {
@@ -3693,9 +3695,9 @@
         "language": "Arabic",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIH2mswLMKdMNBPvEAR3Of0Gh-MOGO4AAKmEmsbsCiBUawCu5oKtFGcAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3704,14 +3706,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "scheduler",
-      "actor_name": "",
-      "action": "scheduled_post_published",
-      "target": "3bdc75e99c8938db",
-      "details": "@MARCO_RX1",
-      "timestamp": 1797717475718
-    },
     {
       "actor": "scheduler",
       "actor_name": "",
@@ -5303,6 +5297,14 @@
       "target": "80971617290da997",
       "details": "",
       "timestamp": 1798319288163
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "80971617290da997",
+      "details": "",
+      "timestamp": 1798319299550
     }
   ],
   "known_users": {
