@@ -161,7 +161,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-6445797016787835461",
     "tag:blogger.com,1999:blog-3161574057841580756.post-2238738551034346672",
     "tag:blogger.com,1999:blog-3161574057841580756.post-3656411865454777669",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-1120271269756934701"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1120271269756934701",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5969918093347007614"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -3728,6 +3729,25 @@
       "telegram_message_id": 247,
       "published_channel": "@MARCO_RX3",
       "published_at": 1798328845705
+    },
+    "6189433d928b824c": {
+      "key": "6189433d928b824c",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-5969918093347007614",
+      "title": "HyDroid PS4",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/hydroid-ps4.html",
+      "image_url": "https://lh3.googleusercontent.com/d/12hXzC4BrrP1EnpSA7LlY2265W5UkaJCg",
+      "size": "62.24MB",
+      "version": "HYDR00001",
+      "format": "PKG",
+      "language": "English",
+      "password": "RX6",
+      "rights": "RX6",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-27T17:38:33.855Z"
     }
   },
   "edit_mode": {
@@ -5692,7 +5712,8 @@
     "https://marcorx6.blogspot.com/2026/12/gran-turismo-7.html",
     "https://marcorx6.blogspot.com/2026/12/pt.html",
     "https://marcorx6.blogspot.com/2026/12/detroit-become-human.html",
-    "https://marcorx6.blogspot.com/2026/12/nightcap.html"
+    "https://marcorx6.blogspot.com/2026/12/nightcap.html",
+    "https://marcorx6.blogspot.com/2026/12/hydroid-ps4.html"
   ],
   "queue_filters": {
     "1399796450": "all"
