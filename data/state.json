@@ -3781,7 +3781,7 @@
       "language": "English",
       "password": "Arabic in View",
       "rights": "GAMER4I",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "pending",
       "notification_sent_to": [
         "5939816344"
@@ -3798,7 +3798,8 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIICGsxbv03vtRryQblZ4PmTQIZYGfzAAL8F2sb1MiJUcO4Y-EDOn4vAQADAgADdwADPQQ",
-      "updated_at": 1798401790585
+      "updated_at": 1798401790585,
+      "publishing_at": 1798401794183
     }
   },
   "edit_mode": {
@@ -3830,14 +3831,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "spiderman_post_rediscovered",
-      "target": "f6fbb09f9d43a6b2",
-      "details": "",
-      "timestamp": 1797726006704
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5429,6 +5422,14 @@
       "target": "2f6e047692846c24",
       "details": "",
       "timestamp": 1798401790585
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "publish_approved",
+      "target": "2f6e047692846c24",
+      "details": "",
+      "timestamp": 1798401794183
     }
   ],
   "known_users": {
