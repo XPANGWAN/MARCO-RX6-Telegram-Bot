@@ -3781,7 +3781,7 @@
       "language": "English",
       "password": "Arabic in View",
       "rights": "GAMER4I",
-      "status": "publishing",
+      "status": "published",
       "notification_status": "pending",
       "notification_sent_to": [
         "5939816344"
@@ -3799,7 +3799,9 @@
       ],
       "image_file_id": "AgACAgQAAxkBAAIICGsxbv03vtRryQblZ4PmTQIZYGfzAAL8F2sb1MiJUcO4Y-EDOn4vAQADAgADdwADPQQ",
       "updated_at": 1798401790585,
-      "publishing_at": 1798401794183
+      "telegram_message_id": 255,
+      "published_channel": "@MARCO_RX3",
+      "published_at": 1798401796581
     }
   },
   "edit_mode": {
@@ -3831,14 +3833,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "spiderman_post_rediscovered",
-      "target": "7c02b8e2f1bf1f78",
-      "details": "",
-      "timestamp": 1797726006704
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5430,6 +5424,14 @@
       "target": "2f6e047692846c24",
       "details": "",
       "timestamp": 1798401794183
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_published",
+      "target": "2f6e047692846c24",
+      "details": "",
+      "timestamp": 1798401796581
     }
   ],
   "known_users": {
