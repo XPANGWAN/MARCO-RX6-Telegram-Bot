@@ -3777,7 +3777,9 @@
         "rights": "RX6",
         "selected_channel": "",
         "image_file_id": ""
-      }
+      },
+      "image_pending": true,
+      "field": ""
     }
   },
   "initialized": true,
@@ -3785,14 +3787,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "spiderman_post_rediscovered",
-      "target": "7775d7f92caf6c13",
-      "details": "",
-      "timestamp": 1797725698421
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5384,6 +5378,14 @@
       "target": "6189433d928b824c",
       "details": "",
       "timestamp": 1798393401017
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "image_change_started",
+      "target": "6189433d928b824c",
+      "details": "",
+      "timestamp": 1798393406585
     }
   ],
   "known_users": {
