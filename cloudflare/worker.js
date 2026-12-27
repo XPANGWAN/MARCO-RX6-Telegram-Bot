@@ -2675,7 +2675,7 @@ async function processFastCommand(env, message) {
       return true;
     }
     const queue = queueView(operatingState.state, "all", 0, "newest");
-    const sent = await sendAdminPanelMessage(env, userId, queue.text, queue.keyboard, operatingState.state, true);
+    const sent = await sendAdminPanelMessage(env, userId, queue.text, queue.keyboard, operatingState.state, false);
     try {
       await mutateReviewState(env, (state) => {
         const chatKey = String(userId);
