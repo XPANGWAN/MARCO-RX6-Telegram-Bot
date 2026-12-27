@@ -3786,7 +3786,13 @@
       "notification_sent_to": [
         "5939816344"
       ],
-      "article_page_checked_at": "2026-12-27T20:01:52.972Z"
+      "article_page_checked_at": "2026-12-27T20:01:52.972Z",
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 2054
+        }
+      ]
     }
   },
   "edit_mode": {
