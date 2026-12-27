@@ -3737,7 +3737,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/hydroid-ps4.html",
-      "image_url": "https://lh3.googleusercontent.com/d/12hXzC4BrrP1EnpSA7LlY2265W5UkaJCg",
+      "image_url": "",
       "size": "62.24MB",
       "version": "HYDR00001",
       "format": "PKG",
@@ -3755,7 +3755,9 @@
           "chat_id": 1399796450,
           "message_id": 2046
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIIAmsxTkQg-38ayKBrtaeewDB4cDaYAAKWEmsbHEGJUe4V4LkflX1SAQADAgADdwADPQQ",
+      "updated_at": 1798393414584
     }
   },
   "edit_mode": {
@@ -3776,9 +3778,9 @@
         "language": "English",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIIAmsxTkQg-38ayKBrtaeewDB4cDaYAAKWEmsbHEGJUe4V4LkflX1SAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3787,14 +3789,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_deleted_from_queue",
-      "target": "f6fbb09f9d43a6b2",
-      "details": "",
-      "timestamp": 1797725725240
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5386,6 +5380,14 @@
       "target": "6189433d928b824c",
       "details": "",
       "timestamp": 1798393406585
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "6189433d928b824c",
+      "details": "",
+      "timestamp": 1798393414584
     }
   ],
   "known_users": {
