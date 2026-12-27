@@ -578,7 +578,7 @@ test("natural Arabic requests open the queue and admin center in private chat", 
   assert.ok(queue.calls.some((call) =>
     ["sendMessage", "editMessageText"].includes(call.method) && String(call.payload.text).includes("المنشورات المنتظرة")
   ));
-  assert.equal(queue.state.queue_messages["100"], 5);
+  assert.equal(queue.state.queue_messages["100"], 900);
 
   const admin = await invokeMessage(makeState(), "من فضلك افتح مركز الإدارة");
   const adminPanel = admin.calls.find((call) =>
@@ -820,24 +820,25 @@ test("pending queue paginates and switches between newest-first and oldest-first
   assert.ok(oldestPanel.reply_markup.inline_keyboard.flat().some((button) => button.text.includes("Queue item 1")));
 });
 
-test("opening the admin queue reuses its current message and removes only stale notification", async () => {
+test("opening the pending queue sends a new panel and cleans stale navigation messages", async () => {
   const result = await invokeMessage(makeState(), "📥 المنشورات المنتظرة");
   assert.ok(result.calls.some((call) =>
-    call.method === "editMessageText" &&
+    call.method === "sendMessage" &&
     String(call.payload.chat_id) === "100" &&
-    Number(call.payload.message_id) === 5 &&
     String(call.payload.text).includes("المنشورات المنتظرة")
-  ), "the queue should replace the existing tracked message in place");
-  assert.ok(result.calls.some((call) =>
-    call.method === "deleteMessage" &&
-    String(call.payload.chat_id) === "100" &&
-    Number(call.payload.message_id) === 7
-  ), "only the stale notification should be removed");
+  ), "the queue button should send a new panel");
   assert.equal(result.calls.some((call) =>
-    call.method === "sendMessage" && String(call.payload.text).includes("المنشورات المنتظرة")
-  ), false, "opening the queue should not create another chat message");
-  assert.equal(result.state.queue_messages["100"], 5);
-  assert.deepEqual(result.state.admin_panel_messages["100"], [5]);
+    call.method === "editMessageText" && String(call.payload.text).includes("المنشورات المنتظرة")
+  ), false, "the old panel must not be reused");
+  for (const staleId of [5, 7]) {
+    assert.ok(result.calls.some((call) =>
+      call.method === "deleteMessage" &&
+      String(call.payload.chat_id) === "100" &&
+      Number(call.payload.message_id) === staleId
+    ), "stale navigation message " + staleId + " should be cleaned");
+  }
+  assert.equal(result.state.queue_messages["100"], 900);
+  assert.deepEqual(result.state.admin_panel_messages["100"], [900]);
 });
 
 test("edit field picker shows current values and offers automatic-save completion", async () => {
