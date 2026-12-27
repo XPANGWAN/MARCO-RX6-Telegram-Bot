@@ -3635,7 +3635,7 @@
       "language": "Arabic",
       "password": "Arabic in View",
       "rights": "GAMER4I",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -3644,8 +3644,11 @@
       "article_page_checked_at": "2026-12-26T21:00:00.851Z",
       "review_messages": [],
       "image_file_id": "AgACAgQAAxkBAAIHy2swKzek_ZU7vkSnZRxMy_armcAeAAKeEmsbsCiBUaQplnUEHj13AQADAgADdwADPQQ",
-      "updated_at": 1798318918281,
-      "scheduled_at": "2026-12-27T00:01:58.052Z"
+      "updated_at": 1798329726691,
+      "scheduled_at": "2026-12-27T00:01:58.052Z",
+      "publishing_token": "025350fe-f216-4a30-8db8-c45adda638f1",
+      "publishing_started_at": "2026-12-27T00:02:06.691Z",
+      "publish_attempted_at": "2026-12-27T00:02:06.691Z"
     },
     "80971617290da997": {
       "key": "80971617290da997",
