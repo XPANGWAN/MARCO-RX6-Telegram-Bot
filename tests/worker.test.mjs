@@ -631,12 +631,18 @@ test("natural-language shortcuts are not processed in group chats", async () => 
   assert.equal(result.state.queue_messages["100"], 5);
 });
 
-test("owner can open the pending queue directly from the home keyboard", async () => {
-  const result = await invokeMessage(makeState(), "📥 المنشورات المنتظرة");
-  assert.ok(result.calls.some((call) =>
-    ["sendMessage", "editMessageText"].includes(call.method) && String(call.payload.text).includes("المنشورات المنتظرة")
-  ));
-  assert.equal(result.state.queue_messages["100"], 5);
+test("owner opens a fresh pending-queue panel from the home keyboard", async () => {
+  const state = makeState();
+  state.admin_panel_messages = { "100": [5] };
+  const result = await invokeMessage(state, "📥 المنشورات المنتظرة");
+  const queuePanel = result.calls.find((call) =>
+    call.method === "sendMessage" && String(call.payload.text).includes("المنشورات المنتظرة")
+  );
+  assert.ok(queuePanel, "the home keyboard must send a new queue panel instead of editing the old panel");
+  assert.equal(result.calls.some((call) => call.method === "editMessageText" &&
+    String(call.payload.text).includes("المنشورات المنتظرة")), false);
+  assert.equal(result.state.queue_messages["100"], 900);
+  assert.deepEqual(result.state.admin_panel_messages["100"], [900]);
 });
 
 test("persistent keyboard buttons route even when Telegram adds emoji and bidi formatting marks", async () => {
