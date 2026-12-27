@@ -162,7 +162,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-2238738551034346672",
     "tag:blogger.com,1999:blog-3161574057841580756.post-3656411865454777669",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1120271269756934701",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-5969918093347007614"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5969918093347007614",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1358504566806755327"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -3765,6 +3766,25 @@
       "telegram_message_id": 252,
       "published_channel": "@MARCO_RX3",
       "published_at": 1798393423719
+    },
+    "2f6e047692846c24": {
+      "key": "2f6e047692846c24",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-1358504566806755327",
+      "title": "Dante's Inferno",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/dantes-inferno.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1V1QWPLZo1ghNjPABrp_7jg002iSzIUQf",
+      "size": "8GB",
+      "version": "RBRX00001",
+      "format": "PKG",
+      "language": "English",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-27T20:01:52.972Z"
     }
   },
   "edit_mode": {
@@ -5730,7 +5750,8 @@
     "https://marcorx6.blogspot.com/2026/12/pt.html",
     "https://marcorx6.blogspot.com/2026/12/detroit-become-human.html",
     "https://marcorx6.blogspot.com/2026/12/nightcap.html",
-    "https://marcorx6.blogspot.com/2026/12/hydroid-ps4.html"
+    "https://marcorx6.blogspot.com/2026/12/hydroid-ps4.html",
+    "https://marcorx6.blogspot.com/2026/12/dantes-inferno.html"
   ],
   "queue_filters": {
     "1399796450": "all"
