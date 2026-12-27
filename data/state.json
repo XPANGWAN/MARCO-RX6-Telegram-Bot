@@ -3746,7 +3746,9 @@
       "rights": "RX6",
       "status": "pending",
       "notification_status": "pending",
-      "notification_sent_to": [],
+      "notification_sent_to": [
+        "5939816344"
+      ],
       "article_page_checked_at": "2026-12-27T17:38:33.855Z"
     }
   },
