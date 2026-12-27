@@ -3635,7 +3635,7 @@
       "language": "Arabic",
       "password": "Arabic in View",
       "rights": "GAMER4I",
-      "status": "publishing",
+      "status": "published",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -3645,10 +3645,10 @@
       "review_messages": [],
       "image_file_id": "AgACAgQAAxkBAAIHy2swKzek_ZU7vkSnZRxMy_armcAeAAKeEmsbsCiBUaQplnUEHj13AQADAgADdwADPQQ",
       "updated_at": 1798329726691,
-      "scheduled_at": "2026-12-27T00:01:58.052Z",
-      "publishing_token": "025350fe-f216-4a30-8db8-c45adda638f1",
-      "publishing_started_at": "2026-12-27T00:02:06.691Z",
-      "publish_attempted_at": "2026-12-27T00:02:06.691Z"
+      "publish_attempted_at": "2026-12-27T00:02:06.691Z",
+      "published_at": "2026-12-27T00:02:10.090Z",
+      "published_channel": "@MARCO_RX3",
+      "telegram_message_id": 248
     },
     "80971617290da997": {
       "key": "80971617290da997",
@@ -3753,14 +3753,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "spiderman_post_rediscovered",
-      "target": "7c02b8e2f1bf1f78",
-      "details": "",
-      "timestamp": 1797725583633
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5352,6 +5344,14 @@
       "target": "f44f4de86a28ea13",
       "details": "",
       "timestamp": 1798328845705
+    },
+    {
+      "actor": "scheduler",
+      "actor_name": "",
+      "action": "scheduled_post_published",
+      "target": "ddaf8525cf64fd7c",
+      "details": "@MARCO_RX3",
+      "timestamp": 1798329730090
     }
   ],
   "known_users": {
