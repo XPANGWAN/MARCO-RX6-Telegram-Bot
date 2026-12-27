@@ -3774,7 +3774,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/dantes-inferno.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1V1QWPLZo1ghNjPABrp_7jg002iSzIUQf",
+      "image_url": "",
       "size": "8GB",
       "version": "RBRX00001",
       "format": "PKG",
@@ -3792,7 +3792,9 @@
           "chat_id": 1399796450,
           "message_id": 2054
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIICGsxbv03vtRryQblZ4PmTQIZYGfzAAL8F2sb1MiJUcO4Y-EDOn4vAQADAgADdwADPQQ",
+      "updated_at": 1798401790585
     }
   },
   "edit_mode": {
@@ -3813,9 +3815,9 @@
         "language": "English",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIICGsxbv03vtRryQblZ4PmTQIZYGfzAAL8F2sb1MiJUcO4Y-EDOn4vAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3824,14 +3826,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "spiderman_post_rediscovered",
-      "target": "7775d7f92caf6c13",
-      "details": "",
-      "timestamp": 1797725751599
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5423,6 +5417,14 @@
       "target": "2f6e047692846c24",
       "details": "",
       "timestamp": 1798401779659
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "2f6e047692846c24",
+      "details": "",
+      "timestamp": 1798401790585
     }
   ],
   "known_users": {
