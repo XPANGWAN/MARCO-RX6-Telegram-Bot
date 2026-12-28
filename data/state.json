@@ -3811,7 +3811,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/pes-2027-monster-patch.html",
-      "image_url": "https://lh3.googleusercontent.com/d/16252QDvrgWzXuLFbpYzN0gOQa-OIOnqR",
+      "image_url": "",
       "size": "50GB",
       "version": "CUSA08282",
       "format": "PKG",
@@ -3829,7 +3829,9 @@
           "chat_id": 1399796450,
           "message_id": 2064
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIIEmsyibU8AAHf-aKNJZLIIMH4THFO3QAC4BBrG9TIkVG2NbxTbsqOPQEAAwIAA3cAAz0E",
+      "updated_at": 1798474166407
     }
   },
   "edit_mode": {
@@ -3850,9 +3852,9 @@
         "language": "العربية",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIIEmsyibU8AAHf-aKNJZLIIMH4THFO3QAC4BBrG9TIkVG2NbxTbsqOPQEAAwIAA3cAAz0E"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3861,14 +3863,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "f6fbb09f9d43a6b2",
-      "details": "",
-      "timestamp": 1797726080905
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5460,6 +5454,14 @@
       "target": "e443d1e20ca2b805",
       "details": "",
       "timestamp": 1798474152542
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "e443d1e20ca2b805",
+      "details": "",
+      "timestamp": 1798474166407
     }
   ],
   "known_users": {
