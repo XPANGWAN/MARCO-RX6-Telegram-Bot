@@ -3834,26 +3834,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "2f6e047692846c24",
+      "key": "e443d1e20ca2b805",
       "mode": "field",
-      "started_at": 1798401773061,
-      "last_activity_at": 1798401777436,
-      "menu_message_id": 2054,
+      "started_at": 1798474145811,
+      "last_activity_at": 1798474145811,
+      "menu_message_id": 2064,
       "draft": {},
       "draft_base": {
-        "title": "Dante's Inferno",
-        "version": "RBRX00001",
+        "title": "PES 2027: Monster Patch",
+        "version": "CUSA08282",
         "format": "PKG",
         "platform": "PS4",
-        "size": "8GB",
+        "size": "50GB",
         "password": "Arabic in View",
-        "language": "English",
+        "language": "العربية",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIICGsxbv03vtRryQblZ4PmTQIZYGfzAAL8F2sb1MiJUcO4Y-EDOn4vAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -3861,14 +3859,6 @@
     "5939816344"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "spiderman_post_rediscovered",
-      "target": "7775d7f92caf6c13",
-      "details": "",
-      "timestamp": 1797726006704
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5460,6 +5450,14 @@
       "target": "2f6e047692846c24",
       "details": "",
       "timestamp": 1798401796581
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "e443d1e20ca2b805",
+      "details": "",
+      "timestamp": 1798474145811
     }
   ],
   "known_users": {
