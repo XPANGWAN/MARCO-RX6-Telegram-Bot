@@ -3871,21 +3871,34 @@
       ]
     }
   },
-  "edit_mode": {},
+  "edit_mode": {
+    "1399796450": {
+      "key": "eecd66c69cc9095d",
+      "mode": "field",
+      "started_at": 1798568915887,
+      "last_activity_at": 1798568915887,
+      "menu_message_id": 2124,
+      "draft": {},
+      "draft_base": {
+        "title": "Dark Souls: Prepare to Die Edition",
+        "version": "غير معروف",
+        "format": "ZIP",
+        "platform": "PS3",
+        "size": "4.48GB",
+        "password": "SKZEZO",
+        "language": "العربية",
+        "rights": "SKZEZO",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
+    }
+  },
   "initialized": true,
   "admins": [
     "5939816344",
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "7775d7f92caf6c13",
-      "details": "",
-      "timestamp": 1797726125469
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5477,6 +5490,14 @@
       "target": "7390900138",
       "details": "",
       "timestamp": 1798560366398
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "eecd66c69cc9095d",
+      "details": "",
+      "timestamp": 1798568915887
     }
   ],
   "known_users": {
