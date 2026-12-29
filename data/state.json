@@ -3844,17 +3844,10 @@
   "edit_mode": {},
   "initialized": true,
   "admins": [
-    "5939816344"
+    "5939816344",
+    "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_scheduled",
-      "target": "f6fbb09f9d43a6b2",
-      "details": "after_60_minutes",
-      "timestamp": 1797726105563
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5446,6 +5439,14 @@
       "target": "e443d1e20ca2b805",
       "details": "",
       "timestamp": 1798474176385
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "admin_added",
+      "target": "7390900138",
+      "details": "",
+      "timestamp": 1798560366398
     }
   ],
   "known_users": {
