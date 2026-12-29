@@ -5703,18 +5703,15 @@
   },
   "admin_panel_messages": {
     "1399796450": [
-      2063
+      2075
     ],
     "5939816344": [
       2048
     ]
   },
-  "queue_messages": {
-    "1399796450": 2063
-  },
+  "queue_messages": {},
   "notification_messages": {},
   "last_bot_reply_messages": {
-    "1399796450": 2069,
     "7390900138": 2073
   },
   "seen_urls": [
