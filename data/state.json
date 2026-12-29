@@ -3848,7 +3848,7 @@
       "platform": "PS3",
       "is_arabic_ps3": true,
       "article_url": "https://marcorx6.blogspot.com/2026/12/dark-souls-prepare-to-die-edition.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1tzR3roK4LOQs8v42tOen6r7IpI8TM1VW",
+      "image_url": "",
       "size": "4.48GB",
       "version": "غير معروف",
       "format": "ZIP",
@@ -3868,7 +3868,9 @@
           "chat_id": 1399796450,
           "message_id": 2124
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIITmsz--A3xqc8ki7e1ndSL1rYPQzDAAJ-EGsbYHKhUXEjgy9lx3cWAQADAgADdwADPQQ",
+      "updated_at": 1798568929919
     }
   },
   "edit_mode": {
@@ -3889,9 +3891,9 @@
         "language": "العربية",
         "rights": "SKZEZO",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIITmsz--A3xqc8ki7e1ndSL1rYPQzDAAJ-EGsbYHKhUXEjgy9lx3cWAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3901,14 +3903,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "f6fbb09f9d43a6b2",
-      "details": "",
-      "timestamp": 1797726145701
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5500,6 +5494,14 @@
       "target": "eecd66c69cc9095d",
       "details": "",
       "timestamp": 1798568922378
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "eecd66c69cc9095d",
+      "details": "",
+      "timestamp": 1798568929919
     }
   ],
   "known_users": {
