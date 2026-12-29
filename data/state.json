@@ -3856,8 +3856,12 @@
       "password": "SKZEZO",
       "rights": "SKZEZO",
       "status": "pending",
-      "notification_status": "pending",
-      "notification_sent_to": [],
+      "notification_status": "sent",
+      "notification_sent_to": [
+        "1399796450",
+        "5939816344",
+        "7390900138"
+      ],
       "article_page_checked_at": "2026-12-29T18:27:26.164Z"
     }
   },
