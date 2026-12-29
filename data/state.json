@@ -3841,30 +3841,7 @@
       "published_at": 1798474176385
     }
   },
-  "edit_mode": {
-    "1399796450": {
-      "key": "e443d1e20ca2b805",
-      "mode": "field",
-      "started_at": 1798474145811,
-      "last_activity_at": 1798474149994,
-      "menu_message_id": 2064,
-      "draft": {},
-      "draft_base": {
-        "title": "PES 2027: Monster Patch",
-        "version": "CUSA08282",
-        "format": "PKG",
-        "platform": "PS4",
-        "size": "50GB",
-        "password": "Arabic in View",
-        "language": "العربية",
-        "rights": "GAMER4I",
-        "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIIEmsyibU8AAHf-aKNJZLIIMH4THFO3QAC4BBrG9TIkVG2NbxTbsqOPQEAAwIAA3cAAz0E"
-      },
-      "image_pending": false,
-      "field": ""
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344"
