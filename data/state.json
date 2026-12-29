@@ -5693,12 +5693,10 @@
       2048
     ],
     "7390900138": [
-      2114
+      2115
     ]
   },
-  "queue_messages": {
-    "7390900138": 2114
-  },
+  "queue_messages": {},
   "notification_messages": {},
   "last_bot_reply_messages": {
     "1399796450": 2109
