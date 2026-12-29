@@ -3855,7 +3855,7 @@
       "language": "العربية",
       "password": "SKZEZO",
       "rights": "SKZEZO",
-      "status": "publishing",
+      "status": "published",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -3875,7 +3875,9 @@
       ],
       "image_file_id": "AgACAgQAAxkBAAIITmsz--A3xqc8ki7e1ndSL1rYPQzDAAJ-EGsbYHKhUXEjgy9lx3cWAQADAgADdwADPQQ",
       "updated_at": 1798568929919,
-      "publishing_at": 1798568934324
+      "telegram_message_id": 1025,
+      "published_channel": "@MARCO_RX1",
+      "published_at": 1798568939213
     }
   },
   "edit_mode": {
@@ -3908,14 +3910,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "schedule_started",
-      "target": "f6fbb09f9d43a6b2",
-      "details": "",
-      "timestamp": 1797726161043
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5507,6 +5501,14 @@
       "target": "eecd66c69cc9095d",
       "details": "",
       "timestamp": 1798568934324
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_published",
+      "target": "eecd66c69cc9095d",
+      "details": "",
+      "timestamp": 1798568939213
     }
   ],
   "known_users": {
