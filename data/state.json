@@ -5696,7 +5696,9 @@
       2117
     ]
   },
-  "queue_messages": {},
+  "queue_messages": {
+    "7390900138": 2117
+  },
   "notification_messages": {},
   "last_bot_reply_messages": {
     "1399796450": 2109
