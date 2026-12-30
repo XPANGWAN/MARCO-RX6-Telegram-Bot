@@ -3936,6 +3936,26 @@
       },
       "image_pending": false,
       "field": ""
+    },
+    "5939816344": {
+      "key": "a6faa5d32bdf3230",
+      "mode": "field",
+      "started_at": 1798608709017,
+      "last_activity_at": 1798608709017,
+      "menu_message_id": 2144,
+      "draft": {},
+      "draft_base": {
+        "title": "Elden Ring Shadow of the Erdtree",
+        "version": "CUSA28863",
+        "format": "PKG",
+        "platform": "PS4",
+        "size": "55GB",
+        "password": "Arabic in View",
+        "language": "العربية",
+        "rights": "GAMER4I",
+        "selected_channel": "",
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -3944,14 +3964,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_scheduled",
-      "target": "f6fbb09f9d43a6b2",
-      "details": "after_60_minutes",
-      "timestamp": 1797726167326
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5543,6 +5555,14 @@
       "target": "eecd66c69cc9095d",
       "details": "",
       "timestamp": 1798568939213
+    },
+    {
+      "actor": "5939816344",
+      "actor_name": "marco_rx6",
+      "action": "post_edit_started",
+      "target": "a6faa5d32bdf3230",
+      "details": "",
+      "timestamp": 1798608709017
     }
   ],
   "known_users": {
