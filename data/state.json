@@ -3887,7 +3887,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/elden-ring-shadow-of-erdtree.html",
-      "image_url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgdJxK5L7vm9XRgHd-E3Qra5OxWgRC-CTYhBp_82m-CDBGjIfEj0E6V-sEc3RhNMfx8PP-MAiJcePNVYEU_6xYBQBxRlWhdV-C4baitJLrKvGOFMTPk6QliZ2q09Tj4m90Ppaz_0Npt80qrkA4FssLKz-cTpDV4YdPrPug4wTo1O9Lu63CX2s1EDf0IbI0/s1600/1000283699.jpg",
+      "image_url": "",
       "size": "55GB",
       "version": "CUSA28863",
       "format": "PKG",
@@ -3905,13 +3905,10 @@
         {
           "chat_id": 5939816344,
           "message_id": 2144
-        },
-        {
-          "chat_id": 5939816344,
-          "message_id": 2145,
-          "kind": "details"
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIIY2s0l4Ot1AYQYSkN5r-fYgENfvGvAAL-D2sbXvyoUVMwU8I_IbzAAQADAgADdwADPQQ",
+      "updated_at": 1798608772398
     }
   },
   "edit_mode": {
@@ -3954,9 +3951,9 @@
         "language": "العربية",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIIY2s0l4Ot1AYQYSkN5r-fYgENfvGvAAL-D2sbXvyoUVMwU8I_IbzAAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -3966,14 +3963,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_image_saved",
-      "target": "7775d7f92caf6c13",
-      "details": "",
-      "timestamp": 1797726178282
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5565,6 +5554,14 @@
       "target": "a6faa5d32bdf3230",
       "details": "",
       "timestamp": 1798608715682
+    },
+    {
+      "actor": "5939816344",
+      "actor_name": "marco_rx6",
+      "action": "post_image_saved",
+      "target": "a6faa5d32bdf3230",
+      "details": "",
+      "timestamp": 1798608772398
     }
   ],
   "known_users": {
