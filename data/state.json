@@ -165,7 +165,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-5969918093347007614",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1358504566806755327",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5607924447421735267",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-593367910511430194"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-593367910511430194",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-175886520782142161"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -3878,6 +3879,25 @@
       "telegram_message_id": 1025,
       "published_channel": "@MARCO_RX1",
       "published_at": 1798568939213
+    },
+    "a6faa5d32bdf3230": {
+      "key": "a6faa5d32bdf3230",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-175886520782142161",
+      "title": "Elden Ring Shadow of the Erdtree",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/elden-ring-shadow-of-erdtree.html",
+      "image_url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgdJxK5L7vm9XRgHd-E3Qra5OxWgRC-CTYhBp_82m-CDBGjIfEj0E6V-sEc3RhNMfx8PP-MAiJcePNVYEU_6xYBQBxRlWhdV-C4baitJLrKvGOFMTPk6QliZ2q09Tj4m90Ppaz_0Npt80qrkA4FssLKz-cTpDV4YdPrPug4wTo1O9Lu63CX2s1EDf0IbI0/s1600/1000283699.jpg",
+      "size": "55GB",
+      "version": "CUSA28863",
+      "format": "PKG",
+      "language": "العربية",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-30T05:26:47.622Z"
     }
   },
   "edit_mode": {
@@ -5857,7 +5877,8 @@
     "https://marcorx6.blogspot.com/2026/12/hydroid-ps4.html",
     "https://marcorx6.blogspot.com/2026/12/dantes-inferno.html",
     "https://marcorx6.blogspot.com/2026/12/pes-2027-monster-patch.html",
-    "https://marcorx6.blogspot.com/2026/12/dark-souls-prepare-to-die-edition.html"
+    "https://marcorx6.blogspot.com/2026/12/dark-souls-prepare-to-die-edition.html",
+    "https://marcorx6.blogspot.com/2026/12/elden-ring-shadow-of-erdtree.html"
   ],
   "queue_filters": {
     "1399796450": "all",
