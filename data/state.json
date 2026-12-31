@@ -170,7 +170,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-1065364980477118597",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5260363638313763975",
     "tag:blogger.com,1999:blog-3161574057841580756.post-6648961999397227656",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-6258160295952710919"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-6258160295952710919",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7576283413011538637"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -4024,6 +4025,25 @@
         "7390900138"
       ],
       "article_page_checked_at": "2026-12-31T13:18:29.428Z"
+    },
+    "34fe40a224476608": {
+      "key": "34fe40a224476608",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-7576283413011538637",
+      "title": "Hatsune Miku",
+      "platform": "PS3",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/hatsune-miku.html",
+      "image_url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi_EEC7DFNbygFDRCoMytNaDUjrzZwUGopNXnsyUXkKYBElWdHQUsHIdUke0LqTo25D8fonwHYONOtXQ8OB1IxOzxfT7BWDkdMNdqdu1Kb4cos62fA1EQlW9yXIXVwTU4Gn_84FXnOzvqgBG54cBYVM-Wh72p03Tp9fnoTjm9B-pJZ_UE8-tpk2eOCuVe0/s1600/1000284019.jpg",
+      "size": "872.3KB",
+      "version": "Playstation 3",
+      "format": "PKG",
+      "language": "الإنجليزية",
+      "password": "RX6",
+      "rights": "RX6",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-31T13:20:16.845Z"
     }
   },
   "edit_mode": {
@@ -6029,7 +6049,8 @@
     "https://marcorx6.blogspot.com/2026/12/god-of-war-iii-arabic.html",
     "https://marcorx6.blogspot.com/2026/12/the-last-of-us-dynamic.html",
     "https://marcorx6.blogspot.com/2026/12/background-ps2-dynamic.html",
-    "https://marcorx6.blogspot.com/2026/12/gta-6-themes.html"
+    "https://marcorx6.blogspot.com/2026/12/gta-6-themes.html",
+    "https://marcorx6.blogspot.com/2026/12/hatsune-miku.html"
   ],
   "queue_filters": {
     "1399796450": "all",
