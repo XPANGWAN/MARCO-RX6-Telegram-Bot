@@ -3932,7 +3932,7 @@
       "language": "العربية",
       "password": "لايوجد",
       "rights": "مجد للتعريب احمد",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -3951,7 +3951,8 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAIIbms2U25bGEs6WW7PbFdSfJDjcViVAAIbEWsbzfGwURoZ-k3p4gt1AQADAgADdwADPQQ",
-      "updated_at": 1798722417441
+      "updated_at": 1798722417441,
+      "publishing_at": 1798722425021
     }
   },
   "edit_mode": {
@@ -4006,14 +4007,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "schedule_started",
-      "target": "7c02b8e2f1bf1f78",
-      "details": "",
-      "timestamp": 1797726223474
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5605,6 +5598,14 @@
       "target": "c74d19964f8c9448",
       "details": "",
       "timestamp": 1798722417441
+    },
+    {
+      "actor": "5939816344",
+      "actor_name": "marco_rx6",
+      "action": "publish_approved",
+      "target": "c74d19964f8c9448",
+      "details": "",
+      "timestamp": 1798722425021
     }
   ],
   "known_users": {
