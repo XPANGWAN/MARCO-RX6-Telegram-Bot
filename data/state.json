@@ -3939,7 +3939,13 @@
         "5939816344",
         "7390900138"
       ],
-      "article_page_checked_at": "2026-12-31T13:04:14.418Z"
+      "article_page_checked_at": "2026-12-31T13:04:14.418Z",
+      "review_messages": [
+        {
+          "chat_id": 5939816344,
+          "message_id": 2156
+        }
+      ]
     }
   },
   "edit_mode": {
