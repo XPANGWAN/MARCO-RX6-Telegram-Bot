@@ -3981,7 +3981,13 @@
         "1399796450",
         "7390900138"
       ],
-      "article_page_checked_at": "2026-12-31T13:11:49.346Z"
+      "article_page_checked_at": "2026-12-31T13:11:49.346Z",
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 2168
+        }
+      ]
     },
     "6a8d247d6a27e907": {
       "key": "6a8d247d6a27e907",
