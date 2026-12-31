@@ -3925,7 +3925,7 @@
       "platform": "PS3",
       "is_arabic_ps3": true,
       "article_url": "https://marcorx6.blogspot.com/2026/12/god-of-war-iii-arabic.html",
-      "image_url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhz-xUYcWg8ojnZm9Wy5PRVsHtMtP0OmpQDm2dBmtS2rNLDYHndPTvtfaDezhehICF5VrI57jex7H7sMDtcp9Bqyj33eZlqj3Z4BRTr3-0PpxMoqztxrMLOM4tCRViH_ruHYPg0xe2nBay18mYcmfODz-FGMnGzcI7LVnJhwwvVF7vkFuPL3lSoOicHZDM/s1600/1000284014.jpg",
+      "image_url": "",
       "size": "30.14GB",
       "version": "BCUS98111",
       "format": "فولدر",
@@ -3945,7 +3945,9 @@
           "chat_id": 5939816344,
           "message_id": 2156
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIIbms2U25bGEs6WW7PbFdSfJDjcViVAAIbEWsbzfGwURoZ-k3p4gt1AQADAgADdwADPQQ",
+      "updated_at": 1798722417441
     }
   },
   "edit_mode": {
@@ -3988,9 +3990,9 @@
         "language": "العربية",
         "rights": "مجد للتعريب احمد",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIIbms2U25bGEs6WW7PbFdSfJDjcViVAAIbEWsbzfGwURoZ-k3p4gt1AQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -4000,14 +4002,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_image_saved",
-      "target": "7c02b8e2f1bf1f78",
-      "details": "",
-      "timestamp": 1797726217611
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5599,6 +5593,14 @@
       "target": "c74d19964f8c9448",
       "details": "",
       "timestamp": 1798722411836
+    },
+    {
+      "actor": "5939816344",
+      "actor_name": "marco_rx6",
+      "action": "post_image_saved",
+      "target": "c74d19964f8c9448",
+      "details": "",
+      "timestamp": 1798722417441
     }
   ],
   "known_users": {
