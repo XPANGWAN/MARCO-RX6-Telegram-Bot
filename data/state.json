@@ -3932,7 +3932,7 @@
       "language": "العربية",
       "password": "لايوجد",
       "rights": "مجد للتعريب احمد",
-      "status": "publishing",
+      "status": "published",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -3952,7 +3952,9 @@
       ],
       "image_file_id": "AgACAgQAAxkBAAIIbms2U25bGEs6WW7PbFdSfJDjcViVAAIbEWsbzfGwURoZ-k3p4gt1AQADAgADdwADPQQ",
       "updated_at": 1798722417441,
-      "publishing_at": 1798722425021
+      "telegram_message_id": 1028,
+      "published_channel": "@MARCO_RX1",
+      "published_at": 1798722426900
     }
   },
   "edit_mode": {
@@ -4007,14 +4009,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_scheduled",
-      "target": "7c02b8e2f1bf1f78",
-      "details": "after_60_minutes",
-      "timestamp": 1797726233463
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5606,6 +5600,14 @@
       "target": "c74d19964f8c9448",
       "details": "",
       "timestamp": 1798722425021
+    },
+    {
+      "actor": "5939816344",
+      "actor_name": "marco_rx6",
+      "action": "post_published",
+      "target": "c74d19964f8c9448",
+      "details": "",
+      "timestamp": 1798722426900
     }
   ],
   "known_users": {
