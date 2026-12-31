@@ -167,7 +167,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-5607924447421735267",
     "tag:blogger.com,1999:blog-3161574057841580756.post-593367910511430194",
     "tag:blogger.com,1999:blog-3161574057841580756.post-175886520782142161",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-1065364980477118597"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-1065364980477118597",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5260363638313763975"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -3955,6 +3956,25 @@
       "telegram_message_id": 1028,
       "published_channel": "@MARCO_RX1",
       "published_at": 1798722426900
+    },
+    "a55a73de14f0d1b0": {
+      "key": "a55a73de14f0d1b0",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-5260363638313763975",
+      "title": "The Last Of Us (Dynamic)",
+      "platform": "PS3",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/the-last-of-us-dynamic.html",
+      "image_url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjha5sY9iy6cFZCx-tprOtz2SKqhZ22eHfgFoIUGzFV3UXofSpkNqsg0Nd1fpmlEAh8U5wC0JqxSoOHvBPVuYD5EVZsc6HTyDH8KdOZxy3-4HwNSK4S4q0JTTEpMCHZPvHutzCapsptnUnfNHyaht5M_GTxpfK6J0hhUOeUaUKB5gL60h8FIGVuAc0XS_4/s1600/1000284016.jpg",
+      "size": "14.28MB",
+      "version": "Playstation 3",
+      "format": "PKG",
+      "language": "انجليزية",
+      "password": "RX6",
+      "rights": "RX6",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-31T13:11:49.346Z"
     }
   },
   "edit_mode": {
@@ -5959,7 +5979,8 @@
     "https://marcorx6.blogspot.com/2026/12/pes-2027-monster-patch.html",
     "https://marcorx6.blogspot.com/2026/12/dark-souls-prepare-to-die-edition.html",
     "https://marcorx6.blogspot.com/2026/12/elden-ring-shadow-of-erdtree.html",
-    "https://marcorx6.blogspot.com/2026/12/god-of-war-iii-arabic.html"
+    "https://marcorx6.blogspot.com/2026/12/god-of-war-iii-arabic.html",
+    "https://marcorx6.blogspot.com/2026/12/the-last-of-us-dynamic.html"
   ],
   "queue_filters": {
     "1399796450": "all",
