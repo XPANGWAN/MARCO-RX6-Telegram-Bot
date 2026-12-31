@@ -168,7 +168,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-593367910511430194",
     "tag:blogger.com,1999:blog-3161574057841580756.post-175886520782142161",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1065364980477118597",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-5260363638313763975"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5260363638313763975",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-6648961999397227656"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -3978,6 +3979,25 @@
         "7390900138"
       ],
       "article_page_checked_at": "2026-12-31T13:11:49.346Z"
+    },
+    "6a8d247d6a27e907": {
+      "key": "6a8d247d6a27e907",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-6648961999397227656",
+      "title": "Background Ps2 (Dynamic)",
+      "platform": "PS2",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2026/12/background-ps2-dynamic.html",
+      "image_url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj7ctROPq4NEBKvZE9mKuodfK00udRdSCr2BQtRl5OyCOzw84sDed0w-exsa149ytjLSJmzQ-OfJF_JDJ3c_SBt4EWdRGbmdGnVZFckXzLEn8aFsCDfBQslz0Z4kL4dPoO-W8CJxlOqdq4u6Y6q8Tbg39ASGN7ntyCVm7zQrkUzqBQ53GVm80EDcQaJOc4/s1600/1000284017.jpg",
+      "size": "2.77MB",
+      "version": "Playstation 3",
+      "format": "PKG",
+      "language": "الإنجليزية",
+      "password": "RX6",
+      "rights": "RX6",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2026-12-31T13:16:13.567Z"
     }
   },
   "edit_mode": {
@@ -5981,7 +6001,8 @@
     "https://marcorx6.blogspot.com/2026/12/dark-souls-prepare-to-die-edition.html",
     "https://marcorx6.blogspot.com/2026/12/elden-ring-shadow-of-erdtree.html",
     "https://marcorx6.blogspot.com/2026/12/god-of-war-iii-arabic.html",
-    "https://marcorx6.blogspot.com/2026/12/the-last-of-us-dynamic.html"
+    "https://marcorx6.blogspot.com/2026/12/the-last-of-us-dynamic.html",
+    "https://marcorx6.blogspot.com/2026/12/background-ps2-dynamic.html"
   ],
   "queue_filters": {
     "1399796450": "all",
