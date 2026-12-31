@@ -3972,26 +3972,24 @@
       "field": ""
     },
     "5939816344": {
-      "key": "a6faa5d32bdf3230",
+      "key": "c74d19964f8c9448",
       "mode": "field",
-      "started_at": 1798608709017,
-      "last_activity_at": 1798608713924,
-      "menu_message_id": 2144,
+      "started_at": 1798722401603,
+      "last_activity_at": 1798722401603,
+      "menu_message_id": 2156,
       "draft": {},
       "draft_base": {
-        "title": "Elden Ring Shadow of the Erdtree",
-        "version": "CUSA28863",
-        "format": "PKG",
-        "platform": "PS4",
-        "size": "55GB",
-        "password": "Arabic in View",
+        "title": "God of War III Arabic",
+        "version": "BCUS98111",
+        "format": "فولدر",
+        "platform": "PS3",
+        "size": "30.14GB",
+        "password": "لايوجد",
         "language": "العربية",
-        "rights": "GAMER4I",
+        "rights": "مجد للتعريب احمد",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIIY2s0l4Ot1AYQYSkN5r-fYgENfvGvAAL-D2sbXvyoUVMwU8I_IbzAAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -4000,14 +3998,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "7c02b8e2f1bf1f78",
-      "details": "",
-      "timestamp": 1797726205570
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5599,6 +5589,14 @@
       "target": "a6faa5d32bdf3230",
       "details": "",
       "timestamp": 1798608781549
+    },
+    {
+      "actor": "5939816344",
+      "actor_name": "marco_rx6",
+      "action": "post_edit_started",
+      "target": "c74d19964f8c9448",
+      "details": "",
+      "timestamp": 1798722401603
     }
   ],
   "known_users": {
