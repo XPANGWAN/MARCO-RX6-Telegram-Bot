@@ -3989,7 +3989,9 @@
         "rights": "مجد للتعريب احمد",
         "selected_channel": "",
         "image_file_id": ""
-      }
+      },
+      "image_pending": true,
+      "field": ""
     }
   },
   "initialized": true,
@@ -3998,14 +4000,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "7c02b8e2f1bf1f78",
-      "details": "",
-      "timestamp": 1797726213487
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5597,6 +5591,14 @@
       "target": "c74d19964f8c9448",
       "details": "",
       "timestamp": 1798722401603
+    },
+    {
+      "actor": "5939816344",
+      "actor_name": "marco_rx6",
+      "action": "image_change_started",
+      "target": "c74d19964f8c9448",
+      "details": "",
+      "timestamp": 1798722411836
     }
   ],
   "known_users": {
