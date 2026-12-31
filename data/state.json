@@ -5874,7 +5874,7 @@
       2155
     ],
     "5939816344": [
-      2143
+      2167
     ],
     "7390900138": [
       2139
@@ -5882,13 +5882,10 @@
   },
   "queue_messages": {
     "1399796450": 2155,
-    "7390900138": 2139,
-    "5939816344": 2143
+    "7390900138": 2139
   },
   "notification_messages": {},
-  "last_bot_reply_messages": {
-    "5939816344": 2165
-  },
+  "last_bot_reply_messages": {},
   "seen_urls": [
     "https://marcorx6.blogspot.com/2026/12/assassins-creed-unity.html",
     "https://marcorx6.blogspot.com/2026/12/resident-evil-2-remake.html",
