@@ -138,7 +138,7 @@ def parse_entry(entry: Any) -> dict[str, Any]:
     platform = detect_platform(tags)
     normalized_tags = " ".join(tags).replace("٣", "3").replace("۳", "3").lower()
     content_type = "theme" if any(
-        re.search(r"(?:^|[^a-z])themes?(?:$|[^a-z])|ثيم(?:ات)?", tag, re.I)
+        re.search(r"(?:^|[^a-z])themes?(?:$|[^a-z])|ثيم(?:ات)?|تيم(?:ات)?", tag, re.I)
         for tag in tags
     ) else "game"
     fields = extract_fields(content)
