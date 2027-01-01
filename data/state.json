@@ -177,7 +177,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-7998636489730383329",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1865141507787495034",
     "tag:blogger.com,1999:blog-3161574057841580756.post-2115932309943714201",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-3913693244637227301"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-3913693244637227301",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-2384091304873390986"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -4332,6 +4333,26 @@
       "telegram_message_id": 261,
       "published_channel": "@MARCO_RX3",
       "published_at": 1798823968008
+    },
+    "890868645c03fd29": {
+      "key": "890868645c03fd29",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-2384091304873390986",
+      "title": "Super Mario Odyssey",
+      "content_type": "game",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2027/01/super-mario-odyssey.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1Zk-e_VoCGXxCc42XOzgWlTLeYWxlu7ms",
+      "size": "6GB",
+      "version": "SMOX29172",
+      "format": "PKG",
+      "language": "English/Arabic",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2027-01-01T17:46:03.806Z"
     }
   },
   "edit_mode": {
@@ -6347,7 +6368,8 @@
     "https://marcorx6.blogspot.com/2026/12/god-of-war-dynamic.html",
     "https://marcorx6.blogspot.com/2026/12/clash-royale.html",
     "https://marcorx6.blogspot.com/2026/12/neighbo-psychologcal-2.html",
-    "https://marcorx6.blogspot.com/2027/01/winning-eleven-3-ultimate.html"
+    "https://marcorx6.blogspot.com/2027/01/winning-eleven-3-ultimate.html",
+    "https://marcorx6.blogspot.com/2027/01/super-mario-odyssey.html"
   ],
   "queue_filters": {
     "1399796450": "all",
