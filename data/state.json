@@ -4057,7 +4057,7 @@
       "language": "الإنجليزية",
       "password": "RX6",
       "rights": "RX6",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "pending",
       "notification_sent_to": [
         "1399796450",
@@ -4070,7 +4070,8 @@
           "chat_id": 1399796450,
           "message_id": 2181
         }
-      ]
+      ],
+      "publishing_at": 1798771213177
     },
     "7a0901c4dc627e60": {
       "key": "7a0901c4dc627e60",
@@ -4155,14 +4156,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "5cd158cb8f7b7949",
-      "details": "",
-      "timestamp": 1797728203565
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5754,6 +5747,14 @@
       "target": "c74d19964f8c9448",
       "details": "",
       "timestamp": 1798722426900
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "publish_approved",
+      "target": "34fe40a224476608",
+      "details": "",
+      "timestamp": 1798771213177
     }
   ],
   "known_users": {
