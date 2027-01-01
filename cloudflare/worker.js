@@ -3691,7 +3691,7 @@ export async function parseAtomEntry(entry) {
   const compactCategories = normalizedCategories.map((tag) => tag.replace(/[^a-z0-9]/g, ""));
   const categoryText = normalizedCategories.join(" ");
   const contentType = normalizedCategories.some((tag) =>
-    /(?:^|[^a-z])themes?(?:$|[^a-z])/i.test(tag) || /ثيم(?:ات)?/i.test(tag)
+    /(?:^|[^a-z])themes?(?:$|[^a-z])/i.test(tag) || /ثيم(?:ات)?|تيم(?:ات)?/i.test(tag)
   ) ? "theme" : "game";
   const fields = extractAtomFields(content);
   if (contentType === "theme" && !title && fields.theme_name) title = fields.theme_name;
