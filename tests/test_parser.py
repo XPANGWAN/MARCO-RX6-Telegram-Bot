@@ -95,7 +95,7 @@ class BloggerParserTests(unittest.TestCase):
                 <ul><li>الصيغة: P3T</li><li>الحجم: 2MB</li><li>كلمة السر: RX6</li></ul>
             """}], summary="",
             links=[{"rel": "alternate", "href": "https://marcorx6.blogspot.com/2027/01/theme.html"}],
-            tags=[{"term": "Themes"}, {"term": "Playstation 4"}],
+            tags=[{"term": "ثيمات"}, {"term": "Playstation 4"}],
             title="Midnight Theme", id="blogger-theme-ps4",
         )
         post = parse_entry(entry)
