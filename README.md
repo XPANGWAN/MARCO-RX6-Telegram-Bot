@@ -10,7 +10,7 @@ A dedicated Telegram publishing bot for the MARCO RX6 Blogger library. It detect
 - Approved PS4 posts are published to `@MARCO_RX3`.
 - Approved PS5 game posts are published to `@MARCO_RX9`.
 - Approved Blogger theme posts (PS3 / PS4) are published to `@MARCO_RX7` using the dedicated THEMES caption template.
-- Theme posts are identified by Blogger labels such as `Themes`, `Theme`, or `ثيمات`; the console is read from the PS3 / PS4 Blogger label or the post content.
+- Theme posts are identified by Blogger labels with the primary label `ثيمات` (legacy `Themes` / `Theme` labels remain supported); the console is read from the PS3 / PS4 Blogger label or the post content.
 - Theme captions contain the theme name, console (`Playstation 3` / `Playstation 4`), format, size, Blogger article/download link, password, and `RX6 / 𝘛𝘌𝘈𝘔` signature.
 - The bot never publishes automatically. Every post requires explicit owner/admin approval.
 - New-post notifications are sent privately; admins open the shared review queue to view full previews and moderation controls.
