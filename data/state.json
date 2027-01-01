@@ -4304,7 +4304,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2027/01/winning-eleven-3-ultimate.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1MVmDGyDGR8yhb37rfOQQJE74IlCADrJd",
+      "image_url": "",
       "size": "254.9MB",
       "version": "SLPM86162",
       "format": "PKG",
@@ -4322,7 +4322,9 @@
           "chat_id": 1399796450,
           "message_id": 2244
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIIxms34Bggm89Y4AzgeuXX39mb870iAALGF2sbYFXAUblwrKoatLC7AQADAgADdwADPQQ",
+      "updated_at": 1798823961607
     }
   },
   "edit_mode": {
@@ -4343,9 +4345,9 @@
         "language": "Spanish",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIIxms34Bggm89Y4AzgeuXX39mb870iAALGF2sbYFXAUblwrKoatLC7AQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     },
     "5939816344": {
@@ -4377,14 +4379,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "ab057042c215b87b",
-      "details": "",
-      "timestamp": 1798022553543
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5976,6 +5970,14 @@
       "target": "7e397b60116b11e9",
       "details": "",
       "timestamp": 1798823951423
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "7e397b60116b11e9",
+      "details": "",
+      "timestamp": 1798823961607
     }
   ],
   "known_users": {
