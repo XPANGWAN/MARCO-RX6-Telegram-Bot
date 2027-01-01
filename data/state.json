@@ -4094,7 +4094,7 @@
         "1399796450",
         "7390900138"
       ],
-      "size": "'+esc(d.size)+'",
+      "size": "5.02MB",
       "article_page_checked_at": "2027-01-01T02:38:32.644Z",
       "review_messages": [
         {
@@ -4107,7 +4107,7 @@
         }
       ],
       "content_type": "theme",
-      "updated_at": "2027-01-01T02:38:33.512Z"
+      "updated_at": 1798771256149
     }
   },
   "edit_mode": {
@@ -4123,14 +4123,14 @@
         "version": "Playstation 3",
         "format": "PKG",
         "platform": "PS3",
-        "size": "'+esc(d.size)+'",
+        "size": "5.02MB",
         "password": "RX6",
         "language": "الإنجليزية",
         "rights": "RX6",
         "selected_channel": "",
         "image_file_id": ""
       },
-      "field": "size"
+      "field": ""
     },
     "5939816344": {
       "key": "c74d19964f8c9448",
@@ -4161,14 +4161,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_scheduled",
-      "target": "5cd158cb8f7b7949",
-      "details": "custom_datetime",
-      "timestamp": 1797728332206
-    },
     {
       "actor": "scheduler",
       "actor_name": "",
@@ -5760,6 +5752,14 @@
       "target": "size",
       "details": "",
       "timestamp": 1798771250383
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_field_saved",
+      "target": "7a0901c4dc627e60",
+      "details": "",
+      "timestamp": 1798771256149
     }
   ],
   "known_users": {
