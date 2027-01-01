@@ -302,7 +302,7 @@ def resolve_admin_target(value: str, state: dict[str, Any]) -> str | None:
     return str(record.get("id")) if record and str(record.get("id", "")).isdigit() else None
 
 
-def keyboard(key: str, ready: bool) -> dict[str, Any]:
+def keyboard(key: str, ready: bool, post: dict[str, Any] | None = None) -> dict[str, Any]:
     rows = []
     if ready:
         rows.append([{"text": "✅ موافقة ونشر", "callback_data": f"approve:{key}"}])
@@ -310,7 +310,7 @@ def keyboard(key: str, ready: bool) -> dict[str, Any]:
         {"text": "✏️ تعديل البيانات", "callback_data": f"edit:{key}"},
         {"text": "🖼 تغيير الصورة", "callback_data": f"image:{key}"},
     ])
-    if post.get("content_type") != "theme":
+    if (post or {}).get("content_type") != "theme":
         rows.append([{"text": "🔀 تغيير القناة", "callback_data": f"channel:{key}"}])
     if ready:
         rows.append([{"text": "🗓 جدولة النشر", "callback_data": f"schedule:{key}"}])
@@ -647,7 +647,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
     send_user(user_id, "تم حفظ التعديل. هذه معاينة البيانات المحدّثة:")
     if mode["mode"] == "image":
         api("sendPhoto", {"chat_id": user_id, "photo": post["image_file_id"], "caption": "🖼 تمت معاينة صورة الغلاف الجديدة."})
-    send_user(user_id, format_post(post), keyboard(post["key"], not missing_fields(post)))
+    send_user(user_id, format_post(post), keyboard(post["key"], not missing_fields(post), post))
 
 
 def process_update(update: Any, state: dict[str, Any], callback_answered: bool = False) -> None:
