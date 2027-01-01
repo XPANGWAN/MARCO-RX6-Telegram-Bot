@@ -4445,34 +4445,6 @@
       "rights": "'+esc(d.rights)+'",
       "article_page_checked_at": "2027-01-01T20:19:53.080Z"
     },
-    "c04c1bfe78647b49": {
-      "key": "c04c1bfe78647b49",
-      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-649432693714346116",
-      "title": "TEST PUSH",
-      "content_type": "game",
-      "platform": "",
-      "is_arabic_ps3": false,
-      "article_url": "https://marcorx6.blogspot.com/2027/01/test-push.html",
-      "image_url": "https://images.pexels.com/photos/275033/pexels-photo-275033.jpeg",
-      "format": "PKG",
-      "language": "English",
-      "status": "pending",
-      "notification_status": "pending",
-      "notification_sent_to": [
-        "7390900138"
-      ],
-      "size": "'+esc(d.size)+'",
-      "version": "'+esc(d.version)+'",
-      "password": "'+esc(d.pass)+'",
-      "rights": "'+esc(d.rights)+'",
-      "article_page_checked_at": "2027-01-01T20:32:30.429Z",
-      "review_messages": [
-        {
-          "chat_id": 1399796450,
-          "message_id": 2259
-        }
-      ]
-    },
     "e2807836ddde7e53": {
       "key": "e2807836ddde7e53",
       "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-7413274781598038682",
@@ -4614,14 +4586,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_image_saved",
-      "target": "b5c91fb667e5813b",
-      "details": "",
-      "timestamp": 1798022620418
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -6213,6 +6177,14 @@
       "target": "890868645c03fd29",
       "details": "",
       "timestamp": 1798825954817
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_deleted_from_queue",
+      "target": "c04c1bfe78647b49",
+      "details": "",
+      "timestamp": 1798841692782
     }
   ],
   "known_users": {
