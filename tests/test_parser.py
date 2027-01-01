@@ -104,12 +104,12 @@ class BloggerParserTests(unittest.TestCase):
         self.assertEqual(target_channel(post), "@MARCO_RX7")
         self.assertEqual(missing_fields(post), [])
         message = format_post(post)
-        self.assertIn("اسـم الـثـيـم // ▼\\nMidnight Theme", message)
+        self.assertIn("اسـم الـثـيـم // ▼\nMidnight Theme", message)
         self.assertIn("الـنـسـخـة // ⫸ Playstation 4", message)
         self.assertIn("الـصـيـغـة // ⫸ P3T", message)
         self.assertIn("الـحـجـم // ⫸ 2MB", message)
-        self.assertIn("رابـط التحميل ▼\\n\\nhttps://marcorx6.blogspot.com/2027/01/theme.html", message)
-        self.assertIn("كلمة السر\\n\\nRX6\\n\\nRX6 / 𝘛𝘌𝘈𝘔", message)
+        self.assertIn("رابـط التحميل ▼\n\nhttps://marcorx6.blogspot.com/2027/01/theme.html", message)
+        self.assertIn("كلمة السر\n\nRX6\n\nRX6 / 𝘛𝘌𝘈𝘔", message)
 
     def test_process_update_ignores_null_restart_payload(self):
         process_update(None, {})
