@@ -4112,26 +4112,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "eecd66c69cc9095d",
+      "key": "7a0901c4dc627e60",
       "mode": "field",
-      "started_at": 1798568915887,
-      "last_activity_at": 1798568920492,
-      "menu_message_id": 2124,
+      "started_at": 1798771244143,
+      "last_activity_at": 1798771244143,
+      "menu_message_id": 2183,
       "draft": {},
       "draft_base": {
-        "title": "Dark Souls: Prepare to Die Edition",
-        "version": "غير معروف",
-        "format": "ZIP",
+        "title": "God Of War Themes",
+        "version": "Playstation 3",
+        "format": "PKG",
         "platform": "PS3",
-        "size": "4.48GB",
-        "password": "SKZEZO",
-        "language": "العربية",
-        "rights": "SKZEZO",
+        "size": "'+esc(d.size)+'",
+        "password": "RX6",
+        "language": "الإنجليزية",
+        "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIITmsz--A3xqc8ki7e1ndSL1rYPQzDAAJ-EGsbYHKhUXEjgy9lx3cWAQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     },
     "5939816344": {
       "key": "c74d19964f8c9448",
@@ -4162,14 +4160,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_image_saved",
-      "target": "5cd158cb8f7b7949",
-      "details": "",
-      "timestamp": 1797728221390
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5761,6 +5751,14 @@
       "target": "34fe40a224476608",
       "details": "",
       "timestamp": 1798771215149
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "7a0901c4dc627e60",
+      "details": "",
+      "timestamp": 1798771244143
     }
   ],
   "known_users": {
