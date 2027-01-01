@@ -4191,6 +4191,11 @@
         {
           "chat_id": 5939816344,
           "message_id": 2200
+        },
+        {
+          "chat_id": 5939816344,
+          "message_id": 2201,
+          "kind": "details"
         }
       ]
     }
