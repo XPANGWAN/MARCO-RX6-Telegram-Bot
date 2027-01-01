@@ -3987,7 +3987,8 @@
           "chat_id": 1399796450,
           "message_id": 2168
         }
-      ]
+      ],
+      "content_type": "theme"
     },
     "6a8d247d6a27e907": {
       "key": "6a8d247d6a27e907",
@@ -4038,7 +4039,8 @@
           "chat_id": 1399796450,
           "message_id": 2171
         }
-      ]
+      ],
+      "content_type": "theme"
     },
     "34fe40a224476608": {
       "key": "34fe40a224476608",
@@ -4060,7 +4062,8 @@
         "1399796450",
         "7390900138"
       ],
-      "article_page_checked_at": "2026-12-31T13:20:16.845Z"
+      "article_page_checked_at": "2026-12-31T13:20:16.845Z",
+      "content_type": "theme"
     },
     "7a0901c4dc627e60": {
       "key": "7a0901c4dc627e60",
@@ -4081,14 +4084,15 @@
         "1399796450",
         "7390900138"
       ],
-      "size": "'+esc(d.size)+'",
+      "size": "",
       "article_page_checked_at": "2026-12-31T13:23:22.032Z",
       "review_messages": [
         {
           "chat_id": 1399796450,
           "message_id": 2172
         }
-      ]
+      ],
+      "content_type": "theme"
     }
   },
   "edit_mode": {
