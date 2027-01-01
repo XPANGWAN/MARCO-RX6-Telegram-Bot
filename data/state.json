@@ -4265,7 +4265,7 @@
       "platform": "PS3",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/neighbo-psychologcal-2.html",
-      "image_url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjuSaKUwKilY1Xyf_butFQ4s0iPisnm27mSsc0Hv_kWoKRBVVaFrw3qqc3oZpcAbRP8smnZS0yTKnoq3xf74TqFy-h0ncKmW5eHhSDm0UTiHV34T_aNR9g30C9kRoQqXfPv47A_PHMA98UeF_kuvXTvT855zuYbIzYVMyaDONNKQv3pdSt4TvokFhal7zc/s1600/1000284186.png",
+      "image_url": "",
       "size": "150MB",
       "version": "Port",
       "format": "PKG",
@@ -4284,7 +4284,9 @@
           "chat_id": 5939816344,
           "message_id": 2238
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIIwGs3OlthC3AltfDRwA9bkuwHqtrPAALSEGsbKKq5UcDWWnuCzwhDAQADAgADeQADPQQ",
+      "updated_at": 1798781533554
     }
   },
   "edit_mode": {
@@ -4326,9 +4328,9 @@
         "language": "الإنجليزية",
         "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIIwGs3OlthC3AltfDRwA9bkuwHqtrPAALSEGsbKKq5UcDWWnuCzwhDAQADAgADeQADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     }
   },
@@ -4338,14 +4340,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "e02c51b9d9d0a9c1",
-      "details": "",
-      "timestamp": 1798021868780
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5937,6 +5931,14 @@
       "target": "75ddb1c116007a5d",
       "details": "",
       "timestamp": 1798781528135
+    },
+    {
+      "actor": "5939816344",
+      "actor_name": "marco_rx6",
+      "action": "post_image_saved",
+      "target": "75ddb1c116007a5d",
+      "details": "",
+      "timestamp": 1798781533554
     }
   ],
   "known_users": {
