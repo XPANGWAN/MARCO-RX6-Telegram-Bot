@@ -4032,7 +4032,13 @@
         "1399796450",
         "7390900138"
       ],
-      "article_page_checked_at": "2026-12-31T13:18:29.428Z"
+      "article_page_checked_at": "2026-12-31T13:18:29.428Z",
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 2171
+        }
+      ]
     },
     "34fe40a224476608": {
       "key": "34fe40a224476608",
