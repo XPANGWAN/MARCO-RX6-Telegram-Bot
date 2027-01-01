@@ -4088,7 +4088,7 @@
       "language": "الإنجليزية",
       "password": "RX6",
       "rights": "RX6",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "pending",
       "notification_sent_to": [
         "1399796450",
@@ -4111,7 +4111,8 @@
         }
       ],
       "content_type": "theme",
-      "updated_at": 1798771256149
+      "updated_at": 1798771256149,
+      "publishing_at": 1798771282166
     }
   },
   "edit_mode": {
@@ -4144,14 +4145,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "scheduler",
-      "actor_name": "",
-      "action": "scheduled_post_published",
-      "target": "f6fbb09f9d43a6b2",
-      "details": "@MARCO_RX9",
-      "timestamp": 1797729774649
-    },
     {
       "actor": "scheduler",
       "actor_name": "",
@@ -5743,6 +5736,14 @@
       "target": "7a0901c4dc627e60",
       "details": "",
       "timestamp": 1798771267874
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "publish_approved",
+      "target": "7a0901c4dc627e60",
+      "details": "",
+      "timestamp": 1798771282166
     }
   ],
   "known_users": {
