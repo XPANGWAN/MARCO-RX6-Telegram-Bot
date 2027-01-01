@@ -1962,6 +1962,15 @@ async function processReviewCallback(env, query) {
     } else {
       await ownerMessage(env, chatId, "هذا المنشور غير موجود أو تمت معالجته مسبقاً.");
     }
+    if (result.kind === "saved" || result.kind === "saved_edit") {
+      try {
+        const latest = await readReviewState(env);
+        await refreshPostReviewPreviews(env, key, latest.state);
+        await refreshAdminQueueMessages(env, latest.state);
+      } catch (refreshError) {
+        console.error("Post preview refresh failed after channel change:", refreshError?.message || String(refreshError));
+      }
+    }
     return;
   }
 
