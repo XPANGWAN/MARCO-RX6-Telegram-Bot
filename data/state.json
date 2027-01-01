@@ -4157,10 +4157,11 @@
       "password": "RX6",
       "rights": "RX6",
       "status": "pending",
-      "notification_status": "pending",
+      "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
-        "7390900138"
+        "7390900138",
+        "5939816344"
       ],
       "article_page_checked_at": "2027-01-01T02:54:41.096Z",
       "review_messages": []
@@ -4181,10 +4182,11 @@
       "password": "RX6",
       "rights": "RX6",
       "status": "pending",
-      "notification_status": "pending",
+      "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
-        "7390900138"
+        "7390900138",
+        "5939816344"
       ],
       "article_page_checked_at": "2027-01-01T02:56:27.654Z",
       "review_messages": [
