@@ -306,11 +306,12 @@ def keyboard(key: str, ready: bool) -> dict[str, Any]:
     rows = []
     if ready:
         rows.append([{"text": "✅ موافقة ونشر", "callback_data": f"approve:{key}"}])
-    rows.extend([
-        [{"text": "✏️ تعديل البيانات", "callback_data": f"edit:{key}"},
-         {"text": "🖼 تغيير الصورة", "callback_data": f"image:{key}"}],
-        [{"text": "🔀 تغيير القناة", "callback_data": f"channel:{key}"}],
+    rows.append([
+        {"text": "✏️ تعديل البيانات", "callback_data": f"edit:{key}"},
+        {"text": "🖼 تغيير الصورة", "callback_data": f"image:{key}"},
     ])
+    if post.get("content_type") != "theme":
+        rows.append([{"text": "🔀 تغيير القناة", "callback_data": f"channel:{key}"}])
     if ready:
         rows.append([{"text": "🗓 جدولة النشر", "callback_data": f"schedule:{key}"}])
     rows.append([{"text": "❌ رفض المنشور", "callback_data": f"reject:{key}"}])
@@ -413,7 +414,7 @@ def handle_callback(update: dict[str, Any], state: dict[str, Any], callback_answ
         return
     if action == "approve":
         missing = missing_fields(post)
-        channel = target_channel(post.get("platform", ""), post.get("selected_channel", ""))
+        channel = target_channel(post)
         if missing:
             send_user(user_id, "لا يمكن النشر بعد. أكمل البيانات التالية أولاً: " + ", ".join(missing))
             return
@@ -598,7 +599,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
         post["scheduled_at"] = scheduled.isoformat()
         state["edit_mode"].pop(user_id, None)
         audit(state, user_id, "post_scheduled", mode["key"])
-        channel = target_channel(post.get("platform", ""), post.get("selected_channel", ""))
+        channel = target_channel(post)
         send_user(user_id, f"🗓 تمت جدولة «{post.get('title', 'المنشور')}» بتاريخ {scheduled.strftime('%Y-%m-%d %H:%M')} بتوقيت المغرب. سيتم النشر في {channel or 'قناة المنصة المحددة'} بعد حلول الموعد، ما لم تلغِ الجدولة.")
         return
     if mode["mode"] == "image":
@@ -688,7 +689,7 @@ def publish_due_scheduled(state: dict[str, Any]) -> None:
         if due > now:
             continue
         missing = missing_fields(post)
-        channel = target_channel(post.get("platform", ""), post.get("selected_channel", ""))
+        channel = target_channel(post)
         if missing or not channel:
             post["status"] = "failed"
             post["last_error"] = "incomplete_or_platform_channel_unconfigured"
