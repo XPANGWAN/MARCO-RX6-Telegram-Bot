@@ -4189,21 +4189,7 @@
         "5939816344"
       ],
       "article_page_checked_at": "2027-01-01T02:56:27.654Z",
-      "review_messages": [
-        {
-          "chat_id": 5939816344,
-          "message_id": 2200
-        },
-        {
-          "chat_id": 5939816344,
-          "message_id": 2201,
-          "kind": "details"
-        },
-        {
-          "chat_id": 5939816344,
-          "message_id": 2205
-        }
-      ]
+      "review_messages": []
     }
   },
   "edit_mode": {},
