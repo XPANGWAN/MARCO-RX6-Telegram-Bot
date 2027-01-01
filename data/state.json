@@ -4210,25 +4210,24 @@
   },
   "edit_mode": {
     "1399796450": {
-      "key": "a91ee047399475c7",
+      "key": "92aecce7b59a4453",
       "mode": "field",
-      "started_at": 1798773382425,
-      "last_activity_at": 1798773387353,
-      "menu_message_id": 2219,
+      "started_at": 1798773415199,
+      "last_activity_at": 1798773415199,
+      "menu_message_id": 2223,
       "draft": {},
       "draft_base": {
-        "title": "God of War Dynamic",
+        "title": "Itachi Uchiha Tsukuyomi Dynamic Theme",
         "version": "Playstation 3",
         "format": "PKG",
-        "platform": "PS3",
-        "size": "9.46MB",
+        "platform": "",
+        "size": "4.44MB",
         "password": "RX6",
         "language": "الإنجليزية",
         "rights": "RX6",
         "selected_channel": "",
         "image_file_id": ""
-      },
-      "field": ""
+      }
     }
   },
   "initialized": true,
@@ -4237,14 +4236,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "8d0ea2490c812c8d",
-      "details": "",
-      "timestamp": 1798021319012
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5836,6 +5827,14 @@
       "target": "a91ee047399475c7",
       "details": "",
       "timestamp": 1798773399298
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_started",
+      "target": "92aecce7b59a4453",
+      "details": "",
+      "timestamp": 1798773415199
     }
   ],
   "known_users": {
