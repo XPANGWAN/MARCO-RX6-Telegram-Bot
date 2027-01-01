@@ -4111,27 +4111,6 @@
     }
   },
   "edit_mode": {
-    "1399796450": {
-      "key": "7a0901c4dc627e60",
-      "mode": "field",
-      "started_at": 1798771244143,
-      "last_activity_at": 1798771265637,
-      "menu_message_id": 2183,
-      "draft": {},
-      "draft_base": {
-        "title": "God Of War Themes",
-        "version": "Playstation 3",
-        "format": "PKG",
-        "platform": "PS3",
-        "size": "5.02MB",
-        "password": "RX6",
-        "language": "الإنجليزية",
-        "rights": "RX6",
-        "selected_channel": "",
-        "image_file_id": ""
-      },
-      "field": ""
-    },
     "5939816344": {
       "key": "c74d19964f8c9448",
       "mode": "field",
@@ -4161,14 +4140,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "scheduler",
-      "actor_name": "",
-      "action": "scheduled_post_published",
-      "target": "5cd158cb8f7b7949",
-      "details": "@MARCO_RX1",
-      "timestamp": 1797728453884
-    },
     {
       "actor": "scheduler",
       "actor_name": "",
@@ -5760,6 +5731,14 @@
       "target": "7a0901c4dc627e60",
       "details": "",
       "timestamp": 1798771256149
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_edit_cancelled",
+      "target": "7a0901c4dc627e60",
+      "details": "",
+      "timestamp": 1798771267874
     }
   ],
   "known_users": {
