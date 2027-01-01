@@ -4084,15 +4084,16 @@
         "1399796450",
         "7390900138"
       ],
-      "size": "",
-      "article_page_checked_at": "2026-12-31T13:23:22.032Z",
+      "size": "'+esc(d.size)+'",
+      "article_page_checked_at": "2027-01-01T02:38:32.644Z",
       "review_messages": [
         {
           "chat_id": 1399796450,
           "message_id": 2172
         }
       ],
-      "content_type": "theme"
+      "content_type": "theme",
+      "updated_at": "2027-01-01T02:38:33.512Z"
     }
   },
   "edit_mode": {
