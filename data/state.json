@@ -4177,7 +4177,7 @@
       "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-7998636489730383329",
       "title": "God of War Dynamic",
       "content_type": "theme",
-      "platform": "",
+      "platform": "PS3",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/god-of-war-dynamic.html",
       "image_url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjPI_XxZTfva4DGcMtbK3Mgkk5AEcffwFFxY39Tvfbkn3G4wfrpra6WBcy4rUK00GN-M7KZlBXs6sqK4aD0li8E5jQ0MHuIw_qOPoPM2072ZPQ3-kPqHQ8xp0-KwUGRpKZX8GTz7yLEZFh7tmoa3pTuZwbd-r77WN_rXPTTf90zgrXSZUmhZsSTmIeqskE/s1600/1000284158.png",
@@ -4201,7 +4201,7 @@
           "message_id": 2219
         }
       ],
-      "updated_at": "2027-01-01T03:06:48.545Z"
+      "updated_at": 1798773399298
     }
   },
   "edit_mode": {
@@ -4216,7 +4216,7 @@
         "title": "God of War Dynamic",
         "version": "Playstation 3",
         "format": "PKG",
-        "platform": "",
+        "platform": "PS3",
         "size": "9.46MB",
         "password": "RX6",
         "language": "الإنجليزية",
@@ -4224,7 +4224,7 @@
         "selected_channel": "",
         "image_file_id": ""
       },
-      "field": "platform"
+      "field": ""
     }
   },
   "initialized": true,
@@ -4233,14 +4233,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_scheduled",
-      "target": "e9148561c5d240a2",
-      "details": "after_60_minutes",
-      "timestamp": 1798021303234
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5832,6 +5824,14 @@
       "target": "platform",
       "details": "",
       "timestamp": 1798773389250
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_field_saved",
+      "target": "a91ee047399475c7",
+      "details": "",
+      "timestamp": 1798773399298
     }
   ],
   "known_users": {
