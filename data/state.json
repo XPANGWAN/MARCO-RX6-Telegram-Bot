@@ -4146,7 +4146,7 @@
       "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-6379249280866656613",
       "title": "Itachi Uchiha Tsukuyomi Dynamic Theme",
       "content_type": "theme",
-      "platform": "",
+      "platform": "PS3",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2026/12/itachi-uchiha-tsukuyomi-dynamic-theme.html",
       "image_url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiiZ-uIkYZ3IDBl1ip-6qW08DB-_4boKjtVarFR5n1P2bHaGBHnc0ZYjhS69dvIdBs4HS5A24x8ZJxdyArYxkRe6Uy2EYhqiyhWX-gzi8_-QDgJVnKe0f6CEU7HK4pot3t5SZKMm5w4hUSAkTYOMGtmNa11WjfarJE8PKfkLNYsPM9NNBtDVTq9Z2QnRFU/s1600/1000284155.jpg",
@@ -4174,7 +4174,7 @@
           "message_id": 2223
         }
       ],
-      "updated_at": "2027-01-01T03:15:21.192Z"
+      "updated_at": 1798773546082
     },
     "a91ee047399475c7": {
       "key": "a91ee047399475c7",
@@ -4220,7 +4220,7 @@
         "title": "Itachi Uchiha Tsukuyomi Dynamic Theme",
         "version": "Playstation 3",
         "format": "PKG",
-        "platform": "",
+        "platform": "PS3",
         "size": "4.44MB",
         "password": "RX6",
         "language": "الإنجليزية",
@@ -4228,7 +4228,7 @@
         "selected_channel": "",
         "image_file_id": ""
       },
-      "field": "platform"
+      "field": ""
     }
   },
   "initialized": true,
@@ -4237,14 +4237,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_image_saved",
-      "target": "8d0ea2490c812c8d",
-      "details": "",
-      "timestamp": 1798021332484
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5836,6 +5828,14 @@
       "target": "platform",
       "details": "",
       "timestamp": 1798773421109
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_field_saved",
+      "target": "92aecce7b59a4453",
+      "details": "",
+      "timestamp": 1798773546082
     }
   ],
   "known_users": {
