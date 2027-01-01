@@ -1,6 +1,6 @@
 # MARCO RX6 Telegram Bot
 
-A dedicated Telegram publishing bot for the MARCO RX6 Blogger library. It detects new Blogger posts, extracts game details and cover images, notifies the owner and authorized admins, and opens full previews from a shared review queue. It publishes only after an explicit approval..
+A dedicated Telegram publishing bot for the MARCO RX6 Blogger library. It detects new Blogger game and theme posts, extracts their details and images, notifies the owner and authorized admins, and opens full previews from a shared review queue. It publishes only after an explicit approval.
 
 - The private-chat home keyboard is persistent (`is_persistent: true`) and stays visible below the message field; users cannot accidentally dismiss it from the admin menu.
 
@@ -8,7 +8,10 @@ A dedicated Telegram publishing bot for the MARCO RX6 Blogger library. It detect
 
 - Approved PS3 posts are published to `@MARCO_RX1`.
 - Approved PS4 posts are published to `@MARCO_RX3`.
-- Approved PS5 posts are published to `@MARCO_RX9`.
+- Approved PS5 game posts are published to `@MARCO_RX9`.
+- Approved Blogger theme posts (PS3 / PS4) are published to `@MARCO_RX7` using the dedicated THEMES caption template.
+- Theme posts are identified by Blogger labels such as `Themes`, `Theme`, or `ثيمات`; the console is read from the PS3 / PS4 Blogger label or the post content.
+- Theme captions contain the theme name, console (`Playstation 3` / `Playstation 4`), format, size, Blogger article/download link, password, and `RX6 / 𝘛𝘌𝘈𝘔` signature.
 - The bot never publishes automatically. Every post requires explicit owner/admin approval.
 - New-post notifications are sent privately; admins open the shared review queue to view full previews and moderation controls.
 - The per-post “change channel” control selects one of these three platform destinations.
@@ -21,8 +24,9 @@ A dedicated Telegram publishing bot for the MARCO RX6 Blogger library. It detect
 4. The everyday Telegram keyboard stays compact: **Home**, **Pending posts**, and **Admin center**. The owner opens moderator management from the Admin center; it no longer occupies the home keyboard.
 5. Admins open a post from the shared queue to view its preview, then approve, reject, or open the edit options. Extra actions such as changing the cover, destination channel, or schedule remain available from the post view.
 6. The pending queue can also be opened directly with the **📥 المنشورات المنتظرة** home button. The Admin center contains queue, statistics, history, moderator activity, and owner-only controls.
-7. Approval is blocked if required information, a supported platform (PS3/PS4/PS5), or a cover is missing.
-8. Approved posts are published to the channel matching the selected platform (PS3/PS4/PS5).
+7. Approval is blocked if required information, a supported platform, or an image is missing. Game posts require PS3/PS4/PS5 and their game fields; theme posts require PS3/PS4, format, size, password, and their Blogger article link.
+8. Approved game posts are published to the channel matching the selected platform (PS3/PS4/PS5); theme posts always go to `@MARCO_RX7`.
+9. The shared review queue includes a dedicated **THEMES** filter; theme edits use the theme-specific field labels and do not expose the game-channel selector.
 9. Published and rejected Blogger post IDs are recorded to prevent normal duplicate processing.
 
 The public caption follows the Arabic template requested for MARCO RX6. Language and rights are shown in the private review message, not in the public caption.
