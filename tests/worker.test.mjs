@@ -52,7 +52,7 @@ test("Blogger theme posts use the dedicated template and channel", async () => {
     "<id>tag:blogger.com,1999:blog-1.post-99</id>" +
     "<title>Midnight Theme</title>" +
     '<link rel="alternate" href="https://marcorx6.blogspot.com/2027/01/midnight-theme.html" />' +
-    '<category term="Themes" /><category term="Playstation 4" />' +
+    '<category term="ثيمات" /><category term="Playstation 4" />' +
     '<content type="html"><![CDATA[<img src="https://blogger.googleusercontent.com/img/s1600/theme.jpg" />' +
     "<ul><li>الصيغة: P3T</li><li>الحجم: 2MB</li><li>كلمة السر: RX6</li></ul>" +
     "]]></content></entry>";
