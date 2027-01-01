@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../cloudflare/worker.js", import.meta.url), "utf8");
 assert.doesNotMatch(source, /\\\\n/, "Telegram message strings must use real newline escapes, not literal \\n text");
-const { default: worker, TelegramBloggerPoller, TelegramUpdateLedger, extractAtomFields, enrichBloggerArticle, telegram } = await import(
+const { default: worker, TelegramBloggerPoller, TelegramUpdateLedger, extractAtomFields, enrichBloggerArticle, telegram, parseAtomEntry, formatApprovedPost, missingPostFields, targetChannel } = await import(
   "data:text/javascript;base64," + Buffer.from(source, "utf8").toString("base64")
 );
 
@@ -45,6 +45,31 @@ test("Blogger article field extraction handles nested formatting and Arabic labe
   assert.equal(fields.version, "CUSA12345");
   assert.equal(fields.format, "PKG");
   assert.equal(fields.password, "RX6");
+});
+
+test("Blogger theme posts use the dedicated template and channel", async () => {
+  const entry = "<entry>" +
+    "<id>tag:blogger.com,1999:blog-1.post-99</id>" +
+    "<title>Midnight Theme</title>" +
+    '<link rel="alternate" href="https://marcorx6.blogspot.com/2027/01/midnight-theme.html" />' +
+    '<category term="Themes" /><category term="Playstation 4" />' +
+    '<content type="html"><![CDATA[<img src="https://blogger.googleusercontent.com/img/s1600/theme.jpg" />' +
+    "<ul><li>الصيغة: P3T</li><li>الحجم: 2MB</li><li>كلمة السر: RX6</li></ul>" +
+    "]]></content></entry>";
+  const post = await parseAtomEntry(entry);
+  assert.equal(post.content_type, "theme");
+  assert.equal(post.platform, "PS4");
+  assert.equal(targetChannel(post), "@MARCO_RX7");
+  assert.deepEqual(missingPostFields(post), []);
+  assert.equal(targetChannel({ platform: "PS3" }), "@MARCO_RX1");
+  assert.equal(formatApprovedPost(post),
+    "اسـم الـثـيـم // ▼\nMidnight Theme\n\n" +
+    "الـنـسـخـة // ⫸ Playstation 4\n\n" +
+    "الـصـيـغـة // ⫸ P3T\n\n" +
+    "الـحـجـم // ⫸ 2MB\n\n" +
+    "⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯\n\n" +
+    "رابـط التحميل ▼\n\nhttps://marcorx6.blogspot.com/2027/01/midnight-theme.html\n\n" +
+    "كلمة السر\n\nRX6\n\nRX6 / 𝘛𝘌𝘈𝘔");
 });
 
 test("Blogger enrichment fills missing fields and cover from the article page", async () => {
