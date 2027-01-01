@@ -4342,7 +4342,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2027/01/super-mario-odyssey.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1Zk-e_VoCGXxCc42XOzgWlTLeYWxlu7ms",
+      "image_url": "",
       "size": "6GB",
       "version": "SMOX29172",
       "format": "PKG",
@@ -4360,7 +4360,9 @@
           "chat_id": 1399796450,
           "message_id": 2250
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAIIy2s3587uUNgMYl3tFNZr0Ut7EstUAALcF2sbYFXAUUTkR2pYs77bAQADAgADeQADPQQ",
+      "updated_at": 1798825945882
     }
   },
   "edit_mode": {
@@ -4381,9 +4383,9 @@
         "language": "English/Arabic",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAIIy2s3587uUNgMYl3tFNZr0Ut7EstUAALcF2sbYFXAUUTkR2pYs77bAQADAgADeQADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     },
     "5939816344": {
@@ -4415,14 +4417,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_scheduled",
-      "target": "ab057042c215b87b",
-      "details": "after_60_minutes",
-      "timestamp": 1798022592516
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -6014,6 +6008,14 @@
       "target": "890868645c03fd29",
       "details": "",
       "timestamp": 1798825941561
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "890868645c03fd29",
+      "details": "",
+      "timestamp": 1798825945882
     }
   ],
   "known_users": {
