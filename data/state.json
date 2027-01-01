@@ -4408,7 +4408,9 @@
       "language": "English",
       "status": "pending",
       "notification_status": "pending",
-      "notification_sent_to": [],
+      "notification_sent_to": [
+        "7390900138"
+      ],
       "size": "'+esc(d.size)+'",
       "version": "'+esc(d.version)+'",
       "password": "'+esc(d.pass)+'",
