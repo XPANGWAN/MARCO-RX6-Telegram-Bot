@@ -199,7 +199,7 @@ export function targetChannel(post) {
 }
 function isSupportedPostPlatform(post) {
   const platform = String(post?.platform || "").trim().toUpperCase();
-  return post?.content_type === "theme" ? ["PS3", "PS4"].includes(platform) : ["PS3", "PS4", "PS5"].includes(platform);
+  return post?.content_type === "theme" ? (!platform || ["PS3", "PS4"].includes(platform)) : ["PS3", "PS4", "PS5"].includes(platform);
 }
 
 async function githubStateRequest(env, method, body) {
@@ -381,7 +381,7 @@ function isUsablePostImage(value) {
 export function missingPostFields(post) {
   const isTheme = post?.content_type === "theme";
   const required = isTheme
-    ? ["title", "platform", "format", "size", "password", "article_url"]
+    ? ["title", "format", "size", "password", "article_url"]
     : ["title", "version", "format", "platform", "size", "password", "article_url"];
   const missing = required.filter((field) => !String(post?.[field] ?? "").trim());
   const platform = String(post?.platform || "").trim().toUpperCase();
@@ -909,8 +909,7 @@ function reviewDetailsKeyboard(key, expanded = false) {
   return { inline_keyboard: [[{ text: expanded ? "إخفاء التفاصيل ▲" : "المزيد من التفاصيل ▼", callback_data: (expanded ? "detailsless:" : "detailsmore:") + key }]] };
 }
 function reviewKeyboard(key, post) {
-  const ready = missingPostFields(post).length === 0 &&
-    ["PS3", "PS4", "PS5"].includes(String(post.platform || "").toUpperCase());
+  const ready = missingPostFields(post).length === 0 && isSupportedPostPlatform(post);
   const rows = [];
   if (ready) rows.push([{ text: "✅ موافقة ونشر", callback_data: `approve:${key}` }]);
   // Keep the review card focused: cover and channel changes are available
