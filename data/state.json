@@ -4202,26 +4202,24 @@
   },
   "edit_mode": {
     "5939816344": {
-      "key": "c74d19964f8c9448",
+      "key": "a91ee047399475c7",
       "mode": "field",
-      "started_at": 1798722401603,
-      "last_activity_at": 1798722409765,
-      "menu_message_id": 2156,
+      "started_at": 1798772257126,
+      "last_activity_at": 1798772257126,
+      "menu_message_id": 2200,
       "draft": {},
       "draft_base": {
-        "title": "God of War III Arabic",
-        "version": "BCUS98111",
-        "format": "فولدر",
-        "platform": "PS3",
-        "size": "30.14GB",
-        "password": "لايوجد",
-        "language": "العربية",
-        "rights": "مجد للتعريب احمد",
+        "title": "God of War Dynamic",
+        "version": "Playstation 3",
+        "format": "PKG",
+        "platform": "",
+        "size": "9.46MB",
+        "password": "RX6",
+        "language": "الإنجليزية",
+        "rights": "RX6",
         "selected_channel": "",
-        "image_file_id": "AgACAgQAAxkBAAIIbms2U25bGEs6WW7PbFdSfJDjcViVAAIbEWsbzfGwURoZ-k3p4gt1AQADAgADdwADPQQ"
-      },
-      "image_pending": false,
-      "field": ""
+        "image_file_id": ""
+      }
     }
   },
   "initialized": true,
@@ -4230,14 +4228,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_edit_started",
-      "target": "e9148561c5d240a2",
-      "details": "",
-      "timestamp": 1798021227293
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5829,6 +5819,14 @@
       "target": "6a8d247d6a27e907",
       "details": "",
       "timestamp": 1798771408245
+    },
+    {
+      "actor": "5939816344",
+      "actor_name": "marco_rx6",
+      "action": "post_edit_started",
+      "target": "a91ee047399475c7",
+      "details": "",
+      "timestamp": 1798772257126
     }
   ],
   "known_users": {
