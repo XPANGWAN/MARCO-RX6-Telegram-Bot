@@ -25,13 +25,21 @@ FEED_URL = (
     or "https://marcorx6.blogspot.com/feeds/posts/default?alt=atom&max-results=25"
 ).strip()
 CHANNELS = {"PS3": "@MARCO_RX1", "PS4": "@MARCO_RX3", "PS5": "@MARCO_RX9"}
-def target_channel(platform: str, selected_channel: str = "") -> str:
-    """Route an approved post to its matching production platform channel."""
+THEMES_CHANNEL = "@MARCO_RX7"
+def target_channel(platform: str | dict[str, Any], selected_channel: str = "") -> str:
+    """Route theme posts to their dedicated channel and games by platform."""
+    if isinstance(platform, dict):
+        post = platform
+        if post.get("content_type") == "theme":
+            return THEMES_CHANNEL
+        selected_channel = str(post.get("selected_channel") or selected_channel)
+        platform = str(post.get("platform") or "")
     selected = (selected_channel or "").strip().upper()
     fallback = (platform or "").strip().upper()
     return CHANNELS.get(selected) or CHANNELS.get(fallback, "")
 REQUIRED = ("title", "version", "format", "platform", "size", "password", "article_url", "image_url")
 FIELD_LABELS = {
+    "theme_name": ("اسم الثيم", "اسم التيم", "theme name"),
     "size": ("الحجم", "حجم اللعبة", "size"),
     "version": ("رقم النسخة", "النسخة", "الإصدار", "الاصدار", "version", "cusa"),
     "format": ("الصيغة", "التنسيق", "format"),
@@ -129,12 +137,27 @@ def parse_entry(entry: Any) -> dict[str, Any]:
     tags = [str(x.get("term", "")).strip() for x in getattr(entry, "tags", [])]
     platform = detect_platform(tags)
     normalized_tags = " ".join(tags).replace("٣", "3").replace("۳", "3").lower()
-    is_arabic_ps3 = platform == "PS3" and (
+    content_type = "theme" if any(
+        re.search(r"(?:^|[^a-z])themes?(?:$|[^a-z])|ثيم(?:ات)?", tag, re.I)
+        for tag in tags
+    ) else "game"
+    fields = extract_fields(content)
+    title = html.unescape(getattr(entry, "title", "")).strip()
+    if content_type == "theme" and not title:
+        title = fields.get("theme_name", "")
+    if content_type == "theme":
+        signals = " ".join([title, normalized_tags, BeautifulSoup(content, "html.parser").get_text(" ", strip=True), fields.get("version", "")])
+        if platform not in {"PS3", "PS4"}:
+            platform = ""
+            for candidate in ("PS3", "PS4"):
+                digit = candidate[-1]
+                if re.search(rf"\b(?:{candidate}|PLAYSTATION\s*{digit})\b|بلاي\s*ستيشن\s*{digit}|بلايستيشن\s*{digit}", signals, re.I):
+                    platform = candidate
+                    break
+    is_arabic_ps3 = content_type == "game" and platform == "PS3" and (
         "ps3arabic" in re.sub(r"[^a-z0-9]", "", normalized_tags)
         or bool(re.search(r"(?:معرب|مترجم|تعريب)", normalized_tags))
     )
-    fields = extract_fields(content)
-    title = html.unescape(getattr(entry, "title", "")).strip()
     image_url = extract_image(content)
     post_id = str(getattr(entry, "id", "") or article_url or title)
     key = hashlib.sha256(post_id.encode("utf-8")).hexdigest()[:16]
@@ -142,6 +165,7 @@ def parse_entry(entry: Any) -> dict[str, Any]:
         "key": key,
         "post_id": post_id,
         "title": title,
+        "content_type": content_type,
         "platform": platform,
         "is_arabic_ps3": is_arabic_ps3,
         "article_url": clean_url(article_url),
@@ -152,13 +176,28 @@ def parse_entry(entry: Any) -> dict[str, Any]:
 
 
 def missing_fields(post: dict[str, Any]) -> list[str]:
-    missing = [name for name in REQUIRED if name != "image_url" and not str(post.get(name, "")).strip()]
+    required = ("title", "platform", "format", "size", "password", "article_url") if post.get("content_type") == "theme" else REQUIRED
+    missing = [name for name in required if name != "image_url" and not str(post.get(name, "")).strip()]
+    platform = str(post.get("platform", "")).strip().upper()
+    supported = {"PS3", "PS4"} if post.get("content_type") == "theme" else {"PS3", "PS4", "PS5"}
+    if platform and platform not in supported and "platform" not in missing:
+        missing.append("platform")
     if not post.get("image_url") and not post.get("image_file_id"):
         missing.append("image_url")
     return missing
 
 
 def format_post(post: dict[str, Any]) -> str:
+    if post.get("content_type") == "theme":
+        return (
+            f"اسـم الـثـيـم // ▼\n{post.get('title', '')}\n\n"
+            f"الـنـسـخـة // ⫸ {display_platform(str(post.get('platform', '')))}\n\n"
+            f"الـصـيـغـة // ⫸ {post.get('format', '')}\n\n"
+            f"الـحـجـم // ⫸ {post.get('size', '')}\n\n"
+            "⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯\n\n"
+            f"رابـط التحميل ▼\n\n{post.get('article_url', '')}\n\n"
+            f"كلمة السر\n\n{post.get('password', '')}\n\nRX6 / 𝘛𝘌𝘈𝘔"
+        )
     # The redesigned template is exclusive to Arabic PS3 posts.
     values = {k: str(post.get(k, "")) for k in ("title", "version", "format", "platform", "size", "article_url", "password")}
     is_arabic_ps3 = str(post.get("platform", "")).strip().upper() == "PS3" and bool(post.get("is_arabic_ps3"))
@@ -263,15 +302,16 @@ def resolve_admin_target(value: str, state: dict[str, Any]) -> str | None:
     return str(record.get("id")) if record and str(record.get("id", "")).isdigit() else None
 
 
-def keyboard(key: str, ready: bool) -> dict[str, Any]:
+def keyboard(key: str, ready: bool, post: dict[str, Any] | None = None) -> dict[str, Any]:
     rows = []
     if ready:
         rows.append([{"text": "✅ موافقة ونشر", "callback_data": f"approve:{key}"}])
-    rows.extend([
-        [{"text": "✏️ تعديل البيانات", "callback_data": f"edit:{key}"},
-         {"text": "🖼 تغيير الصورة", "callback_data": f"image:{key}"}],
-        [{"text": "🔀 تغيير القناة", "callback_data": f"channel:{key}"}],
+    rows.append([
+        {"text": "✏️ تعديل البيانات", "callback_data": f"edit:{key}"},
+        {"text": "🖼 تغيير الصورة", "callback_data": f"image:{key}"},
     ])
+    if (post or {}).get("content_type") != "theme":
+        rows.append([{"text": "🔀 تغيير القناة", "callback_data": f"channel:{key}"}])
     if ready:
         rows.append([{"text": "🗓 جدولة النشر", "callback_data": f"schedule:{key}"}])
     rows.append([{"text": "❌ رفض المنشور", "callback_data": f"reject:{key}"}])
@@ -374,7 +414,7 @@ def handle_callback(update: dict[str, Any], state: dict[str, Any], callback_answ
         return
     if action == "approve":
         missing = missing_fields(post)
-        channel = target_channel(post.get("platform", ""), post.get("selected_channel", ""))
+        channel = target_channel(post)
         if missing:
             send_user(user_id, "لا يمكن النشر بعد. أكمل البيانات التالية أولاً: " + ", ".join(missing))
             return
@@ -559,7 +599,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
         post["scheduled_at"] = scheduled.isoformat()
         state["edit_mode"].pop(user_id, None)
         audit(state, user_id, "post_scheduled", mode["key"])
-        channel = target_channel(post.get("platform", ""), post.get("selected_channel", ""))
+        channel = target_channel(post)
         send_user(user_id, f"🗓 تمت جدولة «{post.get('title', 'المنشور')}» بتاريخ {scheduled.strftime('%Y-%m-%d %H:%M')} بتوقيت المغرب. سيتم النشر في {channel or 'قناة المنصة المحددة'} بعد حلول الموعد، ما لم تلغِ الجدولة.")
         return
     if mode["mode"] == "image":
@@ -607,7 +647,7 @@ def handle_message(update: dict[str, Any], state: dict[str, Any]) -> None:
     send_user(user_id, "تم حفظ التعديل. هذه معاينة البيانات المحدّثة:")
     if mode["mode"] == "image":
         api("sendPhoto", {"chat_id": user_id, "photo": post["image_file_id"], "caption": "🖼 تمت معاينة صورة الغلاف الجديدة."})
-    send_user(user_id, format_post(post), keyboard(post["key"], not missing_fields(post)))
+    send_user(user_id, format_post(post), keyboard(post["key"], not missing_fields(post), post))
 
 
 def process_update(update: Any, state: dict[str, Any], callback_answered: bool = False) -> None:
@@ -649,7 +689,7 @@ def publish_due_scheduled(state: dict[str, Any]) -> None:
         if due > now:
             continue
         missing = missing_fields(post)
-        channel = target_channel(post.get("platform", ""), post.get("selected_channel", ""))
+        channel = target_channel(post)
         if missing or not channel:
             post["status"] = "failed"
             post["last_error"] = "incomplete_or_platform_channel_unconfigured"

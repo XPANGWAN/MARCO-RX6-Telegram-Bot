@@ -88,6 +88,29 @@ class BloggerParserTests(unittest.TestCase):
         self.assertIn("نـظـام التشغيل // ⫸ Playstation 3", message)
         self.assertNotIn("اللعبـة مترجمـة", message)
 
+    def test_theme_posts_use_dedicated_template_and_channel(self):
+        entry = SimpleNamespace(
+            content=[{"value": """
+                <img src="https://blogger.googleusercontent.com/img/s1600/theme.jpg">
+                <ul><li>الصيغة: P3T</li><li>الحجم: 2MB</li><li>كلمة السر: RX6</li></ul>
+            """}], summary="",
+            links=[{"rel": "alternate", "href": "https://marcorx6.blogspot.com/2027/01/theme.html"}],
+            tags=[{"term": "Themes"}, {"term": "Playstation 4"}],
+            title="Midnight Theme", id="blogger-theme-ps4",
+        )
+        post = parse_entry(entry)
+        self.assertEqual(post["content_type"], "theme")
+        self.assertEqual(post["platform"], "PS4")
+        self.assertEqual(target_channel(post), "@MARCO_RX7")
+        self.assertEqual(missing_fields(post), [])
+        message = format_post(post)
+        self.assertIn("اسـم الـثـيـم // ▼\nMidnight Theme", message)
+        self.assertIn("الـنـسـخـة // ⫸ Playstation 4", message)
+        self.assertIn("الـصـيـغـة // ⫸ P3T", message)
+        self.assertIn("الـحـجـم // ⫸ 2MB", message)
+        self.assertIn("رابـط التحميل ▼\n\nhttps://marcorx6.blogspot.com/2027/01/theme.html", message)
+        self.assertIn("كلمة السر\n\nRX6\n\nRX6 / 𝘛𝘌𝘈𝘔", message)
+
     def test_process_update_ignores_null_restart_payload(self):
         process_update(None, {})
         process_update("null", {})
