@@ -190,10 +190,16 @@ async function registerWebhook(request, env) {
 const GITHUB_REPO = "XPANGWAN/MARCO-RX6-Telegram-Bot";
 const STATE_PATH = "data/state.json";
 const CHANNELS = { PS3: "@MARCO_RX1", PS4: "@MARCO_RX3", PS5: "@MARCO_RX9" };
-function targetChannel(post) {
+const THEMES_CHANNEL = "@MARCO_RX7";
+export function targetChannel(post) {
+  if (post?.content_type === "theme") return THEMES_CHANNEL;
   const selected = String(post?.selected_channel || "").trim().toUpperCase();
   const platform = String(post?.platform || "").trim().toUpperCase();
   return CHANNELS[selected] || CHANNELS[platform] || "";
+}
+function isSupportedPostPlatform(post) {
+  const platform = String(post?.platform || "").trim().toUpperCase();
+  return post?.content_type === "theme" ? ["PS3", "PS4"].includes(platform) : ["PS3", "PS4", "PS5"].includes(platform);
 }
 
 async function githubStateRequest(env, method, body) {
@@ -372,16 +378,33 @@ function isUsablePostImage(value) {
   }
 }
 
-function missingPostFields(post) {
-  const required = ["title", "version", "format", "platform", "size", "password", "article_url"];
+export function missingPostFields(post) {
+  const isTheme = post?.content_type === "theme";
+  const required = isTheme
+    ? ["title", "platform", "format", "size", "password", "article_url"]
+    : ["title", "version", "format", "platform", "size", "password", "article_url"];
   const missing = required.filter((field) => !String(post?.[field] ?? "").trim());
   const platform = String(post?.platform || "").trim().toUpperCase();
-  if (platform && !["PS3", "PS4", "PS5"].includes(platform) && !missing.includes("platform")) missing.push("platform");
+  const supported = isTheme ? ["PS3", "PS4"] : ["PS3", "PS4", "PS5"];
+  if (platform && !supported.includes(platform) && !missing.includes("platform")) missing.push("platform");
   if (!post?.image_file_id && !isUsablePostImage(post?.image_url)) missing.push("image_url");
   return missing;
 }
 
-function formatApprovedPost(post) {
+export function formatApprovedPost(post) {
+  if (post?.content_type === "theme") {
+    const platformNames = { PS3: "Playstation 3", PS4: "Playstation 4" };
+    const platform = platformNames[String(post.platform || "").trim().toUpperCase()] || String(post.platform || "");
+    return (
+      `اسـم الـثـيـم // ▼\n${String(post.title || "")}\n\n` +
+      `الـنـسـخـة // ⫸ ${platform}\n\n` +
+      `الـصـيـغـة // ⫸ ${String(post.format || "")}\n\n` +
+      `الـحـجـم // ⫸ ${String(post.size || "")}\n\n` +
+      "⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯⌯\n\n" +
+      `رابـط التحميل ▼\n\n${String(post.article_url || "")}\n\n` +
+      `كلمة السر\n\n${String(post.password || "")}\n\nRX6 / 𝘛𝘌𝘈𝘔`
+    );
+  }
   const values = Object.fromEntries(
     ["title", "version", "format", "platform", "size", "article_url", "password"]
       .map((field) => [field, String(post?.[field] ?? "")]),
@@ -829,7 +852,12 @@ function appendAudit(state, actor, action, target, details = "") {
 }
 
 function editFieldsKeyboard(key, post = {}) {
-  const fields = [
+  const isTheme = post?.content_type === "theme";
+  const fields = isTheme ? [
+    ["📝 اسم الثيم", "title"], ["🎮 النسخة", "platform"],
+    ["📦 الصيغة", "format"], ["💾 الحجم", "size"],
+    ["🔐 كلمة السر", "password"],
+  ] : [
     ["📝 الاسم", "title"], ["🔢 النسخة", "version"],
     ["📦 الصيغة", "format"], ["🎮 المنصة", "platform"],
     ["💾 الحجم", "size"], ["🔐 كلمة السر", "password"],
@@ -843,10 +871,12 @@ function editFieldsKeyboard(key, post = {}) {
       return { text: `${label}: ${preview}`, callback_data: `setfield:${key}:${field}` };
     }));
   }
-  rows.push([
-    { text: `📢 القناة: ${post.selected_channel || post.platform || "تلقائي"}`, callback_data: `channel:${key}` },
-    { text: "🖼 الصورة", callback_data: `image:${key}` },
-  ]);
+  rows.push(isTheme
+    ? [{ text: "🖼 الصورة", callback_data: `image:${key}` }]
+    : [
+        { text: `📢 القناة: ${post.selected_channel || post.platform || "تلقائي"}`, callback_data: `channel:${key}` },
+        { text: "🖼 الصورة", callback_data: `image:${key}` },
+      ]);
   rows.push([{ text: "✔️ إنهاء التعديل", callback_data: `editcancel:${key}` }]);
   return { inline_keyboard: rows };
 }
@@ -855,16 +885,22 @@ function reviewDetailsText(post, expanded = false) {
   const statusLabel = { pending: "بانتظار المراجعة", publishing: "قيد النشر", published: "تم النشر", rejected: "مرفوض", failed: "فشل النشر", ignored: "تم التجاهل" }[post.status] || post.status || "غير معروف";
   const platform = { PS2: "Playstation 2", PS3: "Playstation 3", PS4: "Playstation 4", PS5: "Playstation 5" }[String(post.platform || "").toUpperCase()] || "غير محددة";
   const channel = targetChannel(post) || "غير محددة";
-  const lines = ["📄 " + String(post.title || "بلا عنوان").slice(0, 180), "الحالة: " + statusLabel, "🎮 النظام: " + platform, "📢 القناة: " + (post.selected_channel || post.platform || "غير محددة") + " — " + channel];
+  const isTheme = post?.content_type === "theme";
+  const lines = ["📄 " + String(post.title || "بلا عنوان").slice(0, 180), "الحالة: " + statusLabel,
+    (isTheme ? "🎨 نوع المنشور: Themes\n🎮 النسخة: " : "🎮 النظام: ") + platform,
+    "📢 القناة: " + (isTheme ? channel : (post.selected_channel || post.platform || "غير محددة") + " — " + channel)];
   if (String(post.platform || "").toUpperCase() === "PS3" && post.is_arabic_ps3 === true) lines.push("🌐 تصنيف المحتوى: PS3 معربة");
-  const fieldLabels = { title: "اسم اللعبة", version: "رقم النسخة", format: "الصيغة", platform: "منصة مدعومة (PS3 / PS4 / PS5)", size: "الحجم", password: "كلمة السر", article_url: "رابط المقال", image_url: "صورة الغلاف" };
+  const fieldLabels = isTheme
+    ? { title: "اسم الثيم", platform: "النسخة (Playstation 3 / Playstation 4)", format: "الصيغة", size: "الحجم", password: "كلمة السر", article_url: "رابط المقال", image_url: "صورة الثيم" }
+    : { title: "اسم اللعبة", version: "رقم النسخة", format: "الصيغة", platform: "منصة مدعومة (PS3 / PS4 / PS5)", size: "الحجم", password: "كلمة السر", article_url: "رابط المقال", image_url: "صورة الغلاف" };
   const missing = missingPostFields(post);
   if (missing.length) lines.push("⚠️ يحتاج استكمال: " + missing.map((field) => fieldLabels[field] || field).join("، "));
   if (!expanded) { lines.push("", "اضغط «المزيد من التفاصيل» لعرض بقية بيانات المنشور."); return lines.join("\n"); }
   const username = String(post.published_channel || "").replace(/^@/, "");
   const publishedUrl = username && post.telegram_message_id ? "https://t.me/" + username + "/" + post.telegram_message_id : "";
   const scheduledLabel = post.scheduled_at ? new Intl.DateTimeFormat("ar-MA", { timeZone: "Africa/Casablanca", dateStyle: "medium", timeStyle: "short" }).format(new Date(post.scheduled_at)) + " (توقيت المغرب)" : "";
-  const optional = [["النسخة",post.version],["الصيغة",post.format],["الحجم",post.size],["اللغة",post.language],["الحقوق",post.rights],["كلمة السر",post.password],["موعد النشر",scheduledLabel || post.schedule_at],["تاريخ النشر",post.published_at ? new Date(post.published_at).toISOString() : ""],["معرّف رسالة القناة",post.telegram_message_id],["رابط منشور Telegram",publishedUrl],["رابط المقال",post.article_url]];
+  const optional = (isTheme ? [["النسخة",platform],["الصيغة",post.format],["الحجم",post.size],["كلمة السر",post.password]] : [["النسخة",post.version],["الصيغة",post.format],["الحجم",post.size],["اللغة",post.language],["الحقوق",post.rights],["كلمة السر",post.password]])
+    .concat([["موعد النشر",scheduledLabel || post.schedule_at],["تاريخ النشر",post.published_at ? new Date(post.published_at).toISOString() : ""],["معرّف رسالة القناة",post.telegram_message_id],["رابط منشور Telegram",publishedUrl],["رابط المقال",post.article_url]]);
   for (const [label,value] of optional) if (value !== undefined && value !== null && String(value).trim()) lines.push(label + ": " + String(value).slice(0,1000));
   return lines.join("\n").slice(0,3900);
 }
@@ -935,7 +971,7 @@ function postListKeyboard(posts, action = "view", context = "") {
       timeZone: "Africa/Casablanca", day: "2-digit", month: "2-digit",
       hour: "2-digit", minute: "2-digit", hourCycle: "h23",
     }).format(new Date(post.scheduled_at)) : "";
-    const marker = scheduled ? "🗓" : post.status === "pending" ? "🟡" : post.status === "failed" ? "⚠️" : "📄";
+    const marker = post.content_type === "theme" ? "🎨" : scheduled ? "🗓" : post.status === "pending" ? "🟡" : post.status === "failed" ? "⚠️" : "📄";
     const title = String(post.title || "منشور بلا عنوان").slice(0, scheduled ? 25 : forty());
     return [{
       text: `${marker} ${title}${scheduled ? " · " + scheduled : ""}`,
@@ -949,6 +985,7 @@ function postListKeyboard(posts, action = "view", context = "") {
 function queueView(state, filter = "all", page = 0, sort = "newest") {
   const pending = Object.values(state.pending || {}).filter((post) => post.status === "pending");
   const filtered = pending.filter((post) => {
+    if (filter === "themes") return post.content_type === "theme";
     if (filter === "scheduled") return Boolean(post.scheduled_at);
     if (["PS3", "PS4", "PS5"].includes(filter)) return String(post.platform || "").toUpperCase() === filter;
     return true;
@@ -963,15 +1000,16 @@ function queueView(state, filter = "all", page = 0, sort = "newest") {
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(Math.max(0, Number(page) || 0), pageCount - 1);
   const posts = filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
-  const labels = { all: "كل المنشورات", PS3: "PlayStation 3", PS4: "PlayStation 4", PS5: "PlayStation 5", scheduled: "المنشورات المجدولة" };
+  const labels = { all: "كل المنشورات", themes: "Themes", PS3: "PlayStation 3", PS4: "PlayStation 4", PS5: "PlayStation 5", scheduled: "المنشورات المجدولة" };
   const counts = {
     all: pending.length,
+    themes: pending.filter((post) => post.content_type === "theme").length,
     PS3: pending.filter((post) => String(post.platform || "").toUpperCase() === "PS3").length,
     PS4: pending.filter((post) => String(post.platform || "").toUpperCase() === "PS4").length,
     PS5: pending.filter((post) => String(post.platform || "").toUpperCase() === "PS5").length,
     scheduled: pending.filter((post) => Boolean(post.scheduled_at)).length,
   };
-  const filters = [["all", "الكل"], ["PS3", "PS3"], ["PS4", "PS4"], ["PS5", "PS5"], ["scheduled", "🗓 المجدولة"]];
+  const filters = [["all", "الكل"], ["themes", "🎨 THEMES"], ["PS3", "PS3"], ["PS4", "PS4"], ["PS5", "PS5"], ["scheduled", "🗓 المجدولة"]];
   const keyboard = postListKeyboard(posts);
   const back = keyboard.inline_keyboard.pop();
   for (let i = 0; i < filters.length; i += 2) {
@@ -1268,7 +1306,7 @@ async function refreshAdminQueueMessages(env, suppliedState = null) {
   for (const [chatId, rawMessageId] of Object.entries(queueMessages)) {
     const messageId = Number(rawMessageId);
     if (!Number.isInteger(messageId) || messageId <= 0) continue;
-    const filter = ["all", "PS3", "PS4", "PS5", "scheduled"].includes(filters[String(chatId)]) ? filters[String(chatId)] : "all";
+    const filter = ["all", "themes", "PS3", "PS4", "PS5", "scheduled"].includes(filters[String(chatId)]) ? filters[String(chatId)] : "all";
     const page = Math.max(0, Number(pages[String(chatId)] || 0));
     const sort = sorts[String(chatId)] === "oldest" ? "oldest" : "newest";
     const view = queueView(state, filter, page, sort);
@@ -1815,6 +1853,10 @@ async function processReviewCallback(env, query) {
 
   if (action === "channel") {
     const post = access.state.pending?.[key];
+    if (post?.content_type === "theme") {
+      await ownerMessage(env, chatId, "وجهة نشر الثيمات ثابتة في @MARCO_RX7.");
+      return;
+    }
     if (!post || post.status !== "pending") {
       await ownerMessage(env, chatId, "هذا المنشور غير متاح لتغيير القناة.");
       return;
@@ -1832,6 +1874,10 @@ async function processReviewCallback(env, query) {
   }
 
   if (action === "setchannel") {
+    if (access.state.pending?.[key]?.content_type === "theme") {
+      await ownerMessage(env, chatId, "وجهة نشر الثيمات ثابتة في @MARCO_RX7.");
+      return;
+    }
     if (!["PS3", "PS4", "PS5"].includes(selectedField)) {
       await ownerMessage(env, chatId, "القناة المختارة غير صالحة.");
       return;
@@ -1974,7 +2020,10 @@ async function processReviewCallback(env, query) {
   }
 
   if (action === "setfield") {
-    const allowedFields = ["title", "version", "format", "platform", "size", "password", "language", "rights"];
+    const editingPost = access.state.pending?.[key];
+    const allowedFields = editingPost?.content_type === "theme"
+      ? ["title", "platform", "format", "size", "password"]
+      : ["title", "version", "format", "platform", "size", "password", "language", "rights"];
     if (!allowedFields.includes(selectedField)) {
       await ownerMessage(env, chatId, "حقل غير صالح.");
       return;
@@ -1997,7 +2046,7 @@ async function processReviewCallback(env, query) {
       chat_id: chatId, message_id: query.message.message_id,
       reply_markup: { inline_keyboard: [] },
     });
-    const labels = { title: "الاسم", version: "النسخة", format: "الصيغة", platform: "المنصة", size: "الحجم", password: "كلمة السر", language: "اللغة", rights: "الحقوق" };
+    const labels = { title: access.state.pending?.[key]?.content_type === "theme" ? "اسم الثيم" : "الاسم", version: "النسخة", format: "الصيغة", platform: access.state.pending?.[key]?.content_type === "theme" ? "النسخة (Playstation 3 أو Playstation 4)" : "المنصة", size: "الحجم", password: "كلمة السر", language: "اللغة", rights: "الحقوق" };
     await ownerMessage(env, chatId, `أرسل القيمة الجديدة لـ ${labels[selectedField]}.`);
     return;
   }
@@ -2010,7 +2059,7 @@ async function processReviewCallback(env, query) {
         return { changed: false, result: { kind: "already", status: post.status } };
       }
       const missing = missingPostFields(post);
-      if (missing.length || !["PS3", "PS4", "PS5"].includes(post.platform)) {
+      if (missing.length || !isSupportedPostPlatform(post)) {
         return { changed: false, result: { kind: "incomplete", missing: missing.length ? missing : ["platform"] } };
       }
       post.status = "publishing";
@@ -2938,20 +2987,22 @@ async function processReviewEditMessage(env, message) {
       return true;
     }
   } else {
+    const isTheme = post.content_type === "theme";
     const aliases = {
-      "الاسم": "title", "اسم اللعبة": "title", "العنوان": "title",
-      "النسخة": "version", "رقم النسخة": "version",
+      "الاسم": "title", "اسم اللعبة": "title", "اسم الثيم": "title", "العنوان": "title",
+      "النسخة": isTheme ? "platform" : "version", "رقم النسخة": "version",
       "الصيغة": "format", "المنصة": "platform", "نظام التشغيل": "platform",
       "الحجم": "size", "كلمة السر": "password", "اللغة": "language", "الحقوق": "rights",
     };
-    const allowed = ["title", "version", "format", "platform", "size", "password", "language", "rights"];
+    const allowed = isTheme ? ["title", "platform", "format", "size", "password"]
+      : ["title", "version", "format", "platform", "size", "password", "language", "rights"];
     const normalizedEditText = incoming
       .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
       .replace(/[أإآ]/g, "ا")
       .replace(/[؟?!،]/g, " ")
       .replace(/\s+/g, " ")
       .trim();
-    const naturalEdit = /^(?:غير|بدل|عدل|اجعل|خلي|استبدل)\s+(الاسم|اسم اللعبة|العنوان|النسخة|رقم النسخة|الصيغة|المنصة|نظام التشغيل|الحجم|كلمة السر|اللغة|الحقوق)\s+(?:الى|ب|هو|هي|:|：)\s*(.+)$/u.exec(normalizedEditText);
+    const naturalEdit = /^(?:غير|بدل|عدل|اجعل|خلي|استبدل)\s+(الاسم|اسم اللعبة|اسم الثيم|العنوان|النسخة|رقم النسخة|الصيغة|المنصة|نظام التشغيل|الحجم|كلمة السر|اللغة|الحقوق)\s+(?:الى|ب|هو|هي|:|：)\s*(.+)$/u.exec(normalizedEditText);
     if (naturalEdit) {
       const target = aliases[naturalEdit[1]];
       const nextValue = naturalEdit[2].trim();
@@ -3526,6 +3577,7 @@ function plainHtml(value) {
 
 export function extractAtomFields(markup) {
   const labels = {
+    theme_name: ["اسم الثيم", "اسم التيم", "theme name"],
     size: ["الحجم", "حجم اللعبة", "size"],
     version: ["رقم النسخة", "النسخة", "الإصدار", "الاصدار", "version", "cusa"],
     format: ["الصيغة", "التنسيق", "format"],
@@ -3621,15 +3673,15 @@ function extractAtomImage(markup) {
   return "";
 }
 
-async function parseAtomEntry(entry) {
+export async function parseAtomEntry(entry) {
   const id = atomTag(entry, "id");
-  const title = plainHtml(atomTag(entry, "title"));
+  let title = plainHtml(atomTag(entry, "title"));
   const content = atomTag(entry, "content") || atomTag(entry, "summary");
-  const alternate = [...entry.matchAll(/<link\b[^>]*\/?>/gi)]
+  const alternate = [...entry.matchAll(/<link\\b[^>]*\\/?\\s*>/gi)]
     .map((match) => atomAttributes(match[0]))
     .find((attrs) => attrs.rel === "alternate" && attrs.href);
   const articleUrl = cleanFeedUrl(alternate ? alternate.href : "");
-  const categoryTerms = [...entry.matchAll(/<category\b[^>]*\/?>/gi)]
+  const categoryTerms = [...entry.matchAll(/<category\\b[^>]*\\/?\\s*>/gi)]
     .map((match) => String(atomAttributes(match[0]).term || "").trim());
   const normalizeDigits = (value) => String(value || "").replace(/[٠-٩۰-۹]/g, (digit) => {
     const code = digit.codePointAt(0);
@@ -3638,8 +3690,14 @@ async function parseAtomEntry(entry) {
   const normalizedCategories = categoryTerms.map((tag) => normalizeDigits(tag).toLowerCase());
   const compactCategories = normalizedCategories.map((tag) => tag.replace(/[^a-z0-9]/g, ""));
   const categoryText = normalizedCategories.join(" ");
+  const contentType = normalizedCategories.some((tag) =>
+    /(?:^|[^a-z])themes?(?:$|[^a-z])/i.test(tag) || /ثيم(?:ات)?/i.test(tag)
+  ) ? "theme" : "game";
+  const fields = extractAtomFields(content);
+  if (contentType === "theme" && !title && fields.theme_name) title = fields.theme_name;
+  const platformCandidates = contentType === "theme" ? ["PS3", "PS4"] : ["PS2", "PS3", "PS4", "PS5"];
   let platform = "";
-  for (const candidate of ["PS2", "PS3", "PS4", "PS5"]) {
+  for (const candidate of platformCandidates) {
     const digit = candidate.slice(-1);
     const aliases = [candidate.toLowerCase(), "playstation" + digit];
     const arabicName = new RegExp("(?:بلاي\\s*ستيشن|بلايستيشن|بلاى\\s*ستيشن)\\s*" + digit);
@@ -3648,9 +3706,9 @@ async function parseAtomEntry(entry) {
       break;
     }
   }
-  const platformSignals = normalizeDigits([title, categoryText, plainHtml(content)].join(" ")).toLowerCase();
+  const platformSignals = normalizeDigits([title, categoryText, plainHtml(content), fields.version || ""].join(" ")).toLowerCase();
   if (!platform) {
-    for (const candidate of ["PS2", "PS3", "PS4", "PS5"]) {
+    for (const candidate of platformCandidates) {
       const digit = candidate.slice(-1);
       const aliases = new RegExp("\\b(?:ps" + digit + "|playstation\\s*" + digit + ")\\b|بلاي\\s*ستيشن\\s*" + digit + "|بلايستيشن\\s*" + digit, "i");
       if (aliases.test(platformSignals)) {
@@ -3659,15 +3717,15 @@ async function parseAtomEntry(entry) {
       }
     }
   }
-  const arabicSignals = platformSignals;
-  const isArabicPs3 = platform === "PS3" && /معرب|مترجم|تعريب|عربي|arabic|translated|translation/.test(arabicSignals);
+  const isArabicPs3 = contentType === "game" && platform === "PS3" &&
+    /معرب|مترجم|تعريب|عربي|arabic|translated|translation/.test(platformSignals);
   const postId = id || articleUrl || title;
   if (!postId) return null;
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(postId));
   const key = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("").slice(0, 16);
   return {
-    key, post_id: postId, title, platform, is_arabic_ps3: isArabicPs3, article_url: articleUrl,
-    image_url: extractAtomImage(content), ...extractAtomFields(content),
+    key, post_id: postId, title, content_type: contentType, platform, is_arabic_ps3: isArabicPs3,
+    article_url: articleUrl, image_url: extractAtomImage(content), ...fields,
     status: "pending", notification_status: "pending", notification_sent_to: [],
   };
 }
@@ -3854,7 +3912,7 @@ export async function pollBloggerOnWorker(env) {
         const delivery = await sendReviewNotification(
           env,
           recipient,
-          "منشور جديد في قائمة الانتظار\n" + String(post.title || "منشور بلا عنوان").slice(0, 180) + "\nOperating System: " + ({ PS4: "Playstation 4", PS2: "Playstation 2", PS5: "Playstation 5", PS3: "Playstation 3" }[String(post.platform || "").toUpperCase()] || "Not specified") + "\n" + status,
+          "منشور جديد في قائمة الانتظار\n" + String(post.title || "منشور بلا عنوان").slice(0, 180) + "\n" + (post.content_type === "theme" ? "🎨 القسم: THEMES\nالنسخة: " : "Operating System: ") + (({ PS4: "Playstation 4", PS2: "Playstation 2", PS5: "Playstation 5", PS3: "Playstation 3" }[String(post.platform || "").toUpperCase()] || "Not specified")) + "\n" + status,
           { inline_keyboard: [[{ text: "فتح قائمة الانتظار", callback_data: "panel:queue" }]] },
         );
         // An active edit is a true deferral, not a successful delivery. Leave
