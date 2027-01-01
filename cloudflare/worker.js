@@ -3041,7 +3041,7 @@ async function processReviewEditMessage(env, message) {
         }
         if (target === "platform") {
           nextValue = normalizePlatform(nextValue);
-          if (!["PS2", "PS3", "PS4", "PS5"].includes(nextValue)) {
+          if (!(isTheme ? ["PS3", "PS4"] : ["PS2", "PS3", "PS4", "PS5"]).includes(nextValue)) {
             await ownerMessage(env, senderId, "المنصة غير معروفة. لم تُحفظ أي تغييرات.");
             return true;
           }
@@ -3075,7 +3075,7 @@ async function processReviewEditMessage(env, message) {
       }
       if (field === "platform") {
         value = normalizePlatform(value);
-        if (!["PS2", "PS3", "PS4", "PS5"].includes(value)) {
+        if (!(isTheme ? ["PS3", "PS4"] : ["PS2", "PS3", "PS4", "PS5"]).includes(value)) {
           await ownerMessage(env, senderId, "المنصة غير معروفة. أرسل Playstation 2 أو Playstation 3 أو Playstation 4 أو Playstation 5.");
           return true;
         }
@@ -3677,11 +3677,11 @@ export async function parseAtomEntry(entry) {
   const id = atomTag(entry, "id");
   let title = plainHtml(atomTag(entry, "title"));
   const content = atomTag(entry, "content") || atomTag(entry, "summary");
-  const alternate = [...entry.matchAll(/<link\\b[^>]*\\/?\\s*>/gi)]
+  const alternate = [...entry.matchAll(/<link\b[^>]*\/?\s*>/gi)]
     .map((match) => atomAttributes(match[0]))
     .find((attrs) => attrs.rel === "alternate" && attrs.href);
   const articleUrl = cleanFeedUrl(alternate ? alternate.href : "");
-  const categoryTerms = [...entry.matchAll(/<category\\b[^>]*\\/?\\s*>/gi)]
+  const categoryTerms = [...entry.matchAll(/<category\b[^>]*\/?\s*>/gi)]
     .map((match) => String(atomAttributes(match[0]).term || "").trim());
   const normalizeDigits = (value) => String(value || "").replace(/[٠-٩۰-۹]/g, (digit) => {
     const code = digit.codePointAt(0);
@@ -3700,7 +3700,7 @@ export async function parseAtomEntry(entry) {
   for (const candidate of platformCandidates) {
     const digit = candidate.slice(-1);
     const aliases = [candidate.toLowerCase(), "playstation" + digit];
-    const arabicName = new RegExp("(?:بلاي\\s*ستيشن|بلايستيشن|بلاى\\s*ستيشن)\\s*" + digit);
+    const arabicName = new RegExp("(?:بلاي\s*ستيشن|بلايستيشن|بلاى\s*ستيشن)\s*" + digit);
     if (compactCategories.some((tag) => aliases.some((alias) => tag.includes(alias))) || arabicName.test(categoryText)) {
       platform = candidate;
       break;
@@ -3710,7 +3710,7 @@ export async function parseAtomEntry(entry) {
   if (!platform) {
     for (const candidate of platformCandidates) {
       const digit = candidate.slice(-1);
-      const aliases = new RegExp("\\b(?:ps" + digit + "|playstation\\s*" + digit + ")\\b|بلاي\\s*ستيشن\\s*" + digit + "|بلايستيشن\\s*" + digit, "i");
+      const aliases = new RegExp("\b(?:ps" + digit + "|playstation\s*" + digit + ")\b|بلاي\s*ستيشن\s*" + digit + "|بلايستيشن\s*" + digit, "i");
       if (aliases.test(platformSignals)) {
         platform = candidate;
         break;
