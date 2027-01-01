@@ -4200,42 +4200,13 @@
       ]
     }
   },
-  "edit_mode": {
-    "5939816344": {
-      "key": "a91ee047399475c7",
-      "mode": "field",
-      "started_at": 1798772257126,
-      "last_activity_at": 1798772262408,
-      "menu_message_id": 2200,
-      "draft": {},
-      "draft_base": {
-        "title": "God of War Dynamic",
-        "version": "Playstation 3",
-        "format": "PKG",
-        "platform": "",
-        "size": "9.46MB",
-        "password": "RX6",
-        "language": "الإنجليزية",
-        "rights": "RX6",
-        "selected_channel": "",
-        "image_file_id": ""
-      }
-    }
-  },
+  "edit_mode": {},
   "initialized": true,
   "admins": [
     "5939816344",
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "image_change_started",
-      "target": "e9148561c5d240a2",
-      "details": "",
-      "timestamp": 1798021233037
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -5827,6 +5798,14 @@
       "target": "a91ee047399475c7",
       "details": "",
       "timestamp": 1798772257126
+    },
+    {
+      "actor": "5939816344",
+      "actor_name": "marco_rx6",
+      "action": "post_edit_cancelled",
+      "target": "a91ee047399475c7",
+      "details": "",
+      "timestamp": 1798772264428
     }
   ],
   "known_users": {
