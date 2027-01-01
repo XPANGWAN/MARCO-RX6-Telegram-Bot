@@ -1297,6 +1297,47 @@ async function trackPostReviewMessages(env, postKey, messages) {
   }, "chore: track Telegram review preview messages");
 }
 
+async function refreshPostReviewPreviews(env, postKey, suppliedState = null) {
+  const state = suppliedState || (await readReviewState(env)).state;
+  const post = state.pending?.[postKey];
+  if (!post || !Array.isArray(post.review_messages) || !post.review_messages.length) return;
+  const caption = formatApprovedPost(post);
+  const keyboard = {
+    inline_keyboard: [
+      ...reviewKeyboard(postKey, post).inline_keyboard,
+      reviewDetailsKeyboard(postKey).inline_keyboard[0],
+    ],
+  };
+  for (const saved of post.review_messages) {
+    const chatId = saved?.chat_id;
+    const messageId = Number(saved?.message_id);
+    if (!chatId || !Number.isInteger(messageId) || messageId <= 0) continue;
+    let updated = false;
+    try {
+      await telegram(env, "editMessageCaption", {
+        chat_id: chatId, message_id: messageId, caption: caption.slice(0, 1024),
+        reply_markup: keyboard,
+      });
+      updated = true;
+    } catch (captionError) {
+      try {
+        await telegram(env, "editMessageText", {
+          chat_id: chatId, message_id: messageId, text: caption.slice(0, 4096),
+          reply_markup: keyboard,
+        });
+        updated = true;
+      } catch (textError) {
+        const detail = String(textError?.message || textError).toLowerCase();
+        if (!detail.includes("message is not modified")) {
+          console.warn("Post review preview refresh failed:", postKey, chatId, messageId,
+            textError?.message || String(textError), captionError?.message || String(captionError));
+        }
+      }
+    }
+    if (updated) continue;
+  }
+}
+
 async function refreshAdminQueueMessages(env, suppliedState = null) {
   const state = suppliedState || (await readReviewState(env)).state;
   const queueMessages = state.queue_messages && typeof state.queue_messages === "object" ? state.queue_messages : {};
@@ -3183,9 +3224,11 @@ async function processReviewEditMessage(env, message) {
     await ownerMessage(env, senderId, `✅ ${savedLabel}`);
   }
   try {
-    await refreshAdminQueueMessages(env);
+    const latest = await readReviewState(env);
+    await refreshPostReviewPreviews(env, key, latest.state);
+    await refreshAdminQueueMessages(env, latest.state);
   } catch (refreshError) {
-    console.error("Review queue refresh failed after edit:", refreshError?.message || String(refreshError));
+    console.error("Review previews/queue refresh failed after edit:", refreshError?.message || String(refreshError));
   }
   return true;
 }
