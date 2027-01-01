@@ -4316,7 +4316,13 @@
       "notification_sent_to": [
         "7390900138"
       ],
-      "article_page_checked_at": "2027-01-01T17:17:50.528Z"
+      "article_page_checked_at": "2027-01-01T17:17:50.528Z",
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 2244
+        }
+      ]
     }
   },
   "edit_mode": {
