@@ -5979,7 +5979,7 @@
   },
   "admin_panel_messages": {
     "1399796450": [
-      2180
+      2188
     ],
     "5939816344": [
       2167
@@ -5989,14 +5989,11 @@
     ]
   },
   "queue_messages": {
-    "1399796450": 2180,
     "7390900138": 2139,
     "5939816344": 2167
   },
   "notification_messages": {},
-  "last_bot_reply_messages": {
-    "1399796450": 2186
-  },
+  "last_bot_reply_messages": {},
   "seen_urls": [
     "https://marcorx6.blogspot.com/2026/12/assassins-creed-unity.html",
     "https://marcorx6.blogspot.com/2026/12/resident-evil-2-remake.html",
