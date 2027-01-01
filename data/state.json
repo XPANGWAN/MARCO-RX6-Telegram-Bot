@@ -4198,6 +4198,10 @@
           "chat_id": 5939816344,
           "message_id": 2201,
           "kind": "details"
+        },
+        {
+          "chat_id": 5939816344,
+          "message_id": 2205
         }
       ]
     }
