@@ -4240,7 +4240,13 @@
         "5939816344",
         "7390900138"
       ],
-      "article_page_checked_at": "2027-01-01T05:26:32.795Z"
+      "article_page_checked_at": "2027-01-01T05:26:32.795Z",
+      "review_messages": [
+        {
+          "chat_id": 5939816344,
+          "message_id": 2232
+        }
+      ]
     },
     "75ddb1c116007a5d": {
       "key": "75ddb1c116007a5d",
