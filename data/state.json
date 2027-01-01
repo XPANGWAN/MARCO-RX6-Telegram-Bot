@@ -4391,7 +4391,7 @@
       "image_url": "https://images.pexels.com/photos/275033/pexels-photo-275033.jpeg",
       "format": "PKG",
       "language": "English",
-      "status": "pending",
+      "status": "rejected",
       "notification_status": "pending",
       "notification_sent_to": [
         "7390900138"
@@ -4461,14 +4461,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_scheduled",
-      "target": "fe292a5f1b48702d",
-      "details": "after_60_minutes",
-      "timestamp": 1798023343668
-    },
     {
       "actor": "scheduler",
       "actor_name": "",
@@ -6060,6 +6052,14 @@
       "target": "e2807836ddde7e53",
       "details": "",
       "timestamp": 1798841773378
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_rejected",
+      "target": "75faffa8d1b9ffdf",
+      "details": "",
+      "timestamp": 1798847536928
     }
   ],
   "known_users": {
