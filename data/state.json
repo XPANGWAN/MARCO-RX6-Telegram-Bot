@@ -4399,7 +4399,13 @@
       "version": "'+esc(d.version)+'",
       "password": "'+esc(d.pass)+'",
       "rights": "'+esc(d.rights)+'",
-      "article_page_checked_at": "2027-01-01T20:10:15.428Z"
+      "article_page_checked_at": "2027-01-01T20:10:15.428Z",
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 2260
+        }
+      ]
     },
     "98a9271c4147d5bd": {
       "key": "98a9271c4147d5bd",
