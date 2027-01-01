@@ -182,7 +182,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-8003769960252819477",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5147959716503543260",
     "tag:blogger.com,1999:blog-3161574057841580756.post-3191063607855786309",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-649432693714346116"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-649432693714346116",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-7413274781598038682"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -4462,6 +4463,26 @@
       "password": "'+esc(d.pass)+'",
       "rights": "'+esc(d.rights)+'",
       "article_page_checked_at": "2027-01-01T20:32:30.429Z"
+    },
+    "e2807836ddde7e53": {
+      "key": "e2807836ddde7e53",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-7413274781598038682",
+      "title": "TEST Not",
+      "content_type": "game",
+      "platform": "PS2",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2027/01/test-not.html",
+      "image_url": "https://images.pexels.com/photos/275033/pexels-photo-275033.jpeg",
+      "format": "PKG",
+      "language": "English",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "size": "'+esc(d.size)+'",
+      "version": "'+esc(d.version)+'",
+      "password": "'+esc(d.pass)+'",
+      "rights": "'+esc(d.rights)+'",
+      "article_page_checked_at": "2027-01-01T20:39:32.624Z"
     }
   },
   "edit_mode": {
@@ -6482,7 +6503,8 @@
     "https://marcorx6.blogspot.com/2027/01/test-post.html",
     "https://marcorx6.blogspot.com/2027/01/test.html",
     "https://marcorx6.blogspot.com/2027/01/test_01136133941.html",
-    "https://marcorx6.blogspot.com/2027/01/test-push.html"
+    "https://marcorx6.blogspot.com/2027/01/test-push.html",
+    "https://marcorx6.blogspot.com/2027/01/test-not.html"
   ],
   "queue_filters": {
     "1399796450": "all",
