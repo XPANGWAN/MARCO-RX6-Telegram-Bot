@@ -178,7 +178,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-1865141507787495034",
     "tag:blogger.com,1999:blog-3161574057841580756.post-2115932309943714201",
     "tag:blogger.com,1999:blog-3161574057841580756.post-3913693244637227301",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-2384091304873390986"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-2384091304873390986",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-8003769960252819477"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -4370,6 +4371,26 @@
       "telegram_message_id": 262,
       "published_channel": "@MARCO_RX3",
       "published_at": 1798825954817
+    },
+    "9d4d3bc2a36c1d9d": {
+      "key": "9d4d3bc2a36c1d9d",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-8003769960252819477",
+      "title": "test post",
+      "content_type": "game",
+      "platform": "",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2027/01/test-post.html",
+      "image_url": "https://images.pexels.com/photos/275033/pexels-photo-275033.jpeg",
+      "format": "PKG",
+      "language": "English",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "size": "'+esc(d.size)+'",
+      "version": "'+esc(d.version)+'",
+      "password": "'+esc(d.pass)+'",
+      "rights": "'+esc(d.rights)+'",
+      "article_page_checked_at": "2027-01-01T20:10:15.428Z"
     }
   },
   "edit_mode": {
@@ -6386,7 +6407,8 @@
     "https://marcorx6.blogspot.com/2026/12/clash-royale.html",
     "https://marcorx6.blogspot.com/2026/12/neighbo-psychologcal-2.html",
     "https://marcorx6.blogspot.com/2027/01/winning-eleven-3-ultimate.html",
-    "https://marcorx6.blogspot.com/2027/01/super-mario-odyssey.html"
+    "https://marcorx6.blogspot.com/2027/01/super-mario-odyssey.html",
+    "https://marcorx6.blogspot.com/2027/01/test-post.html"
   ],
   "queue_filters": {
     "1399796450": "all",
