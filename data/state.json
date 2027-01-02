@@ -4422,7 +4422,7 @@
       "platform": "PS4",
       "is_arabic_ps3": false,
       "article_url": "https://marcorx6.blogspot.com/2027/01/demon-slayer-kimetsu-no-yaiba-hinokami.html",
-      "image_url": "https://lh3.googleusercontent.com/d/1TBiG2Fmo4Srus0quXRbFkSwGS8J-jOqO",
+      "image_url": "",
       "size": "20GB",
       "version": "CUSA44357",
       "format": "PKG",
@@ -4442,7 +4442,9 @@
           "chat_id": 1399796450,
           "message_id": 2277
         }
-      ]
+      ],
+      "image_file_id": "AgACAgQAAxkBAAII52s5PBRNFK1XSRGn9Sv9cRIZP9bDAAIWEGsbfKPIUSbydGBRBamRAQADAgADdwADPQQ",
+      "updated_at": 1798913045979
     }
   },
   "edit_mode": {
@@ -4463,9 +4465,9 @@
         "language": "English",
         "rights": "GAMER4I",
         "selected_channel": "",
-        "image_file_id": ""
+        "image_file_id": "AgACAgQAAxkBAAII52s5PBRNFK1XSRGn9Sv9cRIZP9bDAAIWEGsbfKPIUSbydGBRBamRAQADAgADdwADPQQ"
       },
-      "image_pending": true,
+      "image_pending": false,
       "field": ""
     },
     "5939816344": {
@@ -4497,14 +4499,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "scheduler",
-      "actor_name": "",
-      "action": "scheduled_post_published",
-      "target": "ab057042c215b87b",
-      "details": "@MARCO_RX3",
-      "timestamp": 1798026212906
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -6096,6 +6090,14 @@
       "target": "d8a3f7d46532b800",
       "details": "",
       "timestamp": 1798913039072
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_image_saved",
+      "target": "d8a3f7d46532b800",
+      "details": "",
+      "timestamp": 1798913045979
     }
   ],
   "known_users": {
