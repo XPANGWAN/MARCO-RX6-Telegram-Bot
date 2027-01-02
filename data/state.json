@@ -6352,6 +6352,7 @@
   },
   "notification_messages": {},
   "last_bot_reply_messages": {
+    "1399796450": 2278,
     "5939816344": 2242
   },
   "seen_urls": [
@@ -6495,7 +6496,7 @@
   },
   "processed_update_ids": [],
   "home_keyboard_messages": {
-    "1399796450": 2264,
+    "1399796450": 2278,
     "7390900138": 2137,
     "5939816344": 2242
   }
