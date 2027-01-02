@@ -4429,7 +4429,7 @@
       "language": "English",
       "password": "Arabic in View",
       "rights": "GAMER4I",
-      "status": "pending",
+      "status": "publishing",
       "notification_status": "sent",
       "notification_sent_to": [
         "1399796450",
@@ -4448,7 +4448,8 @@
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAII52s5PBRNFK1XSRGn9Sv9cRIZP9bDAAIWEGsbfKPIUSbydGBRBamRAQADAgADdwADPQQ",
-      "updated_at": 1798913045979
+      "updated_at": 1798913045979,
+      "publishing_at": 1798913052907
     }
   },
   "edit_mode": {
@@ -4503,14 +4504,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "1399796450",
-      "actor_name": "xpangwan",
-      "action": "post_image_saved",
-      "target": "b016609a4464d5dd",
-      "details": "",
-      "timestamp": 1798026219131
-    },
     {
       "actor": "1399796450",
       "actor_name": "xpangwan",
@@ -6102,6 +6095,14 @@
       "target": "d8a3f7d46532b800",
       "details": "",
       "timestamp": 1798913045979
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "publish_approved",
+      "target": "d8a3f7d46532b800",
+      "details": "",
+      "timestamp": 1798913052907
     }
   ],
   "known_users": {
