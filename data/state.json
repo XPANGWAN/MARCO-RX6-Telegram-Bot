@@ -4427,7 +4427,8 @@
       "status": "pending",
       "notification_status": "pending",
       "notification_sent_to": [
-        "7390900138"
+        "7390900138",
+        "5939816344"
       ],
       "size": "'+esc(d.size)+'",
       "version": "'+esc(d.version)+'",
@@ -4449,7 +4450,8 @@
       "status": "pending",
       "notification_status": "pending",
       "notification_sent_to": [
-        "7390900138"
+        "7390900138",
+        "5939816344"
       ],
       "size": "'+esc(d.size)+'",
       "version": "'+esc(d.version)+'",
@@ -4471,7 +4473,8 @@
       "status": "pending",
       "notification_status": "pending",
       "notification_sent_to": [
-        "7390900138"
+        "7390900138",
+        "5939816344"
       ],
       "size": "'+esc(d.size)+'",
       "version": "'+esc(d.version)+'",
