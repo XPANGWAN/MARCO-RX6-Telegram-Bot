@@ -193,7 +193,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-5898632415794981285",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1530811601417830685",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5107237612960555569",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-5352260593198474213"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5352260593198474213",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-4334404133564424276"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -4452,6 +4453,26 @@
       "telegram_message_id": 263,
       "published_channel": "@MARCO_RX3",
       "published_at": 1798913055037
+    },
+    "8952e5ff0188c0bd": {
+      "key": "8952e5ff0188c0bd",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-4334404133564424276",
+      "title": "test",
+      "content_type": "game",
+      "platform": "PS5",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2027/01/test_01448041812.html",
+      "image_url": "https://images.pexels.com/photos/275033/pexels-photo-275033.jpeg",
+      "format": "PKG",
+      "language": "English",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "size": "'+esc(d.size)+'",
+      "version": "'+esc(d.version)+'",
+      "password": "'+esc(d.pass)+'",
+      "rights": "'+esc(d.rights)+'",
+      "article_page_checked_at": "2027-01-02T20:36:48.051Z"
     }
   },
   "edit_mode": {
@@ -6483,7 +6504,8 @@
     "https://marcorx6.blogspot.com/2027/01/test_01665541634.html",
     "https://marcorx6.blogspot.com/2027/01/test_0263122992.html",
     "https://marcorx6.blogspot.com/2027/01/test_01822288956.html",
-    "https://marcorx6.blogspot.com/2027/01/demon-slayer-kimetsu-no-yaiba-hinokami.html"
+    "https://marcorx6.blogspot.com/2027/01/demon-slayer-kimetsu-no-yaiba-hinokami.html",
+    "https://marcorx6.blogspot.com/2027/01/test_01448041812.html"
   ],
   "queue_filters": {
     "1399796450": "all",
