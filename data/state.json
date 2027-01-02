@@ -4441,6 +4441,10 @@
         {
           "chat_id": 1399796450,
           "message_id": 2277
+        },
+        {
+          "chat_id": "1399796450",
+          "message_id": 2280
         }
       ],
       "image_file_id": "AgACAgQAAxkBAAII52s5PBRNFK1XSRGn9Sv9cRIZP9bDAAIWEGsbfKPIUSbydGBRBamRAQADAgADdwADPQQ",
