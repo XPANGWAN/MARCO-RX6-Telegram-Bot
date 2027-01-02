@@ -192,7 +192,8 @@
     "tag:blogger.com,1999:blog-3161574057841580756.post-3331983583937727856",
     "tag:blogger.com,1999:blog-3161574057841580756.post-5898632415794981285",
     "tag:blogger.com,1999:blog-3161574057841580756.post-1530811601417830685",
-    "tag:blogger.com,1999:blog-3161574057841580756.post-5107237612960555569"
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5107237612960555569",
+    "tag:blogger.com,1999:blog-3161574057841580756.post-5352260593198474213"
   ],
   "pending": {
     "aee892c2afb657bd": {
@@ -4412,6 +4413,26 @@
           "message_id": 2269
         }
       ]
+    },
+    "d8a3f7d46532b800": {
+      "key": "d8a3f7d46532b800",
+      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-5352260593198474213",
+      "title": "Demon Slayer: Kimetsu no Yaiba – The Hinokami Chronicles 2",
+      "content_type": "game",
+      "platform": "PS4",
+      "is_arabic_ps3": false,
+      "article_url": "https://marcorx6.blogspot.com/2027/01/demon-slayer-kimetsu-no-yaiba-hinokami.html",
+      "image_url": "https://lh3.googleusercontent.com/d/1TBiG2Fmo4Srus0quXRbFkSwGS8J-jOqO",
+      "size": "20GB",
+      "version": "CUSA44357",
+      "format": "PKG",
+      "language": "English",
+      "password": "Arabic in View",
+      "rights": "GAMER4I",
+      "status": "pending",
+      "notification_status": "pending",
+      "notification_sent_to": [],
+      "article_page_checked_at": "2027-01-02T18:02:47.088Z"
     }
   },
   "edit_mode": {
@@ -6441,7 +6462,8 @@
     "https://marcorx6.blogspot.com/2027/01/test_02143612902.html",
     "https://marcorx6.blogspot.com/2027/01/test_01665541634.html",
     "https://marcorx6.blogspot.com/2027/01/test_0263122992.html",
-    "https://marcorx6.blogspot.com/2027/01/test_01822288956.html"
+    "https://marcorx6.blogspot.com/2027/01/test_01822288956.html",
+    "https://marcorx6.blogspot.com/2027/01/demon-slayer-kimetsu-no-yaiba-hinokami.html"
   ],
   "queue_filters": {
     "1399796450": "all",
