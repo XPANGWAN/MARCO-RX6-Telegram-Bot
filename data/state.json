@@ -4434,7 +4434,13 @@
       "version": "'+esc(d.version)+'",
       "password": "'+esc(d.pass)+'",
       "rights": "'+esc(d.rights)+'",
-      "article_page_checked_at": "2027-01-02T03:38:18.121Z"
+      "article_page_checked_at": "2027-01-02T03:38:18.121Z",
+      "review_messages": [
+        {
+          "chat_id": 1399796450,
+          "message_id": 2276
+        }
+      ]
     }
   },
   "edit_mode": {
