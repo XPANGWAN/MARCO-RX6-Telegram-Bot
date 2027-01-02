@@ -4409,34 +4409,6 @@
           "message_id": 2269
         }
       ]
-    },
-    "88960511097a31a8": {
-      "key": "88960511097a31a8",
-      "post_id": "tag:blogger.com,1999:blog-3161574057841580756.post-7967632474632754641",
-      "title": "test",
-      "content_type": "game",
-      "platform": "PS4",
-      "is_arabic_ps3": false,
-      "article_url": "https://marcorx6.blogspot.com/2027/01/test_01906297037.html",
-      "image_url": "https://images.pexels.com/photos/275033/pexels-photo-275033.jpeg",
-      "format": "PKG",
-      "language": "English",
-      "status": "pending",
-      "notification_status": "pending",
-      "notification_sent_to": [
-        "7390900138"
-      ],
-      "size": "'+esc(d.size)+'",
-      "version": "'+esc(d.version)+'",
-      "password": "'+esc(d.pass)+'",
-      "rights": "'+esc(d.rights)+'",
-      "article_page_checked_at": "2027-01-02T01:18:44.910Z",
-      "review_messages": [
-        {
-          "chat_id": 1399796450,
-          "message_id": 2271
-        }
-      ]
     }
   },
   "edit_mode": {
@@ -4491,14 +4463,6 @@
     "7390900138"
   ],
   "audit_log": [
-    {
-      "actor": "scheduler",
-      "actor_name": "",
-      "action": "scheduled_post_published",
-      "target": "e9148561c5d240a2",
-      "details": "@MARCO_RX3",
-      "timestamp": 1798024914307
-    },
     {
       "actor": "scheduler",
       "actor_name": "",
@@ -6090,6 +6054,14 @@
       "target": "53cda10a42aef238",
       "details": "",
       "timestamp": 1798854611309
+    },
+    {
+      "actor": "1399796450",
+      "actor_name": "xpangwan",
+      "action": "post_deleted_from_queue",
+      "target": "88960511097a31a8",
+      "details": "",
+      "timestamp": 1798854626013
     }
   ],
   "known_users": {
